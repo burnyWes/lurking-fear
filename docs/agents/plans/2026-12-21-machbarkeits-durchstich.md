@@ -174,12 +174,12 @@ iPhone einen räumlichen Ton.
 **Automatisierte Verifikation**:
 - [x] `./gradlew build` läuft grün, einschließlich ArchUnit und `spotlessCheck`.
 - [x] Die TeaVM-Ausgabe und `index.html` liegen im Build-Verzeichnis.
-- [ ] Die GitHub Action läuft nach dem Push grün durch.
+- [x] Die GitHub Action läuft nach dem Push grün durch.
 
 **Manuelle Verifikation**:
-- [ ] Auf dem iPhone mit Kopfhörern ist nach „Spiel starten“ der Rauschstoß von vorne
+- [x] Auf dem iPhone mit Kopfhörern ist nach „Spiel starten“ der Rauschstoß von vorne
   hörbar.
-- [ ] Der Ton ist auch bei gestelltem Lautlos-Schalter hörbar (M2). Ergebnis in
+- [x] Der Ton ist auch bei gestelltem Lautlos-Schalter hörbar (M2). Ergebnis in
   `docs/design.md` eintragen.
 
 ### Phase 2: Sprachausgabe und Gesten
@@ -189,20 +189,20 @@ Abhängigkeiten: Phase 1
 Ziel: Das Spiel spricht selbst und erkennt ohne VoiceOver alle fünf Gesten.
 
 **Aufgaben**:
-- [ ] Per TDD in `domain`: `GestureRecognizer` ordnet einen Berührungsverlauf einer Geste
+- [x] Per TDD in `domain`: `GestureRecognizer` ordnet einen Berührungsverlauf einer Geste
   zu (Wischen nach unten, rechts, links; Tippen oben, unten) oder verwirft ihn. Schwellen
   für Weg und Dauer sind Value Objects.
-- [ ] Port `Speaker` und Adapter für `speechSynthesis` mit deutscher Stimme (`de-DE`).
-- [ ] Touch-Adapter (`touchstart`/`touchmove`/`touchend`, `preventDefault`), der
+- [x] Port `Speaker` und Adapter für `speechSynthesis` mit deutscher Stimme (`de-DE`).
+- [x] Touch-Adapter (`touchstart`/`touchmove`/`touchend`, `preventDefault`), der
   Berührungsverläufe liefert.
-- [ ] Ablauf `GestureCheck`: Jede erkannte Geste wird angesagt. Nach der Freigabe sagt
+- [x] Ablauf `GestureCheck`: Jede erkannte Geste wird angesagt. Nach der Freigabe sagt
   die Startseite „VoiceOver jetzt mit Dreifachklick ausschalten“.
 
 **Automatisierte Verifikation**:
-- [ ] Tests für den `GestureRecognizer` laufen grün, auch für Grenzfälle wie schräges
+- [x] Tests für den `GestureRecognizer` laufen grün, auch für Grenzfälle wie schräges
   Wischen, zu kurzes Wischen und langes Halten.
-- [ ] Tests für `GestureCheck` mit In-Memory-Fakes für `Speaker` laufen grün.
-- [ ] `./gradlew build` läuft grün.
+- [x] Tests für `GestureCheck` mit In-Memory-Fakes für `Speaker` laufen grün.
+- [x] `./gradlew build` läuft grün.
 
 **Manuelle Verifikation**:
 - [ ] Ohne VoiceOver werden alle fünf Gesten zuverlässig erkannt und angesagt (M5).
@@ -257,6 +257,16 @@ Ziel: Messen, ob die Richtung hörbar ist (vorne/hinten) und wie genau man ziele
   (Multi-String-Notation); unser Build-Skript ist frei davon.
 - Phase 1: `gh` ist nicht installiert. Der Nutzer hat das Repo `burnyWes/lurking-fear`
   selbst angelegt, es ist als `origin` eingetragen.
+- Phase 2: `allowEmptyShould(true)` ist wieder aus dem `ArchitectureTest` entfernt.
+- Phase 2: Der Port `Speaker` liegt nach dem Skill `architecture` in `domain`, nicht in
+  `application`, wie der Plan es skizziert hat. Gleiches gilt in Phase 3 für
+  `SpatialSound` und `HeadingSource`.
+- Phase 2: Für die JSO-Adapter gibt es keinen Integrationstest. Sie laufen nur im
+  Browser, und TeaVM-Browsertests lohnen sich für den Durchstich nicht. Geprüft wurde
+  lokal in Chrome mit simulierten Touch-Ereignissen; alle fünf Gesten und „Nicht
+  erkannt“ kamen richtig an.
+- Phase 2: Nach „Spiel starten“ ersetzt eine bildschirmfüllende Messfläche die
+  Startseite. Sie zeigt die letzte Ansage als Text, Fehler werden angesagt und angezeigt.
 
 ## Verweise
 

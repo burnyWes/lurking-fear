@@ -2,24 +2,28 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Lurking Fear">
   <title>Lurking Fear</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: system-ui, sans-serif; }
-    main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; min-height: 100%; padding: 1rem; box-sizing: border-box; text-align: center; }
+    html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: system-ui, sans-serif; overscroll-behavior: none; }
+    #intro { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; min-height: 100%; padding: 1rem; box-sizing: border-box; text-align: center; }
+    #intro[hidden], #surface[hidden] { display: none; }
     button { font-size: 2rem; padding: 2rem 3rem; border-radius: 1rem; border: 2px solid #fff; background: #222; color: #fff; }
-    #status { font-size: 1.25rem; min-height: 1.5em; }
+    #surface { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    #announcement { font-size: 1.5rem; }
   </style>
 </head>
 <body>
-  <main>
+  <main id="intro">
     <h1>Lurking Fear</h1>
-    <p>Spiel mit Kopfhörern. Der Knopf gibt Ton und Lagesensor frei.</p>
+    <p>Spiel mit Kopfhörern. Der Knopf gibt Ton, Lagesensor und Sprachausgabe frei.</p>
     <button id="start" type="button">Spiel starten</button>
-    <p id="status" role="status" aria-live="polite"></p>
   </main>
+  <div id="surface" hidden>
+    <p id="announcement"></p>
+  </div>
   <script type="module">
     import { main } from "./js/lurking-fear.js";
     main([]);

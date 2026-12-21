@@ -17,8 +17,7 @@ class ArchitectureTest {
           .resideInAPackage("..domain..")
           .should()
           .dependOnClassesThat()
-          .resideInAnyPackage("..application..", "..infrastructure..")
-          .allowEmptyShould(true);
+          .resideInAnyPackage("..application..", "..infrastructure..");
 
   @ArchTest
   static final ArchRule domain_and_application_are_browser_free =
@@ -27,8 +26,7 @@ class ArchitectureTest {
           .resideInAnyPackage("..domain..", "..application..")
           .should()
           .dependOnClassesThat()
-          .resideInAnyPackage("org.teavm..")
-          .allowEmptyShould(true);
+          .resideInAnyPackage("org.teavm..");
 
   @ArchTest
   static final ArchRule application_does_not_know_infrastructure =
@@ -37,6 +35,5 @@ class ArchitectureTest {
           .resideInAPackage("..application..")
           .should()
           .dependOnClassesThat()
-          .resideInAPackage("..infrastructure..")
-          .allowEmptyShould(true);
+          .resideInAPackage("..infrastructure..");
 }
