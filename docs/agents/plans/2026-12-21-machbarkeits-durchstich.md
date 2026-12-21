@@ -156,24 +156,24 @@ Ziel: Java-Code wird mit TeaVM zu JavaScript, landet auf GitHub Pages und spielt
 iPhone einen räumlichen Ton.
 
 **Aufgaben**:
-- [ ] Gradle-Projekt mit TeaVM-Plugin (JavaScript-Ausgabe), JUnit 5, AssertJ, ArchUnit
+- [x] Gradle-Projekt mit TeaVM-Plugin (JavaScript-Ausgabe), JUnit 5, AssertJ, ArchUnit
   und Spotless anlegen. Die aktuellen Versionen nachschlagen.
-- [ ] `ArchitectureTest` nach `.claude/skills/architecture/references/java.md` anlegen,
+- [x] `ArchitectureTest` nach `.claude/skills/architecture/references/java.md` anlegen,
   ohne die Regel für Kontexte.
-- [ ] `.claude/projekt.md` ausfüllen: Stack, Befehle (Test, Lint, Format, Build),
+- [x] `.claude/projekt.md` ausfüllen: Stack, Befehle (Test, Lint, Format, Build),
   Kontext `perception`.
-- [ ] JSO-Interfaces für `AudioContext`, `PannerNode` (`panningModel = 'HRTF'`),
+- [x] JSO-Interfaces für `AudioContext`, `PannerNode` (`panningModel = 'HRTF'`),
   `AudioBuffer`/`AudioBufferSourceNode` und `navigator.audioSession` schreiben.
-- [ ] Startseite mit VoiceOver-tauglichem Knopf „Spiel starten“: gibt den AudioContext
+- [x] Startseite mit VoiceOver-tauglichem Knopf „Spiel starten“: gibt den AudioContext
   und den Lagesensor (`DeviceOrientationEvent.requestPermission`) frei, setzt `playback`
   und spielt einen Rauschstoß von vorne.
-- [ ] Nach Rückfrage öffentliches Repo `lurking-fear` mit `gh repo create` anlegen.
-- [ ] `.github/workflows/deploy.yml` nach dem Vorbild von Straight-Line-Navigation
+- [x] Nach Rückfrage öffentliches Repo `lurking-fear` mit `gh repo create` anlegen.
+- [x] `.github/workflows/deploy.yml` nach dem Vorbild von Straight-Line-Navigation
   schreiben, mit `setup-java` und `./gradlew build` statt Node.
 
 **Automatisierte Verifikation**:
-- [ ] `./gradlew build` läuft grün, einschließlich ArchUnit und `spotlessCheck`.
-- [ ] Die TeaVM-Ausgabe und `index.html` liegen im Build-Verzeichnis.
+- [x] `./gradlew build` läuft grün, einschließlich ArchUnit und `spotlessCheck`.
+- [x] Die TeaVM-Ausgabe und `index.html` liegen im Build-Verzeichnis.
 - [ ] Die GitHub Action läuft nach dem Push grün durch.
 
 **Manuelle Verifikation**:
@@ -242,6 +242,21 @@ Ziel: Messen, ob die Richtung hörbar ist (vorne/hinten) und wie genau man ziele
   Treffer in `docs/design.md` eintragen.
 
 ## Notizen zur Umsetzung
+
+- Phase 1: TeaVM bringt mit `teavm-jso-apis` bereits Wrapper für Web Audio
+  (`org.teavm.jso.webaudio`), DOM und Touch mit. Eigene JSO-Bindungen gibt es nur für
+  `navigator.audioSession` und `DeviceOrientationEvent.requestPermission`.
+- Phase 1: Versionen Gradle 9.9.4, TeaVM 0.17.1, JUnit 6.1.3, AssertJ 3.27.7,
+  ArchUnit 1.5.1, Spotless 8.12.0 (google-java-format, ktlint), Java-Toolchain 21.
+- Phase 1: Die Regeln im `ArchitectureTest` tragen vorübergehend `allowEmptyShould(true)`,
+  weil `domain` und `application` noch leer sind. **In Phase 2 entfernen**, sobald dort
+  Klassen liegen.
+- Phase 1: Die Regel „Domäne frameworkfrei“ verbietet `org.teavm..` in `domain` und
+  `application`, damit beide auf der JVM testbar bleiben.
+- Phase 1: Das TeaVM-Plugin löst selbst Gradle-Deprecation-Warnungen aus
+  (Multi-String-Notation); unser Build-Skript ist frei davon.
+- Phase 1: `gh` ist nicht installiert. Der Nutzer hat das Repo `burnyWes/lurking-fear`
+  selbst angelegt, es ist als `origin` eingetragen.
 
 ## Verweise
 

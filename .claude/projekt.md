@@ -6,19 +6,20 @@
 
 Name:    Lurking Fear
 Kürzel:  LF
-Stack:   -
+Stack:   Java 21, Gradle 9.9, TeaVM 0.17 (JavaScript-Ausgabe), Web-App auf GitHub Pages
 Bauart:  onion
 
 ## Befehle
 
-Test:    -
-Lint:    -
-Format:  -
-Build:   -
+Test:    gradlew test
+Lint:    gradlew check -x test
+Format:  gradlew spotlessApply
+Build:   gradlew build
 
 ## Fachliche Kontexte
 
-<noch keine>
+- **perception** — Wahrnehmung des Spielers: Richtung von Tonquellen, Blickrichtung
+  und Gesten.
 
 ---
 

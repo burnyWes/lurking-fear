@@ -1,1 +1,18 @@
 .claude/settings.local.json
+
+### Gradle ###
+.gradle/
+build/
+.kotlin/
+teavm-local.properties
+
+### Editoren ###
+.idea/*
+!.idea/codeStyles/
+*.iml
+.vscode/*
+
+### OS ###
+Thumbs.db
+Desktop.ini
+.DS_Store
