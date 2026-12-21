@@ -1,0 +1,255 @@
+---
+date: 2026-12-21T11:23:58.032408+00:00
+git_commit: 16f0f4e0562055b386463b95cda695eac896ba8c
+branch: main
+story: LF-001
+topic: "Machbarkeits-Durchstich: Raumklang, Gesten und Zielen im iPhone-Browser"
+tags: [plan, setup, teavm, web-audio, perception, spike]
+status: ready
+---
+
+# PLAN: LF-001 — Machbarkeits-Durchstich: Raumklang, Gesten und Zielen im iPhone-Browser
+
+Bevor das Tutorial-Level geplant wird, messen wir auf dem iPhone, ob Lurking Fear als
+Web-App in Java mit TeaVM tragfähig ist. Gemessen werden: Raumklang vorne/hinten (M1),
+Lautlos-Schalter (M2), Sprachausgabe (M3), Zielgenauigkeit mit dem Gyroskop (M4) und
+Gesten ohne VoiceOver (M5). Grundlage ist `docs/notes.txt` (TODO „Spiel auf iOS“).
+
+## Akzeptanzkriterien
+
+- `./gradlew build` übersetzt den Java-Code mit TeaVM zu JavaScript. Tests, ArchUnit
+  und Spotless sind grün.
+- Ein Push auf `main` veröffentlicht die Seite per GitHub Action auf GitHub Pages unter
+  `…github.io/lurking-fear/`.
+- **Startseite:** Sie ist mit VoiceOver bedienbar. Ein Knopf gibt Ton, Lagesensor und
+  Sprachausgabe frei. Danach sagt die Seite, dass VoiceOver jetzt ausgeschaltet werden
+  soll.
+- Der Ton läuft über `navigator.audioSession.type = 'playback'`, auch bei gestelltem
+  Lautlos-Schalter (M2).
+- Das Spiel spricht Ansagen selbst über `speechSynthesis` mit deutscher Stimme (M3).
+- Wischen nach unten, rechts und links sowie Tippen in die obere und untere Hälfte
+  werden ohne VoiceOver erkannt und angesagt (M5).
+- Die Blickrichtung kommt aus dem Gyroskop und bezieht sich auf die Startrichtung. Eine
+  Tonquelle bleibt beim Drehen an ihrem Ort (HRTF).
+- **M1 Richtungstest:** Ein Ton erklingt aus einer von 8 Richtungen, der Spieler dreht
+  sich hin und wischt nach unten. Das Spiel sagt die Abweichung in Grad an und am Ende,
+  wie oft vorne und hinten verwechselt wurden.
+- **M4 Zielgenauigkeit:** Der Spieler zielt mehrfach auf eine feste Quelle und wischt
+  jeweils. Das Spiel sagt die Streuung in Grad an.
+- Die Messergebnisse und ihre Folgerungen stehen in `docs/design.md`.
+
+## Wesentliche Entscheidungen und Abwägungen
+
+1. **Plattform:** Web-App auf GitHub Pages, gespielt in Safari oder vom Home-Bildschirm.
+   - Warum: Kein Mac und kein Apple-Account vorhanden. Testspieler brauchen nur einen Link.
+   - Auswirkung: Keine Haptik, gemessen in Straight-Line-Navigation (`design.md` §11,
+     M1). Den App Store gibt es erst später über eine native Hülle mit kostenpflichtigem
+     Account.
+2. **Sprache:** Java mit TeaVM und Gradle, mit der JavaScript-Ausgabe von TeaVM, nicht
+   mit WebAssembly.
+   - Warum: Java kennt der Nutzer am besten, und es passt zur Onion-Architektur mit
+     JUnit und ArchUnit. Die Geschwindigkeit spielt keine Rolle, weil der Browser den
+     Raumklang selbst berechnet. GraalVM Web Image ist laut Doku experimentell und
+     erzeugt große Dateien.
+   - Auswirkung: Die Anbindung an Web Audio, Sensoren, Touch und Sprachausgabe schreiben
+     wir selbst als JSO-Interfaces in `infrastructure`.
+3. **VoiceOver:** Nur die Startseite ist VoiceOver-tauglich. Im Spiel ist VoiceOver aus,
+   und das Spiel spricht selbst.
+   - Warum: Webseiten können unter iOS keine „direkte Berührung“ anfordern, VoiceOver
+     fängt also alle Gesten ab (WebKit Bug 260511).
+   - Auswirkung: Ansagen kommen über `speechSynthesis`. Der Spieler schaltet VoiceOver
+     selbst per Dreifachklick aus.
+4. **Zielen:** Der Spieler dreht sich mit dem Körper. Gemessen wird mit dem Gyroskop
+   (`deviceorientation` und `alpha`), bezogen auf die Startrichtung.
+   - Warum: Das ist feiner und reagiert schneller als `webkitCompassHeading`. Die
+     langsame Drift spielt keine Rolle, weil sich die Welt an der Startrichtung
+     ausrichtet.
+   - Auswirkung: Wie genau ein kritischer Treffer sein kann, legt erst M4 fest.
+5. **Erst messen, dann spielen:** Dieser Plan liefert nur den Durchstich. Das
+   Tutorial-Level bekommt einen eigenen Plan, der auf den Messwerten aufbaut.
+6. **Repo:** Öffentlich als `lurking-fear` unter dem GitHub-Konto des Nutzers. Die
+   Pages-Action folgt dem Vorbild von `..\straight-line-navigation\.github\workflows\deploy.yml`.
+   - Warum: Für öffentliche Repos ist GitHub Pages kostenlos.
+   - Auswirkung: Bevor `gh repo create` läuft, fragen wir den Nutzer noch einmal.
+7. **Ein Kontext `perception`** (Wahrnehmung: Richtung, Blickrichtung, Gesten).
+   - Warum: Die Architekturvorgabe verlangt, mit genau einem Kontext zu beginnen.
+   - Auswirkung: Ein Kontext für Gegner und Kampf entsteht erst mit dem Tutorial-Level.
+8. **Spielsprache Deutsch, Testtöne als Rauschstöße.**
+   - Warum: Breitbandige Töne lassen sich besser orten als Sinustöne.
+
+## Ausgangslage
+
+Das Repo enthält nur das Projekt-Template: `CLAUDE.md`, Skills und `docs/notes.txt`.
+Es gibt noch keinen Code, `Stack` und alle Befehle in `.claude/projekt.md` stehen auf
+`-`, und es gibt noch kein entferntes Repo.
+
+Gemessenes Vorwissen aus `..\straight-line-navigation\docs\design.md` §11:
+
+```
+✔ Kompass/Lagesensor funktioniert in Safari und im Standalone-Modus
+✔ Stereo-Panorama wird auch unter VoiceOver durchgereicht (M4 dort)
+✔ Ton und VoiceOver-Sprache laufen nebeneinander (M5 dort)
+✘ Haptik über den switch-Trick funktioniert nicht (M1 dort)
+✘ Lautlos-Schalter schaltet Web Audio stumm (M2 dort) – audioSession dort nicht versucht
+! Bei gesperrtem Bildschirm friert die Seite ein
+```
+
+Straight-Line-Navigation nutzt nur `StereoPannerNode`
+(`src/adapters/guidanceTone.ts:285`). Räumlicher Klang mit HRTF ist auf dem iPhone noch
+nicht erprobt.
+
+## Zielbild
+
+```
+Startseite (VoiceOver an)
+  [ Spiel starten ]  ── Tipp ──▶ AudioContext.resume, audioSession=playback,
+                                 DeviceOrientation-Freigabe, erste Ansage
+        │
+        ▼  „VoiceOver jetzt mit Dreifachklick ausschalten“
+Messmodus (VoiceOver aus, Gesten gehören dem Spiel)
+  Tippen oben   → nächste Messung       Tippen unten → Messung wiederholen
+  Wischen unten → „Schuss“ / Antwort    Wischen rechts/links → Gestentest
+  Ablauf: Gestentest (M5) → Richtungstest (M1) → Zielgenauigkeit (M4)
+```
+
+```
+src/main/java/<basispaket>/perception/
+  domain/          Angle, Heading, Gesture, GestureRecognizer, AimSpread …  (reines Java)
+  application/     Abläufe der Messungen, Ports: Speaker, SpatialSound, HeadingSource
+  infrastructure/  TeaVM-JSO: WebAudio, AudioSession, SpeechSynthesis,
+                   DeviceOrientation, Touch, Startseite
+```
+
+## Abstraktionen und Wiederverwendung
+
+Es gibt keinen Code, auf dem wir aufbauen. Neu entstehen:
+
+- `perception/domain`
+  - `Angle` – Value Object in Grad, normalisiert auf (-180, 180], mit Differenz
+  - `Heading` – Blickrichtung relativ zur Startrichtung
+  - `TouchTrace` / `Gesture` / `GestureRecognizer` – Berührungsverlauf → eine der fünf
+    Gesten, Schwellen als Value Objects
+  - `DirectionGuess` / `DirectionTestResult` – Abweichung, Verwechslung vorne/hinten
+  - `AimSpread` – Streuung über mehrere Schüsse
+- `perception/application`
+  - Ports `Speaker`, `SpatialSound`, `HeadingSource`
+  - Abläufe `GestureCheck`, `DirectionTest`, `AimTest`
+- `perception/infrastructure`
+  - JSO-Interfaces und Adapter für die Browser-Schnittstellen, die Startseite und die
+    Verdrahtung
+
+Die genauen Klassennamen werden bei der Umsetzung per TDD festgelegt.
+
+## Logging und Beobachtbarkeit
+
+Ohne Mac gibt es keinen Web Inspector für Safari auf dem iPhone. Fehler aus
+`infrastructure` werden deshalb abgefangen, über den `Speaker` angesagt und auf der Seite
+als Text angezeigt. Beispiel: „Fehler: Lagesensor nicht freigegeben“.
+
+## Umsetzung
+
+### Phase 1: Gerüst und erster räumlicher Ton
+
+Abhängigkeiten: keine
+
+Ziel: Java-Code wird mit TeaVM zu JavaScript, landet auf GitHub Pages und spielt auf dem
+iPhone einen räumlichen Ton.
+
+**Aufgaben**:
+- [ ] Gradle-Projekt mit TeaVM-Plugin (JavaScript-Ausgabe), JUnit 5, AssertJ, ArchUnit
+  und Spotless anlegen. Die aktuellen Versionen nachschlagen.
+- [ ] `ArchitectureTest` nach `.claude/skills/architecture/references/java.md` anlegen,
+  ohne die Regel für Kontexte.
+- [ ] `.claude/projekt.md` ausfüllen: Stack, Befehle (Test, Lint, Format, Build),
+  Kontext `perception`.
+- [ ] JSO-Interfaces für `AudioContext`, `PannerNode` (`panningModel = 'HRTF'`),
+  `AudioBuffer`/`AudioBufferSourceNode` und `navigator.audioSession` schreiben.
+- [ ] Startseite mit VoiceOver-tauglichem Knopf „Spiel starten“: gibt den AudioContext
+  und den Lagesensor (`DeviceOrientationEvent.requestPermission`) frei, setzt `playback`
+  und spielt einen Rauschstoß von vorne.
+- [ ] Nach Rückfrage öffentliches Repo `lurking-fear` mit `gh repo create` anlegen.
+- [ ] `.github/workflows/deploy.yml` nach dem Vorbild von Straight-Line-Navigation
+  schreiben, mit `setup-java` und `./gradlew build` statt Node.
+
+**Automatisierte Verifikation**:
+- [ ] `./gradlew build` läuft grün, einschließlich ArchUnit und `spotlessCheck`.
+- [ ] Die TeaVM-Ausgabe und `index.html` liegen im Build-Verzeichnis.
+- [ ] Die GitHub Action läuft nach dem Push grün durch.
+
+**Manuelle Verifikation**:
+- [ ] Auf dem iPhone mit Kopfhörern ist nach „Spiel starten“ der Rauschstoß von vorne
+  hörbar.
+- [ ] Der Ton ist auch bei gestelltem Lautlos-Schalter hörbar (M2). Ergebnis in
+  `docs/design.md` eintragen.
+
+### Phase 2: Sprachausgabe und Gesten
+
+Abhängigkeiten: Phase 1
+
+Ziel: Das Spiel spricht selbst und erkennt ohne VoiceOver alle fünf Gesten.
+
+**Aufgaben**:
+- [ ] Per TDD in `domain`: `GestureRecognizer` ordnet einen Berührungsverlauf einer Geste
+  zu (Wischen nach unten, rechts, links; Tippen oben, unten) oder verwirft ihn. Schwellen
+  für Weg und Dauer sind Value Objects.
+- [ ] Port `Speaker` und Adapter für `speechSynthesis` mit deutscher Stimme (`de-DE`).
+- [ ] Touch-Adapter (`touchstart`/`touchmove`/`touchend`, `preventDefault`), der
+  Berührungsverläufe liefert.
+- [ ] Ablauf `GestureCheck`: Jede erkannte Geste wird angesagt. Nach der Freigabe sagt
+  die Startseite „VoiceOver jetzt mit Dreifachklick ausschalten“.
+
+**Automatisierte Verifikation**:
+- [ ] Tests für den `GestureRecognizer` laufen grün, auch für Grenzfälle wie schräges
+  Wischen, zu kurzes Wischen und langes Halten.
+- [ ] Tests für `GestureCheck` mit In-Memory-Fakes für `Speaker` laufen grün.
+- [ ] `./gradlew build` läuft grün.
+
+**Manuelle Verifikation**:
+- [ ] Ohne VoiceOver werden alle fünf Gesten zuverlässig erkannt und angesagt (M5).
+- [ ] Die Stimme ist verständlich und auch bei gestelltem Lautlos-Schalter hörbar (M3).
+  Ergebnisse in `docs/design.md` eintragen.
+
+### Phase 3: Blickrichtung, Richtungstest und Zielgenauigkeit
+
+Abhängigkeiten: Phase 2
+
+Ziel: Messen, ob die Richtung hörbar ist (vorne/hinten) und wie genau man zielen kann.
+
+**Aufgaben**:
+- [ ] Per TDD in `domain`: `Angle`, `Heading` relativ zur Startrichtung, Abweichung
+  zwischen Ziel und Blickrichtung, Erkennung einer Verwechslung von vorne und hinten,
+  `AimSpread`.
+- [ ] Port `HeadingSource` und Adapter für `deviceorientation` (`alpha`). Die
+  Startrichtung wird beim Start des Tests festgelegt.
+- [ ] Der `SpatialSound`-Adapter stellt Listener bzw. Quelle in jedem Bild nach der
+  Blickrichtung nach, damit die Quelle im Raum stehen bleibt.
+- [ ] Ablauf `DirectionTest` (M1): 8 Richtungen in zufälliger Reihenfolge abspielen, nach
+  dem Wischen nach unten die Abweichung ansagen, am Ende die mittlere Abweichung und die
+  Zahl der Verwechslungen.
+- [ ] Ablauf `AimTest` (M4): feste Quelle, 10 Schüsse, die Streuung in Grad ansagen.
+
+**Automatisierte Verifikation**:
+- [ ] Tests für `Angle`, `Heading`, die Abweichung, die Verwechslung und `AimSpread`
+  laufen grün, auch beim Übergang über ±180°.
+- [ ] Tests für `DirectionTest` und `AimTest` mit Fakes für `Speaker`, `SpatialSound`
+  und `HeadingSource` laufen grün.
+- [ ] `./gradlew build` läuft grün.
+
+**Manuelle Verifikation**:
+- [ ] M1 auf dem iPhone mit Kopfhörern durchführen. Mittlere Abweichung und
+  Verwechslungen vorne/hinten in `docs/design.md` eintragen.
+- [ ] M4 durchführen. Die Streuung und die daraus folgende Grenze für einen kritischen
+  Treffer in `docs/design.md` eintragen.
+
+## Notizen zur Umsetzung
+
+## Verweise
+
+- `docs/notes.txt` – Spielidee, Steuerung, Tutorial-Level
+- `..\straight-line-navigation\docs\design.md` §11 – Messungen auf dem iPhone
+- `..\straight-line-navigation\src\adapters\guidanceTone.ts`, `audioContext.ts` – Muster für Web Audio
+- `..\straight-line-navigation\.github\workflows\deploy.yml` – Vorbild für die Pages-Action
+- [TeaVM: Gradle](https://teavm.org/docs/tooling/gradle.html), [TeaVM: JSO](https://www.teavm.org/docs/runtime/jso.html)
+- [WebKit Bug 251532 – audioSession playback](https://bugs.webkit.org/show_bug.cgi?id=251532)
+- [WebKit Bug 260511 – keine direkte Berührung im Web](https://bugs.webkit.org/show_bug.cgi?id=260511)
+- [ios-haptics – Trick nur bis iOS 26.4](https://unpkg.com/ios-haptics@3.1.1/README.md)
