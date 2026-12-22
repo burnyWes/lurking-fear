@@ -18,8 +18,8 @@ Build:   gradlew build
 
 ## Fachliche Kontexte
 
-- **perception** — Wahrnehmung des Spielers: Richtung von Tonquellen, Blickrichtung
-  und Gesten.
+- **game** — das Spiel: Arena, Gegner, Waffe und Runden, wahrgenommen über Richtungsklang,
+  Blickrichtung und Gesten.
 
 ---
 

@@ -80,3 +80,11 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
     befinden.
     - ein stetiger ambienter Sound von der Wand
     - wird lauter, wenn man näher kommt und kommt natürlich aus der Richtung der Wand.
+  - Trefferpunkte:
+    - Zombies sollen leicht randomisierte Trefferpunkte bekommen: mit der Pistole verträgt ein Zombie zwischen 4 und
+    8 Treffern. Mit der Shotgun gelten eigene Werte. Im Tutorial (LF-002) erstmal fest 3 Treffer, Krit tötet sofort.
+  - Fehlschuss-Sound:
+    - vlt später: Einschlag/Querschläger in der Wand, räumlich dort, wo die Schusslinie die Wand trifft. In LF-002
+    erstmal weggelassen.
+  - Nachladen-Sound:
+    - Statt einem reload.wav zwei getrennte Sounds: Magazin raus und Magazin rein (mit Schlitten).

@@ -29,7 +29,7 @@ tasks.test {
 }
 
 teavm.js {
-    mainClass = "lurkingfear.perception.infrastructure.LurkingFear"
+    mainClass = "lurkingfear.game.infrastructure.LurkingFear"
     targetFileName = "lurking-fear.js"
     moduleType = org.teavm.gradle.api.JSModuleType.ES2015
 }
