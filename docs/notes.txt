@@ -17,6 +17,8 @@ TODO-List
 --------- 
 DONE 
 ----------------------------------------------------------------------------------------------------------------------------------
+x Kopfschuss im Tutorial nicht hörbar: Laut Statistik 2 Kopfschüsse, gehört wurden sie nicht. Vermutlich überdeckt der
+  zu laute Schuss (beretta-shoot.wav, 2,1 s mit Nachhall) das Kopfschuss-Geräusch.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -88,8 +90,6 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
     erstmal weggelassen.
   - Nachladen-Sound:
     - Statt einem reload.wav zwei getrennte Sounds: Magazin raus und Magazin rein (mit Schlitten).
-b Kopfschuss im Tutorial nicht hörbar: Laut Statistik 2 Kopfschüsse, gehört wurden sie nicht. Vermutlich überdeckt der
-  zu laute Schuss (beretta-shoot.wav, 2,1 s mit Nachhall) das Kopfschuss-Geräusch.
 - Geschossgeschwindigkeit: Der Einschlag soll erst hörbar sein, wenn die Kugel den Zombie erreicht hat, ein weit
   entfernter Zombie wird also später getroffen als ein naher. Ersetzt den festen Versatz von 0,1 s zwischen Schuss und
   Einschlag aus LF-002. Zu klären: Eine echte 9-mm-Patrone fliegt etwa 360 m/s, auf 2 m sind das nur 5 ms und nicht
