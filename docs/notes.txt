@@ -31,7 +31,7 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
     akustisch verständlich sein. Haptisch wäre auch super, aber soweit ich weiß nicht möglich, da nicht nativ.
     - Technologie klären
     - Da das Spiel für Blinde ist, überlegen, ob Steuerung mit VoiceOver sinnvoll oder lieber VoiceOver ausschalten,
-    wenn Spiel gestartet ist. 
+    wenn Spiel gestartet ist.
 
     - Wo das Repo anlegen, GitHub?
   - Special Audio:

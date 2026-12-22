@@ -1,7 +1,5 @@
 package lurkingfear.perception.infrastructure.page;
 
-import lurkingfear.perception.domain.Announcement;
-import lurkingfear.perception.domain.Speaker;
 import lurkingfear.perception.infrastructure.sensor.OrientationPermission;
 import lurkingfear.perception.infrastructure.sensor.OrientationPermission.Outcome;
 import org.teavm.jso.dom.html.HTMLDocument;
@@ -10,37 +8,33 @@ import org.teavm.jso.dom.html.HTMLElement;
 public final class StartPage {
 
   private final HTMLElement startButton;
-  private final Speaker speaker;
+  private final FailureReport failures;
 
-  private StartPage(HTMLElement startButton, Speaker speaker) {
+  private StartPage(HTMLElement startButton, FailureReport failures) {
     this.startButton = startButton;
-    this.speaker = speaker;
+    this.failures = failures;
   }
 
-  public static StartPage current(Speaker speaker) {
-    return new StartPage(HTMLDocument.current().getElementById("start"), speaker);
+  public static StartPage current(FailureReport failures) {
+    return new StartPage(HTMLDocument.current().getElementById("start"), failures);
   }
 
-  public void onStart(Runnable start) {
+  public void onStart(Runnable start, Runnable onOrientationGranted) {
     startButton.onClick(click -> {
       try {
         start.run();
-        OrientationPermission.request(this::reportMissingOrientation);
+        OrientationPermission.request(outcome -> reportOrientation(outcome, onOrientationGranted));
       } catch (RuntimeException failure) {
-        reportFailure(failure.getMessage());
+        failures.report(failure.getMessage());
       }
     });
   }
 
-  private void reportMissingOrientation(Outcome outcome) {
+  private void reportOrientation(Outcome outcome, Runnable onOrientationGranted) {
     switch (outcome) {
-      case GRANTED -> {}
-      case DENIED -> reportFailure("Lagesensor nicht freigegeben");
-      case UNAVAILABLE -> reportFailure("Dieses Gerät hat keinen Lagesensor");
+      case GRANTED -> onOrientationGranted.run();
+      case DENIED -> failures.report("Lagesensor nicht freigegeben");
+      case UNAVAILABLE -> failures.report("Dieses Gerät hat keinen Lagesensor");
     }
-  }
-
-  private void reportFailure(String reason) {
-    speaker.say(new Announcement("Fehler: " + reason));
   }
 }

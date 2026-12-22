@@ -205,8 +205,8 @@ Ziel: Das Spiel spricht selbst und erkennt ohne VoiceOver alle fünf Gesten.
 - [x] `./gradlew build` läuft grün.
 
 **Manuelle Verifikation**:
-- [ ] Ohne VoiceOver werden alle fünf Gesten zuverlässig erkannt und angesagt (M5).
-- [ ] Die Stimme ist verständlich und auch bei gestelltem Lautlos-Schalter hörbar (M3).
+- [x] Ohne VoiceOver werden alle fünf Gesten zuverlässig erkannt und angesagt (M5).
+- [x] Die Stimme ist verständlich und auch bei gestelltem Lautlos-Schalter hörbar (M3).
   Ergebnisse in `docs/design.md` eintragen.
 
 ### Phase 3: Blickrichtung, Richtungstest und Zielgenauigkeit
@@ -216,24 +216,24 @@ Abhängigkeiten: Phase 2
 Ziel: Messen, ob die Richtung hörbar ist (vorne/hinten) und wie genau man zielen kann.
 
 **Aufgaben**:
-- [ ] Per TDD in `domain`: `Angle`, `Heading` relativ zur Startrichtung, Abweichung
+- [x] Per TDD in `domain`: `Angle`, `Heading` relativ zur Startrichtung, Abweichung
   zwischen Ziel und Blickrichtung, Erkennung einer Verwechslung von vorne und hinten,
   `AimSpread`.
-- [ ] Port `HeadingSource` und Adapter für `deviceorientation` (`alpha`). Die
+- [x] Port `HeadingSource` und Adapter für `deviceorientation` (`alpha`). Die
   Startrichtung wird beim Start des Tests festgelegt.
-- [ ] Der `SpatialSound`-Adapter stellt Listener bzw. Quelle in jedem Bild nach der
+- [x] Der `SpatialSound`-Adapter stellt Listener bzw. Quelle in jedem Bild nach der
   Blickrichtung nach, damit die Quelle im Raum stehen bleibt.
-- [ ] Ablauf `DirectionTest` (M1): 8 Richtungen in zufälliger Reihenfolge abspielen, nach
+- [x] Ablauf `DirectionTest` (M1): 8 Richtungen in zufälliger Reihenfolge abspielen, nach
   dem Wischen nach unten die Abweichung ansagen, am Ende die mittlere Abweichung und die
   Zahl der Verwechslungen.
-- [ ] Ablauf `AimTest` (M4): feste Quelle, 10 Schüsse, die Streuung in Grad ansagen.
+- [x] Ablauf `AimTest` (M4): feste Quelle, 10 Schüsse, die Streuung in Grad ansagen.
 
 **Automatisierte Verifikation**:
-- [ ] Tests für `Angle`, `Heading`, die Abweichung, die Verwechslung und `AimSpread`
+- [x] Tests für `Angle`, `Heading`, die Abweichung, die Verwechslung und `AimSpread`
   laufen grün, auch beim Übergang über ±180°.
-- [ ] Tests für `DirectionTest` und `AimTest` mit Fakes für `Speaker`, `SpatialSound`
+- [x] Tests für `DirectionTest` und `AimTest` mit Fakes für `Speaker`, `SpatialSound`
   und `HeadingSource` laufen grün.
-- [ ] `./gradlew build` läuft grün.
+- [x] `./gradlew build` läuft grün.
 
 **Manuelle Verifikation**:
 - [ ] M1 auf dem iPhone mit Kopfhörern durchführen. Mittlere Abweichung und
@@ -267,6 +267,23 @@ Ziel: Messen, ob die Richtung hörbar ist (vorne/hinten) und wie genau man ziele
   erkannt“ kamen richtig an.
 - Phase 2: Nach „Spiel starten“ ersetzt eine bildschirmfüllende Messfläche die
   Startseite. Sie zeigt die letzte Ansage als Text, Fehler werden angesagt und angezeigt.
+- Phase 3: Die Blickrichtung kommt nicht aus `alpha` allein, sondern aus `alpha`, `beta`
+  und `gamma` (`DeviceOrientation.facing()`): der waagrechte Anteil von Geräte-Oberkante
+  plus Geräte-Rückseite. Bei flachem Gerät entspricht das `-alpha`; bei aufrecht
+  gehaltenem Gerät bleibt es stabil, wo `alpha` allein durch die kardanische Sperre kippt.
+- Phase 3: Jede Messung legt beim Start ihre eigene Startrichtung fest. Wohin der
+  Spieler beim Antippen schaut, ist dort „vorne“.
+- Phase 3: Eine `MeasurementSession` führt durch Gestentest → Richtungstest →
+  Zielgenauigkeit. Oben tippen: nächste Messung, unten tippen: Messung wiederholen, nach
+  unten wischen: Schuss. Eine Messung, deren Start scheitert (z. B. ohne Lagesensor),
+  gilt nicht als laufend.
+- Phase 3: Die Zielquelle der Zielgenauigkeit steht fest 90° rechts der Startrichtung.
+  Angesagt werden mittlere Abweichung, Standardabweichung und der Median der Abweichung
+  („die Hälfte der Schüsse lag innerhalb von …“) als Anhalt für den kritischen Treffer.
+- Phase 3: Der Raumklang wiederholt alle 700 ms einen Rauschstoß von 0,3 s; die
+  Blickrichtung wird in jedem Bild über `AudioListener.setOrientation` nachgeführt.
+- Phase 3: Lokal in Chrome mit simulierten Lagesensor- und Touch-Ereignissen den ganzen
+  Ablauf durchgespielt, ohne Konsolenfehler.
 
 ## Verweise
 
