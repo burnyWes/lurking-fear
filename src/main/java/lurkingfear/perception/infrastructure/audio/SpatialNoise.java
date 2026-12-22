@@ -42,7 +42,7 @@ public final class SpatialNoise implements SpatialSound {
   @Override
   public void face(Heading heading) {
     double direction = heading.direction().radians();
-    unlockedContext()
+    context()
         .getListener()
         .setOrientation((float) Math.sin(direction), 0, (float) -Math.cos(direction), 0, 1, 0);
   }
@@ -55,8 +55,16 @@ public final class SpatialNoise implements SpatialSound {
     }
   }
 
+  public void wake() {
+    AudioWakeUp.resumeUnlessRunning(context());
+  }
+
+  public String state() {
+    return context == null ? "nicht gestartet" : context.getState();
+  }
+
   private PannerNode pannerAt(Angle directionFromStart) {
-    AudioContext audio = unlockedContext();
+    AudioContext audio = context();
     double direction = directionFromStart.radians();
     PannerNode panner = audio.createPanner();
     panner.setPanningModel("HRTF");
@@ -71,7 +79,8 @@ public final class SpatialNoise implements SpatialSound {
   }
 
   private void playBurstInto(PannerNode panner) {
-    AudioContext audio = unlockedContext();
+    wake();
+    AudioContext audio = context();
     double startTime = audio.getCurrentTime();
 
     AudioBufferSourceNode source = audio.createBufferSource();
@@ -89,13 +98,10 @@ public final class SpatialNoise implements SpatialSound {
     source.stop(startTime + BURST_SECONDS);
   }
 
-  private AudioContext unlockedContext() {
+  private AudioContext context() {
     if (context == null) {
       AudioSession.ignoreSilentSwitch();
       context = new AudioContext();
-    }
-    if ("suspended".equals(context.getState())) {
-      context.resume();
     }
     return context;
   }

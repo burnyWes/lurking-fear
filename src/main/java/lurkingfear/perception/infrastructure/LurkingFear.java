@@ -47,8 +47,17 @@ public final class LurkingFear {
               surface.replaceIntro();
               sound.playBurstFromFront();
               session.begin();
-              TouchInput.attach(surface.touchArea(), failures.guarding(session::onTouch));
-              FrameLoop.start(failures.guardingEachFrame(session::onFrame));
+              TouchInput.attach(
+                  surface.touchArea(),
+                  failures.guarding((trace, screen) -> {
+                    sound.wake();
+                    session.onTouch(trace, screen);
+                  }));
+              FrameLoop.start(
+                  failures.guardingEachFrame(() -> {
+                    surface.showAudioState(sound.state());
+                    session.onFrame();
+                  }));
             },
             heading::startListening);
   }

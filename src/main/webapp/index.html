@@ -12,7 +12,9 @@
     #intro[hidden], #surface[hidden] { display: none; }
     button { font-size: 2rem; padding: 2rem 3rem; border-radius: 1rem; border: 2px solid #fff; background: #222; color: #fff; }
     #surface { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    #surface { flex-direction: column; }
     #announcement { font-size: 1.5rem; }
+    #audio-state { font-size: 1rem; color: #aaa; }
   </style>
 </head>
 <body>
@@ -23,6 +25,7 @@
   </main>
   <div id="surface" hidden>
     <p id="announcement"></p>
+    <p id="audio-state"></p>
   </div>
   <script type="module">
     import { main } from "./js/lurking-fear.js";
