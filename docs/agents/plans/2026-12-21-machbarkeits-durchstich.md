@@ -284,6 +284,12 @@ Ziel: Messen, ob die Richtung hörbar ist (vorne/hinten) und wie genau man ziele
   Blickrichtung wird in jedem Bild über `AudioListener.setOrientation` nachgeführt.
 - Phase 3: Lokal in Chrome mit simulierten Lagesensor- und Touch-Ereignissen den ganzen
   Ablauf durchgespielt, ohne Konsolenfehler.
+- Phase 3, iPhone-Test: Mit `navigator.audioSession.type = 'playback'` verdrängt die
+  Sprachausgabe das Rauschen; der Audio-Kontext bleibt `interrupted`, auch Anhalten und
+  Fortsetzen holt ihn nicht zurück. `playback` ist laut Audio-Session-Spezifikation nicht
+  mischbar. Die Startseite bietet deshalb zwei Knöpfe: `ambient` (mischbar, beachtet
+  vermutlich den Lautlosschalter) und `playback` (umgeht den Lautlosschalter). Unter der
+  Ansage steht der Zustand des Audio-Kontexts zur Diagnose.
 
 ## Verweise
 

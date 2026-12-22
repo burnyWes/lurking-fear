@@ -43,7 +43,8 @@ public final class LurkingFear {
 
     StartPage.current(failures)
         .onStart(
-            () -> {
+            sessionType -> {
+              sound.useSession(sessionType);
               surface.replaceIntro();
               sound.playBurstFromFront();
               session.begin();

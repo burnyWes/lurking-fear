@@ -6,9 +6,9 @@ final class AudioSession {
 
   private AudioSession() {}
 
-  static void ignoreSilentSwitch() {
+  static void use(AudioSessionType type) {
     if (isSupported()) {
-      setType("playback");
+      setType(type.webName());
     }
   }
 

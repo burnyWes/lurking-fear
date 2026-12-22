@@ -25,6 +25,11 @@ public final class SpatialNoise implements SpatialSound {
   private AudioContext context;
   private AudioBuffer noise;
   private int repeatTimer = NOT_REPEATING;
+  private AudioSessionType sessionType = AudioSessionType.MIXED_WITH_SPEECH;
+
+  public void useSession(AudioSessionType type) {
+    sessionType = type;
+  }
 
   public void playBurstFromFront() {
     face(new Heading(new Angle(0)));
@@ -100,7 +105,7 @@ public final class SpatialNoise implements SpatialSound {
 
   private AudioContext context() {
     if (context == null) {
-      AudioSession.ignoreSilentSwitch();
+      AudioSession.use(sessionType);
       context = new AudioContext();
     }
     return context;
