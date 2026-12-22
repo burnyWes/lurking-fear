@@ -6,9 +6,9 @@ final class AudioSession {
 
   private AudioSession() {}
 
-  static void use(AudioSessionType type) {
+  static void mixWithSpeech() {
     if (isSupported()) {
-      setType(type.webName());
+      setType("ambient");
     }
   }
 

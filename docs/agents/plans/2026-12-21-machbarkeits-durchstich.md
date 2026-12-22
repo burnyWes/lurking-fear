@@ -236,9 +236,9 @@ Ziel: Messen, ob die Richtung hörbar ist (vorne/hinten) und wie genau man ziele
 - [x] `./gradlew build` läuft grün.
 
 **Manuelle Verifikation**:
-- [ ] M1 auf dem iPhone mit Kopfhörern durchführen. Mittlere Abweichung und
+- [x] M1 auf dem iPhone mit Kopfhörern durchführen. Mittlere Abweichung und
   Verwechslungen vorne/hinten in `docs/design.md` eintragen.
-- [ ] M4 durchführen. Die Streuung und die daraus folgende Grenze für einen kritischen
+- [x] M4 durchführen. Die Streuung und die daraus folgende Grenze für einen kritischen
   Treffer in `docs/design.md` eintragen.
 
 ## Notizen zur Umsetzung
@@ -290,6 +290,10 @@ Ziel: Messen, ob die Richtung hörbar ist (vorne/hinten) und wie genau man ziele
   mischbar. Die Startseite bietet deshalb zwei Knöpfe: `ambient` (mischbar, beachtet
   vermutlich den Lautlosschalter) und `playback` (umgeht den Lautlosschalter). Unter der
   Ansage steht der Zustand des Audio-Kontexts zur Diagnose.
+- Phase 3, Abschluss: `ambient` funktioniert, `playback` nicht. Der zweite Startknopf,
+  die Zustandsanzeige und das Wecken des Audio-Kontexts sind wieder entfernt; das Spiel
+  nutzt nur `ambient`. Geblieben ist der Knopf „Neue Version laden“, der bei jedem
+  Deployment anhand der Commit-Kurzform eine neue Version erkennt.
 
 ## Verweise
 

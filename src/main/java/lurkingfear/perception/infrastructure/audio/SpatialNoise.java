@@ -25,11 +25,6 @@ public final class SpatialNoise implements SpatialSound {
   private AudioContext context;
   private AudioBuffer noise;
   private int repeatTimer = NOT_REPEATING;
-  private AudioSessionType sessionType = AudioSessionType.MIXED_WITH_SPEECH;
-
-  public void useSession(AudioSessionType type) {
-    sessionType = type;
-  }
 
   public void playBurstFromFront() {
     face(new Heading(new Angle(0)));
@@ -60,14 +55,6 @@ public final class SpatialNoise implements SpatialSound {
     }
   }
 
-  public void wake() {
-    AudioWakeUp.resumeUnlessRunning(context());
-  }
-
-  public String state() {
-    return context == null ? "nicht gestartet" : context.getState();
-  }
-
   private PannerNode pannerAt(Angle directionFromStart) {
     AudioContext audio = context();
     double direction = directionFromStart.radians();
@@ -84,7 +71,6 @@ public final class SpatialNoise implements SpatialSound {
   }
 
   private void playBurstInto(PannerNode panner) {
-    wake();
     AudioContext audio = context();
     double startTime = audio.getCurrentTime();
 
@@ -105,8 +91,11 @@ public final class SpatialNoise implements SpatialSound {
 
   private AudioContext context() {
     if (context == null) {
-      AudioSession.use(sessionType);
+      AudioSession.mixWithSpeech();
       context = new AudioContext();
+    }
+    if ("suspended".equals(context.getState())) {
+      context.resume();
     }
     return context;
   }

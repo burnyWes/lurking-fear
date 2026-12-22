@@ -8,21 +8,31 @@ Gemessen als Web-App in Safari auf dem iPhone, mit Kopfhörern, Seite unter
 
 | Messung | Frage | Ergebnis | Datum |
 |---|---|---|---|
-| M1 | Ist die Richtung hörbar, werden vorne und hinten verwechselt? | offen | |
-| M2 | Ist Web Audio bei gestelltem Lautlos-Schalter hörbar? | ✔ hörbar | 2026-12-21 |
+| M1 | Ist die Richtung hörbar, werden vorne und hinten verwechselt? | ✔ etwa 5° mittlere Abweichung, keine Verwechslung | 2026-12-22 |
+| M2 | Ist Web Audio bei gestelltem Lautlos-Schalter hörbar? | ✘ nicht zusammen mit Sprache | 2026-12-22 |
 | M3 | Ist die eigene Sprachausgabe verständlich und bei Lautlos hörbar? | ✔ verständlich und hörbar | 2026-12-21 |
-| M4 | Wie genau kann man mit dem Gyroskop zielen? | offen | |
+| M4 | Wie genau kann man mit dem Gyroskop zielen? | ✔ 2–3°, kritischer Treffer ±3° | 2026-12-22 |
 | M5 | Werden die fünf Gesten ohne VoiceOver erkannt? | ✔ zuverlässig erkannt | 2026-12-21 |
+
+### M1 – Richtungstest
+
+- ✔ Acht Richtungen in zufälliger Reihenfolge, der Spieler dreht sich zum Geräusch und
+  wischt nach unten. Die mittlere Abweichung lag bei etwa 5°.
+- Vorne und hinten wurden nie verwechselt, sie waren immer gut zu unterscheiden.
+- Voraussetzung: `navigator.audioSession.type = 'ambient'` (siehe M2).
+- Folgerung: Die Richtung einer Tonquelle ist über HRTF mit Kopfhörern gut hörbar und
+  bleibt beim Drehen im Raum stehen.
 
 ### M2 – Lautlos-Schalter
 
-- ✔ Ein HRTF-Rauschstoß über Web Audio ist bei gestelltem Lautlos-Schalter hörbar.
-- Voraussetzung ist `navigator.audioSession.type = 'playback'`, gesetzt vor dem Anlegen
-  des `AudioContext` und aus dem Tipp auf „Spiel starten“ heraus.
-- Folgerung: Der Spieler muss vor dem Spielen nichts am Gerät umstellen. In
-  Straight-Line-Navigation ohne `audioSession` blieb Web Audio bei Lautlos stumm.
-- Ein Rauschstoß von vorne wird als von vorne kommend wahrgenommen. Belastbar wird das
-  erst mit dem Richtungstest (M1).
+- Am 2026-12-21 war ein einzelner HRTF-Rauschstoß mit
+  `navigator.audioSession.type = 'playback'` bei gestelltem Lautlos-Schalter hörbar.
+- ✘ Im Richtungstest zeigte sich: `playback` ist nicht mischbar. Sobald `speechSynthesis`
+  spricht, bleibt der `AudioContext` im Zustand `interrupted` und das Rauschen verstummt.
+  Auch Anhalten und Fortsetzen des Kontexts holt es nicht zurück.
+- Mit `ambient` laufen Rauschen und Sprache gemeinsam, dafür gilt der Lautlos-Schalter.
+- Entscheidung: Das Spiel nutzt `ambient`. Das iPhone darf beim Spielen nicht auf
+  lautlos stehen; das ist in Ordnung.
 
 ### M3 – Sprachausgabe
 
@@ -31,6 +41,13 @@ Gemessen als Web-App in Safari auf dem iPhone, mit Kopfhörern, Seite unter
 - Die erste Ansage kommt aus dem Tipp auf „Spiel starten“ heraus. Jede neue Ansage
   bricht die laufende ab, damit Gesten sofort Rückmeldung bekommen.
 - Folgerung: Das Spiel braucht VoiceOver im Spiel nicht und spricht selbst.
+
+### M4 – Zielgenauigkeit
+
+- ✔ Die Quelle steht fest 90° rechts, zehn Schüsse, nach jedem Schuss dreht sich der
+  Spieler etwas weg. Angesagt wurden Werte von etwa 2° und 3° (mittlere Abweichung und
+  Streuung beziehungsweise Median, die Zuordnung ist nicht mehr sicher).
+- Entscheidung: Ein kritischer Treffer liegt innerhalb von ±3° um die Tonquelle.
 
 ### M5 – Gesten ohne VoiceOver
 

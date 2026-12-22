@@ -10,17 +10,11 @@ public final class MeasurementSurface {
   private final HTMLElement intro;
   private final HTMLElement surface;
   private final HTMLElement lastAnnouncement;
-  private final HTMLElement audioState;
 
-  private MeasurementSurface(
-      HTMLElement intro,
-      HTMLElement surface,
-      HTMLElement lastAnnouncement,
-      HTMLElement audioState) {
+  private MeasurementSurface(HTMLElement intro, HTMLElement surface, HTMLElement lastAnnouncement) {
     this.intro = intro;
     this.surface = surface;
     this.lastAnnouncement = lastAnnouncement;
-    this.audioState = audioState;
   }
 
   public static MeasurementSurface current() {
@@ -28,8 +22,7 @@ public final class MeasurementSurface {
     return new MeasurementSurface(
         document.getElementById("intro"),
         document.getElementById("surface"),
-        document.getElementById("announcement"),
-        document.getElementById("audio-state"));
+        document.getElementById("announcement"));
   }
 
   public void replaceIntro() {
@@ -39,13 +32,6 @@ public final class MeasurementSurface {
 
   public void show(Announcement announcement) {
     lastAnnouncement.setInnerText(announcement.text());
-  }
-
-  public void showAudioState(String state) {
-    String text = "Ton: " + state;
-    if (!text.equals(audioState.getInnerText())) {
-      audioState.setInnerText(text);
-    }
   }
 
   public EventTarget touchArea() {
