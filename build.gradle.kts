@@ -34,9 +34,33 @@ teavm.js {
     moduleType = org.teavm.gradle.api.JSModuleType.ES2015
 }
 
+val siteVersion =
+    providers
+        .environmentVariable("GITHUB_SHA")
+        .map { it.take(7) }
+        .orElse("lokal")
+
+val writeSiteVersion =
+    tasks.register("writeSiteVersion") {
+        val version = siteVersion
+        val versionFile = layout.buildDirectory.file("generated/site-version/version.txt")
+        inputs.property("version", version)
+        outputs.file(versionFile)
+        doLast {
+            versionFile.get().asFile.writeText(version.get())
+        }
+    }
+
 val assembleSite =
     tasks.register<Sync>("assembleSite") {
-        from("src/main/webapp")
+        val version = siteVersion
+        inputs.property("version", version)
+        from("src/main/webapp") {
+            filesMatching("index.html") {
+                filter { line -> line.replace("@VERSION@", version.get()) }
+            }
+        }
+        from(writeSiteVersion)
         from(tasks.named("generateJavaScript")) {
             into("js")
         }

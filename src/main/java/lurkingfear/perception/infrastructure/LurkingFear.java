@@ -14,6 +14,7 @@ import lurkingfear.perception.infrastructure.browser.FrameLoop;
 import lurkingfear.perception.infrastructure.page.FailureReport;
 import lurkingfear.perception.infrastructure.page.MeasurementSurface;
 import lurkingfear.perception.infrastructure.page.StartPage;
+import lurkingfear.perception.infrastructure.page.UpdateNotice;
 import lurkingfear.perception.infrastructure.sensor.DeviceOrientationHeading;
 import lurkingfear.perception.infrastructure.speech.SpeechSynthesisSpeaker;
 import lurkingfear.perception.infrastructure.touch.TouchInput;
@@ -23,6 +24,7 @@ public final class LurkingFear {
   private LurkingFear() {}
 
   public static void main(String[] args) {
+    UpdateNotice.current().watch();
     MeasurementSurface surface = MeasurementSurface.current();
     SpeechSynthesisSpeaker speech = new SpeechSynthesisSpeaker();
     Speaker speaker =
