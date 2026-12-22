@@ -13,6 +13,7 @@ class TutorialRoundTest {
   private static final Angle BODY_ONLY = new Angle(5);
   private static final Angle FAR_OFF = new Angle(30);
   private static final Milliseconds RESPAWN_DELAY = new Milliseconds(5000);
+  private static final Milliseconds AFTER_THE_SHOT = new Milliseconds(100);
 
   private final TutorialRound round = TutorialRound.begin(START, new FixedRandomness(0));
   private Moment latest = new Moment(1500);
@@ -35,22 +36,21 @@ class TutorialRoundTest {
     assertThat(round.shoot(STRAIGHT_AHEAD, START))
         .containsExactly(
             SoundCue.atListener(Sound.PISTOL_SHOT),
-            SoundCue.at(Sound.HEADSHOT, ZOMBIE_SPOT),
-            SoundCue.at(Sound.ZOMBIE_DEATH, ZOMBIE_SPOT));
+            impact(Sound.HEADSHOT),
+            impact(Sound.ZOMBIE_DEATH));
   }
 
   @Test
   void the_third_body_hit_kills() {
     assertThat(round.shoot(BODY_ONLY, START))
-        .containsExactly(
-            SoundCue.atListener(Sound.PISTOL_SHOT), SoundCue.at(Sound.BODY_IMPACT, ZOMBIE_SPOT));
+        .containsExactly(SoundCue.atListener(Sound.PISTOL_SHOT), impact(Sound.BODY_IMPACT));
     round.shoot(BODY_ONLY, START);
 
     assertThat(round.shoot(BODY_ONLY, START))
         .containsExactly(
             SoundCue.atListener(Sound.PISTOL_SHOT),
-            SoundCue.at(Sound.BODY_IMPACT, ZOMBIE_SPOT),
-            SoundCue.at(Sound.ZOMBIE_DEATH, ZOMBIE_SPOT));
+            impact(Sound.BODY_IMPACT),
+            impact(Sound.ZOMBIE_DEATH));
   }
 
   @Test
@@ -139,6 +139,10 @@ class TutorialRoundTest {
   @Test
   void has_no_statistics_before_it_is_over() {
     assertThatThrownBy(round::statistics).isInstanceOf(IllegalStateException.class);
+  }
+
+  private static SoundCue impact(Sound sound) {
+    return SoundCue.at(sound, ZOMBIE_SPOT).delayedBy(AFTER_THE_SHOT);
   }
 
   private void killZombies(int count) {

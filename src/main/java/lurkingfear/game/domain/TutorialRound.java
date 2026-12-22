@@ -8,6 +8,7 @@ public final class TutorialRound {
 
   private static final int ZOMBIES_TO_KILL = 5;
   private static final Milliseconds RESPAWN_DELAY = new Milliseconds(5000);
+  private static final Milliseconds IMPACT_AFTER_SHOT = new Milliseconds(100);
 
   private final Randomness randomness;
   private final Moment started;
@@ -94,9 +95,9 @@ public final class TutorialRound {
       return List.of();
     }
     List<SoundCue> cues = new ArrayList<>();
-    cues.add(SoundCue.at(impactOf(outcome), target.position()));
+    cues.add(impactAt(impactOf(outcome), target.position()));
     if (target.isDead()) {
-      cues.add(SoundCue.at(Sound.ZOMBIE_DEATH, target.position()));
+      cues.add(impactAt(Sound.ZOMBIE_DEATH, target.position()));
       bury(now);
     }
     return cues;
@@ -109,6 +110,10 @@ public final class TutorialRound {
     if (outcome == ShotOutcome.CRITICAL) {
       headshots++;
     }
+  }
+
+  private static SoundCue impactAt(Sound sound, Position position) {
+    return SoundCue.at(sound, position).delayedBy(IMPACT_AFTER_SHOT);
   }
 
   private static Sound impactOf(ShotOutcome outcome) {

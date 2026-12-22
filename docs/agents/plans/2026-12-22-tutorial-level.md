@@ -52,4 +52,4 @@ Ein Fehlschuss ist nur am Schuss zu hören. Den Einschlag in der Wand gibt es vo
 
 ## Verifikation
 - [x] Automatisch: `gradlew build` mit allen Tests und dem Architekturtest grün
-- [ ] Manuell auf dem iPhone mit Kopfhörern: Der Zombie ist hörbar und zu orten, Treffer und Kopfschuss sind unterscheidbar, Nachladen ist spürbar, die Statistik stimmt.
+- [x] Manuell auf dem iPhone mit Kopfhörern: Der Zombie ist hörbar und zu orten, Treffer und Kopfschuss sind unterscheidbar, Nachladen ist spürbar, die Statistik stimmt.

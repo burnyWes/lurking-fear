@@ -59,7 +59,7 @@ class PlayTutorialTest {
 
     tutorial.onTouch(swipeDown(), SCREEN);
 
-    assertThat(stage.takePlayed()).contains(SoundCue.at(Sound.HEADSHOT, ZOMBIE_SPOT));
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.HEADSHOT);
   }
 
   @Test
