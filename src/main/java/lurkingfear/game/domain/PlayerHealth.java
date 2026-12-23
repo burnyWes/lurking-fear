@@ -25,6 +25,10 @@ public record PlayerHealth(int bitesLeft) {
     return new PlayerHealth(bitesLeft - 1);
   }
 
+  public boolean isOnTheBrink() {
+    return bitesLeft == 1;
+  }
+
   public boolean isDead() {
     return bitesLeft == 0;
   }

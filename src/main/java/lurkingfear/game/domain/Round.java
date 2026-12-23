@@ -9,6 +9,7 @@ import java.util.Optional;
 public final class Round {
 
   private static final Milliseconds FALL_DELAY = new Milliseconds(1000);
+  private static final Milliseconds HEARTBEAT_INTERVAL = new Milliseconds(800);
 
   private final RoundRules rules;
   private final Randomness randomness;
@@ -20,6 +21,7 @@ public final class Round {
   private final List<BiteShield> shields = new ArrayList<>();
   private final List<ScheduledCue> scheduled = new ArrayList<>();
   private Optional<Moment> nextSpawn = Optional.empty();
+  private Optional<Moment> nextHeartbeat = Optional.empty();
   private PlayerHealth health = PlayerHealth.full();
   private Optional<Moment> finished = Optional.empty();
   private RoundEnding ending = RoundEnding.CLEARED;
@@ -77,6 +79,7 @@ public final class Round {
     for (Zombie zombie : zombies) {
       cues.addAll(zombie.soundsDue(now, randomness));
     }
+    cues.addAll(heartbeatDue(now));
     return cues;
   }
 
@@ -142,6 +145,9 @@ public final class Round {
     }
     shields.add(BiteShield.raisedAgainst(biter, now));
     health = health.afterBite();
+    if (health.isOnTheBrink()) {
+      nextHeartbeat = Optional.of(now.plus(HEARTBEAT_INTERVAL));
+    }
     if (health.isDead()) {
       finish(now, RoundEnding.PLAYER_KILLED);
       bulletsInFlight.clear();
@@ -150,6 +156,14 @@ public final class Round {
     }
     return List.of(
         SoundCue.at(Sound.ZOMBIE_BITE, bite.spot()), SoundCue.atListener(Sound.PLAYER_HURT));
+  }
+
+  private List<SoundCue> heartbeatDue(Moment now) {
+    if (nextHeartbeat.filter(now::hasReached).isEmpty()) {
+      return List.of();
+    }
+    nextHeartbeat = Optional.of(now.plus(HEARTBEAT_INTERVAL));
+    return List.of(SoundCue.atListener(Sound.HEARTBEAT));
   }
 
   private List<SoundCue> startReloading(WeaponKind weapon, Moment now) {

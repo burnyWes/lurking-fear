@@ -35,6 +35,7 @@ class RoundTest {
   private static final Moment POINT_BLANK_APPROACH = new Moment(17_200);
   private static final Milliseconds FRAME = new Milliseconds(25);
   private static final Moment SECOND_SPAWN = new Moment(3000);
+  private static final SoundCue HEARTBEAT = SoundCue.atListener(Sound.HEARTBEAT);
   private static final double AHEAD = 0;
   private static final double TO_THE_RIGHT = 0.25;
 
@@ -472,6 +473,41 @@ class RoundTest {
         .startsWith(
             SoundCue.at(Sound.ZOMBIE_BITE, BITE_SPOT), SoundCue.atListener(Sound.PLAYER_HURT));
     assertThat(arcade.isOver()).isFalse();
+  }
+
+  @Test
+  void the_heart_starts_beating_shortly_after_the_second_bite() {
+    Round arcade = soloArcade();
+    arcade.advance(START);
+    arcade.advance(FIRST_BITE);
+    arcade.advance(SECOND_BITE);
+
+    assertThat(arcade.advance(SECOND_BITE.plus(new Milliseconds(799)))).doesNotContain(HEARTBEAT);
+    assertThat(arcade.advance(SECOND_BITE.plus(new Milliseconds(800)))).contains(HEARTBEAT);
+  }
+
+  @Test
+  void the_heart_beats_every_eight_hundred_milliseconds() {
+    Round arcade = soloArcade();
+    arcade.advance(START);
+    arcade.advance(FIRST_BITE);
+    arcade.advance(SECOND_BITE);
+    Moment firstBeat = SECOND_BITE.plus(new Milliseconds(800));
+    arcade.advance(firstBeat);
+
+    assertThat(arcade.advance(firstBeat.plus(new Milliseconds(799)))).doesNotContain(HEARTBEAT);
+    assertThat(arcade.advance(firstBeat.plus(new Milliseconds(800)))).contains(HEARTBEAT);
+  }
+
+  @Test
+  void the_heart_stays_unheard_after_the_first_bite() {
+    Round arcade = soloArcade();
+    arcade.advance(START);
+    arcade.advance(FIRST_BITE);
+
+    for (Moment now = FIRST_BITE; !now.hasReached(SECOND_BITE); now = now.plus(FRAME)) {
+      assertThat(arcade.advance(now)).doesNotContain(HEARTBEAT);
+    }
   }
 
   @Test

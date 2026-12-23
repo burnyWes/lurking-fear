@@ -26,6 +26,13 @@ class PlayerHealthTest {
   }
 
   @Test
+  void is_on_the_brink_once_the_next_bite_kills() {
+    assertThat(PlayerHealth.full().isOnTheBrink()).isFalse();
+    assertThat(PlayerHealth.full().afterBite().isOnTheBrink()).isFalse();
+    assertThat(PlayerHealth.full().afterBite().afterBite().isOnTheBrink()).isTrue();
+  }
+
+  @Test
   void the_dead_cannot_be_bitten() {
     PlayerHealth dead = PlayerHealth.full().afterBite().afterBite().afterBite();
 

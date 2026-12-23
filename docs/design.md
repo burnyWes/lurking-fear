@@ -247,6 +247,11 @@ Feuerpause) in `Firearm`.
   mit 3,5 statt 1,5 und sind damit etwa so laut wie ein Körpertreffer.
 - Schubsen und Aufschlag spielen mit 3,5. `dropLeather` liegt im Mittel 1,4 dB unter
   `impacts/body.wav`, so klingen beide etwa so laut wie ein Körpertreffer.
+- Herzschlag: `player/heartbeat.wav` ist selbst synthetisiert (gefiltertes
+  Rauschen 35–180 Hz mit Grundton, Tiefpass bei 220 Hz, kein Tonhöhenfall, sonst klingt
+  er wie eine Bassdrum), also frei von Fremdrechten. Er setzt ein, sobald der nächste Biss
+  tötet: 800 ms nach dem zweiten Biss, dann alle 800 ms (75 Schläge pro Minute), am Ohr
+  des Spielers. Mit dem Tod oder dem Ende der Runde verstummt er.
 
 ## Musik
 
