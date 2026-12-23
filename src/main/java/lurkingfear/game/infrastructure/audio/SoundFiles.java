@@ -10,22 +10,22 @@ final class SoundFiles {
 
   static String fileOf(Sound sound) {
     return switch (sound) {
-      case ZOMBIE_SHUFFLE_1 -> "zombie-shuffle-01.wav";
-      case ZOMBIE_SHUFFLE_2 -> "zombie-shuffle-02.wav";
-      case ZOMBIE_MOAN_1 -> "zombie-moan-01.wav";
-      case ZOMBIE_MOAN_2 -> "zombie-moan-02.wav";
-      case ZOMBIE_MOAN_3 -> "zombie-moan-03.wav";
-      case ZOMBIE_MOAN_4 -> "zombie-moan-04.wav";
-      case BODY_IMPACT -> "bullet-impact-body.wav";
-      case HEADSHOT -> "zombie-headshot.wav";
-      case ZOMBIE_DEATH -> "zombie-death.wav";
-      case WALL_IMPACT -> "bullet-impact-concrete.wav";
-      case PISTOL_SHOT -> "beretta-shoot.wav";
-      case PISTOL_EMPTY -> "beretta-empty.wav";
-      case PISTOL_RELOAD -> "reload.wav";
-      case MENU_SELECT -> "menu-select.wav";
-      case MENU_UNSELECT -> "menu-unselect.wav";
-      case MENU_CONFIRM -> "menu-confirm.wav";
+      case ZOMBIE_SHUFFLE_1 -> "enemies/zombie/shuffle-01.wav";
+      case ZOMBIE_SHUFFLE_2 -> "enemies/zombie/shuffle-02.wav";
+      case ZOMBIE_MOAN_1 -> "enemies/zombie/moan-01.wav";
+      case ZOMBIE_MOAN_2 -> "enemies/zombie/moan-02.wav";
+      case ZOMBIE_MOAN_3 -> "enemies/zombie/moan-03.wav";
+      case ZOMBIE_MOAN_4 -> "enemies/zombie/moan-04.wav";
+      case BODY_IMPACT -> "impacts/body.wav";
+      case HEADSHOT -> "enemies/zombie/headshot.wav";
+      case ZOMBIE_DEATH -> "enemies/zombie/death.wav";
+      case WALL_IMPACT -> "impacts/concrete.wav";
+      case PISTOL_SHOT -> "weapons/pistol/shot.wav";
+      case PISTOL_EMPTY -> "weapons/pistol/empty.wav";
+      case PISTOL_RELOAD -> "weapons/pistol/reload.wav";
+      case MENU_SELECT -> "menu/select.wav";
+      case MENU_UNSELECT -> "menu/unselect.wav";
+      case MENU_CONFIRM -> "menu/confirm.wav";
     };
   }
 
