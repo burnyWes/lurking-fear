@@ -137,13 +137,13 @@ Abhängigkeiten: keine
 Die Versionszeile nennt Hash und Build-Zeit. Der Update-Mechanismus bleibt vorerst der alte.
 
 **Aufgaben**:
-- [ ] `build.gradle.kts`: `siteVersionLabel` aus `GITHUB_SHA` und der Build-Zeit (`ZonedDateTime.now(ZoneId.of("Europe/Berlin"))`, Format `dd.MM.yyyy, HH:mm 'Uhr'`), sonst `lokal`. In `assembleSite` `@VERSION_LABEL@` ersetzen und als Input registrieren.
-- [ ] `index.html`: `<p id="version">Version @VERSION_LABEL@</p>`
-- [ ] `docs/design.md`: neuer Abschnitt „Updates und Offline“ mit der Versionszeile
+- [x] `build.gradle.kts`: `siteVersionLabel` aus `GITHUB_SHA` und der Build-Zeit (`ZonedDateTime.now(ZoneId.of("Europe/Berlin"))`, Format `dd.MM.yyyy, HH:mm 'Uhr'`), sonst `lokal`. In `assembleSite` `@VERSION_LABEL@` ersetzen und als Input registrieren.
+- [x] `index.html`: `<p id="version">Version @VERSION_LABEL@</p>`
+- [x] `docs/design.md`: neuer Abschnitt „Updates und Offline“ mit der Versionszeile
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew build` läuft durch, `build/site/index.html` enthält „Version lokal“ und kein `@VERSION_LABEL@`
-- [ ] Mit gesetztem `GITHUB_SHA` enthält `build/site/index.html` „Version <7 Zeichen> vom “
+- [x] `gradlew build` läuft durch, `build/site/index.html` enthält „Version lokal“ und kein `@VERSION_LABEL@`
+- [x] Mit gesetztem `GITHUB_SHA` enthält `build/site/index.html` „Version <7 Zeichen> vom “
 
 **Manuelle Verifikation**:
 - [ ] Nach dem Deploy zeigt der Startbildschirm Hash und Uhrzeit des Builds, VoiceOver liest die Zeile vor.
@@ -153,30 +153,30 @@ Die Versionszeile nennt Hash und Build-Zeit. Der Update-Mechanismus bleibt vorer
 Abhängigkeiten: Phase 1
 
 **Aufgaben**:
-- [ ] `src/main/serviceworker/sw.js` anlegen:
+- [x] `src/main/serviceworker/sw.js` anlegen:
   - `PRECACHE = @PRECACHE@` als Liste `{path, revision}`, `CACHE = 'lurking-fear-precache'`
   - `install`: für jeden Eintrag ohne Treffer `cache.put(key, await fetch(new Request(path, {cache: 'reload'})))`, Abbruch bei nicht-ok
   - `activate`: Schlüssel außerhalb der Liste löschen, `clients.claim()`
   - `fetch`: nur GET im eigenen Scope. Navigation -> `index.html`, Pfad ohne Query in der Liste -> Vorrat, mit `Range` -> 206 (`Content-Range: bytes s-e/total`, `Content-Length`, `Content-Type` übernommen), sonst Netz
   - `message`: `SKIP_WAITING` -> `self.skipWaiting()`
-- [ ] `build.gradle.kts`: Task `writeServiceWorker` (Inputs: `build/site` ohne `sw.js`, Vorlage; Output: `build/site/sw.js`). Pfade relativ zu `build/site` mit `/`, Revision SHA-256 hex. `build` hängt davon ab.
-- [ ] `build.gradle.kts`: `writeSiteVersion` und `version.txt` entfernen. `assembleSite` so einrichten, dass `sw.js` beim Sync erhalten bleibt (`preserve { include("sw.js") }`) oder die Reihenfolge erzwingen.
-- [ ] `build.gradle.kts`: Task `verifyPrecache` an `check` hängen (siehe Entscheidung 8)
-- [ ] `index.html`: Region `#update-announcement` ergänzen, versteckt per CSS (`clip`), nicht per `hidden`
-- [ ] `ServiceWorkerUpdate.java` anlegen (JSBody wie bisher):
+- [x] `build.gradle.kts`: Task `writeServiceWorker` (Inputs: `build/site` ohne `sw.js`, Vorlage; Output: `build/site/sw.js`). Pfade relativ zu `build/site` mit `/`, Revision SHA-256 hex. `build` hängt davon ab.
+- [x] `build.gradle.kts`: `writeSiteVersion` und `version.txt` entfernen. `assembleSite` so einrichten, dass `sw.js` beim Sync erhalten bleibt (`preserve { include("sw.js") }`) oder die Reihenfolge erzwingen.
+- [x] `build.gradle.kts`: Task `verifyPrecache` an `check` hängen (siehe Entscheidung 8)
+- [x] `index.html`: Region `#update-announcement` ergänzen, versteckt per CSS (`clip`), nicht per `hidden`
+- [x] `ServiceWorkerUpdate.java` anlegen (JSBody wie bisher):
   - Abbruch, wenn `serviceWorker` fehlt oder `data-version` `lokal` ist
   - `register('sw.js', {updateViaCache: 'none'})`
   - Angebot, wenn `navigator.serviceWorker.controller` existiert und `registration.waiting` da ist, sofort oder nach `updatefound` mit `statechange` auf `installed`
   - Angebot: Knopf einblenden, Text in die Ansage-Region schreiben (nur einmal)
   - Klick: `waiting.postMessage({type: 'SKIP_WAITING'})`. Bei `controllerchange` einmal `location.reload()`
   - `registration.update()` alle 30 s und bei `visibilitychange` auf sichtbar
-- [ ] `UpdateNotice.java` löschen, `LurkingFear.java` umstellen
-- [ ] `docs/design.md`, Abschnitt „Updates und Offline“: Vorrat, Teilanfragen, Update-Ablauf, lokal ohne Service Worker, Verweis auf Workbox `range-requests`
+- [x] `UpdateNotice.java` löschen, `LurkingFear.java` umstellen
+- [x] `docs/design.md`, Abschnitt „Updates und Offline“: Vorrat, Teilanfragen, Update-Ablauf, lokal ohne Service Worker, Verweis auf Workbox `range-requests`
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew build` läuft durch inkl. `verifyPrecache` und Architekturtest
-- [ ] `build/site/sw.js` enthält jeden Pfad aus `build/site` (Sounds, Musik, `js/lurking-fear.js`, `index.html`, Icons, Manifest) mit SHA-256
-- [ ] `build/site/version.txt` existiert nicht mehr
+- [x] `gradlew build` läuft durch inkl. `verifyPrecache` und Architekturtest
+- [x] `build/site/sw.js` enthält jeden Pfad aus `build/site` (Sounds, Musik, `js/lurking-fear.js`, `index.html`, Icons, Manifest) mit SHA-256
+- [x] `build/site/version.txt` existiert nicht mehr
 
 **Manuelle Verifikation**:
 - [ ] iPhone, App vom Home-Bildschirm: einmal öffnen, schließen, Flugmodus an, wieder öffnen -> Startbildschirm erscheint, Spiel startet mit Sounds, Arcade-Musik läuft
@@ -186,6 +186,9 @@ Abhängigkeiten: Phase 1
 - [ ] Mitten im Spiel deployen -> keine Unterbrechung, kein Hinweis
 
 ## Notizen zur Umsetzung
+
+- `writeServiceWorker` hängt an `assembleSite`, das `sw.js` per `preserve` beim Sync behält. Die Hash-Logik steht im Objekt `Precache` in `build.gradle.kts` und wird von `verifyPrecache` mitbenutzt.
+- Lokal im Browser geprüft (Chrome, Testserver mit gesetztem `GITHUB_SHA`): 39 Dateien im Vorrat, `Range` liefert 206 mit `Content-Range`, nach einem Wechsel des Builds erscheint der Knopf nach rund 15 s samt Ansagetext. Der Klick lädt die neue Version, danach wurden nur `sw.js` und `index.html` neu geholt, der alte Eintrag von `index.html` ist gelöscht.
 
 ## Verweise
 

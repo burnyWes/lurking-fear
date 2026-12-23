@@ -459,3 +459,46 @@ Ein Android-Gerät gibt es nicht, geprüft wird im Emulator von Android Studio.
 - Drehen: „Extended Controls → Virtual sensors“, dort das Gerät um die Hochachse drehen.
 - Gesten mit der Maus: Ziehen für Wischen, Klicken für Tippen.
 - Richtungshören und Zielgenauigkeit lassen sich im Emulator nicht beurteilen.
+
+## Updates und Offline
+
+Plan LF-013 (`docs/agents/plans/2026-12-23-service-worker.md`).
+
+### Versionszeile
+
+- Unten auf dem Startbildschirm steht „Version f738003 vom 23.12.2026, 18:20 Uhr“: der
+  kurze Commit-Hash und die Build-Zeit auf GitHub in deutscher Zeit (`Europe/Berlin`).
+  So lässt sich die laufende Version der Push-Uhrzeit zuordnen.
+- Lokal steht dort „Version lokal“.
+- Gradle ersetzt dafür `@VERSION_LABEL@` in `index.html`. `data-version` und der Import
+  von `js/lurking-fear.js` tragen weiter nur den Hash (`@VERSION@`).
+
+### Vorrat
+
+- Ein eigener Service Worker (`src/main/serviceworker/sw.js`) hält alle Dateien der Seite
+  im Cache `lurking-fear-precache`: `index.html`, JS, Sounds, Musik, Icons, Manifest.
+  Nach dem ersten Besuch ist das Spiel offline spielbar.
+- Gradle schreibt die Liste in `build/site/sw.js` (`writeServiceWorker`), je Datei Pfad
+  und SHA-256. Der Schlüssel im Cache ist `<pfad>?rev=<sha256>`, geladen wird mit
+  `cache: 'reload'` am HTTP-Cache von GitHub Pages vorbei. Ein Update lädt nur Dateien mit
+  geändertem Inhalt. `verifyPrecache` hängt an `check` und prüft, dass jede Datei mit
+  aktuellem Hash in der Liste steht.
+- Die Seite fordert Dateien ohne `rev` an, der Service Worker ordnet den Pfad ohne Query dem
+  aktuellen Eintrag zu. Navigationen bekommen `index.html`, alles andere geht ans Netz.
+- Teilanfragen: Safari streamt `<audio>` stückweise mit `Range`-Header. Der Service Worker
+  antwortet darauf mit 206 und dem Ausschnitt aus dem Vorrat, wie Workbox `range-requests`
+  (https://developer.chrome.com/docs/workbox/serving-cached-audio-and-video).
+
+### Update-Ablauf
+
+- Jeder Deploy ändert `index.html` und damit `sw.js`. Die neue `sw.js` installiert sich
+  und wartet. Gesucht wird beim Öffnen, bei der Rückkehr in die App und alle 30 s
+  (`ServiceWorkerUpdate`, `register` mit `updateViaCache: 'none'`).
+- Wartet eine neue Version, erscheint auf dem Startbildschirm oben „Neue Version laden“.
+  Die Region `#update-announcement` (`aria-live="polite"`, visuell versteckt) sagt
+  VoiceOver „Neue Version verfügbar. Der Knopf dafür steht oben.“ an.
+- Ein Tipp schickt `SKIP_WAITING`, die neue Version übernimmt, die Seite lädt neu. Wer die
+  App schließt und wieder öffnet, bekommt sie auch ohne Knopf.
+- Im Spiel ist der Startbildschirm verborgen: kein Hinweis, kein automatisches Neuladen.
+- Lokal (`data-version="lokal"`) wird kein Service Worker registriert, damit Änderungen
+  beim Entwickeln sofort sichtbar sind.

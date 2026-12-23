@@ -1,3 +1,8 @@
+import java.security.MessageDigest
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+
 plugins {
     java
     id("org.teavm") version "0.17.1"
@@ -40,35 +45,112 @@ val siteVersion =
         .map { it.take(7) }
         .orElse("lokal")
 
-val writeSiteVersion =
-    tasks.register("writeSiteVersion") {
-        val version = siteVersion
-        val versionFile = layout.buildDirectory.file("generated/site-version/version.txt")
-        inputs.property("version", version)
-        outputs.file(versionFile)
-        doLast {
-            versionFile.get().asFile.writeText(version.get())
-        }
-    }
+val siteVersionLabel =
+    providers
+        .environmentVariable("GITHUB_SHA")
+        .map { sha ->
+            val buildTime =
+                ZonedDateTime
+                    .now(ZoneId.of("Europe/Berlin"))
+                    .format(DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm 'Uhr'"))
+            "${sha.take(7)} vom $buildTime"
+        }.orElse("lokal")
+
+object Precache {
+    const val SERVICE_WORKER = "sw.js"
+    const val PLACEHOLDER = "@PRECACHE@"
+
+    fun entries(site: File): List<String> =
+        site
+            .walkTopDown()
+            .filter { it.isFile && it.name != SERVICE_WORKER }
+            .sortedBy { it.relativeTo(site).invariantSeparatorsPath }
+            .map { entry(it.relativeTo(site).invariantSeparatorsPath, sha256(it)) }
+            .toList()
+
+    fun manifest(site: File): String = entries(site).joinToString(",\n  ", "[\n  ", "\n]")
+
+    private fun entry(
+        path: String,
+        revision: String,
+    ): String = "{\"path\": \"$path\", \"revision\": \"$revision\"}"
+
+    private fun sha256(file: File): String =
+        MessageDigest
+            .getInstance("SHA-256")
+            .digest(file.readBytes())
+            .joinToString("") { "%02x".format(it) }
+}
+
+val siteDirectory = layout.buildDirectory.dir("site")
 
 val assembleSite =
     tasks.register<Sync>("assembleSite") {
         val version = siteVersion
+        val versionLabel = siteVersionLabel
         inputs.property("version", version)
+        inputs.property("versionLabel", versionLabel)
         from("src/main/webapp") {
             filesMatching("index.html") {
-                filter { line -> line.replace("@VERSION@", version.get()) }
+                filter { line ->
+                    line
+                        .replace("@VERSION_LABEL@", versionLabel.get())
+                        .replace("@VERSION@", version.get())
+                }
             }
         }
-        from(writeSiteVersion)
         from(tasks.named("generateJavaScript")) {
             into("js")
         }
-        into(layout.buildDirectory.dir("site"))
+        into(siteDirectory)
+        preserve {
+            include(Precache.SERVICE_WORKER)
+        }
+    }
+
+val writeServiceWorker =
+    tasks.register("writeServiceWorker") {
+        val site = siteDirectory
+        val template = layout.projectDirectory.file("src/main/serviceworker/sw.js")
+        dependsOn(assembleSite)
+        inputs
+            .files(fileTree(site) { exclude(Precache.SERVICE_WORKER) })
+            .withPropertyName("site")
+        inputs.file(template).withPropertyName("template")
+        outputs.file(site.map { it.file(Precache.SERVICE_WORKER) })
+        doLast {
+            val siteRoot = site.get().asFile
+            val serviceWorker =
+                template.asFile
+                    .readText()
+                    .replace(Precache.PLACEHOLDER, Precache.manifest(siteRoot))
+            siteRoot.resolve(Precache.SERVICE_WORKER).writeText(serviceWorker)
+        }
+    }
+
+val verifyPrecache =
+    tasks.register("verifyPrecache") {
+        val site = siteDirectory
+        dependsOn(writeServiceWorker)
+        doLast {
+            val siteRoot = site.get().asFile
+            val serviceWorker = siteRoot.resolve(Precache.SERVICE_WORKER).readText()
+            check(!serviceWorker.contains(Precache.PLACEHOLDER)) {
+                "${Precache.SERVICE_WORKER} still contains ${Precache.PLACEHOLDER}"
+            }
+            val missing = Precache.entries(siteRoot).filterNot { serviceWorker.contains(it) }
+            check(missing.isEmpty()) {
+                "${Precache.SERVICE_WORKER} lacks current entries: $missing"
+            }
+        }
     }
 
 tasks.named("build") {
-    dependsOn(assembleSite)
+    dependsOn(writeServiceWorker)
+}
+
+tasks.named("check") {
+    dependsOn(verifyPrecache)
 }
 
 spotless {

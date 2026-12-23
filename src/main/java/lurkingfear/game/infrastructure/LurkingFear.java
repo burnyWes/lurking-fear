@@ -11,9 +11,9 @@ import lurkingfear.game.infrastructure.browser.ScreenWakeLock;
 import lurkingfear.game.infrastructure.page.FailureReport;
 import lurkingfear.game.infrastructure.page.GameSurface;
 import lurkingfear.game.infrastructure.page.PageVisibility;
+import lurkingfear.game.infrastructure.page.ServiceWorkerUpdate;
 import lurkingfear.game.infrastructure.page.ShownAndSpokenSpeaker;
 import lurkingfear.game.infrastructure.page.StartPage;
-import lurkingfear.game.infrastructure.page.UpdateNotice;
 import lurkingfear.game.infrastructure.random.JavaRandomness;
 import lurkingfear.game.infrastructure.sensor.DeviceOrientationHeading;
 import lurkingfear.game.infrastructure.settings.LocalStorageSettingsStore;
@@ -26,7 +26,7 @@ public final class LurkingFear {
   private LurkingFear() {}
 
   public static void main(String[] args) {
-    UpdateNotice.current().watch();
+    ServiceWorkerUpdate.current().watch();
     GameSurface surface = GameSurface.current();
     ShownAndSpokenSpeaker speaker =
         new ShownAndSpokenSpeaker(surface, new SpeechSynthesisSpeaker());

@@ -117,3 +117,4 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Vibration auf Android für Treffer und Bisse.
 - Niedlichkeitsmodus: Ein Modus, der alle gruseligen Sounds durch etwas Süßes ersetzt.
 - Shotgun-Schuss stößt den Zombie um 1,5 m zurück.
+- Tutorial: ansagen, wie man das Spiel pausiert (Tippen unten).

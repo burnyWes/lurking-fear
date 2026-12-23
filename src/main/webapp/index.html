@@ -19,6 +19,7 @@
     button { font-size: 2rem; padding: 2rem 3rem; border-radius: 1rem; border: 2px solid #fff; background: #222; color: #fff; }
     #surface { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     #announcement { font-size: 1.5rem; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   </style>
 </head>
 <body>
@@ -27,7 +28,8 @@
     <h1>Lurking Fear</h1>
     <p>Spiel mit Kopfhörern, das Handy darf nicht auf lautlos stehen. Der Knopf gibt Ton, Lagesensor und Sprachausgabe frei.</p>
     <button id="start" type="button">Spiel starten</button>
-    <p id="version">Version @VERSION@</p>
+    <p id="version">Version @VERSION_LABEL@</p>
+    <p id="update-announcement" class="visually-hidden" role="status" aria-live="polite"></p>
   </main>
   <div id="surface" hidden>
     <p id="announcement"></p>
