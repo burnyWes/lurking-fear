@@ -181,9 +181,9 @@ bedienbar, die Rundenzeit steht still.
 - [x] `gradlew check -x test` läuft durch, einschließlich `ArchitectureTest`
 
 **Manuelle Verifikation**:
-- [ ] Arcade am iPhone: Tippen unten pausiert, der Zombie bleibt hörbar stehen
-- [ ] Weiter: Die Runde läuft weiter, der Zombie kommt aus derselben Richtung wie vorher
-- [ ] Hauptmenü: Das Menü öffnet mit Tutorial und Menümusik
+- [x] Arcade am iPhone: Tippen unten pausiert, der Zombie bleibt hörbar stehen
+- [x] Weiter: Die Runde läuft weiter, der Zombie kommt aus derselben Richtung wie vorher
+- [x] Hauptmenü: Das Menü öffnet mit Tutorial und Menümusik
 
 ### Phase 2: Leisere Musik in der Pause
 
@@ -205,7 +205,7 @@ Die Level-Musik läuft in der Pause mit halber eingestellter Lautstärke.
 - [x] `gradlew build` läuft durch
 
 **Manuelle Verifikation**:
-- [ ] Am iPhone ist die Level-Musik in der Pause hörbar leiser und nach Weiter wieder normal laut
+- [x] Am iPhone ist die Level-Musik in der Pause hörbar leiser und nach Weiter wieder normal laut
 
 ### Phase 3: Automatische Pause im Hintergrund
 
@@ -232,7 +232,7 @@ Pause-Menü.
 - [x] `gradlew build` läuft durch
 
 **Manuelle Verifikation**:
-- [ ] Arcade am iPhone: iPhone sperren, nach 20 s entsperren. Das Pause-Menü meldet sich,
+- [x] Arcade am iPhone: iPhone sperren, nach 20 s entsperren. Das Pause-Menü meldet sich,
       und nach Weiter beißt der Zombie nicht sofort
 
 ## Notizen zur Umsetzung
