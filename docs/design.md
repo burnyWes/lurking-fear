@@ -11,7 +11,7 @@ Gemessen als Web-App in Safari auf dem iPhone, mit Kopfhörern, Seite unter
 | M1 | Ist die Richtung hörbar, werden vorne und hinten verwechselt? | ✔ etwa 5° mittlere Abweichung, keine Verwechslung | 2026-12-22 |
 | M2 | Ist Web Audio bei gestelltem Lautlos-Schalter hörbar? | ✘ nicht zusammen mit Sprache | 2026-12-22 |
 | M3 | Ist die eigene Sprachausgabe verständlich und bei Lautlos hörbar? | ✔ verständlich und hörbar | 2026-12-21 |
-| M4 | Wie genau kann man mit dem Gyroskop zielen? | ✔ 2–3°, kritischer Treffer ±3° | 2026-12-22 |
+| M4 | Wie genau kann man mit dem Gyroskop zielen? | ✔ 2–3°, kritischer Treffer ±2° | 2026-12-22 |
 | M5 | Werden die fünf Gesten ohne VoiceOver erkannt? | ✔ zuverlässig erkannt | 2026-12-21 |
 
 ### M1 – Richtungstest
@@ -47,7 +47,10 @@ Gemessen als Web-App in Safari auf dem iPhone, mit Kopfhörern, Seite unter
 - ✔ Die Quelle steht fest 90° rechts, zehn Schüsse, nach jedem Schuss dreht sich der
   Spieler etwas weg. Angesagt wurden Werte von etwa 2° und 3° (mittlere Abweichung und
   Streuung beziehungsweise Median, die Zuordnung ist nicht mehr sicher).
-- Entscheidung: Ein kritischer Treffer liegt innerhalb von ±3° um die Tonquelle.
+- Entscheidung: Ein kritischer Treffer lag zuerst innerhalb von ±3° um die Tonquelle.
+- Am 2026-12-23 waren Kopfschüsse beim Spielen zu leicht. Die Kopfbreite in
+  `ShotOutcome` sinkt deshalb von 0,2 m auf 0,14 m. Das sind ±2° in 2 m Abstand, am
+  unteren Rand der gemessenen Genauigkeit.
 
 ### M5 – Gesten ohne VoiceOver
 
@@ -75,12 +78,13 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
 
 ### Bereiche
 
-- Jeder Menüpunkt hat einen festen Bereich von 45° (`MainMenu.ITEM_WIDTH`), von vorne
+- Jeder Menüpunkt hat einen festen Bereich von 30° (`MainMenu.ITEM_WIDTH`), von vorne
   nach rechts aneinandergereiht und ohne Lücke:
-  - Tutorial: −22,5° bis +22,5°
-  - Arcade: +22,5° bis +67,5°
-- Außerhalb von −22,5° bis +67,5° ist nichts ausgewählt. Weitere Punkte (Story,
+  - Tutorial: −15° bis +15°
+  - Arcade: +15° bis +45°
+- Außerhalb von −15° bis +45° ist nichts ausgewählt. Weitere Punkte (Story,
   Options) werden rechts angehängt.
+- Zuerst waren es 45°. Beim Testen am 2026-12-23 wirkten sie zu breit.
 
 ### Haltezuschlag
 

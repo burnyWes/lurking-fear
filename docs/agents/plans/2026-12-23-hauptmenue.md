@@ -241,12 +241,19 @@ Abhängigkeiten: Phase 1
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 
-- [ ] Auswahl-Ton und Name sind beide verständlich, der Ton kommt mittig.
-- [ ] Der Abwählen-Ton kommt links ab etwa −27,5° und rechts ab etwa +72,5°.
-- [ ] Der Bestätigungs-Ton geht nicht in der Ansage und den Zombie-Tönen des
+- [x] Auswahl-Ton und Name sind beide verständlich, der Ton kommt mittig.
+- [x] Der Abwählen-Ton kommt links ab etwa −27,5° und rechts ab etwa +72,5°.
+- [x] Der Bestätigungs-Ton geht nicht in der Ansage und den Zombie-Tönen des
   Rundenstarts unter. Die Lautstärke passt.
 
 ## Notizen zur Umsetzung
+
+- Nach der manuellen Prüfung am 2026-12-23 sind die Menüpunkte schmaler geworden,
+  30° statt 45°. Damit gilt: Tutorial −15° bis +15°, Arcade +15° bis +45°. Gewechselt
+  wird bei mehr als +20° bzw. weniger als +10°, abgewählt bei weniger als −20° und mehr
+  als +50°. Der Haltezuschlag bleibt bei 5°.
+- In derselben Runde ist der Kopfschuss enger geworden: In `ShotOutcome` sinkt die
+  Kopfbreite von 0,2 m auf 0,14 m, das sind ±2° in 2 m Abstand statt ±2,9°.
 
 ## Verweise
 

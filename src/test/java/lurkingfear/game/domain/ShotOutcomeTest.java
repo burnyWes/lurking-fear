@@ -14,10 +14,10 @@ class ShotOutcomeTest {
   }
 
   @Test
-  void head_covers_about_three_degrees_at_two_meters() {
-    assertThat(ShotOutcome.judge(new Angle(2.8), TWO_METERS)).isEqualTo(ShotOutcome.CRITICAL);
-    assertThat(ShotOutcome.judge(new Angle(-2.8), TWO_METERS)).isEqualTo(ShotOutcome.CRITICAL);
-    assertThat(ShotOutcome.judge(new Angle(2.9), TWO_METERS)).isEqualTo(ShotOutcome.HIT);
+  void head_covers_about_two_degrees_at_two_meters() {
+    assertThat(ShotOutcome.judge(new Angle(1.9), TWO_METERS)).isEqualTo(ShotOutcome.CRITICAL);
+    assertThat(ShotOutcome.judge(new Angle(-1.9), TWO_METERS)).isEqualTo(ShotOutcome.CRITICAL);
+    assertThat(ShotOutcome.judge(new Angle(2.1), TWO_METERS)).isEqualTo(ShotOutcome.HIT);
   }
 
   @Test

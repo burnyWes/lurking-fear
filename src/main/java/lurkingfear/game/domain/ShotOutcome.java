@@ -5,7 +5,7 @@ public enum ShotOutcome {
   HIT,
   CRITICAL;
 
-  private static final double HEAD_WIDTH_METERS = 0.2;
+  private static final double HEAD_WIDTH_METERS = 0.14;
   private static final double BODY_WIDTH_METERS = 0.6;
 
   public static ShotOutcome judge(Angle aimError, Distance distance) {
