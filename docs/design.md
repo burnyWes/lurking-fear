@@ -233,12 +233,17 @@ Feuerpause) in `Firearm`.
 ### Sounds und Lautstärke
 
 - `weapons/shotgun/shot.wav` (3,34 s) und `weapons/shotgun/empty.wav` sind geliefert.
-- `weapons/shotgun/reload.wav` ist vorerst eine Kopie von `pistol/reload.wav`.
-- `weapons/switch.wav` ist vorerst bitgleich mit `pistol/empty.wav`.
+- Nachladen besteht seit LF-012 aus `reload-01.wav` (Magazin raus) und `reload-02.wav`
+  (Magazin rein). Die Dateien der Schrotflinte sind vorerst Kopien der Pistole.
+- Wechselsounds seit LF-012: `pistol/switch.wav` (Kenney `metalClick`) und
+  `shotgun/switch.wav` (Kenney `metalLatch`). Schubsen und Aufschlag sind beide Kenney
+  `dropLeather`. Alle Kenney-Sounds stehen unter CC0.
 - Der Schrotschuss spielt in `SoundMix` mit 0,4, wie der Pistolenschuss. Am iPhone
   geprüft und für passend befunden.
 - Schlurfen spielt mit 1,5, Körper- und Wandeinschlag mit 3 (vorher 1 und 2), weil sie
   beim Spielen zu leise waren.
+- Schubsen und Aufschlag spielen mit 3,5. `dropLeather` liegt im Mittel 1,4 dB unter
+  `impacts/body.wav`, so klingen beide etwa so laut wie ein Körpertreffer.
 
 ## Musik
 

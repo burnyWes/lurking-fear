@@ -115,3 +115,4 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   - Das Spiel soll auch auf Android spielbar werden.
 - Android (LF-011): Richtungshören (M1) und Zielgenauigkeit (M4) auf einem echten Android-Gerät prüfen.
 - Vibration auf Android für Treffer und Bisse.
+- Niedlichkeitsmodus: Ein Modus, der alle gruseligen Sounds durch etwas Süßes ersetzt.

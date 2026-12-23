@@ -10,6 +10,7 @@ final class SoundMix {
   private static final float ZOMBIE_SHUFFLE = 1.5f;
   private static final float BODY_IMPACT = 3;
   private static final float WALL_IMPACT = 3;
+  private static final float ZOMBIE_LANDING = 3.5f;
 
   private SoundMix() {}
 
@@ -20,6 +21,7 @@ final class SoundMix {
       case ZOMBIE_SHUFFLE_1, ZOMBIE_SHUFFLE_2 -> ZOMBIE_SHUFFLE;
       case BODY_IMPACT -> BODY_IMPACT;
       case WALL_IMPACT -> WALL_IMPACT;
+      case ZOMBIE_SHOVE, ZOMBIE_FALL -> ZOMBIE_LANDING;
       default -> FULL;
     };
   }
