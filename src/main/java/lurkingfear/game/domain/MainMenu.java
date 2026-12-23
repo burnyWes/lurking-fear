@@ -5,7 +5,7 @@ import java.util.Optional;
 
 public final class MainMenu {
 
-  static final double ITEM_WIDTH = 45;
+  static final double ITEM_WIDTH = 30;
   static final double HOLD_MARGIN = 5;
 
   private Optional<MenuItem> selected = Optional.empty();

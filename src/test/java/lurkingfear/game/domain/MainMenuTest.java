@@ -20,36 +20,36 @@ class MainMenuTest {
   void keeps_the_tutorial_until_five_degrees_past_its_border() {
     menu.open();
 
-    assertThat(menu.turnTo(heading(27))).isEmpty();
-    assertThat(menu.turnTo(heading(28))).contains(new MenuChange.Selected(MenuItem.ARCADE));
+    assertThat(menu.turnTo(heading(20))).isEmpty();
+    assertThat(menu.turnTo(heading(21))).contains(new MenuChange.Selected(MenuItem.ARCADE));
     assertThat(menu.selected()).contains(MenuItem.ARCADE);
   }
 
   @Test
   void keeps_arcade_until_five_degrees_past_its_border() {
     menu.open();
-    menu.turnTo(heading(45));
+    menu.turnTo(heading(30));
 
-    assertThat(menu.turnTo(heading(18))).isEmpty();
-    assertThat(menu.turnTo(heading(17))).contains(new MenuChange.Selected(MenuItem.TUTORIAL));
+    assertThat(menu.turnTo(heading(10))).isEmpty();
+    assertThat(menu.turnTo(heading(9))).contains(new MenuChange.Selected(MenuItem.TUTORIAL));
   }
 
   @Test
   void unselects_the_tutorial_five_degrees_left_of_its_border() {
     menu.open();
 
-    assertThat(menu.turnTo(heading(-27))).isEmpty();
-    assertThat(menu.turnTo(heading(-28))).contains(new MenuChange.Unselected());
+    assertThat(menu.turnTo(heading(-20))).isEmpty();
+    assertThat(menu.turnTo(heading(-21))).contains(new MenuChange.Unselected());
     assertThat(menu.selected()).isEmpty();
   }
 
   @Test
   void unselects_arcade_five_degrees_right_of_its_border() {
     menu.open();
-    menu.turnTo(heading(45));
+    menu.turnTo(heading(30));
 
-    assertThat(menu.turnTo(heading(72))).isEmpty();
-    assertThat(menu.turnTo(heading(73))).contains(new MenuChange.Unselected());
+    assertThat(menu.turnTo(heading(50))).isEmpty();
+    assertThat(menu.turnTo(heading(51))).contains(new MenuChange.Unselected());
   }
 
   @Test
@@ -57,18 +57,18 @@ class MainMenuTest {
     menu.open();
     menu.turnTo(heading(-40));
 
-    assertThat(menu.turnTo(heading(-23))).isEmpty();
-    assertThat(menu.turnTo(heading(-22))).contains(new MenuChange.Selected(MenuItem.TUTORIAL));
+    assertThat(menu.turnTo(heading(-16))).isEmpty();
+    assertThat(menu.turnTo(heading(-15))).contains(new MenuChange.Selected(MenuItem.TUTORIAL));
   }
 
   @Test
   void selects_arcade_again_from_the_right_at_its_border() {
     menu.open();
-    menu.turnTo(heading(45));
+    menu.turnTo(heading(30));
     menu.turnTo(heading(90));
 
-    assertThat(menu.turnTo(heading(68))).isEmpty();
-    assertThat(menu.turnTo(heading(67))).contains(new MenuChange.Selected(MenuItem.ARCADE));
+    assertThat(menu.turnTo(heading(46))).isEmpty();
+    assertThat(menu.turnTo(heading(45))).contains(new MenuChange.Selected(MenuItem.ARCADE));
   }
 
   @Test
@@ -76,8 +76,8 @@ class MainMenuTest {
     menu.open();
 
     for (int tremble = 0; tremble < 5; tremble++) {
-      assertThat(menu.turnTo(heading(25))).isEmpty();
-      assertThat(menu.turnTo(heading(20))).isEmpty();
+      assertThat(menu.turnTo(heading(18))).isEmpty();
+      assertThat(menu.turnTo(heading(12))).isEmpty();
     }
     assertThat(menu.selected()).contains(MenuItem.TUTORIAL);
   }
