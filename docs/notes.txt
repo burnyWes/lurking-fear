@@ -34,6 +34,7 @@ x Fehlschuss-Sound:
 x Shotgun im Tutorial-Level einbauen.
 x Musik einbauen.
 x Steuerung: Nach oben wischen gibt Informationen.
+x Mehrere Zombies gleichzeitig. Dann prüfen, ob die Schrotflinte wie vorgesehen mehrere Zombies im Kegel trifft.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -109,7 +110,6 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   (Abklingkurve in SoundMix/WebAudioSoundStage) nach Phase 2 (gehender Zombie) erneut prüfen.
 - Waffenwechsel: Jede Waffe bekommt einen eigenen Wechselsound (weapons/switch.wav ist vorerst eine Kopie von
   pistol/empty.wav). Danach entfällt die Ansage „Pistole“/„Schrotflinte“.
-- Mehrere Zombies gleichzeitig. Dann prüfen, ob die Schrotflinte wie vorgesehen mehrere Zombies im Kegel trifft.
 - Sound für einen toten Zombie, der auf den Boden aufschlägt.
 - Schubs-Sound: Wenn der Spieler nach einem Biss einen Zombie aus derselben Richtung wegschubst (LF-010), soll ein
   eigener Klang erklingen, räumlich an der Stelle des Zombies.

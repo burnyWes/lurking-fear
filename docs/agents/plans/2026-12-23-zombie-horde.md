@@ -5,7 +5,7 @@ branch: main
 story: LF-010
 topic: "Arcade mit bis zu 8 Zombies aus zufälligen Richtungen"
 tags: [plan, round, round-rules, zombie, arena, bullet, bite-shield]
-status: ready
+status: done
 ---
 
 # PLAN: LF-010 — Arcade mit bis zu 8 Zombies aus zufälligen Richtungen
@@ -282,12 +282,12 @@ in dieser Phase noch.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 
-- [ ] Arcade: Der erste Zombie ist sofort zu hören, weitere kommen in unterschiedlichen
+- [x] Arcade: Der erste Zombie ist sofort zu hören, weitere kommen in unterschiedlichen
   Abständen aus verschiedenen Richtungen, auch von hinten.
-- [ ] Mit mehreren Zombies lassen sich die Richtungen noch auseinanderhören. Bei
+- [x] Mit mehreren Zombies lassen sich die Richtungen noch auseinanderhören. Bei
   vielen Zombies wird es nicht unangenehm laut, sonst in `SoundMix` nachregeln.
-- [ ] Die Schrotflinte trifft zwei nahe beieinanderstehende Zombies hörbar beide.
-- [ ] Das Tutorial verhält sich wie bisher.
+- [x] Die Schrotflinte trifft zwei nahe beieinanderstehende Zombies hörbar beide.
+- [x] Das Tutorial verhält sich wie bisher.
 
 ### Phase 2: Schutzkegel nach dem Biss
 
@@ -340,7 +340,7 @@ lautlos weg. Zombies aus anderen Richtungen beißen weiterhin.
   - Abgelaufene Kegel bei jedem `advance` verwerfen.
 - [x] `docs/design.md`, Abschnitt „Arcade → Biss und Tod“: Schutzkegel ±45° für 1 s,
   Wegschubsen ohne Klang, Beißer außerhalb des Kegels.
-- [-] `docs/notes.txt` nach den Regeln aus `CLAUDE.md`:
+- [x] `docs/notes.txt` nach den Regeln aus `CLAUDE.md`:
   - Unter TODO anhängen: `- Schubs-Sound: Wenn der Spieler nach einem Biss einen
     Zombie aus derselben Richtung wegschubst (LF-010), soll ein eigener Klang
     erklingen, räumlich an der Stelle des Zombies.`
@@ -356,9 +356,9 @@ lautlos weg. Zombies aus anderen Richtungen beißen weiterhin.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 
-- [ ] Zwei Zombies aus etwa derselben Richtung kosten kurz hintereinander nur ein
+- [x] Zwei Zombies aus etwa derselben Richtung kosten kurz hintereinander nur ein
   Leben. Der zweite ist danach hörbar weiter weg.
-- [ ] Ein Zombie von der Seite oder von hinten beißt trotzdem.
+- [x] Ein Zombie von der Seite oder von hinten beißt trotzdem.
 
 ## Notizen zur Umsetzung
 
