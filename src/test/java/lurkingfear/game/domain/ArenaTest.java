@@ -87,4 +87,35 @@ class ArenaTest {
   void needs_at_least_one_tile() {
     assertThatThrownBy(() -> new Arena(0, 3)).isInstanceOf(IllegalArgumentException.class);
   }
+
+  @Test
+  void arcade_arena_has_twenty_by_twenty_tiles() {
+    Arena arcade = Arena.arcade();
+
+    assertThat(arcade.contains(new Tile(19, 19))).isTrue();
+    assertThat(arcade.contains(new Tile(20, 0))).isFalse();
+    assertThat(arcade.contains(new Tile(0, 20))).isFalse();
+  }
+
+  @Test
+  void the_middle_of_the_arcade_arena_lies_ten_meters_in() {
+    assertThat(Arena.arcade().middle()).isEqualTo(new Position(10, 10));
+  }
+
+  @Test
+  void the_front_edge_straight_ahead_lies_in_the_center_of_the_last_row() {
+    Arena arcade = Arena.arcade();
+
+    assertThat(arcade.frontEdgeStraightAheadOf(arcade.middle())).isEqualTo(new Position(10, 19.5));
+  }
+
+  @Test
+  void a_shot_straight_ahead_from_the_arcade_middle_hits_the_front_wall() {
+    Arena arcade = Arena.arcade();
+
+    Position wallHit = arcade.wallHitFrom(arcade.middle(), new Angle(0));
+
+    assertThat(wallHit.rightMeters()).isCloseTo(10, within(1e-3));
+    assertThat(wallHit.aheadMeters()).isCloseTo(20, within(1e-3));
+  }
 }

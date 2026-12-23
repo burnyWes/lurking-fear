@@ -191,7 +191,7 @@ vorigen. Die Runde endet in dieser Phase noch nicht.
 
 **Aufgaben**:
 
-- [ ] `RandomnessTest` zuerst:
+- [x] `RandomnessTest` zuerst:
   - `wholeNumberBetween(4, 8)` liefert bei `fraction` 0 den Wert 4, bei 0,99 den Wert 8
     und bei 0,5 den Wert 6.
   - Gleiche Grenzen liefern genau diesen Wert.
@@ -205,30 +205,30 @@ vorigen. Die Runde endet in dieser Phase noch nicht.
   }
   ```
 
-- [ ] `ArenaTest` zuerst:
+- [x] `ArenaTest` zuerst:
   - `Arena.arcade()` hat 20×20 Kacheln.
   - `middle()` liegt bei (10 | 10).
   - `frontEdgeStraightAheadOf((10 | 10))` liegt bei (10 | 19,5).
   - Ein Schuss von (10 | 10) geradeaus trifft die Wand bei (10 | 20).
 
   Danach `Arena` erweitern.
-- [ ] `ZombieKind` test-getrieben anlegen:
+- [x] `ZombieKind` test-getrieben anlegen:
   - `ZombieKind.tutorial()`: 0 m/s, 3 bis 3 Treffer.
   - `ZombieKind.arcade()`: 0,5 m/s, 4 bis 8 Treffer.
   - `lifePoints(randomness)` liefert einen Wert in der Spanne.
   - Fehlerfälle: Die kleinste Zahl ist kleiner als 1, oder die größte ist kleiner als
     die kleinste.
-- [ ] `ZombieTest` umstellen und zuerst erweitern:
+- [x] `ZombieTest` umstellen und zuerst erweitern:
   - Ein Zombie mit 5 gewürfelten Trefferpunkten überlebt 4 Treffer und stirbt am
     fünften.
   - Ein Kopfschuss tötet weiterhin sofort.
 
   Danach `Zombie` umbauen: `Zombie.appear(Position spot, ZombieKind kind, Moment now,
   Randomness randomness)` statt des öffentlichen Konstruktors, `LIFE_POINTS` entfällt.
-- [ ] `TutorialRound`/`TutorialRoundTest` in `Round`/`RoundTest` umbenennen.
+- [x] `TutorialRound`/`TutorialRoundTest` in `Round`/`RoundTest` umbenennen.
   `Round.tutorial(now, randomness)` ersetzt `TutorialRound.begin`. Alle bisherigen
   Tests laufen unverändert gegen das Tutorial.
-- [ ] `RoundRules` anlegen:
+- [x] `RoundRules` anlegen:
   - Felder: `arena`, `player`, `zombieSpawn`, `zombieKind`, `shortestRespawn`,
     `longestRespawn`, `Optional<Integer> killsToClear`
   - `RoundRules.tutorial()` übernimmt die heutigen Werte: `bottomMiddle`, `topMiddle`,
@@ -238,7 +238,7 @@ vorigen. Die Runde endet in dieser Phase noch nicht.
     Ziel.
   - `Round` liest alle bisherigen Konstanten aus den Regeln. Die Wartezeit läuft über
     `randomness.durationBetween`.
-- [ ] Neue Fälle in `RoundTest` zuerst, für `Round.arcade`:
+- [x] Neue Fälle in `RoundTest` zuerst, für `Round.arcade`:
   - Der Spieler steht bei (10 | 10).
   - Der erste Zombie ist von (10 | 19,5) zu hören.
   - Ein Kopfschuss geradeaus tötet ihn, sobald die Kugel 9,5 m geflogen ist (475 ms
@@ -246,18 +246,18 @@ vorigen. Die Runde endet in dieser Phase noch nicht.
   - Bei `fraction` 0 erscheint der nächste nach 3 s, bei 0,99 nach knapp 6 s, nicht
     früher.
   - Nach vielen Abschüssen ist die Runde nicht vorbei.
-- [ ] `PlayGameTest` zuerst:
+- [x] `PlayGameTest` zuerst:
   - Der bisherige Test `a_tap_on_arcade_starts_the_tutorial_round_straight_ahead` wird
     zu `a_tap_on_arcade_starts_the_arcade_round_straight_ahead`.
     - Angesagt wird nur „Arcade-Modus“.
     - Der Hörer steht bei (10 | 10).
     - Der Zombie ist von (10 | 19,5) zu hören.
   - Tutorial sagt weiterhin „Vor dir steht ein Zombie. …“ an.
-- [ ] `PlayGame`:
+- [x] `PlayGame`:
   - `confirm()` reicht den ausgewählten `MenuItem` an `startRound(item)` weiter.
   - Dort wird je nach Punkt `Round.tutorial` oder `Round.arcade` gestartet und
     `ROUND_STARTED` oder `ARCADE` angesagt.
-- [ ] `docs/design.md`:
+- [x] `docs/design.md`:
   - Im Abschnitt „Hauptmenü → Ablauf“ den Satz „Arcade startet vorerst ebenfalls die
     Tutorial-Runde.“ ersetzen.
   - Neuen Abschnitt „Arcade“ anlegen mit Feld, Spielerplatz, Erscheinungsort,
@@ -265,11 +265,11 @@ vorigen. Die Runde endet in dieser Phase noch nicht.
 
 **Automatisierte Verifikation**:
 
-- [ ] `RandomnessTest`, `ArenaTest`, `ZombieKindTest`, `ZombieTest`, `RoundTest` und
+- [x] `RandomnessTest`, `ArenaTest`, `ZombieKindTest`, `ZombieTest`, `RoundTest` und
   `PlayGameTest` laufen grün.
-- [ ] `gradlew test` läuft durch, einschließlich `ArchitectureTest`.
-- [ ] `gradlew check -x test` läuft durch.
-- [ ] `gradlew build` läuft durch.
+- [x] `gradlew test` läuft durch, einschließlich `ArchitectureTest`.
+- [x] `gradlew check -x test` läuft durch.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 

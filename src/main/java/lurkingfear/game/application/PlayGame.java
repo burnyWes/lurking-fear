@@ -13,13 +13,13 @@ import lurkingfear.game.domain.MainMenu;
 import lurkingfear.game.domain.MenuChange;
 import lurkingfear.game.domain.MenuItem;
 import lurkingfear.game.domain.Randomness;
+import lurkingfear.game.domain.Round;
 import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
 import lurkingfear.game.domain.TouchTrace;
-import lurkingfear.game.domain.TutorialRound;
 
 public final class PlayGame {
 
@@ -51,7 +51,7 @@ public final class PlayGame {
   private final GestureRecognizer recognizer = new GestureRecognizer(GestureThresholds.standard());
   private final MainMenu menu = new MainMenu();
   private Phase phase = Phase.AWAITING_MENU;
-  private TutorialRound round;
+  private Round round;
   private HeadingReference front;
 
   public PlayGame(
@@ -124,21 +124,25 @@ public final class PlayGame {
   }
 
   private void confirmSelection() {
-    menu.selected().ifPresentOrElse(item -> confirm(), () -> speaker.say(NOTHING_SELECTED));
+    menu.selected().ifPresentOrElse(this::confirm, () -> speaker.say(NOTHING_SELECTED));
   }
 
-  private void confirm() {
+  private void confirm(MenuItem item) {
     stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
-    startRound();
+    startRound(item);
   }
 
-  private void startRound() {
+  private void startRound(MenuItem item) {
     fixFront();
-    round = TutorialRound.begin(clock.now(), randomness);
+    round =
+        switch (item) {
+          case TUTORIAL -> Round.tutorial(clock.now(), randomness);
+          case ARCADE -> Round.arcade(clock.now(), randomness);
+        };
     phase = Phase.IN_ROUND;
     stage.placeListener(round.playerPosition());
     stage.face(currentHeading());
-    speaker.say(ROUND_STARTED);
+    speaker.say(introductionTo(item));
     play(round.advance(clock.now()));
   }
 
@@ -149,6 +153,13 @@ public final class PlayGame {
       speaker.say(new Announcement(SpokenStatistics.of(round.statistics())));
       phase = Phase.AWAITING_MENU;
     }
+  }
+
+  private static Announcement introductionTo(MenuItem item) {
+    return switch (item) {
+      case TUTORIAL -> ROUND_STARTED;
+      case ARCADE -> ARCADE;
+    };
   }
 
   private static Announcement nameOf(MenuItem item) {

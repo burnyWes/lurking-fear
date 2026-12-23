@@ -74,7 +74,8 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
   im Menü nichts. Tippen ohne Auswahl bittet, sich nach vorne zurückzudrehen.
 - Der Start einer Runde legt „vorne“ neu fest. Nach der Statistik öffnet das Tippen
   wieder das Menü, ebenfalls mit neuem „vorne“.
-- Arcade startet vorerst ebenfalls die Tutorial-Runde.
+- Tutorial startet die Tutorial-Runde mit kurzer Erklärung der Gesten. Arcade startet
+  die Arcade-Runde (siehe „Arcade“), angesagt wird nur „Arcade-Modus“.
 
 ### Bereiche
 
@@ -95,3 +96,24 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
   `../straight-line-navigation/docs/design.md`, Abschnitt 4.1).
 - Ein Wechsel wird mit dem Namen angesagt („Tutorial“, „Arcade-Modus“), der auch auf dem
   Bildschirm steht.
+
+## Arcade
+
+Plan LF-006 (`docs/agents/plans/2026-12-23-arcade-level.md`).
+
+### Feld und Plätze
+
+- Das Feld hat 20×20 Kacheln zu je 1 m (`Arena.arcade()`).
+- Der Spieler steht genau im Mittelpunkt bei (10 | 10) (`Arena.middle()`), nicht in
+  einer Kachelmitte.
+- Der Zombie erscheint vorne bei (10 | 19,5), in der Mitte der Randkachel geradeaus
+  (`Arena.frontEdgeStraightAheadOf`). `topMiddle()` läge bei 20 Spalten auf
+  (10,5 | 19,5) und damit schräg vor dem Spieler.
+
+### Zombies
+
+- Ein Zombie verträgt zufällig 4 bis 8 Treffer, gewürfelt beim Erscheinen
+  (`ZombieKind.arcade()`). Ein Kopfschuss tötet sofort.
+- Der nächste Zombie erscheint zufällig 3 bis 6 s nach dem Tod des vorigen, wieder an
+  derselben Stelle.
+- Die Runde hat kein Abschussziel. Sie endet nur durch den Tod des Spielers.

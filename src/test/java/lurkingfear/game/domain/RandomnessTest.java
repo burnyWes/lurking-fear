@@ -27,4 +27,16 @@ class RandomnessTest {
     assertThat(new FixedRandomness(0.3).oneOf(options)).isEqualTo("b");
     assertThat(new FixedRandomness(0.9999).oneOf(options)).isEqualTo("d");
   }
+
+  @Test
+  void whole_number_includes_both_bounds() {
+    assertThat(new FixedRandomness(0).wholeNumberBetween(4, 8)).isEqualTo(4);
+    assertThat(new FixedRandomness(0.5).wholeNumberBetween(4, 8)).isEqualTo(6);
+    assertThat(new FixedRandomness(0.99).wholeNumberBetween(4, 8)).isEqualTo(8);
+  }
+
+  @Test
+  void whole_number_between_equal_bounds_is_that_number() {
+    assertThat(new FixedRandomness(0.7).wholeNumberBetween(3, 3)).isEqualTo(3);
+  }
 }

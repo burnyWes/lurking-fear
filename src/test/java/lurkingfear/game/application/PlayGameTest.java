@@ -17,6 +17,8 @@ class PlayGameTest {
   private static final Position ZOMBIE_SPOT = new Position(1.5, 2.5);
   private static final double FRONT = 40;
   private static final long FLIGHT_TIME = 100;
+  private static final Position ARCADE_SPAWN = new Position(10, 19.5);
+  private static final long ARCADE_FLIGHT_TIME = 475;
   private static final String MENU_OPENED =
       "Hauptmenü. Dreh dich, um zu wählen, tippe zum Bestätigen. Tutorial";
 
@@ -116,19 +118,51 @@ class PlayGameTest {
   }
 
   @Test
-  void a_tap_on_arcade_starts_the_tutorial_round_straight_ahead() {
+  void a_tap_on_arcade_starts_the_arcade_round_straight_ahead() {
     openMenu();
     heading.turnTo(FRONT + 30);
     game.onFrame();
+    stage.takePlayed();
+    int spokenBefore = speaker.spoken().size();
 
     game.onTouch(tap(), SCREEN);
-    assertThat(speaker.lastSpoken()).contains("Zombie");
+
+    assertThat(speaker.spoken()).hasSize(spokenBefore + 1);
+    assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
+    assertThat(stage.listener()).isEqualTo(new Position(10, 10));
+    assertThat(stage.takePlayed())
+        .containsExactly(
+            SoundCue.atListener(Sound.MENU_CONFIRM),
+            SoundCue.at(Sound.ZOMBIE_MOAN_1, ARCADE_SPAWN),
+            SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ARCADE_SPAWN));
+  }
+
+  @Test
+  void the_arcade_round_fixes_straight_ahead_anew() {
+    openMenu();
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
     game.onTouch(swipeDown(), SCREEN);
     stage.takePlayed();
-    clock.advance(FLIGHT_TIME);
-    game.onFrame();
 
+    clock.advance(ARCADE_FLIGHT_TIME - 1);
+    game.onFrame();
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.HEADSHOT);
+
+    clock.advance(1);
+    game.onFrame();
     assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.HEADSHOT);
+  }
+
+  @Test
+  void a_tap_on_the_tutorial_explains_the_round() {
+    startRound();
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Vor dir steht ein Zombie. Nach unten wischen schießt, nach rechts wischen lädt"
+                + " nach.");
   }
 
   @Test

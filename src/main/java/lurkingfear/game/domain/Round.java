@@ -5,16 +5,12 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Optional;
 
-public final class TutorialRound {
+public final class Round {
 
-  private static final int ZOMBIES_TO_KILL = 5;
-  private static final Milliseconds RESPAWN_DELAY = new Milliseconds(5000);
-
+  private final RoundRules rules;
   private final Randomness randomness;
   private final Moment started;
-  private final Arena arena;
   private final Position player;
-  private final Position zombieSpawn;
   private final Pistol pistol = new Pistol();
   private final List<Bullet> bulletsInFlight = new ArrayList<>();
   private Optional<Zombie> zombie;
@@ -25,18 +21,21 @@ public final class TutorialRound {
   private int hits;
   private int headshots;
 
-  private TutorialRound(Arena arena, Moment started, Randomness randomness) {
+  private Round(RoundRules rules, Moment started, Randomness randomness) {
+    this.rules = rules;
     this.randomness = randomness;
     this.started = started;
-    this.arena = arena;
-    this.player = arena.centerOf(arena.bottomMiddle());
-    this.zombieSpawn = arena.centerOf(arena.topMiddle());
-    this.zombie = Optional.of(new Zombie(zombieSpawn, started));
+    this.player = rules.player();
+    this.zombie = Optional.of(newZombie(started));
     this.nextSpawn = started;
   }
 
-  public static TutorialRound begin(Moment now, Randomness randomness) {
-    return new TutorialRound(Arena.tutorial(), now, randomness);
+  public static Round tutorial(Moment now, Randomness randomness) {
+    return new Round(RoundRules.tutorial(), now, randomness);
+  }
+
+  public static Round arcade(Moment now, Randomness randomness) {
+    return new Round(RoundRules.arcade(), now, randomness);
   }
 
   public Position playerPosition() {
@@ -52,7 +51,7 @@ public final class TutorialRound {
       return cues;
     }
     if (zombie.isEmpty() && now.hasReached(nextSpawn)) {
-      zombie = Optional.of(new Zombie(zombieSpawn, now));
+      zombie = Optional.of(newZombie(now));
     }
     zombie.ifPresent(living -> cues.addAll(living.soundsDue(now, randomness)));
     return cues;
@@ -89,7 +88,8 @@ public final class TutorialRound {
   private List<SoundCue> fire(Angle aim, Moment now) {
     shotsFired++;
     bulletsInFlight.add(
-        new Bullet(player, aim, now, pistol.muzzleVelocity(), arena.wallHitFrom(player, aim)));
+        new Bullet(
+            player, aim, now, pistol.muzzleVelocity(), rules.arena().wallHitFrom(player, aim)));
     return List.of(SoundCue.atListener(Sound.PISTOL_SHOT));
   }
 
@@ -156,11 +156,16 @@ public final class TutorialRound {
   private void bury(Moment now) {
     zombie = Optional.empty();
     zombiesKilled++;
-    if (zombiesKilled == ZOMBIES_TO_KILL) {
+    if (rules.isClearedAfter(zombiesKilled)) {
       finished = Optional.of(now);
     } else {
-      nextSpawn = now.plus(RESPAWN_DELAY);
+      nextSpawn =
+          now.plus(randomness.durationBetween(rules.shortestRespawn(), rules.longestRespawn()));
     }
+  }
+
+  private Zombie newZombie(Moment now) {
+    return Zombie.appear(rules.zombieSpawn(), rules.zombieKind(), now, randomness);
   }
 
   private void requireRunning() {

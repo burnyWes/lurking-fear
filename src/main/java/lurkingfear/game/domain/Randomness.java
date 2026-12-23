@@ -11,6 +11,11 @@ public interface Randomness {
     return new Milliseconds(shortest.value() + (long) (spread * fraction()));
   }
 
+  default int wholeNumberBetween(int smallest, int largest) {
+    int choices = largest - smallest + 1;
+    return smallest + Math.min((int) (choices * fraction()), choices - 1);
+  }
+
   default <T> T oneOf(List<T> options) {
     return options.get((int) (options.size() * fraction()));
   }

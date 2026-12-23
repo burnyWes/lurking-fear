@@ -15,6 +15,10 @@ public record Arena(int columns, int rows) {
     return new Arena(3, 3);
   }
 
+  public static Arena arcade() {
+    return new Arena(20, 20);
+  }
+
   public boolean contains(Tile tile) {
     return tile.column() < columns && tile.row() < rows;
   }
@@ -25,6 +29,14 @@ public record Arena(int columns, int rows) {
 
   public Tile topMiddle() {
     return new Tile(columns / 2, rows - 1);
+  }
+
+  public Position middle() {
+    return new Position(widthMeters() / 2, depthMeters() / 2);
+  }
+
+  public Position frontEdgeStraightAheadOf(Position position) {
+    return new Position(position.rightMeters(), depthMeters() - TO_TILE_CENTER * TILE_METERS);
   }
 
   public Position wallHitFrom(Position origin, Angle aim) {

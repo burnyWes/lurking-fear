@@ -101,3 +101,4 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   nicht an Kachelmitten gebunden.
   - Gesundheit des Spielers akustisch darstellen (später): z. B. schwere Atmung oder Herzpochen, je näher man dem
   Tod ist. Keine Ansage der verbleibenden Bisse.
+  - Das Spiel soll auch auf Android spielbar werden.

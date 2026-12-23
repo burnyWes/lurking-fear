@@ -11,7 +11,7 @@ class ZombieTest {
   private static final Moment APPEARED = new Moment(10_000);
 
   private final FixedRandomness randomness = new FixedRandomness(0);
-  private final Zombie zombie = new Zombie(SPOT, APPEARED);
+  private final Zombie zombie = Zombie.appear(SPOT, ZombieKind.tutorial(), APPEARED, randomness);
 
   @Test
   void survives_two_body_hits_and_dies_on_the_third() {
@@ -21,6 +21,27 @@ class ZombieTest {
 
     zombie.take(ShotOutcome.HIT);
     assertThat(zombie.isDead()).isTrue();
+  }
+
+  @Test
+  void survives_one_hit_less_than_its_rolled_life_points() {
+    Zombie tough = Zombie.appear(SPOT, ZombieKind.arcade(), APPEARED, new FixedRandomness(0.25));
+    for (int hit = 0; hit < 4; hit++) {
+      tough.take(ShotOutcome.HIT);
+    }
+    assertThat(tough.isDead()).isFalse();
+
+    tough.take(ShotOutcome.HIT);
+    assertThat(tough.isDead()).isTrue();
+  }
+
+  @Test
+  void dies_at_once_from_a_critical_hit_however_tough() {
+    Zombie tough = Zombie.appear(SPOT, ZombieKind.arcade(), APPEARED, new FixedRandomness(0.9999));
+
+    tough.take(ShotOutcome.CRITICAL);
+
+    assertThat(tough.isDead()).isTrue();
   }
 
   @Test

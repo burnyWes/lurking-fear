@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.within;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-class TutorialRoundTest {
+class RoundTest {
 
   private static final Moment START = new Moment(0);
   private static final Position ZOMBIE_SPOT = new Position(1.5, 2.5);
@@ -20,8 +20,11 @@ class TutorialRoundTest {
   private static final Position BACK_WALL_BEHIND_PLAYER = new Position(1.5, 0.0);
   private static final Milliseconds RESPAWN_DELAY = new Milliseconds(5000);
   private static final Milliseconds FLIGHT_TIME = new Milliseconds(100);
+  private static final Position ARCADE_PLAYER = new Position(10, 10);
+  private static final Position ARCADE_SPAWN = new Position(10, 19.5);
+  private static final Moment ARCADE_FLIGHT_END = new Moment(475);
 
-  private final TutorialRound round = TutorialRound.begin(START, new FixedRandomness(0));
+  private final Round round = Round.tutorial(START, new FixedRandomness(0));
   private Moment latest = new Moment(1500);
 
   @Test
@@ -270,6 +273,77 @@ class TutorialRoundTest {
   @Test
   void has_no_statistics_before_it_is_over() {
     assertThatThrownBy(round::statistics).isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
+  void arcade_player_stands_in_the_middle_of_the_field() {
+    assertThat(arcade().playerPosition()).isEqualTo(ARCADE_PLAYER);
+  }
+
+  @Test
+  void arcade_zombie_makes_itself_heard_from_the_front_edge() {
+    assertThat(arcade().advance(START))
+        .containsExactly(
+            SoundCue.at(Sound.ZOMBIE_MOAN_1, ARCADE_SPAWN),
+            SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ARCADE_SPAWN));
+  }
+
+  @Test
+  void arcade_headshot_lands_once_the_bullet_has_flown_nine_and_a_half_meters() {
+    Round arcade = arcade();
+    arcade.advance(START);
+    arcade.shoot(STRAIGHT_AHEAD, START);
+
+    assertThat(arcade.advance(new Moment(474))).isEmpty();
+    assertThat(arcade.advance(ARCADE_FLIGHT_END))
+        .containsExactly(
+            SoundCue.at(Sound.HEADSHOT, ARCADE_SPAWN),
+            SoundCue.at(Sound.ZOMBIE_DEATH, ARCADE_SPAWN));
+  }
+
+  @Test
+  void arcade_zombie_returns_three_seconds_after_death_at_the_earliest() {
+    Round arcade = arcade();
+    killArcadeZombie(arcade);
+
+    assertThat(arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(2999)))).isEmpty();
+    assertThat(arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(3000))))
+        .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ARCADE_SPAWN));
+  }
+
+  @Test
+  void arcade_zombie_returns_up_to_six_seconds_after_death() {
+    Round arcade = Round.arcade(START, new FixedRandomness(0.99));
+    killArcadeZombie(arcade);
+
+    assertThat(arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(5969)))).isEmpty();
+    assertThat(arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(5970))))
+        .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ARCADE_SPAWN));
+  }
+
+  @Test
+  void arcade_round_goes_on_however_many_zombies_fall() {
+    Round arcade = arcade();
+    Moment shot = START;
+    for (int kill = 0; kill < 20; kill++) {
+      arcade.advance(shot);
+      arcade.shoot(STRAIGHT_AHEAD, shot);
+      arcade.reload(shot);
+      arcade.advance(shot.plus(new Milliseconds(475)));
+      shot = shot.plus(new Milliseconds(10_000));
+    }
+
+    assertThat(arcade.isOver()).isFalse();
+  }
+
+  private static Round arcade() {
+    return Round.arcade(START, new FixedRandomness(0));
+  }
+
+  private static void killArcadeZombie(Round arcade) {
+    arcade.advance(START);
+    arcade.shoot(STRAIGHT_AHEAD, START);
+    arcade.advance(ARCADE_FLIGHT_END);
   }
 
   private static void assertWallImpactAt(List<SoundCue> cues, Position wallHit) {
