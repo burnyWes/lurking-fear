@@ -205,12 +205,12 @@ Die vier Stücke laufen in den festgelegten Situationen, vorerst mit fester Laut
 - [x] `gradlew build` läuft grün.
 
 **Manuelle Verifikation**:
-- [ ] iPhone: Nach dem Tippen ins Menü läuft die Menümusik, zusammen mit Sprache und
+- [x] iPhone: Nach dem Tippen ins Menü läuft die Menümusik, zusammen mit Sprache und
       Effekten.
-- [ ] iPhone: Tutorial und Arcade spielen ihre Musik. Der Wechsel ist sofort.
-- [ ] iPhone: Beim Tod startet `gameover` hörbar, obwohl kein Tippen vorausging.
+- [x] iPhone: Tutorial und Arcade spielen ihre Musik. Der Wechsel ist sofort.
+- [x] iPhone: Beim Tod startet `gameover` hörbar, obwohl kein Tippen vorausging.
 - [ ] iPhone: Die Lücke beim Neustart der 4-s-Menüschleife stört nicht.
-- [ ] iPhone: Die Zombies bleiben bei 50 Prozent Musik gut ortbar.
+- [x] iPhone: Die Zombies bleiben bei 50 Prozent Musik gut ortbar.
 
 ### Phase 2: Nach oben wischen
 
@@ -266,9 +266,9 @@ Status.
 - [x] `gradlew build` läuft grün.
 
 **Manuelle Verifikation**:
-- [ ] iPhone: Nach oben wischen wird zuverlässig erkannt und nie mit dem Schuss nach
+- [x] iPhone: Nach oben wischen wird zuverlässig erkannt und nie mit dem Schuss nach
       unten verwechselt.
-- [ ] iPhone: Die Statusansage stimmt nach Schüssen, beim Nachladen und nach einem Biss.
+- [x] iPhone: Die Statusansage stimmt nach Schüssen, beim Nachladen und nach einem Biss.
 
 ### Phase 3: Optionsmenü mit Lautstärken
 
@@ -386,14 +386,14 @@ sofort und bleiben gespeichert.
 - [x] `ArchitectureTest` und `gradlew build` laufen grün.
 
 **Manuelle Verifikation**:
-- [ ] iPhone: Optionen rechts neben Arcade finden, öffnen, mit „Zurück“ wieder auf
+- [x] iPhone: Optionen rechts neben Arcade finden, öffnen, mit „Zurück“ wieder auf
       „Optionen“ landen.
-- [ ] iPhone: Die Musiklautstärke ändert sich hörbar in Zehnerschritten. Aus und an
+- [x] iPhone: Die Musiklautstärke ändert sich hörbar in Zehnerschritten. Aus und an
       funktioniert.
-- [ ] iPhone: Die Sprachlautstärke ändert sich hörbar (`utterance.volume` auf iOS).
-- [ ] iPhone: Der Probeschuss der Effekte erklingt in der neuen Lautstärke, schnelles
+- [x] iPhone: Die Sprachlautstärke ändert sich hörbar (`utterance.volume` auf iOS).
+- [x] iPhone: Der Probeschuss der Effekte erklingt in der neuen Lautstärke, schnelles
       Wischen überlagert nichts.
-- [ ] iPhone: Nach Neuladen der Seite gelten die eingestellten Werte.
+- [x] iPhone: Nach Neuladen der Seite gelten die eingestellten Werte.
 
 ## Notizen zur Umsetzung
 
@@ -411,6 +411,10 @@ sofort und bleiben gespeichert.
 - Bedienhinweise: „Tippe zum Ein- und Ausschalten. Wische nach rechts für lauter, nach
   links für leiser.“, bei Sprache nur der zweite Satz, bei Zurück „Tippe, um zum
   Hauptmenü zurückzukehren.“
+- Manuelle Prüfung am 2026-12-23: Der gestreamte Menü-Loop ruckelte beim Neustart.
+  Die Menümusik liegt deshalb als `music/menus/startmenu.wav` vor und läuft als
+  dekodierter Puffer mit `loop`. Der Player heißt jetzt `WebAudioMusicPlayer`, das
+  Laden von Dateien teilt er mit `WebAudioSoundStage` über `AudioFiles`.
 - Die Erklärung im Tutorial beim Wisch nach oben lässt „Vor dir steht ein Zombie.“ weg,
   weil das nach einem Abschuss nicht mehr stimmt.
 

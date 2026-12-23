@@ -1,5 +1,7 @@
 package lurkingfear.game.infrastructure.audio;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import lurkingfear.game.domain.Music;
@@ -8,21 +10,37 @@ import lurkingfear.game.domain.Volume;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.JSFunctor;
 import org.teavm.jso.JSObject;
+import org.teavm.jso.webaudio.AudioBuffer;
+import org.teavm.jso.webaudio.AudioBufferSourceNode;
 import org.teavm.jso.webaudio.AudioContext;
 import org.teavm.jso.webaudio.GainNode;
 
-public final class MediaElementMusicPlayer implements MusicPlayer {
+public final class WebAudioMusicPlayer implements MusicPlayer {
 
   private final SharedAudioContext audio;
   private final Consumer<String> onFailure;
+  private final Map<Music, AudioBuffer> buffers = new EnumMap<>(Music.class);
+  private GainNode output;
   private JSObject element;
-  private GainNode gain;
-  private Volume volume = Volume.FULL;
+  private AudioBufferSourceNode bufferedLoop;
   private Optional<Music> current = Optional.empty();
+  private Volume volume = Volume.FULL;
 
-  public MediaElementMusicPlayer(SharedAudioContext audio, Consumer<String> onFailure) {
+  public WebAudioMusicPlayer(SharedAudioContext audio, Consumer<String> onFailure) {
     this.audio = audio;
     this.onFailure = onFailure;
+  }
+
+  public void loadBufferedLoops() {
+    for (Music music : Music.values()) {
+      if (MusicFiles.playsFromBuffer(music)) {
+        AudioFiles.decode(
+            audio.context(),
+            MusicFiles.urlOf(music),
+            buffer -> bufferLoaded(music, buffer),
+            () -> onFailure.accept("Musik fehlt: " + MusicFiles.fileOf(music)));
+      }
+    }
   }
 
   @Override
@@ -30,7 +48,46 @@ public final class MediaElementMusicPlayer implements MusicPlayer {
     if (current.equals(Optional.of(music))) {
       return;
     }
+    silence();
     current = Optional.of(music);
+    if (MusicFiles.playsFromBuffer(music)) {
+      Optional.ofNullable(buffers.get(music)).ifPresent(this::loop);
+    } else {
+      stream(music);
+    }
+  }
+
+  @Override
+  public void stop() {
+    silence();
+    current = Optional.empty();
+  }
+
+  @Override
+  public void adjust(Volume volume) {
+    this.volume = volume;
+    if (output != null) {
+      output.getGain().setValue((float) volume.fraction());
+    }
+  }
+
+  private void bufferLoaded(Music music, AudioBuffer buffer) {
+    buffers.put(music, buffer);
+    if (current.equals(Optional.of(music)) && bufferedLoop == null) {
+      loop(buffer);
+    }
+  }
+
+  private void loop(AudioBuffer buffer) {
+    AudioBufferSourceNode source = audio.context().createBufferSource();
+    source.setBuffer(buffer);
+    source.setLoop(true);
+    source.connect(output());
+    source.start();
+    bufferedLoop = source;
+  }
+
+  private void stream(Music music) {
     String file = MusicFiles.fileOf(music);
     playFromStart(
         element(),
@@ -40,30 +97,30 @@ public final class MediaElementMusicPlayer implements MusicPlayer {
         () -> onFailure.accept("Musik blockiert: " + file));
   }
 
-  @Override
-  public void stop() {
-    current = Optional.empty();
+  private void silence() {
+    if (bufferedLoop != null) {
+      bufferedLoop.stop();
+      bufferedLoop = null;
+    }
     if (element != null) {
       pause(element);
     }
   }
 
-  @Override
-  public void adjust(Volume volume) {
-    this.volume = volume;
-    if (gain != null) {
-      gain.getGain().setValue((float) volume.fraction());
+  private GainNode output() {
+    if (output == null) {
+      AudioContext context = audio.context();
+      output = context.createGain();
+      output.getGain().setValue((float) volume.fraction());
+      output.connect(context.getDestination());
     }
+    return output;
   }
 
   private JSObject element() {
     if (element == null) {
-      AudioContext context = audio.context();
-      gain = context.createGain();
-      gain.getGain().setValue((float) volume.fraction());
-      gain.connect(context.getDestination());
       element = createElement();
-      routeThrough(context, element, gain);
+      routeThrough(audio.context(), element, output());
     }
     return element;
   }

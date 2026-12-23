@@ -219,7 +219,7 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
 ### Zuordnung
 
 - Vor dem ersten Tippen läuft keine Musik.
-- Hauptmenü und Optionen: `music/menus/startmenu.m4a` in Schleife. Beim Wechsel zwischen
+- Hauptmenü und Optionen: `music/menus/startmenu.wav` in Schleife. Beim Wechsel zwischen
   beiden läuft das Stück ohne Neustart weiter.
 - Tutorial: `music/levels/tutorial.m4a`, Arcade: `music/levels/arcade.m4a`, beide in
   Schleife.
@@ -230,17 +230,20 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
 
 ### Format und Wiedergabe
 
-- AAC mit 128 kbit/s in `.m4a`, umgewandelt mit
+- Die Level-Stücke und `gameover` sind AAC mit 128 kbit/s in `.m4a`, umgewandelt mit
   `ffmpeg -i <datei>.wav -c:a aac -b:a 128k <datei>.m4a`. Das sind rund 5 MB statt
-  56 MB WAV. Die WAV-Originale liegen im ignorierten Ordner `audio-sources/music/`.
-- Die Musik wird gestreamt, nicht als Puffer dekodiert: ein einziges `<audio>`-Element,
-  dessen `src` wechselt (`MediaElementMusicPlayer`). Einmal im Tippen abgespielt, bleibt
+  55 MB WAV. Die WAV-Originale liegen im ignorierten Ordner `audio-sources/music/`.
+- Sie werden gestreamt, nicht als Puffer dekodiert: ein einziges `<audio>`-Element,
+  dessen `src` wechselt (`WebAudioMusicPlayer`). Einmal im Tippen abgespielt, bleibt
   es freigegeben, auch wenn `gameover` später aus dem Frame-Takt startet.
 - Das Element läuft über `createMediaElementSource` und einen `GainNode` im
   gemeinsamen `AudioContext` (`SharedAudioContext`). Warum: Auf iOS ist
   `HTMLMediaElement.volume` nur lesbar, Lautstärke geht nur über Web Audio
   (https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/Using_HTML5_Audio_Video/Device-SpecificConsiderations/Device-SpecificConsiderations.html).
-- Beim Neustart einer Schleife ist eine minimale Lücke möglich.
+- Die Menüschleife (4 s) wird beim Start als WAV (0,7 MB) geladen, dekodiert und über
+  `AudioBufferSourceNode.loop` lückenlos wiederholt. Warum: Gestreamt ruckelte sie am
+  iPhone bei jedem Neustart hörbar (Test am 2026-12-23), und AAC fügt an Anfang und
+  Ende Stille ein. Bei den langen Level-Stücken ist eine minimale Lücke möglich.
 - Fehlt eine Datei, wird „Musik fehlt: …“ angesagt, verweigert der Browser das
   Abspielen, „Musik blockiert: …“.
 
@@ -302,7 +305,8 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
 
 ### Umsetzung der Lautstärken
 
-- Musik: `GainNode` hinter dem `<audio>`-Element (siehe „Musik“).
+- Musik: ein `GainNode`, hinter dem `<audio>`-Element und der Menüschleife (siehe
+  „Musik“).
 - Effekte: ein gemeinsamer `GainNode`, über den alle Geräusche samt Pannern laufen. Die
   Probe läuft an ihm vorbei über einen eigenen Gain.
 - Sprache: `SpeechSynthesisUtterance.volume`

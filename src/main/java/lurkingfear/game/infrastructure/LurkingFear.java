@@ -1,8 +1,8 @@
 package lurkingfear.game.infrastructure;
 
 import lurkingfear.game.application.PlayGame;
-import lurkingfear.game.infrastructure.audio.MediaElementMusicPlayer;
 import lurkingfear.game.infrastructure.audio.SharedAudioContext;
+import lurkingfear.game.infrastructure.audio.WebAudioMusicPlayer;
 import lurkingfear.game.infrastructure.audio.WebAudioSoundStage;
 import lurkingfear.game.infrastructure.browser.FrameLoop;
 import lurkingfear.game.infrastructure.page.FailureReport;
@@ -29,7 +29,7 @@ public final class LurkingFear {
     FailureReport failures = new FailureReport(speaker);
     SharedAudioContext audio = new SharedAudioContext();
     WebAudioSoundStage stage = new WebAudioSoundStage(audio);
-    MediaElementMusicPlayer music = new MediaElementMusicPlayer(audio, failures::report);
+    WebAudioMusicPlayer music = new WebAudioMusicPlayer(audio, failures::report);
     DeviceOrientationHeading heading = new DeviceOrientationHeading();
     PlayGame game =
         new PlayGame(
@@ -46,6 +46,7 @@ public final class LurkingFear {
             () -> {
               surface.replaceIntro();
               stage.wakeAndLoad(failures::report);
+              music.loadBufferedLoops();
               game.begin();
               TouchInput.attach(surface.touchArea(), failures.guarding(game::onTouch));
               FrameLoop.start(failures.guardingEachFrame(game::onFrame));

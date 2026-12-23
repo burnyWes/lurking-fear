@@ -10,8 +10,6 @@ import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Volume;
 import org.teavm.jso.JSBody;
-import org.teavm.jso.JSFunctor;
-import org.teavm.jso.JSObject;
 import org.teavm.jso.webaudio.AudioBuffer;
 import org.teavm.jso.webaudio.AudioBufferSourceNode;
 import org.teavm.jso.webaudio.AudioContext;
@@ -38,7 +36,7 @@ public final class WebAudioSoundStage implements SoundStage {
     AudioContext audio = context();
     playSilenceToUnlock(audio);
     for (Sound sound : Sound.values()) {
-      load(
+      AudioFiles.decode(
           audio,
           SoundFiles.urlOf(sound),
           buffer -> buffers.put(sound, buffer),
@@ -144,35 +142,8 @@ public final class WebAudioSoundStage implements SoundStage {
     source.start();
   }
 
-  @JSFunctor
-  private interface BufferCallback extends JSObject {
-    void accept(AudioBuffer buffer);
-  }
-
-  @JSFunctor
-  private interface FailureCallback extends JSObject {
-    void run();
-  }
-
   @JSBody(
       params = {"node"},
       script = "node.channelCount = 1; node.channelCountMode = 'explicit';")
   private static native void mixDownToMono(AudioNode node);
-
-  @JSBody(
-      params = {"context", "url", "onLoaded", "onFailed"},
-      script =
-          """
-          fetch(url)
-            .then(function (response) {
-              if (!response.ok) { throw new Error(url); }
-              return response.arrayBuffer();
-            })
-            .then(function (data) {
-              context.decodeAudioData(data, onLoaded, function () { onFailed(); });
-            })
-            .catch(function () { onFailed(); });
-          """)
-  private static native void load(
-      AudioContext context, String url, BufferCallback onLoaded, FailureCallback onFailed);
 }

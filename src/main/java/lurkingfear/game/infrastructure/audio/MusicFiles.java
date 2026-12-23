@@ -10,11 +10,15 @@ final class MusicFiles {
 
   static String fileOf(Music music) {
     return switch (music) {
-      case MENU -> "menus/startmenu.m4a";
+      case MENU -> "menus/startmenu.wav";
       case TUTORIAL -> "levels/tutorial.m4a";
       case ARCADE -> "levels/arcade.m4a";
       case GAME_OVER -> "menus/gameover.m4a";
     };
+  }
+
+  static boolean playsFromBuffer(Music music) {
+    return music == Music.MENU;
   }
 
   static String urlOf(Music music) {
