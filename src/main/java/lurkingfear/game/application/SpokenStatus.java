@@ -13,7 +13,7 @@ final class SpokenStatus {
     return weapon(status.weapon()) + " " + health(status.health());
   }
 
-  static String nameOf(WeaponKind weapon) {
+  private static String nameOf(WeaponKind weapon) {
     return switch (weapon) {
       case PISTOL -> "Pistole";
       case SHOTGUN -> "Schrotflinte";

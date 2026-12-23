@@ -8,6 +8,8 @@ import java.util.Optional;
 
 public final class Round {
 
+  private static final Milliseconds FALL_DELAY = new Milliseconds(1000);
+
   private final RoundRules rules;
   private final Randomness randomness;
   private final Moment started;
@@ -16,6 +18,7 @@ public final class Round {
   private final List<Bullet> bulletsInFlight = new ArrayList<>();
   private final List<Zombie> zombies = new ArrayList<>();
   private final List<BiteShield> shields = new ArrayList<>();
+  private final List<ScheduledCue> scheduled = new ArrayList<>();
   private Optional<Moment> nextSpawn = Optional.empty();
   private PlayerHealth health = PlayerHealth.full();
   private Optional<Moment> finished = Optional.empty();
@@ -50,11 +53,12 @@ public final class Round {
   }
 
   public List<SoundCue> advance(Moment now) {
+    List<SoundCue> cues = new ArrayList<>(releaseScheduledBy(now));
     if (isOver()) {
-      return List.of();
+      return cues;
     }
     shields.removeIf(shield -> shield.hasLapsedBy(now));
-    List<SoundCue> cues = new ArrayList<>(landBullets(now));
+    cues.addAll(landBullets(now));
     if (isOver()) {
       return cues;
     }
@@ -90,7 +94,7 @@ public final class Round {
     requireRunning();
     WeaponKind weapon = arsenal.drawn();
     return switch (arsenal.reload(now)) {
-      case STARTED -> List.of(SoundCue.atListener(weapon.reloadSound()));
+      case STARTED -> startReloading(weapon, now);
       case MAGAZINE_ALREADY_FULL -> List.of(SoundCue.atListener(weapon.emptySound()));
       case ALREADY_RELOADING, NOT_READY -> List.of();
     };
@@ -98,8 +102,10 @@ public final class Round {
 
   public List<SoundCue> switchWeapon(Moment now) {
     requireRunning();
-    arsenal.switchWeapon(now);
-    return List.of(SoundCue.atListener(Sound.WEAPON_SWITCH));
+    WeaponKind holstered = arsenal.drawn();
+    scheduled.removeIf(cue -> cue.cue().sound() == holstered.magazineInSound());
+    WeaponKind drawn = arsenal.switchWeapon(now);
+    return List.of(SoundCue.atListener(drawn.switchSound()));
   }
 
   public PlayerStatus status(Moment now) {
@@ -132,17 +138,34 @@ public final class Round {
   private List<SoundCue> suffer(Bite bite, Moment now) {
     Angle biter = player.bearingTo(bite.spot());
     if (isShieldedAgainst(biter, now)) {
-      return List.of();
+      return List.of(SoundCue.at(Sound.ZOMBIE_SHOVE, bite.spot()));
     }
     shields.add(BiteShield.raisedAgainst(biter, now));
     health = health.afterBite();
     if (health.isDead()) {
       finish(now, RoundEnding.PLAYER_KILLED);
       bulletsInFlight.clear();
+      scheduled.clear();
       return List.of(SoundCue.atListener(Sound.PLAYER_DEATH));
     }
     return List.of(
         SoundCue.at(Sound.ZOMBIE_BITE, bite.spot()), SoundCue.atListener(Sound.PLAYER_HURT));
+  }
+
+  private List<SoundCue> startReloading(WeaponKind weapon, Moment now) {
+    schedule(SoundCue.atListener(weapon.magazineInSound()), now.plus(weapon.magazineInStart()));
+    return List.of(SoundCue.atListener(weapon.magazineOutSound()));
+  }
+
+  private void schedule(SoundCue cue, Moment due) {
+    scheduled.add(new ScheduledCue(cue, due));
+  }
+
+  private List<SoundCue> releaseScheduledBy(Moment now) {
+    List<SoundCue> due =
+        scheduled.stream().filter(cue -> cue.isDueBy(now)).map(ScheduledCue::cue).toList();
+    scheduled.removeIf(cue -> cue.isDueBy(now));
+    return due;
   }
 
   private boolean isShieldedAgainst(Angle biter, Moment now) {
@@ -208,6 +231,7 @@ public final class Round {
     cues.add(SoundCue.at(impactOf(outcome), target.position()));
     if (target.isDead()) {
       cues.add(SoundCue.at(Sound.ZOMBIE_DEATH, target.position()));
+      schedule(SoundCue.at(Sound.ZOMBIE_FALL, target.position()), now.plus(FALL_DELAY));
       bury(target, now);
     }
     return cues;

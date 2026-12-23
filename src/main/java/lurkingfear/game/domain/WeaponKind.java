@@ -8,7 +8,9 @@ public enum WeaponKind {
       new Damage(1),
       Sound.PISTOL_SHOT,
       Sound.PISTOL_EMPTY,
-      Sound.PISTOL_RELOAD),
+      Sound.PISTOL_MAGAZINE_OUT,
+      Sound.PISTOL_MAGAZINE_IN,
+      Sound.PISTOL_SWITCH),
   SHOTGUN(
       6,
       new Milliseconds(6200),
@@ -16,8 +18,11 @@ public enum WeaponKind {
       new Damage(3),
       Sound.SHOTGUN_SHOT,
       Sound.SHOTGUN_EMPTY,
-      Sound.SHOTGUN_RELOAD);
+      Sound.SHOTGUN_MAGAZINE_OUT,
+      Sound.SHOTGUN_MAGAZINE_IN,
+      Sound.SHOTGUN_SWITCH);
 
+  private static final Milliseconds MAGAZINE_IN_LEAD = new Milliseconds(1200);
   private static final Speed MUZZLE_VELOCITY = new Speed(20);
   private static final double HEAD_WIDTH_METERS = 0.14;
   private static final double BODY_WIDTH_METERS = 0.6;
@@ -30,7 +35,9 @@ public enum WeaponKind {
   private final Damage damage;
   private final Sound shotSound;
   private final Sound emptySound;
-  private final Sound reloadSound;
+  private final Sound magazineOutSound;
+  private final Sound magazineInSound;
+  private final Sound switchSound;
 
   WeaponKind(
       int magazineCapacity,
@@ -39,14 +46,18 @@ public enum WeaponKind {
       Damage damage,
       Sound shotSound,
       Sound emptySound,
-      Sound reloadSound) {
+      Sound magazineOutSound,
+      Sound magazineInSound,
+      Sound switchSound) {
     this.magazineCapacity = magazineCapacity;
     this.reloadDuration = reloadDuration;
     this.cycleTime = cycleTime;
     this.damage = damage;
     this.shotSound = shotSound;
     this.emptySound = emptySound;
-    this.reloadSound = reloadSound;
+    this.magazineOutSound = magazineOutSound;
+    this.magazineInSound = magazineInSound;
+    this.switchSound = switchSound;
   }
 
   public int magazineCapacity() {
@@ -77,8 +88,20 @@ public enum WeaponKind {
     return emptySound;
   }
 
-  public Sound reloadSound() {
-    return reloadSound;
+  public Sound magazineOutSound() {
+    return magazineOutSound;
+  }
+
+  public Sound magazineInSound() {
+    return magazineInSound;
+  }
+
+  public Milliseconds magazineInStart() {
+    return reloadDuration.minus(MAGAZINE_IN_LEAD);
+  }
+
+  public Sound switchSound() {
+    return switchSound;
   }
 
   public boolean piercesTargets() {

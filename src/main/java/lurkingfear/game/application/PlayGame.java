@@ -169,7 +169,7 @@ public final class PlayGame {
     switch (gesture) {
       case SWIPE_DOWN -> play(round.shoot(currentHeading().direction(), roundNow()));
       case SWIPE_RIGHT -> play(round.reload(roundNow()));
-      case SWIPE_LEFT -> switchWeapon();
+      case SWIPE_LEFT -> play(round.switchWeapon(roundNow()));
       case TAP_BOTTOM -> pause();
       case SWIPE_UP, TAP_TOP -> {}
     }
@@ -221,11 +221,6 @@ public final class PlayGame {
     front = roundFront;
     phase = Phase.IN_ROUND;
     speaker.say(new Announcement(SpokenPause.CONTINUED));
-  }
-
-  private void switchWeapon() {
-    play(round.switchWeapon(roundNow()));
-    speaker.say(new Announcement(SpokenStatus.nameOf(round.drawnWeapon())));
   }
 
   private void inform() {

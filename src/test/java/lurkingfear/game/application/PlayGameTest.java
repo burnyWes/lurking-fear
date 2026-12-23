@@ -303,7 +303,7 @@ class PlayGameTest {
 
     game.onTouch(swipeRight(), SCREEN);
 
-    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.PISTOL_RELOAD));
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.PISTOL_MAGAZINE_OUT));
   }
 
   @Test
@@ -320,17 +320,14 @@ class PlayGameTest {
   }
 
   @Test
-  void swipe_left_switches_weapons_with_sound_and_announcement() {
+  void swipe_left_switches_weapons_by_sound_without_announcement() {
     startRound();
     stage.takePlayed();
+    int spokenBefore = speaker.spoken().size();
 
     game.onTouch(swipeLeft(), SCREEN);
-    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.WEAPON_SWITCH));
-    assertThat(speaker.lastSpoken()).isEqualTo("Schrotflinte");
-
-    game.onTouch(swipeLeft(), SCREEN);
-    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.WEAPON_SWITCH));
-    assertThat(speaker.lastSpoken()).isEqualTo("Pistole");
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.SHOTGUN_SWITCH));
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
   }
 
   @Test
@@ -888,6 +885,26 @@ class PlayGameTest {
     clock.advance(1);
     game.onFrame();
     assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.HEADSHOT);
+  }
+
+  @Test
+  void the_dead_zombie_falls_only_after_continuing() {
+    startRound();
+    game.onTouch(swipeDown(), SCREEN);
+    clock.advance(FLIGHT_TIME);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
+    clock.advance(5000);
+    game.onFrame();
+
+    game.onTouch(tap(), SCREEN);
+    clock.advance(999);
+    game.onFrame();
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.ZOMBIE_FALL);
+
+    clock.advance(1);
+    game.onFrame();
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.ZOMBIE_FALL);
   }
 
   @Test

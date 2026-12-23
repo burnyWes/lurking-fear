@@ -95,10 +95,20 @@ class WeaponKindTest {
   void each_weapon_sounds_like_itself() {
     assertThat(PISTOL.shotSound()).isEqualTo(Sound.PISTOL_SHOT);
     assertThat(PISTOL.emptySound()).isEqualTo(Sound.PISTOL_EMPTY);
-    assertThat(PISTOL.reloadSound()).isEqualTo(Sound.PISTOL_RELOAD);
+    assertThat(PISTOL.switchSound()).isEqualTo(Sound.PISTOL_SWITCH);
+    assertThat(PISTOL.magazineOutSound()).isEqualTo(Sound.PISTOL_MAGAZINE_OUT);
+    assertThat(PISTOL.magazineInSound()).isEqualTo(Sound.PISTOL_MAGAZINE_IN);
     assertThat(SHOTGUN.shotSound()).isEqualTo(Sound.SHOTGUN_SHOT);
     assertThat(SHOTGUN.emptySound()).isEqualTo(Sound.SHOTGUN_EMPTY);
-    assertThat(SHOTGUN.reloadSound()).isEqualTo(Sound.SHOTGUN_RELOAD);
+    assertThat(SHOTGUN.switchSound()).isEqualTo(Sound.SHOTGUN_SWITCH);
+    assertThat(SHOTGUN.magazineOutSound()).isEqualTo(Sound.SHOTGUN_MAGAZINE_OUT);
+    assertThat(SHOTGUN.magazineInSound()).isEqualTo(Sound.SHOTGUN_MAGAZINE_IN);
+  }
+
+  @Test
+  void the_magazine_goes_in_so_that_its_sound_ends_as_the_weapon_is_ready() {
+    assertThat(PISTOL.magazineInStart()).isEqualTo(new Milliseconds(1900));
+    assertThat(SHOTGUN.magazineInStart()).isEqualTo(new Milliseconds(5000));
   }
 
   @Test

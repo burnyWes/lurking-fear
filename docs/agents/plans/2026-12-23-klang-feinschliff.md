@@ -34,23 +34,23 @@ Vier neue Sounds einbinden. Die Dateien liegen schon unter `src/main/webapp/soun
 
 ### Phase 1: Sofort hörbare Sounds
 
-- [ ] In `Sound` entfällt `WEAPON_SWITCH`. Dazu kommen `PISTOL_SWITCH`, `SHOTGUN_SWITCH` und `ZOMBIE_SHOVE`. `SoundFiles` wird entsprechend ergänzt.
-- [ ] `WeaponKind` bekommt `switchSound()`. `Round.switchWeapon` spielt den Sound der Waffe, die `Arsenal.switchWeapon` zurückgibt.
-- [ ] In `PlayGame.switchWeapon` entfällt die Sprachansage.
-- [ ] `Round.suffer`: Ist der Spieler geschützt, wird `SoundCue.at(ZOMBIE_SHOVE, bite.spot())` gespielt.
-- [ ] `weapons/switch.wav` löschen.
-- [ ] Tests zuerst schreiben, in `RoundTest`:
+- [x] In `Sound` entfällt `WEAPON_SWITCH`. Dazu kommen `PISTOL_SWITCH`, `SHOTGUN_SWITCH` und `ZOMBIE_SHOVE`. `SoundFiles` wird entsprechend ergänzt.
+- [x] `WeaponKind` bekommt `switchSound()`. `Round.switchWeapon` spielt den Sound der Waffe, die `Arsenal.switchWeapon` zurückgibt.
+- [x] In `PlayGame.switchWeapon` entfällt die Sprachansage.
+- [x] `Round.suffer`: Ist der Spieler geschützt, wird `SoundCue.at(ZOMBIE_SHOVE, bite.spot())` gespielt.
+- [x] `weapons/switch.wav` löschen.
+- [x] Tests zuerst schreiben, in `RoundTest`:
   - Der Wechsel zur Schrotflinte spielt `SHOTGUN_SWITCH`, der Wechsel zurück spielt `PISTOL_SWITCH`.
   - Ein Biss, den der Schutz abfängt, spielt `ZOMBIE_SHOVE` an der Bissstelle.
 
 ### Phase 2: Geplante Sounds und Aufschlag
 
-- [ ] Neuer Record `ScheduledCue(SoundCue cue, Moment due)` in `domain`.
-- [ ] `Round.advance` gibt fällige geplante Sounds aus, noch vor der Abfrage `isOver`.
-- [ ] Stirbt der Spieler, leert `Round.suffer` die Liste.
-- [ ] `Round.strike` plant beim Tod des Zombies `ZOMBIE_FALL` an seiner Position, 1000 ms nach dem Treffer.
-- [ ] `ZOMBIE_FALL` wird in `Sound` und `SoundFiles` eingetragen.
-- [ ] Tests zuerst schreiben, in `RoundTest`:
+- [x] Neuer Record `ScheduledCue(SoundCue cue, Moment due)` in `domain`.
+- [x] `Round.advance` gibt fällige geplante Sounds aus, noch vor der Abfrage `isOver`.
+- [x] Stirbt der Spieler, leert `Round.suffer` die Liste.
+- [x] `Round.strike` plant beim Tod des Zombies `ZOMBIE_FALL` an seiner Position, 1000 ms nach dem Treffer.
+- [x] `ZOMBIE_FALL` wird in `Sound` und `SoundFiles` eingetragen.
+- [x] Tests zuerst schreiben, in `RoundTest`:
   - Kurz vor 1 s gibt es keinen Aufschlag, ab 1 s erklingt er genau einmal.
   - Der letzte Zombie der Runde fällt trotzdem hörbar.
   - Stirbt der Spieler, gibt es keinen Aufschlag.
@@ -58,17 +58,17 @@ Vier neue Sounds einbinden. Die Dateien liegen schon unter `src/main/webapp/soun
 
 ### Phase 3: Nachladen in zwei Teilen
 
-- [ ] Aus `Sound` entfallen `*_RELOAD`. Dazu kommen `PISTOL_MAGAZINE_OUT/IN` und `SHOTGUN_MAGAZINE_OUT/IN`, eingetragen in `SoundFiles` als `reload-01.wav` und `reload-02.wav`.
-- [ ] `WeaponKind`: `reloadSound` wird ersetzt durch `magazineOutSound`, `magazineInSound` und `magazineInStart()` mit 1200 ms Vorlauf.
-- [ ] `Round.reload` spielt `MAGAZINE_OUT` sofort ab und plant `MAGAZINE_IN`.
-- [ ] `Round.switchWeapon` streicht ein geplantes `MAGAZINE_IN`.
-- [ ] Beide `reload.wav` löschen.
-- [ ] Tests zuerst schreiben:
+- [x] Aus `Sound` entfallen `*_RELOAD`. Dazu kommen `PISTOL_MAGAZINE_OUT/IN` und `SHOTGUN_MAGAZINE_OUT/IN`, eingetragen in `SoundFiles` als `reload-01.wav` und `reload-02.wav`.
+- [x] `WeaponKind`: `reloadSound` wird ersetzt durch `magazineOutSound`, `magazineInSound` und `magazineInStart()` mit 1200 ms Vorlauf.
+- [x] `Round.reload` spielt `MAGAZINE_OUT` sofort ab und plant `MAGAZINE_IN`.
+- [x] `Round.switchWeapon` streicht ein geplantes `MAGAZINE_IN`.
+- [x] Beide `reload.wav` löschen.
+- [x] Tests zuerst schreiben:
   - `MAGAZINE_IN` erklingt bei der Pistole nach 1900 ms und bei der Schrotflinte nach 5000 ms.
   - Nach einem Wechsel mitten im Nachladen erklingt `MAGAZINE_IN` nicht.
 
 ### Verifikation, je Phase
 
-- [ ] `gradlew test` und `gradlew check -x test` laufen grün.
+- [x] `gradlew test` und `gradlew check -x test` laufen grün.
 - [ ] Manuell im Browser prüfen: Wechsel, Schubsen, Aufschlag und Nachladen sind zu hören, und die Pause hält den Aufschlag an.
-- [ ] In `docs/notes.txt` die Punkte Waffenwechsel, Toter Zombie und Schubs-Sound auf `x` setzen und nach DONE verschieben.
+- [x] In `docs/notes.txt` die Punkte Waffenwechsel, Toter Zombie und Schubs-Sound auf `x` setzen und nach DONE verschieben.
