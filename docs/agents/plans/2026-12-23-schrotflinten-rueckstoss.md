@@ -5,7 +5,7 @@ branch: main
 story: LF-014
 topic: "Schubs-Klang zeitversetzt und Rückstoß der Schrotflinte"
 tags: [plan, round, zombie, weapon, bullet, arena, sound]
-status: in-progress
+status: done
 ---
 
 # PLAN: LF-014 — Schubs-Klang zeitversetzt und Rückstoß der Schrotflinte
@@ -63,7 +63,7 @@ Abhängigkeiten: keine
 - [x] `gradlew check -x test` läuft grün.
 
 **Manuelle Verifikation**:
-- [ ] Im Arcade zwei Zombies aus derselben Richtung herankommen lassen: Nach Biss und Schmerzlaut ist das Schubsen deutlich zu hören.
+- [x] Im Arcade zwei Zombies aus derselben Richtung herankommen lassen: Nach Biss und Schmerzlaut ist das Schubsen deutlich zu hören.
 
 ### Phase 2: Rückstoß der Schrotflinte mit Taumeln
 
@@ -84,7 +84,7 @@ Abhängigkeiten: keine
 - [x] `gradlew check -x test` läuft grün.
 
 **Manuelle Verifikation**:
-- [ ] Im Arcade einen Zombie auf mittlere Entfernung mit der Schrotflinte treffen: Nach dem Einschlag schlurft er kurz nicht, und danach klingt er weiter entfernt.
+- [x] Im Arcade einen Zombie auf mittlere Entfernung mit der Schrotflinte treffen: Nach dem Einschlag schlurft er kurz nicht, und danach klingt er weiter entfernt.
 
 ### Phase 3: Schubsen nur beim Biss, 2 s Bissschutz
 
@@ -115,9 +115,9 @@ Neue Regel:
 - [x] `gradlew check -x test` läuft grün.
 
 **Manuelle Verifikation**:
-- [ ] Nach jedem Biss ist 0,5 s später das Schubsen zu hören.
-- [ ] Zwei Zombies dicht hintereinander: Der zweite wird mit dem ersten weggeschubst.
-- [ ] Ein Zombie von der Seite kurz nach einem Biss wartet und beißt erst nach 2 s.
+- [x] Nach jedem Biss ist 0,5 s später das Schubsen zu hören.
+- [x] Zwei Zombies dicht hintereinander: Der zweite wird mit dem ersten weggeschubst.
+- [x] Ein Zombie von der Seite kurz nach einem Biss wartet und beißt erst nach 2 s.
 
 ## Verweise
 
