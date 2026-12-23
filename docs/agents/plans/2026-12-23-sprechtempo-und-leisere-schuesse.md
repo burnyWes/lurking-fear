@@ -5,7 +5,7 @@ branch: main
 story: LF-015
 topic: "Leisere Schüsse und einstellbares Sprechtempo"
 tags: [plan, options, audio-settings, speech, sound]
-status: ready
+status: done
 ---
 
 # PLAN: LF-015 — Leisere Schüsse und einstellbares Sprechtempo
@@ -131,7 +131,7 @@ Abhängigkeiten: keine
 - [x] `gradlew test` und `gradlew check -x test` grün.
 
 **Manuelle Verifikation**:
-- [ ] Am iPhone klingen Pistolen- und Schrotschuss im Spiel etwas leiser, aber noch kräftig.
+- [x] Am iPhone klingen Pistolen- und Schrotschuss im Spiel etwas leiser, aber noch kräftig.
 
 ### Phase 2: Optionen neu ordnen und benennen
 
@@ -174,8 +174,8 @@ Abhängigkeiten: Phase 2
 - [x] `gradlew test`, `gradlew check -x test` (inkl. Architekturtest) und `gradlew build` grün.
 
 **Manuelle Verifikation**:
-- [ ] Am iPhone: Wischen beim Sprechtempo verändert hörbar das Tempo, 50 und 200 Prozent sind deutlich unterschiedlich, Tippen setzt zurück.
-- [ ] Nach Neuladen der Seite sind Tempo und Lautstärken erhalten; ein vorher gespeicherter Stand ohne Tempo behält seine Lautstärken.
+- [x] Am iPhone: Wischen beim Sprechtempo verändert hörbar das Tempo, 50 und 200 Prozent sind deutlich unterschiedlich, Tippen setzt zurück.
+- [x] Nach Neuladen der Seite sind Tempo und Lautstärken erhalten; ein vorher gespeicherter Stand ohne Tempo behält seine Lautstärken.
 
 ## Notizen zur Umsetzung
 
