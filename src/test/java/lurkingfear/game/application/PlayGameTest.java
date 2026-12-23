@@ -11,38 +11,132 @@ import lurkingfear.game.domain.TouchSample;
 import lurkingfear.game.domain.TouchTrace;
 import org.junit.jupiter.api.Test;
 
-class PlayTutorialTest {
+class PlayGameTest {
 
   private static final ScreenSize SCREEN = new ScreenSize(400, 800);
   private static final Position ZOMBIE_SPOT = new Position(1.5, 2.5);
   private static final double FRONT = 40;
   private static final long FLIGHT_TIME = 100;
+  private static final String MENU_OPENED =
+      "Hauptmenü. Dreh dich, um zu wählen, tippe zum Bestätigen. Tutorial";
 
   private final RecordingSpeaker speaker = new RecordingSpeaker();
   private final RecordingSoundStage stage = new RecordingSoundStage();
   private final FakeHeadingSource heading = new FakeHeadingSource();
   private final SteppingClock clock = new SteppingClock();
-  private final PlayTutorial tutorial =
-      new PlayTutorial(speaker, stage, heading, clock, new FixedRandomness(0));
+  private final PlayGame game =
+      new PlayGame(speaker, stage, heading, clock, new FixedRandomness(0));
 
   @Test
-  void explains_how_to_start() {
-    tutorial.begin();
+  void explains_how_to_open_the_main_menu() {
+    game.begin();
 
-    assertThat(speaker.lastSpoken()).contains("tippe");
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "VoiceOver jetzt mit Dreifachklick ausschalten. Halte das iPhone vor dich und tippe,"
+                + " um das Hauptmenü zu öffnen.");
   }
 
   @Test
   void stays_silent_until_the_first_tap() {
-    tutorial.begin();
-    tutorial.onFrame();
-    tutorial.onTouch(swipeDown(), SCREEN);
+    game.begin();
+    game.onFrame();
+    game.onTouch(swipeDown(), SCREEN);
 
     assertThat(stage.takePlayed()).isEmpty();
   }
 
   @Test
-  void a_tap_places_the_player_and_lets_the_zombie_be_heard() {
+  void the_first_tap_opens_the_main_menu_with_the_tutorial_selected() {
+    openMenu();
+
+    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+    assertThat(stage.listener()).isNull();
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
+  void turning_right_selects_arcade_and_turning_back_the_tutorial() {
+    openMenu();
+
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
+
+    heading.turnTo(FRONT);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Tutorial");
+  }
+
+  @Test
+  void an_unchanged_selection_is_not_announced_again() {
+    openMenu();
+    int spokenBefore = speaker.spoken().size();
+
+    heading.turnTo(FRONT + 10);
+    game.onFrame();
+    game.onFrame();
+
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+  }
+
+  @Test
+  void a_tap_on_the_tutorial_starts_the_round() {
+    openMenu();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(stage.takePlayed())
+        .containsExactly(
+            SoundCue.at(Sound.ZOMBIE_MOAN_1, ZOMBIE_SPOT),
+            SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ZOMBIE_SPOT));
+  }
+
+  @Test
+  void a_tap_on_arcade_starts_the_tutorial_round_straight_ahead() {
+    openMenu();
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).contains("Zombie");
+    game.onTouch(swipeDown(), SCREEN);
+    stage.takePlayed();
+    clock.advance(FLIGHT_TIME);
+    game.onFrame();
+
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.HEADSHOT);
+  }
+
+  @Test
+  void a_tap_without_selection_asks_to_turn_back() {
+    openMenu();
+    heading.turnTo(FRONT - 40);
+    game.onFrame();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
+    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(stage.listener()).isNull();
+  }
+
+  @Test
+  void swipes_in_the_menu_stay_silent() {
+    openMenu();
+    int spokenBefore = speaker.spoken().size();
+
+    game.onTouch(swipeDown(), SCREEN);
+    game.onTouch(swipeRight(), SCREEN);
+    game.onTouch(swipeLeft(), SCREEN);
+
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
+  void starting_the_round_places_the_player_and_lets_the_zombie_be_heard() {
     startRound();
 
     assertThat(stage.listener()).isEqualTo(new Position(1.5, 0.5));
@@ -58,19 +152,19 @@ class PlayTutorialTest {
     startRound();
     stage.takePlayed();
 
-    tutorial.onTouch(swipeDown(), SCREEN);
+    game.onTouch(swipeDown(), SCREEN);
 
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.PISTOL_SHOT));
   }
 
   @Test
-  void the_tap_fixes_straight_ahead() {
+  void starting_the_round_fixes_straight_ahead() {
     startRound();
-    tutorial.onTouch(swipeDown(), SCREEN);
+    game.onTouch(swipeDown(), SCREEN);
     stage.takePlayed();
 
     clock.advance(FLIGHT_TIME);
-    tutorial.onFrame();
+    game.onFrame();
 
     assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.HEADSHOT);
   }
@@ -80,15 +174,15 @@ class PlayTutorialTest {
     startRound();
     stage.takePlayed();
     heading.turnTo(FRONT + 30);
-    tutorial.onTouch(swipeDown(), SCREEN);
+    game.onTouch(swipeDown(), SCREEN);
     stage.takePlayed();
 
     clock.advance(FLIGHT_TIME);
-    tutorial.onFrame();
+    game.onFrame();
     assertThat(stage.takePlayed()).isEmpty();
 
     clock.advance(45);
-    tutorial.onFrame();
+    game.onFrame();
     assertThat(stage.takePlayed()).extracting(SoundCue::sound).containsExactly(Sound.WALL_IMPACT);
   }
 
@@ -97,7 +191,7 @@ class PlayTutorialTest {
     startRound();
     heading.turnTo(FRONT + 30);
 
-    tutorial.onFrame();
+    game.onFrame();
 
     assertThat(stage.heading().direction().degrees()).isEqualTo(30);
   }
@@ -108,7 +202,7 @@ class PlayTutorialTest {
     stage.takePlayed();
     clock.advance(800);
 
-    tutorial.onFrame();
+    game.onFrame();
 
     assertThat(stage.takePlayed())
         .containsExactly(SoundCue.at(Sound.ZOMBIE_SHUFFLE_2, ZOMBIE_SPOT));
@@ -117,10 +211,10 @@ class PlayTutorialTest {
   @Test
   void swipe_right_reloads() {
     startRound();
-    tutorial.onTouch(swipeDown(), SCREEN);
+    game.onTouch(swipeDown(), SCREEN);
     stage.takePlayed();
 
-    tutorial.onTouch(swipeRight(), SCREEN);
+    game.onTouch(swipeRight(), SCREEN);
 
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.PISTOL_RELOAD));
   }
@@ -131,9 +225,9 @@ class PlayTutorialTest {
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
 
-    tutorial.onTouch(swipeLeft(), SCREEN);
-    tutorial.onTouch(tap(), SCREEN);
-    tutorial.onTouch(diagonal(), SCREEN);
+    game.onTouch(swipeLeft(), SCREEN);
+    game.onTouch(tap(), SCREEN);
+    game.onTouch(diagonal(), SCREEN);
 
     assertThat(stage.takePlayed()).isEmpty();
     assertThat(speaker.spoken()).hasSize(spokenBefore);
@@ -152,28 +246,33 @@ class PlayTutorialTest {
     startRound();
     killFourZombies();
     clock.advance(5000);
-    tutorial.onFrame();
+    game.onFrame();
     int spokenBefore = speaker.spoken().size();
 
-    tutorial.onTouch(swipeDown(), SCREEN);
+    game.onTouch(swipeDown(), SCREEN);
     assertThat(speaker.spoken()).hasSize(spokenBefore);
 
     clock.advance(FLIGHT_TIME);
-    tutorial.onFrame();
-    tutorial.onFrame();
+    game.onFrame();
+    game.onFrame();
     assertThat(speaker.spoken()).hasSize(spokenBefore + 1);
     assertThat(speaker.lastSpoken()).startsWith("Tutorial geschafft.");
   }
 
   @Test
-  void a_tap_after_the_round_starts_the_next_one() {
+  void a_tap_after_the_round_opens_the_main_menu_facing_anew() {
     startRound();
     killFiveZombies();
     stage.takePlayed();
+    heading.turnTo(FRONT + 90);
 
-    tutorial.onTouch(tap(), SCREEN);
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+    assertThat(stage.takePlayed()).isEmpty();
 
-    assertThat(stage.takePlayed()).contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ZOMBIE_SPOT));
+    heading.turnTo(FRONT + 120);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
   }
 
   @Test
@@ -183,22 +282,27 @@ class PlayTutorialTest {
     stage.takePlayed();
     clock.advance(10_000);
 
-    tutorial.onFrame();
-    tutorial.onTouch(swipeDown(), SCREEN);
+    game.onFrame();
+    game.onTouch(swipeDown(), SCREEN);
 
     assertThat(stage.takePlayed()).isEmpty();
   }
 
-  private void startRound() {
-    tutorial.begin();
+  private void openMenu() {
+    game.begin();
     heading.turnTo(FRONT);
-    tutorial.onTouch(tap(), SCREEN);
+    game.onTouch(tap(), SCREEN);
+  }
+
+  private void startRound() {
+    openMenu();
+    game.onTouch(tap(), SCREEN);
   }
 
   private void killFiveZombies() {
     killFourZombies();
     clock.advance(5000);
-    tutorial.onFrame();
+    game.onFrame();
     shootAndLetTheBulletLand();
   }
 
@@ -206,15 +310,15 @@ class PlayTutorialTest {
     shootAndLetTheBulletLand();
     for (int kill = 1; kill < 4; kill++) {
       clock.advance(5000);
-      tutorial.onFrame();
+      game.onFrame();
       shootAndLetTheBulletLand();
     }
   }
 
   private void shootAndLetTheBulletLand() {
-    tutorial.onTouch(swipeDown(), SCREEN);
+    game.onTouch(swipeDown(), SCREEN);
     clock.advance(FLIGHT_TIME);
-    tutorial.onFrame();
+    game.onFrame();
   }
 
   private static TouchTrace tap() {

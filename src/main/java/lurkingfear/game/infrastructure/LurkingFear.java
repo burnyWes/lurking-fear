@@ -1,6 +1,6 @@
 package lurkingfear.game.infrastructure;
 
-import lurkingfear.game.application.PlayTutorial;
+import lurkingfear.game.application.PlayGame;
 import lurkingfear.game.domain.Speaker;
 import lurkingfear.game.infrastructure.audio.WebAudioSoundStage;
 import lurkingfear.game.infrastructure.browser.FrameLoop;
@@ -30,17 +30,16 @@ public final class LurkingFear {
     FailureReport failures = new FailureReport(speaker);
     WebAudioSoundStage stage = new WebAudioSoundStage();
     DeviceOrientationHeading heading = new DeviceOrientationHeading();
-    PlayTutorial tutorial =
-        new PlayTutorial(speaker, stage, heading, new SystemClock(), new JavaRandomness());
+    PlayGame game = new PlayGame(speaker, stage, heading, new SystemClock(), new JavaRandomness());
 
     StartPage.current(failures)
         .onStart(
             () -> {
               surface.replaceIntro();
               stage.wakeAndLoad(failures::report);
-              tutorial.begin();
-              TouchInput.attach(surface.touchArea(), failures.guarding(tutorial::onTouch));
-              FrameLoop.start(failures.guardingEachFrame(tutorial::onFrame));
+              game.begin();
+              TouchInput.attach(surface.touchArea(), failures.guarding(game::onTouch));
+              FrameLoop.start(failures.guardingEachFrame(game::onFrame));
             },
             heading::startListening);
   }

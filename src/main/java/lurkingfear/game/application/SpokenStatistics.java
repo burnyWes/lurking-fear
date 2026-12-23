@@ -21,7 +21,7 @@ final class SpokenStatistics {
         + counted(statistics.hits(), "Treffer", "Treffer")
         + ", davon "
         + counted(statistics.headshots(), "Kopfschuss", "Kopfschüsse")
-        + ". Tippe, um noch einmal zu spielen.";
+        + ". Tippe, um das Hauptmenü zu öffnen.";
   }
 
   private static String spokenDuration(Milliseconds duration) {

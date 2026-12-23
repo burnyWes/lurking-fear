@@ -58,3 +58,36 @@ Gemessen als Web-App in Safari auf dem iPhone, mit Kopfhörern, Seite unter
   die Nebenachse.
 - Folgerung: Die geplante Steuerung aus `docs/notes.txt` lässt sich ohne VoiceOver
   umsetzen. Der Wechsel geschieht per Dreifachklick nach dem Start.
+
+## Hauptmenü
+
+Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
+
+### Ablauf
+
+- Nach „Spiel starten“ wird erklärt, wie man VoiceOver ausschaltet. Das erste Tippen
+  legt „vorne“ fest und öffnet das Hauptmenü. Beim Öffnen ist Tutorial ausgewählt.
+- Ausgewählt wird durch Drehen, bestätigt durch Tippen oben oder unten. Wischen bewirkt
+  im Menü nichts. Tippen ohne Auswahl bittet, sich nach vorne zurückzudrehen.
+- Der Start einer Runde legt „vorne“ neu fest. Nach der Statistik öffnet das Tippen
+  wieder das Menü, ebenfalls mit neuem „vorne“.
+- Arcade startet vorerst ebenfalls die Tutorial-Runde.
+
+### Bereiche
+
+- Jeder Menüpunkt hat einen festen Bereich von 45° (`MainMenu.ITEM_WIDTH`), von vorne
+  nach rechts aneinandergereiht und ohne Lücke:
+  - Tutorial: −22,5° bis +22,5°
+  - Arcade: +22,5° bis +67,5°
+- Außerhalb von −22,5° bis +67,5° ist nichts ausgewählt. Weitere Punkte (Story,
+  Options) werden rechts angehängt.
+
+### Haltezuschlag
+
+- Der ausgewählte Punkt bleibt ausgewählt, bis man 5° über seine Grenze hinausdreht
+  (`MainMenu.HOLD_MARGIN`). Von außerhalb wird an der Nenngrenze ausgewählt.
+- Warum: Ohne den Zuschlag flackert die Auswahl im Takt des Handzitterns, so wie der
+  Sichtkegel in `straight-line-navigation` (Eintritt bei 20°, Austritt bei 25°,
+  `../straight-line-navigation/docs/design.md`, Abschnitt 4.1).
+- Ein Wechsel wird mit dem Namen angesagt („Tutorial“, „Arcade-Modus“), der auch auf dem
+  Bildschirm steht.

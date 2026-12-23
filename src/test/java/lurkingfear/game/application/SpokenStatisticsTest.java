@@ -9,11 +9,11 @@ import org.junit.jupiter.api.Test;
 class SpokenStatisticsTest {
 
   @Test
-  void sums_up_the_round_and_invites_another() {
+  void sums_up_the_round_and_invites_to_the_main_menu() {
     assertThat(SpokenStatistics.of(new RoundStatistics(5, new Milliseconds(102_000), 23, 14, 3)))
         .isEqualTo(
             "Tutorial geschafft. 5 Zombies in 1 Minute 42. 23 Schüsse, 14 Treffer, davon 3"
-                + " Kopfschüsse. Tippe, um noch einmal zu spielen.");
+                + " Kopfschüsse. Tippe, um das Hauptmenü zu öffnen.");
   }
 
   @Test
