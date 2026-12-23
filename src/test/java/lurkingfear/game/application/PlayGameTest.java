@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
+import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.FixedRandomness;
 import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.ScreenSize;
@@ -34,6 +35,9 @@ class PlayGameTest {
   private static final String HOW_TO_OPEN_MENU =
       "VoiceOver jetzt mit Dreifachklick ausschalten. Halte das iPhone vor dich und tippe,"
           + " um das Hauptmenü zu öffnen.";
+  private static final String HOW_TO_OPEN_MENU_ON_ANDROID =
+      "TalkBack jetzt ausschalten, dazu beide Lautstärketasten drei Sekunden gedrückt halten."
+          + " Halte das Handy vor dich und tippe, um das Hauptmenü zu öffnen.";
 
   private final RecordingSpeaker speaker = new RecordingSpeaker();
   private final RecordingSoundStage stage = new RecordingSoundStage();
@@ -41,14 +45,29 @@ class PlayGameTest {
   private final InMemorySettingsStore settings = new InMemorySettingsStore();
   private final FakeHeadingSource heading = new FakeHeadingSource();
   private final SteppingClock clock = new SteppingClock();
-  private final PlayGame game =
-      new PlayGame(speaker, stage, music, settings, heading, clock, new FixedRandomness(0));
+  private final PlayGame game = gameOn(DevicePlatform.IPHONE);
 
   @Test
   void explains_how_to_open_the_main_menu() {
     game.begin();
 
     assertThat(speaker.lastSpoken()).isEqualTo(HOW_TO_OPEN_MENU);
+  }
+
+  @Test
+  void explains_on_android_how_to_turn_off_talkback() {
+    PlayGame android = gameOn(DevicePlatform.ANDROID);
+
+    android.begin();
+    android.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.spoken())
+        .containsExactly(HOW_TO_OPEN_MENU_ON_ANDROID, HOW_TO_OPEN_MENU_ON_ANDROID);
+  }
+
+  private PlayGame gameOn(DevicePlatform platform) {
+    return new PlayGame(
+        speaker, stage, music, settings, heading, clock, new FixedRandomness(0), platform);
   }
 
   @Test

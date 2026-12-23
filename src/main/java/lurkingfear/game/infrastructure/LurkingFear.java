@@ -4,7 +4,10 @@ import lurkingfear.game.application.PlayGame;
 import lurkingfear.game.infrastructure.audio.SharedAudioContext;
 import lurkingfear.game.infrastructure.audio.WebAudioMusicPlayer;
 import lurkingfear.game.infrastructure.audio.WebAudioSoundStage;
+import lurkingfear.game.infrastructure.browser.BackNavigationGuard;
 import lurkingfear.game.infrastructure.browser.FrameLoop;
+import lurkingfear.game.infrastructure.browser.PlatformDetection;
+import lurkingfear.game.infrastructure.browser.ScreenWakeLock;
 import lurkingfear.game.infrastructure.page.FailureReport;
 import lurkingfear.game.infrastructure.page.GameSurface;
 import lurkingfear.game.infrastructure.page.PageVisibility;
@@ -40,7 +43,8 @@ public final class LurkingFear {
             new LocalStorageSettingsStore(),
             heading,
             new SystemClock(),
-            new JavaRandomness());
+            new JavaRandomness(),
+            PlatformDetection.current());
 
     StartPage.current(failures)
         .onStart(
@@ -49,10 +53,16 @@ public final class LurkingFear {
               stage.wakeAndLoad(failures::report);
               music.loadBufferedLoops();
               game.begin();
+              ScreenWakeLock.keepAwake();
+              BackNavigationGuard.arm(surface.touchArea());
               TouchInput.attach(surface.touchArea(), failures.guarding(game::onTouch));
               FrameLoop.start(failures.guardingEachFrame(game::onFrame));
               PageVisibility.watch(
-                  failures.guarding(game::onHidden), failures.guarding(game::onVisible));
+                  failures.guarding(game::onHidden),
+                  failures.guarding(() -> {
+                    ScreenWakeLock.keepAwake();
+                    game.onVisible();
+                  }));
             },
             heading::startListening);
   }

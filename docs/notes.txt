@@ -113,3 +113,5 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Sound für einen toten Zombie, der auf den Boden aufschlägt.
 - Schubs-Sound: Wenn der Spieler nach einem Biss einen Zombie aus derselben Richtung wegschubst (LF-010), soll ein
   eigener Klang erklingen, räumlich an der Stelle des Zombies.
+- Android (LF-011): Richtungshören (M1) und Zielgenauigkeit (M4) auf einem echten Android-Gerät prüfen.
+- Vibration auf Android für Treffer und Bisse.

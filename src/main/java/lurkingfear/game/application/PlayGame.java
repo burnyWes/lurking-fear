@@ -3,6 +3,7 @@ package lurkingfear.game.application;
 import java.util.List;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Clock;
+import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.DialMenu;
 import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.GestureRecognizer;
@@ -31,10 +32,14 @@ import lurkingfear.game.domain.TouchTrace;
 
 public final class PlayGame {
 
-  private static final Announcement HOW_TO_OPEN_MENU =
+  private static final Announcement HOW_TO_OPEN_MENU_ON_IPHONE =
       new Announcement(
           "VoiceOver jetzt mit Dreifachklick ausschalten. Halte das iPhone vor dich und tippe,"
               + " um das Hauptmenü zu öffnen.");
+  private static final Announcement HOW_TO_OPEN_MENU_ON_ANDROID =
+      new Announcement(
+          "TalkBack jetzt ausschalten, dazu beide Lautstärketasten drei Sekunden gedrückt"
+              + " halten. Halte das Handy vor dich und tippe, um das Hauptmenü zu öffnen.");
   private static final String MAIN_MENU = "Hauptmenü. ";
   private static final String GESTURES =
       "Nach unten wischen schießt, nach rechts wischen lädt nach, nach links wischen wechselt"
@@ -58,6 +63,7 @@ public final class PlayGame {
   private final HeadingSource headingSource;
   private final Clock clock;
   private final Randomness randomness;
+  private final Announcement howToOpenMenu;
   private final OptionsScreen options;
   private final PauseScreen pauseScreen;
   private final GestureRecognizer recognizer = new GestureRecognizer(GestureThresholds.standard());
@@ -69,7 +75,7 @@ public final class PlayGame {
   private Level level;
   private HeadingReference front;
   private HeadingReference mainMenuFront;
-  private Announcement awaitingInformation = HOW_TO_OPEN_MENU;
+  private Announcement awaitingInformation;
 
   public PlayGame(
       Speaker speaker,
@@ -78,20 +84,23 @@ public final class PlayGame {
       SettingsStore settingsStore,
       HeadingSource headingSource,
       Clock clock,
-      Randomness randomness) {
+      Randomness randomness,
+      DevicePlatform platform) {
     this.speaker = speaker;
     this.stage = stage;
     this.music = music;
     this.headingSource = headingSource;
     this.clock = clock;
     this.randomness = randomness;
+    this.howToOpenMenu = howToOpenMenuOn(platform);
+    this.awaitingInformation = howToOpenMenu;
     this.options = new OptionsScreen(speaker, stage, music, settingsStore);
     this.pauseScreen = new PauseScreen(speaker, stage);
   }
 
   public void begin() {
     options.restoreSettings();
-    awaitingInformation = HOW_TO_OPEN_MENU;
+    awaitingInformation = howToOpenMenu;
     speaker.say(awaitingInformation);
   }
 
@@ -341,6 +350,13 @@ public final class PlayGame {
       case PLAYER_KILLED -> music.play(Music.GAME_OVER);
       case CLEARED -> music.stop();
     }
+  }
+
+  private static Announcement howToOpenMenuOn(DevicePlatform platform) {
+    return switch (platform) {
+      case IPHONE -> HOW_TO_OPEN_MENU_ON_IPHONE;
+      case ANDROID -> HOW_TO_OPEN_MENU_ON_ANDROID;
+    };
   }
 
   private static Music musicOf(Level level) {

@@ -4,6 +4,8 @@ import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Speaker;
 import lurkingfear.game.domain.Volume;
 import org.teavm.jso.JSBody;
+import org.teavm.jso.JSFunctor;
+import org.teavm.jso.JSObject;
 
 public final class SpeechSynthesisSpeaker implements Speaker {
 
@@ -11,13 +13,21 @@ public final class SpeechSynthesisSpeaker implements Speaker {
   private static final double FAST_RATE = 1.5;
 
   private Volume volume = Volume.FULL;
+  private JSObject germanVoice;
+
+  public SpeechSynthesisSpeaker() {
+    if (isSupported()) {
+      rememberGermanVoice();
+      onVoicesChanged(this::rememberGermanVoice);
+    }
+  }
 
   @Override
   public void say(Announcement announcement) {
     if (!isSupported()) {
       throw new IllegalStateException("Sprachausgabe wird nicht unterstützt");
     }
-    interruptAndSpeak(announcement.text(), GERMAN, FAST_RATE, volume.fraction());
+    interruptAndSpeak(announcement.text(), GERMAN, germanVoice, FAST_RATE, volume.fraction());
   }
 
   @Override
@@ -25,21 +35,43 @@ public final class SpeechSynthesisSpeaker implements Speaker {
     this.volume = volume;
   }
 
+  private void rememberGermanVoice() {
+    germanVoice = voiceFor(GERMAN);
+  }
+
+  @JSFunctor
+  private interface VoicesChanged extends JSObject {
+    void run();
+  }
+
   @JSBody(script = "return typeof speechSynthesis !== 'undefined';")
   private static native boolean isSupported();
 
   @JSBody(
-      params = {"text", "language", "rate", "volume"},
+      params = {"onChange"},
+      script = "speechSynthesis.addEventListener('voiceschanged', function () { onChange(); });")
+  private static native void onVoicesChanged(VoicesChanged onChange);
+
+  @JSBody(
+      params = {"language"},
+      script =
+          """
+          var prefix = language.substring(0, 2);
+          var voice = speechSynthesis.getVoices().find(function (candidate) {
+            return candidate.lang && candidate.lang.substring(0, 2) === prefix;
+          });
+          return voice || null;
+          """)
+  private static native JSObject voiceFor(String language);
+
+  @JSBody(
+      params = {"text", "language", "voice", "rate", "volume"},
       script =
           """
           var utterance = new SpeechSynthesisUtterance(text);
           utterance.lang = language;
           utterance.rate = rate;
           utterance.volume = volume;
-          var prefix = language.substring(0, 2);
-          var voice = speechSynthesis.getVoices().find(function (candidate) {
-            return candidate.lang && candidate.lang.substring(0, 2) === prefix;
-          });
           if (voice) {
             utterance.voice = voice;
           }
@@ -47,5 +79,5 @@ public final class SpeechSynthesisSpeaker implements Speaker {
           speechSynthesis.speak(utterance);
           """)
   private static native void interruptAndSpeak(
-      String text, String language, double rate, double volume);
+      String text, String language, JSObject voice, double rate, double volume);
 }

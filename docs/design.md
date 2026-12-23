@@ -392,3 +392,53 @@ Plan LF-009 (`docs/agents/plans/2026-12-23-pause-menue.md`).
   nichts.
 - In Menüs, in der Pause, zwischen Tod und Statistik und nach Rundenende bewirkt ein
   Wechsel in den Hintergrund nichts.
+
+## Android
+
+Plan LF-011 (`docs/agents/plans/2026-12-23-android.md`).
+
+### Zielplattform
+
+- Chrome auf Android, die Seite unter `https://burnywes.github.io/lurking-fear/` als Web-App
+  installiert. Kein nativer Wrapper, kein Store.
+- Erkannt wird Android an „Android“ in `navigator.userAgent` (`PlatformDetection`). Alles
+  andere, auch der Desktop, zählt als iPhone.
+
+### Unterschiede zum iPhone
+
+- Bedienungshilfe: Die erste Ansage lautet „TalkBack jetzt ausschalten, dazu beide
+  Lautstärketasten drei Sekunden gedrückt halten. Halte das Handy vor dich und tippe, um
+  das Hauptmenü zu öffnen.“ Der Kurzbefehl mit den Lautstärketasten muss in den
+  Bedienungshilfen eingerichtet sein.
+- Lagesensor: Chrome liefert in `deviceorientation` ein relatives `alpha` aus dem
+  Gyroskop, ohne Kompass (https://developer.chrome.com/blog/device-orientation-changes).
+  Das reicht, weil `HeadingReference` ohnehin relativ zum festgelegten „vorne“ rechnet.
+- Ton: Android hat keinen Lautlos-Schalter, der Web Audio blockiert.
+  `navigator.audioSession` gibt es dort nicht, `AudioSession` tut dann nichts.
+- Sprachlautstärke: Chrome auf Android ignoriert `SpeechSynthesisUtterance.volume`. Die
+  Einstellung bleibt in den Optionen, wirkt dort aber nicht.
+- Stimme: Chrome lädt die Stimmen erst nach und meldet sie mit `voiceschanged`.
+  `SpeechSynthesisSpeaker` merkt sich die deutsche Stimme beim Erzeugen und bei jedem
+  `voiceschanged`. Ohne Stimme gilt `lang = 'de-DE'`.
+- Zurück-Geste: Wischen vom Rand ist in der Gestennavigation die Zurück-Geste.
+  `BackNavigationGuard` legt beim Start einen Verlaufseintrag an, den die Geste verbraucht.
+  Den nächsten legt erst die nächste Berührung an, weil Chrome beim Zurückgehen Einträge
+  ohne Nutzeraktion überspringt (https://developer.chrome.com/blog/history-api-intervention).
+  Zwei Zurück-Gesten ohne Berührung dazwischen verlassen das Spiel.
+- Bildschirm: `ScreenWakeLock` hält den Bildschirm auf beiden Plattformen an
+  (https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API). Das System gibt
+  den Lock beim Verbergen der Seite frei, deshalb wird er beim Sichtbarwerden neu
+  angefordert. Fehlt der Wake Lock oder wird er abgelehnt, läuft das Spiel ohne Ansage
+  weiter.
+
+### Emulator
+
+Ein Android-Gerät gibt es nicht, geprüft wird im Emulator von Android Studio.
+
+- Gerät: Pixel mit aktuellem Android und Play Store, damit Chrome dabei ist.
+- Gestennavigation einschalten (Einstellungen → System → Navigationsmodus).
+- In Chrome `https://burnywes.github.io/lurking-fear/` öffnen und über das Menü
+  installieren.
+- Drehen: „Extended Controls → Virtual sensors“, dort das Gerät um die Hochachse drehen.
+- Gesten mit der Maus: Ziehen für Wischen, Klicken für Tippen.
+- Richtungshören und Zielgenauigkeit lassen sich im Emulator nicht beurteilen.
