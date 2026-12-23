@@ -111,3 +111,5 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   pistol/empty.wav). Danach entfällt die Ansage „Pistole“/„Schrotflinte“.
 - Mehrere Zombies gleichzeitig. Dann prüfen, ob die Schrotflinte wie vorgesehen mehrere Zombies im Kegel trifft.
 - Sound für einen toten Zombie, der auf den Boden aufschlägt.
+- Schubs-Sound: Wenn der Spieler nach einem Biss einen Zombie aus derselben Richtung wegschubst (LF-010), soll ein
+  eigener Klang erklingen, räumlich an der Stelle des Zombies.

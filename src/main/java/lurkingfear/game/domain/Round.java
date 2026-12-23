@@ -15,6 +15,7 @@ public final class Round {
   private final Arsenal arsenal = new Arsenal();
   private final List<Bullet> bulletsInFlight = new ArrayList<>();
   private final List<Zombie> zombies = new ArrayList<>();
+  private final List<BiteShield> shields = new ArrayList<>();
   private Optional<Moment> nextSpawn = Optional.empty();
   private PlayerHealth health = PlayerHealth.full();
   private Optional<Moment> finished = Optional.empty();
@@ -52,6 +53,7 @@ public final class Round {
     if (isOver()) {
       return List.of();
     }
+    shields.removeIf(shield -> shield.hasLapsedBy(now));
     List<SoundCue> cues = new ArrayList<>(landBullets(now));
     if (isOver()) {
       return cues;
@@ -128,6 +130,11 @@ public final class Round {
   }
 
   private List<SoundCue> suffer(Bite bite, Moment now) {
+    Angle biter = player.bearingTo(bite.spot());
+    if (isShieldedAgainst(biter, now)) {
+      return List.of();
+    }
+    shields.add(BiteShield.raisedAgainst(biter, now));
     health = health.afterBite();
     if (health.isDead()) {
       finish(now, RoundEnding.PLAYER_KILLED);
@@ -136,6 +143,10 @@ public final class Round {
     }
     return List.of(
         SoundCue.at(Sound.ZOMBIE_BITE, bite.spot()), SoundCue.atListener(Sound.PLAYER_HURT));
+  }
+
+  private boolean isShieldedAgainst(Angle biter, Moment now) {
+    return shields.stream().anyMatch(shield -> shield.covers(biter, now));
   }
 
   private void finish(Moment now, RoundEnding how) {

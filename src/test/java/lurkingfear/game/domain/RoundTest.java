@@ -35,6 +35,8 @@ class RoundTest {
   private static final Moment POINT_BLANK_APPROACH = new Moment(17_200);
   private static final Milliseconds FRAME = new Milliseconds(25);
   private static final Moment SECOND_SPAWN = new Moment(3000);
+  private static final double AHEAD = 0;
+  private static final double TO_THE_RIGHT = 0.25;
 
   private final Round round = Round.tutorial(START, new FixedRandomness(0));
   private Moment latest = new Moment(1500);
@@ -817,6 +819,70 @@ class RoundTest {
     assertThat(arcade.status(bothBite).health()).isEqualTo(new PlayerHealth(1));
   }
 
+  @Test
+  void a_zombie_from_the_same_direction_right_after_a_bite_is_pushed_away_in_silence() {
+    Round arcade = zombiesArrivingApart(2, new Milliseconds(500), AHEAD);
+    advanceInSteps(arcade, START, FIRST_BITE);
+    Moment shoved = FIRST_BITE.plus(new Milliseconds(500));
+
+    assertThat(arcade.advance(shoved))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.ZOMBIE_BITE, Sound.PLAYER_HURT);
+    assertThat(arcade.status(shoved).health()).isEqualTo(new PlayerHealth(2));
+    assertThat(advanceInSteps(arcade, shoved.plus(FRAME), new Moment(19_975)))
+        .allSatisfy(cue -> assertThat(cue.source()).contains(RECOILED))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.ZOMBIE_SHUFFLE_1, Sound.ZOMBIE_SHUFFLE_2);
+  }
+
+  @Test
+  void a_zombie_from_the_same_direction_one_second_after_a_bite_bites() {
+    Round arcade = zombiesArrivingApart(2, new Milliseconds(1000), AHEAD);
+    advanceInSteps(arcade, START, FIRST_BITE);
+    Moment secondBite = FIRST_BITE.plus(new Milliseconds(1000));
+
+    assertThat(advanceInSteps(arcade, FIRST_BITE.plus(FRAME), secondBite))
+        .containsSequence(
+            SoundCue.at(Sound.ZOMBIE_BITE, BITE_SPOT), SoundCue.atListener(Sound.PLAYER_HURT));
+    assertThat(arcade.status(secondBite).health()).isEqualTo(new PlayerHealth(1));
+  }
+
+  @Test
+  void a_zombie_from_the_side_right_after_a_bite_from_ahead_bites() {
+    Round arcade = zombiesArrivingApart(2, new Milliseconds(500), TO_THE_RIGHT);
+    advanceInSteps(arcade, START, FIRST_BITE);
+    Moment sideBite = FIRST_BITE.plus(new Milliseconds(500));
+
+    assertThat(advanceInSteps(arcade, FIRST_BITE.plus(FRAME), sideBite))
+        .containsSequence(
+            SoundCue.at(Sound.ZOMBIE_BITE, new Position(10.5, 10)),
+            SoundCue.atListener(Sound.PLAYER_HURT));
+    assertThat(arcade.status(sideBite).health()).isEqualTo(new PlayerHealth(1));
+  }
+
+  @Test
+  void a_bite_from_the_side_shields_its_own_direction() {
+    Round arcade = zombiesArrivingApart(3, new Milliseconds(500), TO_THE_RIGHT);
+    advanceInSteps(arcade, START, FIRST_BITE.plus(new Milliseconds(500)));
+    Moment shoved = FIRST_BITE.plus(new Milliseconds(1000));
+
+    assertThat(advanceInSteps(arcade, FIRST_BITE.plus(new Milliseconds(525)), shoved))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.ZOMBIE_BITE, Sound.PLAYER_HURT);
+    assertThat(arcade.status(shoved).health()).isEqualTo(new PlayerHealth(1));
+  }
+
+  @Test
+  void of_two_zombies_from_the_same_direction_in_one_frame_only_the_first_bites() {
+    Round arcade = zombiesArrivingApart(2, new Milliseconds(0), AHEAD);
+    arcade.advance(START);
+
+    assertThat(arcade.advance(FIRST_BITE))
+        .extracting(SoundCue::sound)
+        .containsOnlyOnce(Sound.ZOMBIE_BITE, Sound.PLAYER_HURT);
+    assertThat(arcade.status(FIRST_BITE).health()).isEqualTo(new PlayerHealth(2));
+  }
+
   private static void biteToDeath(Round arcade, Moment appeared) {
     arcade.advance(appeared);
     arcade.advance(appeared.plus(new Milliseconds(18_000)));
@@ -851,6 +917,25 @@ class RoundTest {
             arcade.longestSpawnPause(),
             arcade.killsToClear());
     return Round.under(oneAtATime, START, randomness);
+  }
+
+  private static Round zombiesArrivingApart(
+      int zombies, Milliseconds apart, double laterDirectionFraction) {
+    RoundRules arcade = RoundRules.arcade();
+    RoundRules evenlyPaced =
+        new RoundRules(
+            arcade.arena(),
+            arcade.player(),
+            arcade.zombieSpawn(),
+            arcade.zombieKind(),
+            zombies,
+            apart,
+            apart,
+            arcade.killsToClear());
+    FixedRandomness randomness = new FixedRandomness(AHEAD);
+    Round round = Round.under(evenlyPaced, START, randomness);
+    randomness.settleOn(laterDirectionFraction);
+    return round;
   }
 
   private static Round standingHorde() {

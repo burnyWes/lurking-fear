@@ -164,6 +164,12 @@ LF-010 (`docs/agents/plans/2026-12-23-zombie-horde.md`).
   Dort ruht er 2 s: Er stöhnt, schlurft aber nicht, und man kann auf ihn schießen.
   Danach läuft er wieder los, der Takt des Schlurfens beginnt neu. Bis zum nächsten
   Biss vergehen 2 s Ruhe und 6 s Weg.
+- Nach einem Biss gilt 1 s lang ein Schutzkegel von ±45° um die Richtung des Beißers
+  (`BiteShield`). Ein Zombie, der darin die Beißweite erreicht, beißt nicht: Er wird
+  wie nach einem Biss 3 m zurückgestoßen und ruht 2 s. Es erklingt nichts, kein Leben
+  geht verloren. Ein eigener Klang dafür steht in `docs/notes.txt`.
+- Ein Zombie außerhalb des Kegels beißt normal und erzeugt einen eigenen Schutzkegel um
+  seine Richtung. Die Runde hält alle laufenden Kegel und verwirft abgelaufene.
 - Der Spieler verträgt drei Bisse (`PlayerHealth`). Beim dritten erklingt statt Biss
   und Schmerzlaut nur der Todesschrei (mittig). Die Runde ist vorbei, fliegende Kugeln
   verfallen.

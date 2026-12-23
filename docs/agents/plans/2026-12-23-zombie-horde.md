@@ -298,7 +298,7 @@ lautlos weg. Zombies aus anderen Richtungen beißen weiterhin.
 
 **Aufgaben**:
 
-- [ ] `BiteShieldTest` zuerst. Schutzkegel in Richtung 0°, gehoben bei 0 ms:
+- [x] `BiteShieldTest` zuerst. Schutzkegel in Richtung 0°, gehoben bei 0 ms:
   - Deckt 0°, 45° und −45° bei 999 ms ab.
   - Deckt 46° und 180° nicht ab.
   - Deckt bei 1000 ms nichts mehr ab.
@@ -321,7 +321,7 @@ lautlos weg. Zombies aus anderen Richtungen beißen weiterhin.
   }
   ```
 
-- [ ] `RoundTest` zuerst, für Arcade über `Round.under` mit passend gesteuertem
+- [x] `RoundTest` zuerst, für Arcade über `Round.under` mit passend gesteuertem
   `FixedRandomness`:
   - Zwei Zombies aus derselben Richtung, der zweite erreicht die Beißweite 0,5 s nach
     dem Biss des ersten: Es zählt nur ein Biss. Für den zweiten erklingt nichts, er
@@ -333,14 +333,14 @@ lautlos weg. Zombies aus anderen Richtungen beißen weiterhin.
     von 1 s wird weggeschubst.
   - Zwei Zombies aus derselben Richtung im selben Frame: Der erste beißt, der zweite
     wird weggeschubst.
-- [ ] `Round`:
+- [x] `Round`:
   - Feld `List<BiteShield> shields`.
   - In `suffer`: Richtung `player.bearingTo(bite.spot())`. Deckt ein Schutzkegel sie
     ab, bleibt es still. Sonst Leben −1, neuer Kegel, Klänge wie bisher.
   - Abgelaufene Kegel bei jedem `advance` verwerfen.
-- [ ] `docs/design.md`, Abschnitt „Arcade → Biss und Tod“: Schutzkegel ±45° für 1 s,
+- [x] `docs/design.md`, Abschnitt „Arcade → Biss und Tod“: Schutzkegel ±45° für 1 s,
   Wegschubsen ohne Klang, Beißer außerhalb des Kegels.
-- [ ] `docs/notes.txt` nach den Regeln aus `CLAUDE.md`:
+- [-] `docs/notes.txt` nach den Regeln aus `CLAUDE.md`:
   - Unter TODO anhängen: `- Schubs-Sound: Wenn der Spieler nach einem Biss einen
     Zombie aus derselben Richtung wegschubst (LF-010), soll ein eigener Klang
     erklingen, räumlich an der Stelle des Zombies.`
@@ -349,10 +349,10 @@ lautlos weg. Zombies aus anderen Richtungen beißen weiterhin.
 
 **Automatisierte Verifikation**:
 
-- [ ] `BiteShieldTest` und `RoundTest` laufen grün.
-- [ ] `gradlew test` läuft durch, einschließlich `ArchitectureTest`.
-- [ ] `gradlew check -x test` läuft durch.
-- [ ] `gradlew build` läuft durch.
+- [x] `BiteShieldTest` und `RoundTest` laufen grün.
+- [x] `gradlew test` läuft durch, einschließlich `ArchitectureTest`.
+- [x] `gradlew check -x test` läuft durch.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 
@@ -375,6 +375,14 @@ lautlos weg. Zombies aus anderen Richtungen beißen weiterhin.
   `ZombieKind.tutorial()`), damit nach 21 s keine Bisse dazwischenkommen.
 - Phase 1: `PlayGameTest` brauchte keine Änderung. Die Tests lösen Frames nur in groben
   Abständen aus, nachrückende Zombies verändern die Erwartungen dort nicht.
+- Phase 2: Die Schutzkegel-Fälle in `RoundTest` laufen über `Round.under` mit
+  Arcade-Regeln und einer festen Wartezeit (0 s, 0,5 s oder 1 s). So kommt der zweite
+  Zombie genau so viel später an, wie der Fall verlangt. Die Richtung steuert
+  `FixedRandomness.settleOn`.
+- Phase 2: `BiteShield` bekam zusätzlich `hasLapsedBy(Moment)`, damit die Runde
+  abgelaufene Kegel verwerfen kann.
+- Phase 2: Der Schubs-Sound steht unter TODO in `docs/notes.txt`. „Mehrere Zombies
+  gleichzeitig“ bleibt offen, bis die Schrotflinte manuell geprüft ist.
 
 ## Verweise
 
