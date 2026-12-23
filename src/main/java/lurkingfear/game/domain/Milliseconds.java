@@ -8,6 +8,14 @@ public record Milliseconds(long value) {
     }
   }
 
+  public Milliseconds plus(Milliseconds other) {
+    return new Milliseconds(value + other.value);
+  }
+
+  public Milliseconds minus(Milliseconds other) {
+    return new Milliseconds(value - other.value);
+  }
+
   public boolean isAtMost(Milliseconds limit) {
     return value <= limit.value;
   }

@@ -7,6 +7,7 @@ import lurkingfear.game.infrastructure.audio.WebAudioSoundStage;
 import lurkingfear.game.infrastructure.browser.FrameLoop;
 import lurkingfear.game.infrastructure.page.FailureReport;
 import lurkingfear.game.infrastructure.page.GameSurface;
+import lurkingfear.game.infrastructure.page.PageVisibility;
 import lurkingfear.game.infrastructure.page.ShownAndSpokenSpeaker;
 import lurkingfear.game.infrastructure.page.StartPage;
 import lurkingfear.game.infrastructure.page.UpdateNotice;
@@ -50,6 +51,8 @@ public final class LurkingFear {
               game.begin();
               TouchInput.attach(surface.touchArea(), failures.guarding(game::onTouch));
               FrameLoop.start(failures.guardingEachFrame(game::onFrame));
+              PageVisibility.watch(
+                  failures.guarding(game::onHidden), failures.guarding(game::onVisible));
             },
             heading::startListening);
   }

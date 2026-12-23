@@ -6,5 +6,9 @@ public interface MusicPlayer {
 
   void stop();
 
+  void muffle();
+
+  void unmuffle();
+
   void adjust(Volume volume);
 }

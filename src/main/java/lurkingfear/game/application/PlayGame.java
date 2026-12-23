@@ -13,11 +13,14 @@ import lurkingfear.game.domain.HeadingSource;
 import lurkingfear.game.domain.Level;
 import lurkingfear.game.domain.MainMenuItem;
 import lurkingfear.game.domain.MenuChange;
+import lurkingfear.game.domain.Moment;
 import lurkingfear.game.domain.Music;
 import lurkingfear.game.domain.MusicPlayer;
+import lurkingfear.game.domain.PauseMenuItem;
 import lurkingfear.game.domain.Randomness;
 import lurkingfear.game.domain.Round;
 import lurkingfear.game.domain.RoundEnding;
+import lurkingfear.game.domain.RoundTime;
 import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.SettingsStore;
 import lurkingfear.game.domain.Sound;
@@ -44,7 +47,9 @@ public final class PlayGame {
     AWAITING_MENU,
     IN_MENU,
     IN_OPTIONS,
-    IN_ROUND
+    IN_ROUND,
+    SUSPENDED,
+    PAUSED
   }
 
   private final Speaker speaker;
@@ -54,10 +59,13 @@ public final class PlayGame {
   private final Clock clock;
   private final Randomness randomness;
   private final OptionsScreen options;
+  private final PauseScreen pauseScreen;
   private final GestureRecognizer recognizer = new GestureRecognizer(GestureThresholds.standard());
   private final DialMenu<MainMenuItem> mainMenu = new DialMenu<>(MainMenuItem.fromLeftToRight());
   private Phase phase = Phase.AWAITING_MENU;
   private Round round;
+  private RoundTime roundTime;
+  private HeadingReference roundFront;
   private Level level;
   private HeadingReference front;
   private HeadingReference mainMenuFront;
@@ -78,6 +86,7 @@ public final class PlayGame {
     this.clock = clock;
     this.randomness = randomness;
     this.options = new OptionsScreen(speaker, stage, music, settingsStore);
+    this.pauseScreen = new PauseScreen(speaker, stage);
   }
 
   public void begin() {
@@ -92,6 +101,20 @@ public final class PlayGame {
       case IN_MENU -> mainMenu.turnTo(currentHeading()).ifPresent(this::announce);
       case IN_OPTIONS -> options.turnTo(currentHeading());
       case IN_ROUND -> advanceRound();
+      case SUSPENDED -> {}
+      case PAUSED -> pauseScreen.turnTo(currentHeading());
+    }
+  }
+
+  public void onHidden() {
+    if (phase == Phase.IN_ROUND && !round.isOver()) {
+      suspendRound();
+    }
+  }
+
+  public void onVisible() {
+    if (phase == Phase.SUSPENDED) {
+      openPause();
     }
   }
 
@@ -117,6 +140,8 @@ public final class PlayGame {
       }
       case IN_OPTIONS -> respondInOptions(gesture);
       case IN_ROUND -> respondInRound(gesture);
+      case SUSPENDED -> {}
+      case PAUSED -> respondInPause(gesture);
     }
   }
 
@@ -133,15 +158,64 @@ public final class PlayGame {
       return;
     }
     switch (gesture) {
-      case SWIPE_DOWN -> play(round.shoot(currentHeading().direction(), clock.now()));
-      case SWIPE_RIGHT -> play(round.reload(clock.now()));
+      case SWIPE_DOWN -> play(round.shoot(currentHeading().direction(), roundNow()));
+      case SWIPE_RIGHT -> play(round.reload(roundNow()));
       case SWIPE_LEFT -> switchWeapon();
-      case SWIPE_UP, TAP_TOP, TAP_BOTTOM -> {}
+      case TAP_BOTTOM -> pause();
+      case SWIPE_UP, TAP_TOP -> {}
     }
   }
 
+  private void respondInPause(Gesture gesture) {
+    if (gesture.isTap()) {
+      pauseScreen
+          .selected()
+          .ifPresentOrElse(
+              this::confirmInPause,
+              () -> speaker.say(new Announcement(SpokenMenu.NOTHING_SELECTED)));
+    }
+  }
+
+  private void pause() {
+    suspendRound();
+    openPause();
+  }
+
+  private void suspendRound() {
+    roundTime.pause(clock.now());
+    music.muffle();
+    phase = Phase.SUSPENDED;
+  }
+
+  private void openPause() {
+    roundFront = front;
+    fixFront();
+    phase = Phase.PAUSED;
+    pauseScreen.open();
+  }
+
+  private void confirmInPause(PauseMenuItem item) {
+    switch (item) {
+      case CONTINUE -> resumeRound();
+      case MAIN_MENU -> {
+        stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+        music.unmuffle();
+        openMainMenu();
+      }
+    }
+  }
+
+  private void resumeRound() {
+    stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+    roundTime.resume(clock.now());
+    music.unmuffle();
+    front = roundFront;
+    phase = Phase.IN_ROUND;
+    speaker.say(new Announcement(SpokenPause.CONTINUED));
+  }
+
   private void switchWeapon() {
-    play(round.switchWeapon(clock.now()));
+    play(round.switchWeapon(roundNow()));
     speaker.say(new Announcement(SpokenStatus.nameOf(round.drawnWeapon())));
   }
 
@@ -155,6 +229,8 @@ public final class PlayGame {
           speaker.say(describeRound());
         }
       }
+      case SUSPENDED -> {}
+      case PAUSED -> pauseScreen.describe(roundStatus());
     }
   }
 
@@ -168,8 +244,12 @@ public final class PlayGame {
   }
 
   private Announcement describeRound() {
-    String status = SpokenStatus.of(round.status(clock.now()));
+    String status = roundStatus();
     return new Announcement(level == Level.TUTORIAL ? GESTURES + " " + status : status);
+  }
+
+  private String roundStatus() {
+    return SpokenStatus.of(round.status(roundNow()));
   }
 
   private void announce(MenuChange<MainMenuItem> change) {
@@ -228,27 +308,28 @@ public final class PlayGame {
   private void startRound(Level chosen) {
     fixFront();
     level = chosen;
+    roundTime = RoundTime.startingAt(clock.now());
     round =
         switch (chosen) {
-          case TUTORIAL -> Round.tutorial(clock.now(), randomness);
-          case ARCADE -> Round.arcade(clock.now(), randomness);
+          case TUTORIAL -> Round.tutorial(roundNow(), randomness);
+          case ARCADE -> Round.arcade(roundNow(), randomness);
         };
     phase = Phase.IN_ROUND;
     music.play(musicOf(chosen));
     stage.placeListener(round.playerPosition());
     stage.face(currentHeading());
     speaker.say(introductionTo(chosen));
-    play(round.advance(clock.now()));
+    play(round.advance(roundNow()));
   }
 
   private void advanceRound() {
     stage.face(currentHeading());
     boolean wasRunning = !round.isOver();
-    play(round.advance(clock.now()));
+    play(round.advance(roundNow()));
     if (wasRunning) {
       round.ending().ifPresent(this::playMusicFor);
     }
-    if (round.statisticsDue(clock.now())) {
+    if (round.statisticsDue(roundNow())) {
       awaitingInformation = new Announcement(SpokenStatistics.of(round.statistics()));
       speaker.say(awaitingInformation);
       phase = Phase.AWAITING_MENU;
@@ -286,6 +367,10 @@ public final class PlayGame {
 
   private void fixFront() {
     front = new HeadingReference(headingSource.currentFacing());
+  }
+
+  private Moment roundNow() {
+    return roundTime.at(clock.now());
   }
 
   private Heading currentHeading() {

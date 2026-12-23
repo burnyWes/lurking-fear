@@ -227,6 +227,10 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
   einmal durch, auch während der Statistik.
 - Tutorial geschafft: Die Musik verstummt bis zum nächsten Öffnen des Menüs.
 - Alle Wechsel sind hart, ohne Überblendung.
+- Pause: Die Level-Musik läuft mit der Hälfte der eingestellten Lautstärke weiter
+  (`MusicPlayer.muffle()`, Gain mal 0,5 in `WebAudioMusicPlayer`), nach „Weiter“ wieder
+  voll. Ist die Musik aus, bleibt sie aus. „Hauptmenü“ hebt die Absenkung vor der
+  Menümusik auf.
 
 ### Format und Wiedergabe
 
@@ -314,3 +318,51 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
 - Auf iOS kann Safari andere Töne während der Sprachausgabe absenken
   (https://bugs.webkit.org/show_bug.cgi?id=278598). Das betrifft Musik und Effekte
   gleichermaßen und lässt sich aus der Seite nicht abstellen.
+
+## Pause
+
+Plan LF-009 (`docs/agents/plans/2026-12-23-pause-menue.md`).
+
+### Öffnen und Bereiche
+
+- Tippen unten in einer laufenden Runde (Tutorial oder Arcade) pausiert. Tippen oben
+  bleibt in der Runde ohne Wirkung, zwischen Tod und Statistik und nach Rundenende
+  pausiert nichts.
+- Die Pause legt ein eigenes „vorne“ in der aktuellen Blickrichtung fest. „Weiter“ ist
+  ausgewählt.
+  - Weiter: −15° bis +15°
+  - Hauptmenü: +15° bis +45°
+- Beim Pausieren: Bestätigungsklang mittig, Ansage „Pause. Dreh dich, um zu wählen,
+  tippe zum Bestätigen, nach oben wischen wiederholt. Weiter.“
+- Drehen: Auswahlklang und Name, Verlassen: Abwahlklang ohne Ansage.
+
+### Bedienung
+
+- Tippen oben und unten bestätigen. Ohne Auswahl: „Kein Menüpunkt ausgewählt. Dreh dich
+  zurück nach vorne.“ Wischen nach unten, links und rechts bewirkt nichts.
+- Wisch nach oben: „Pause. Weiter. Dreh dich, um zu wählen, tippe zum Bestätigen.“ und
+  der Status der Runde wie im Arcade-Modus, auch im Tutorial ohne Gestenerklärung.
+- Weiter: Bestätigungsklang, „Weiter.“ Die Runde läuft mit ihrem alten „vorne“ weiter,
+  der Zombie kommt aus derselben Richtung.
+- Hauptmenü: Bestätigungsklang, die Runde wird ohne Statistik verworfen. Das Hauptmenü
+  öffnet wie nach dem Start mit neuem „vorne“, Tutorial ausgewählt und Menümusik.
+
+### Stillstand
+
+- `RoundTime` rechnet die Pausen aus der Uhrzeit heraus. Die Runde bekommt nur diese
+  Rundenzeit. Dadurch stehen Zombie, Kugeln, Nachladen, Feuerpause, Wiedererscheinen und
+  die Rundendauer der Statistik in der Pause still.
+- Laufende Geräusche klingen aus, neue entstehen nicht. Ein Nachladegeräusch kann in der
+  Pause zu Ende klingen, das Nachladen selbst steht still.
+
+### Automatische Pause im Hintergrund
+
+- Geht die Seite während einer laufenden Runde in den Hintergrund (App-Wechsel,
+  Sperren), steht die Rundenzeit sofort still und die Musik wird abgesenkt
+  (`PageVisibility` auf `visibilitychange`,
+  https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilitychange_event).
+- Erst bei der Rückkehr öffnet sich das Pause-Menü, mit neuem „vorne“ in der dann
+  aktuellen Blickrichtung, Bestätigungsklang und Ansage. Bis dahin bewirken Gesten
+  nichts.
+- In Menüs, in der Pause, zwischen Tod und Statistik und nach Rundenende bewirkt ein
+  Wechsel in den Hintergrund nichts.

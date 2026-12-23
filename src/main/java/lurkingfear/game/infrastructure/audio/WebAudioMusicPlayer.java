@@ -17,6 +17,8 @@ import org.teavm.jso.webaudio.GainNode;
 
 public final class WebAudioMusicPlayer implements MusicPlayer {
 
+  private static final double MUFFLED_FACTOR = 0.5;
+
   private final SharedAudioContext audio;
   private final Consumer<String> onFailure;
   private final Map<Music, AudioBuffer> buffers = new EnumMap<>(Music.class);
@@ -25,6 +27,7 @@ public final class WebAudioMusicPlayer implements MusicPlayer {
   private AudioBufferSourceNode bufferedLoop;
   private Optional<Music> current = Optional.empty();
   private Volume volume = Volume.FULL;
+  private boolean muffled;
 
   public WebAudioMusicPlayer(SharedAudioContext audio, Consumer<String> onFailure) {
     this.audio = audio;
@@ -64,11 +67,31 @@ public final class WebAudioMusicPlayer implements MusicPlayer {
   }
 
   @Override
+  public void muffle() {
+    muffled = true;
+    applyGain();
+  }
+
+  @Override
+  public void unmuffle() {
+    muffled = false;
+    applyGain();
+  }
+
+  @Override
   public void adjust(Volume volume) {
     this.volume = volume;
+    applyGain();
+  }
+
+  private void applyGain() {
     if (output != null) {
-      output.getGain().setValue((float) volume.fraction());
+      output.getGain().setValue(gain());
     }
+  }
+
+  private float gain() {
+    return (float) (volume.fraction() * (muffled ? MUFFLED_FACTOR : 1));
   }
 
   private void bufferLoaded(Music music, AudioBuffer buffer) {
@@ -111,7 +134,7 @@ public final class WebAudioMusicPlayer implements MusicPlayer {
     if (output == null) {
       AudioContext context = audio.context();
       output = context.createGain();
-      output.getGain().setValue((float) volume.fraction());
+      output.getGain().setValue(gain());
       output.connect(context.getDestination());
     }
     return output;

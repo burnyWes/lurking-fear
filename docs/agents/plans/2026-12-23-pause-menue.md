@@ -153,13 +153,13 @@ Tippen unten pausiert die Runde. Das Pause-Menü mit Weiter und Hauptmenü ist v
 bedienbar, die Rundenzeit steht still.
 
 **Aufgaben**:
-- [ ] `RoundTimeTest` zuerst: läuft mit der Uhr; steht in der Pause still; zählt mehrere
+- [x] `RoundTimeTest` zuerst: läuft mit der Uhr; steht in der Pause still; zählt mehrere
       Pausen zusammen; doppeltes `pause`/`resume` ist wirkungslos
-- [ ] `RoundTime` in `domain` umsetzen
-- [ ] `PauseMenuItem` in `domain` anlegen
-- [ ] `SpokenPause` und `PauseScreen` in `application` anlegen (Ansage beim Öffnen,
+- [x] `RoundTime` in `domain` umsetzen
+- [x] `PauseMenuItem` in `domain` anlegen
+- [x] `SpokenPause` und `PauseScreen` in `application` anlegen (Ansage beim Öffnen,
       Auswahl- und Abwahlklang, `describe` mit Status)
-- [ ] `PlayGameTest` zuerst um die Pause-Fälle erweitern:
+- [x] `PlayGameTest` zuerst um die Pause-Fälle erweitern:
   - Tippen unten öffnet die Pause mit Bestätigungsklang und Ansage
   - Tippen oben in der Runde bleibt stumm
   - nach dem Tod und nach Rundenende kein Pausieren
@@ -170,15 +170,15 @@ bedienbar, die Rundenzeit steht still.
   - Wischen nach unten, links und rechts in der Pause bleibt stumm
   - Weiter: Bestätigungsklang, „Weiter.“, Zielrichtung relativ zum alten „vorne“ der Runde
   - Hauptmenü: neues „vorne“, Tutorial ausgewählt, Menümusik, keine Statistik
-- [ ] `PlayGame`: Phase `PAUSED`, `RoundTime` je Runde, alle Rundenaufrufe über
+- [x] `PlayGame`: Phase `PAUSED`, `RoundTime` je Runde, alle Rundenaufrufe über
       `roundTime.at(clock.now())`, `roundFront` und `pauseFront`, `respondInPause`
-- [ ] `docs/design.md`: Abschnitt „Pause“ (Bereiche, Ansagen, Stillstand, Hauptmenü,
+- [x] `docs/design.md`: Abschnitt „Pause“ (Bereiche, Ansagen, Stillstand, Hauptmenü,
       ausklingende Geräusche)
 
 **Automatisierte Verifikation**:
-- [ ] `RoundTimeTest` und die neuen Fälle in `PlayGameTest` laufen grün
-- [ ] `gradlew test` läuft durch
-- [ ] `gradlew check -x test` läuft durch, einschließlich `ArchitectureTest`
+- [x] `RoundTimeTest` und die neuen Fälle in `PlayGameTest` laufen grün
+- [x] `gradlew test` läuft durch
+- [x] `gradlew check -x test` läuft durch, einschließlich `ArchitectureTest`
 
 **Manuelle Verifikation**:
 - [ ] Arcade am iPhone: Tippen unten pausiert, der Zombie bleibt hörbar stehen
@@ -192,17 +192,17 @@ Abhängigkeiten: Phase 1
 Die Level-Musik läuft in der Pause mit halber eingestellter Lautstärke.
 
 **Aufgaben**:
-- [ ] `RecordingMusicPlayer` zeichnet `muffle` und `unmuffle` auf
-- [ ] `PlayGameTest` zuerst: Pausieren ruft `muffle`, Weiter ruft `unmuffle`; Hauptmenü
+- [x] `RecordingMusicPlayer` zeichnet `muffle` und `unmuffle` auf
+- [x] `PlayGameTest` zuerst: Pausieren ruft `muffle`, Weiter ruft `unmuffle`; Hauptmenü
       ruft `unmuffle` vor `play MENU`; die Level-Musik wird dabei nicht neu gestartet
-- [ ] `MusicPlayer` um `muffle()` und `unmuffle()` erweitern, `PlayGame`/`PauseScreen` rufen sie
-- [ ] `WebAudioMusicPlayer`: Feld `muffled`, Gain = `volume.fraction() * MUFFLED_FACTOR`
+- [x] `MusicPlayer` um `muffle()` und `unmuffle()` erweitern, `PlayGame`/`PauseScreen` rufen sie
+- [x] `WebAudioMusicPlayer`: Feld `muffled`, Gain = `volume.fraction() * MUFFLED_FACTOR`
       (0,5) bzw. `* 1`, auch in `adjust` und beim Anlegen des Gains
-- [ ] `docs/design.md`: Abschnitt „Musik“ um die Absenkung in der Pause ergänzen
+- [x] `docs/design.md`: Abschnitt „Musik“ um die Absenkung in der Pause ergänzen
 
 **Automatisierte Verifikation**:
-- [ ] Neue Fälle in `PlayGameTest` laufen grün
-- [ ] `gradlew build` läuft durch
+- [x] Neue Fälle in `PlayGameTest` laufen grün
+- [x] `gradlew build` läuft durch
 
 **Manuelle Verifikation**:
 - [ ] Am iPhone ist die Level-Musik in der Pause hörbar leiser und nach Weiter wieder normal laut
@@ -215,21 +215,21 @@ Beim Verlassen der Seite steht die Runde sofort still, bei der Rückkehr meldet 
 Pause-Menü.
 
 **Aufgaben**:
-- [ ] `PlayGameTest` zuerst:
+- [x] `PlayGameTest` zuerst:
   - `onHidden` in der Runde hält die Rundenzeit an und senkt die Musik ab, noch ohne Ansage
   - `onVisible` danach öffnet das Pause-Menü mit „vorne“ in der aktuellen Blickrichtung
     und Ansage
   - `onHidden`/`onVisible` in Menüs, in der Pause und nach Rundenende bewirken nichts
-- [ ] `PlayGame.onHidden()` und `onVisible()` umsetzen, mit Merker für die ausstehende
+- [x] `PlayGame.onHidden()` und `onVisible()` umsetzen, mit Merker für die ausstehende
       Pause-Eröffnung
-- [ ] `PageVisibility` in `infrastructure/page`: Listener auf `visibilitychange`, liest
+- [x] `PageVisibility` in `infrastructure/page`: Listener auf `visibilitychange`, liest
       `document.visibilityState`
-- [ ] `LurkingFear`: `PageVisibility` nach dem Start anbinden, geschützt über `failures.guarding`
-- [ ] `docs/design.md`: Abschnitt „Pause“ um die automatische Pause ergänzen
+- [x] `LurkingFear`: `PageVisibility` nach dem Start anbinden, geschützt über `failures.guarding`
+- [x] `docs/design.md`: Abschnitt „Pause“ um die automatische Pause ergänzen
 
 **Automatisierte Verifikation**:
-- [ ] Neue Fälle in `PlayGameTest` laufen grün
-- [ ] `gradlew build` läuft durch
+- [x] Neue Fälle in `PlayGameTest` laufen grün
+- [x] `gradlew build` läuft durch
 
 **Manuelle Verifikation**:
 - [ ] Arcade am iPhone: iPhone sperren, nach 20 s entsperren. Das Pause-Menü meldet sich,

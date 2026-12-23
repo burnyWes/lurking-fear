@@ -22,6 +22,16 @@ final class RecordingMusicPlayer implements MusicPlayer {
   }
 
   @Override
+  public void muffle() {
+    calls.add("muffle");
+  }
+
+  @Override
+  public void unmuffle() {
+    calls.add("unmuffle");
+  }
+
+  @Override
   public void adjust(Volume volume) {
     this.volume = volume;
   }

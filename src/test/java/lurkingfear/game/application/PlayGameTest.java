@@ -28,6 +28,9 @@ class PlayGameTest {
   private static final String GESTURES =
       "Nach unten wischen schießt, nach rechts wischen lädt nach, nach links wischen wechselt"
           + " die Waffe, nach oben wischen sagt den Status an.";
+  private static final String PAUSED =
+      "Pause. Dreh dich, um zu wählen, tippe zum Bestätigen, nach oben wischen wiederholt."
+          + " Weiter.";
   private static final String HOW_TO_OPEN_MENU =
       "VoiceOver jetzt mit Dreifachklick ausschalten. Halte das iPhone vor dich und tippe,"
           + " um das Hauptmenü zu öffnen.";
@@ -290,7 +293,7 @@ class PlayGameTest {
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(tap(), SCREEN);
+    game.onTouch(tapTop(), SCREEN);
     game.onTouch(diagonal(), SCREEN);
 
     assertThat(stage.takePlayed()).isEmpty();
@@ -805,6 +808,310 @@ class PlayGameTest {
     assertThat(stage.volume()).isEqualTo(Volume.SILENT);
   }
 
+  @Test
+  void a_tap_at_the_bottom_pauses_the_round() {
+    startRound();
+    stage.takePlayed();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CONFIRM));
+    assertThat(speaker.lastSpoken()).isEqualTo(PAUSED);
+  }
+
+  @Test
+  void a_tap_at_the_bottom_after_the_round_does_not_pause() {
+    startRound();
+    killFiveZombies();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+  }
+
+  @Test
+  void the_zombie_stands_still_during_the_pause() {
+    startArcade();
+    clock.advance(10_000);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
+    stage.takePlayed();
+
+    clock.advance(30_000);
+    game.onFrame();
+    assertThat(stage.takePlayed()).isEmpty();
+
+    game.onTouch(tap(), SCREEN);
+    clock.advance(7999);
+    game.onFrame();
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.ZOMBIE_BITE);
+
+    clock.advance(1);
+    game.onFrame();
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.ZOMBIE_BITE);
+  }
+
+  @Test
+  void the_bullet_lands_only_after_continuing() {
+    startRound();
+    game.onTouch(swipeDown(), SCREEN);
+    game.onTouch(tap(), SCREEN);
+    clock.advance(1000);
+    game.onFrame();
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.HEADSHOT);
+
+    clock.advance(FLIGHT_TIME - 1);
+    game.onFrame();
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.HEADSHOT);
+
+    clock.advance(1);
+    game.onFrame();
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.HEADSHOT);
+  }
+
+  @Test
+  void the_statistics_leave_out_the_paused_time() {
+    startRound();
+    game.onTouch(tap(), SCREEN);
+    clock.advance(60_000);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
+
+    killFiveZombies();
+
+    assertThat(speaker.lastSpoken()).startsWith("Tutorial geschafft. 5 Zombies in 21 Sekunden.");
+  }
+
+  @Test
+  void the_pause_fixes_straight_ahead_and_offers_the_main_menu_to_the_right() {
+    startRound();
+    heading.turnTo(FRONT + 20);
+    game.onTouch(tap(), SCREEN);
+    stage.takePlayed();
+
+    heading.turnTo(FRONT + 50);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü");
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_SELECT));
+
+    heading.turnTo(FRONT + 20);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Weiter");
+  }
+
+  @Test
+  void leaving_the_pause_menu_plays_the_unselect_sound_without_announcement() {
+    startRound();
+    game.onTouch(tap(), SCREEN);
+    stage.takePlayed();
+    int spokenBefore = speaker.spoken().size();
+
+    heading.turnTo(FRONT - 40);
+    game.onFrame();
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_UNSELECT));
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+  }
+
+  @Test
+  void swipe_up_in_the_pause_names_item_how_to_choose_and_status() {
+    startRound();
+    game.onTouch(swipeDown(), SCREEN);
+    game.onTouch(tap(), SCREEN);
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Pause. Weiter. Dreh dich, um zu wählen, tippe zum Bestätigen. Pistole, 14 von 15"
+                + " Schuss. 3 von 3 Leben.");
+  }
+
+  @Test
+  void swipe_up_in_the_pause_without_selection_asks_to_turn_back() {
+    startArcade();
+    game.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT - 40);
+    game.onFrame();
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Pause. Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne. Pistole, 15 von 15"
+                + " Schuss. 3 von 3 Leben.");
+  }
+
+  @Test
+  void a_tap_without_selection_in_the_pause_asks_to_turn_back() {
+    startRound();
+    game.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT - 40);
+    game.onFrame();
+    stage.takePlayed();
+
+    game.onTouch(tapTop(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
+  void swipes_in_the_pause_stay_silent() {
+    startRound();
+    game.onTouch(tap(), SCREEN);
+    stage.takePlayed();
+    int spokenBefore = speaker.spoken().size();
+
+    game.onTouch(swipeDown(), SCREEN);
+    game.onTouch(swipeRight(), SCREEN);
+    game.onTouch(swipeLeft(), SCREEN);
+
+    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+  }
+
+  @Test
+  void continue_keeps_straight_ahead_of_the_round() {
+    startRound();
+    heading.turnTo(FRONT + 10);
+    game.onTouch(tap(), SCREEN);
+    stage.takePlayed();
+
+    game.onTouch(tapTop(), SCREEN);
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CONFIRM));
+    assertThat(speaker.lastSpoken()).isEqualTo("Weiter.");
+
+    heading.turnTo(FRONT);
+    shootAndLetTheBulletLand();
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.HEADSHOT);
+  }
+
+  @Test
+  void the_main_menu_from_the_pause_drops_the_round() {
+    startRound();
+    game.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+    assertThat(music.lastCall()).isEqualTo("play MENU");
+
+    clock.advance(60_000);
+    game.onFrame();
+    heading.turnTo(FRONT + 60);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
+    assertThat(speaker.spoken()).noneMatch(text -> text.startsWith("Tutorial geschafft"));
+  }
+
+  @Test
+  void the_level_music_runs_muffled_during_the_pause() {
+    startRound();
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(music.lastCall()).isEqualTo("muffle");
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(music.calls()).containsExactly("play MENU", "play TUTORIAL", "muffle", "unmuffle");
+  }
+
+  @Test
+  void the_main_menu_from_the_pause_plays_the_menu_music_unmuffled() {
+    startArcade();
+    game.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT + 60);
+    game.onFrame();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(music.calls())
+        .containsExactly("play MENU", "play ARCADE", "muffle", "unmuffle", "play MENU");
+  }
+
+  @Test
+  void hiding_the_page_stops_the_round_at_once_without_announcement() {
+    startArcade();
+    clock.advance(10_000);
+    game.onFrame();
+    stage.takePlayed();
+    int spokenBefore = speaker.spoken().size();
+
+    game.onHidden();
+    clock.advance(60_000);
+    game.onFrame();
+
+    assertThat(music.lastCall()).isEqualTo("muffle");
+    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+  }
+
+  @Test
+  void returning_to_the_page_opens_the_pause_facing_anew() {
+    startArcade();
+    clock.advance(10_000);
+    game.onFrame();
+    game.onHidden();
+    clock.advance(60_000);
+    heading.turnTo(FRONT + 90);
+
+    game.onVisible();
+    assertThat(speaker.lastSpoken()).isEqualTo(PAUSED);
+    assertThat(stage.takePlayed()).endsWith(SoundCue.atListener(Sound.MENU_CONFIRM));
+
+    game.onFrame();
+    assertThat(stage.takePlayed()).isEmpty();
+
+    game.onTouch(tap(), SCREEN);
+    clock.advance(7999);
+    game.onFrame();
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.ZOMBIE_BITE);
+  }
+
+  @Test
+  void hiding_the_page_in_the_menu_changes_nothing() {
+    openMenu();
+    int spokenBefore = speaker.spoken().size();
+
+    game.onHidden();
+    game.onVisible();
+
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+    assertThat(music.calls()).containsExactly("play MENU");
+  }
+
+  @Test
+  void hiding_the_page_in_the_pause_changes_nothing() {
+    startRound();
+    game.onTouch(tap(), SCREEN);
+    int spokenBefore = speaker.spoken().size();
+
+    game.onHidden();
+    game.onVisible();
+
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+    assertThat(music.calls()).containsExactly("play MENU", "play TUTORIAL", "muffle");
+  }
+
+  @Test
+  void hiding_the_page_after_the_round_changes_nothing() {
+    startArcade();
+    biteToDeath();
+    int spokenBefore = speaker.spoken().size();
+
+    game.onHidden();
+    game.onVisible();
+    clock.advance(3000);
+    game.onFrame();
+
+    assertThat(speaker.spoken()).hasSize(spokenBefore + 1);
+    assertThat(speaker.lastSpoken()).startsWith("Du bist tot.");
+  }
+
   private void openOptions() {
     openMenu();
     heading.turnTo(FRONT + 60);
@@ -868,6 +1175,10 @@ class PlayGameTest {
 
   private static TouchTrace tap() {
     return move(0, 0);
+  }
+
+  private static TouchTrace tapTop() {
+    return new TouchTrace(new TouchSample(200, 100, 0), new TouchSample(200, 100, 200));
   }
 
   private static TouchTrace swipeDown() {

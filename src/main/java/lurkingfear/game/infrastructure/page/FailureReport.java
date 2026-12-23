@@ -28,6 +28,16 @@ public final class FailureReport {
     };
   }
 
+  public Runnable guarding(Runnable action) {
+    return () -> {
+      try {
+        action.run();
+      } catch (RuntimeException failure) {
+        report(failure.getMessage());
+      }
+    };
+  }
+
   public Runnable guardingEachFrame(Runnable frame) {
     return () -> {
       try {
