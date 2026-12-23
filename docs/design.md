@@ -237,6 +237,8 @@ Feuerpause) in `Firearm`.
 - `weapons/switch.wav` ist vorerst bitgleich mit `pistol/empty.wav`.
 - Der Schrotschuss spielt in `SoundMix` mit 0,4, wie der Pistolenschuss. Am iPhone
   geprüft und für passend befunden.
+- Schlurfen spielt mit 1,5, Körper- und Wandeinschlag mit 3 (vorher 1 und 2), weil sie
+  beim Spielen zu leise waren.
 
 ## Musik
 
