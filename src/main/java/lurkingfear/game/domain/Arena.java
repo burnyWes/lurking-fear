@@ -41,6 +41,12 @@ public record Arena(int columns, int rows) {
     return wallHit.towards(from, EDGE_CLEARANCE);
   }
 
+  public Position pushedAway(Position from, Position target, Distance push) {
+    Position edgeSpot = edgeSpotFacing(from, from.bearingTo(target));
+    Distance roomToTheEdge = from.distanceTo(edgeSpot).reducedBy(from.distanceTo(target));
+    return target.awayFrom(from, push.shorterOf(roomToTheEdge));
+  }
+
   public Position wallHitFrom(Position origin, Angle aim) {
     if (!encloses(origin)) {
       throw new IllegalArgumentException("a shot must start inside the arena");

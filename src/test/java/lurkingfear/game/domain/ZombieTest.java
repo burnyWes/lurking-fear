@@ -15,6 +15,7 @@ class ZombieTest {
   private static final Position PLAYER = new Position(10, 10);
   private static final Damage PISTOL_DAMAGE = new Damage(1);
   private static final Damage SHOTGUN_DAMAGE = new Damage(3);
+  private static final Position KNOCKED_TO = new Position(10, 19);
 
   private final FixedRandomness randomness = new FixedRandomness(0);
   private final Zombie zombie = Zombie.appear(SPOT, ZombieKind.tutorial(), APPEARED, randomness);
@@ -299,6 +300,53 @@ class ZombieTest {
     walker.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE);
 
     assertThat(walker.closeInOn(PLAYER, after(60_000))).isEmpty();
+  }
+
+  @Test
+  void staggers_to_where_it_was_knocked() {
+    Zombie walker = arcadeZombie();
+
+    walker.stagger(KNOCKED_TO, after(1000));
+
+    assertThat(walker.position()).isEqualTo(KNOCKED_TO);
+  }
+
+  @Test
+  void staggers_for_one_second_moaning_but_neither_walking_nor_shuffling() {
+    Zombie walker = arcadeZombie();
+    walker.closeInOn(PLAYER, after(1000));
+
+    walker.stagger(KNOCKED_TO, after(1000));
+
+    assertThat(walker.closeInOn(PLAYER, after(1999))).isEmpty();
+    assertThat(walker.position()).isEqualTo(KNOCKED_TO);
+    assertThat(walker.soundsDue(after(1999), randomness))
+        .containsExactly(SoundCue.at(Sound.ZOMBIE_MOAN_1, KNOCKED_TO));
+  }
+
+  @Test
+  void walks_on_and_shuffles_again_after_staggering() {
+    Zombie walker = arcadeZombie();
+    walker.soundsDue(APPEARED, randomness);
+    walker.stagger(KNOCKED_TO, after(1000));
+
+    walker.closeInOn(PLAYER, after(3000));
+
+    assertThat(walker.position()).isEqualTo(new Position(10, 18.5));
+    assertThat(walker.soundsDue(after(3000), randomness))
+        .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_2, new Position(10, 18.5)));
+  }
+
+  @Test
+  void staggering_does_not_cut_short_the_rest_after_a_bite() {
+    Zombie walker = bitingZombie();
+
+    walker.stagger(new Position(10, 15), after(18_500));
+
+    assertThat(walker.closeInOn(PLAYER, after(19_999))).isEmpty();
+    assertThat(walker.position()).isEqualTo(new Position(10, 15));
+    walker.closeInOn(PLAYER, after(21_000));
+    assertThat(walker.position()).isEqualTo(new Position(10, 14.5));
   }
 
   private Zombie bitingZombie() {

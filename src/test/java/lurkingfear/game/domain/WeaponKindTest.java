@@ -116,4 +116,10 @@ class WeaponKindTest {
     assertThat(SHOTGUN.piercesTargets()).isTrue();
     assertThat(PISTOL.piercesTargets()).isFalse();
   }
+
+  @Test
+  void only_the_shotgun_knocks_its_target_back_one_and_a_half_meters() {
+    assertThat(SHOTGUN.knockback()).isEqualTo(new Distance(1.5));
+    assertThat(PISTOL.knockback()).isEqualTo(new Distance(0));
+  }
 }

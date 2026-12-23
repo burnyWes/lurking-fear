@@ -53,7 +53,7 @@ class BulletTest {
     Bullet judged = bullet.judged(TARGET);
 
     assertThat(judged.judgedUpTo()).isEqualTo(new Distance(2));
-    assertThat(judged.struck()).isFalse();
+    assertThat(judged.struck()).isEmpty();
     assertThat(judged.wallHit()).isEqualTo(WALL_HIT);
     assertThat(judged.fired()).isEqualTo(FIRED);
   }
@@ -66,8 +66,10 @@ class BulletTest {
 
   @Test
   void is_due_to_judge_a_target_once_it_has_reached_it() {
-    assertThat(bullet.isDueToJudge(TARGET, FIRED.plus(new Milliseconds(99)))).isFalse();
-    assertThat(bullet.isDueToJudge(TARGET, FIRED.plus(new Milliseconds(100)))).isTrue();
+    Zombie target = zombieAt(TARGET);
+
+    assertThat(bullet.isDueToJudge(target, FIRED.plus(new Milliseconds(99)))).isFalse();
+    assertThat(bullet.isDueToJudge(target, FIRED.plus(new Milliseconds(100)))).isTrue();
   }
 
   @Test
@@ -75,16 +77,31 @@ class BulletTest {
     Moment later = FIRED.plus(new Milliseconds(125));
     Bullet judged = bullet.judged(TARGET);
 
-    assertThat(judged.isDueToJudge(TARGET, later)).isFalse();
-    assertThat(judged.isDueToJudge(new Position(1.5, 2.0), later)).isFalse();
-    assertThat(judged.isDueToJudge(new Position(1.5, 2.9), later)).isTrue();
+    assertThat(judged.isDueToJudge(zombieAt(TARGET), later)).isFalse();
+    assertThat(judged.isDueToJudge(zombieAt(new Position(1.5, 2.0)), later)).isFalse();
+    assertThat(judged.isDueToJudge(zombieAt(new Position(1.5, 2.9)), later)).isTrue();
   }
 
   @Test
   void is_never_due_to_judge_a_target_behind_the_wall() {
-    Position behindTheWall = new Position(1.5, 4.0);
+    Zombie behindTheWall = zombieAt(new Position(1.5, 4.0));
 
     assertThat(bullet.isDueToJudge(behindTheWall, FIRED.plus(new Milliseconds(500)))).isFalse();
+  }
+
+  @Test
+  void is_never_due_to_judge_a_zombie_it_struck_even_once_knocked_farther_away() {
+    Bullet charge = shotgunChargeAimedAt(new Angle(0), WALL_HIT);
+    Zombie struck = zombieAt(TARGET);
+    Bullet flyingOn = charge.afterStriking(struck);
+
+    struck.stagger(new Position(1.5, 2.9), FIRED);
+
+    assertThat(flyingOn.isDueToJudge(struck, FIRED.plus(new Milliseconds(125)))).isFalse();
+    assertThat(
+            flyingOn.isDueToJudge(
+                zombieAt(new Position(1.5, 2.9)), FIRED.plus(new Milliseconds(125))))
+        .isTrue();
   }
 
   @Test
@@ -111,11 +128,13 @@ class BulletTest {
   void a_shotgun_charge_flies_on_past_what_it_struck() {
     Bullet charge = shotgunChargeAimedAt(new Angle(0), WALL_HIT);
 
-    Bullet flyingOn = charge.afterStriking(TARGET);
+    Zombie target = zombieAt(TARGET);
+
+    Bullet flyingOn = charge.afterStriking(target);
 
     assertThat(charge.piercesTargets()).isTrue();
     assertThat(flyingOn.judgedUpTo()).isEqualTo(new Distance(2));
-    assertThat(flyingOn.struck()).isTrue();
+    assertThat(flyingOn.struck()).containsExactly(target);
     assertThat(flyingOn.fired()).isEqualTo(FIRED);
     assertThat(flyingOn.wallHit()).isEqualTo(WALL_HIT);
   }
@@ -126,8 +145,13 @@ class BulletTest {
 
     assertThat(charge.bringsWallImpact()).isTrue();
     assertThat(charge.judged(TARGET).bringsWallImpact()).isTrue();
-    assertThat(charge.afterStriking(TARGET).bringsWallImpact()).isFalse();
-    assertThat(charge.afterStriking(TARGET).judged(WALL_HIT).bringsWallImpact()).isFalse();
+    assertThat(charge.afterStriking(zombieAt(TARGET)).bringsWallImpact()).isFalse();
+    assertThat(charge.afterStriking(zombieAt(TARGET)).judged(WALL_HIT).bringsWallImpact())
+        .isFalse();
+  }
+
+  private static Zombie zombieAt(Position spot) {
+    return Zombie.appear(spot, ZombieKind.tutorial(), FIRED, new FixedRandomness(0));
   }
 
   private static Bullet aimedAt(Angle aim) {

@@ -10,6 +10,7 @@ public final class Zombie {
   private static final Distance MEASURING_TOLERANCE = new Distance(1e-9);
   private static final Distance RECOIL = new Distance(3);
   private static final Milliseconds REST_AFTER_BITE = new Milliseconds(2000);
+  private static final Milliseconds STAGGER = new Milliseconds(1000);
   private static final Milliseconds SHORTEST_STEP = new Milliseconds(800);
   private static final Milliseconds LONGEST_STEP = new Milliseconds(1200);
   private static final Milliseconds SHORTEST_MOAN_PAUSE = new Milliseconds(2000);
@@ -67,6 +68,11 @@ public final class Zombie {
     }
   }
 
+  public void stagger(Position landing, Moment now) {
+    position = landing;
+    restUntilAtLeast(now.plus(STAGGER));
+  }
+
   public boolean isDead() {
     return lifePoints == 0;
   }
@@ -95,10 +101,16 @@ public final class Zombie {
 
   private Bite bite(Position prey, Moment now, Position spot) {
     position = spot.awayFrom(prey, RECOIL);
-    restingUntil = now.plus(REST_AFTER_BITE);
+    restUntilAtLeast(now.plus(REST_AFTER_BITE));
+    return new Bite(spot);
+  }
+
+  private void restUntilAtLeast(Moment end) {
+    if (end.hasReached(restingUntil)) {
+      restingUntil = end;
+    }
     lastMoved = restingUntil;
     nextStep = restingUntil;
-    return new Bite(spot);
   }
 
   private boolean isResting(Moment now) {

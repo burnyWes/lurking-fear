@@ -44,6 +44,7 @@ x Schubs-Sound: Wenn der Spieler nach einem Biss einen Zombie aus derselben Rich
   eigener Klang erklingen, räumlich an der Stelle des Zombies.
 x Gesundheit des Spielers akustisch darstellen (später): z. B. schwere Atmung oder Herzpochen, je näher man dem
   Tod ist. Keine Ansage der verbleibenden Bisse.
+x Shotgun-Schuss stößt den Zombie um 1,5 m zurück.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -116,5 +117,4 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Android (LF-011): Richtungshören (M1) und Zielgenauigkeit (M4) auf einem echten Android-Gerät prüfen.
 - Vibration auf Android für Treffer und Bisse.
 - Niedlichkeitsmodus: Ein Modus, der alle gruseligen Sounds durch etwas Süßes ersetzt.
-- Shotgun-Schuss stößt den Zombie um 1,5 m zurück.
 - Tutorial: ansagen, wie man das Spiel pausiert (Tippen unten).

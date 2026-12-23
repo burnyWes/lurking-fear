@@ -1,5 +1,8 @@
 package lurkingfear.game.domain;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public record Bullet(
     Position origin,
     Angle aim,
@@ -7,10 +10,14 @@ public record Bullet(
     WeaponKind weapon,
     Position wallHit,
     Distance judgedUpTo,
-    boolean struck) {
+    List<Zombie> struck) {
+
+  public Bullet {
+    struck = List.copyOf(struck);
+  }
 
   public Bullet(Position origin, Angle aim, Moment fired, WeaponKind weapon, Position wallHit) {
-    this(origin, aim, fired, weapon, wallHit, new Distance(0), false);
+    this(origin, aim, fired, weapon, wallHit, new Distance(0), List.of());
   }
 
   public Distance travelledBy(Moment now) {
@@ -29,18 +36,23 @@ public record Bullet(
     return origin.distanceTo(wallHit).meters() < origin.distanceTo(target).meters();
   }
 
-  public boolean isDueToJudge(Position target, Moment now) {
-    return judgedUpTo.isShorterThan(origin.distanceTo(target))
-        && !isAimedPastWall(target)
-        && hasReached(target, now);
+  public boolean isDueToJudge(Zombie target, Moment now) {
+    Position spot = target.position();
+    return !struck.contains(target)
+        && judgedUpTo.isShorterThan(origin.distanceTo(spot))
+        && !isAimedPastWall(spot)
+        && hasReached(spot, now);
   }
 
   public Bullet judged(Position target) {
     return new Bullet(origin, aim, fired, weapon, wallHit, origin.distanceTo(target), struck);
   }
 
-  public Bullet afterStriking(Position target) {
-    return new Bullet(origin, aim, fired, weapon, wallHit, origin.distanceTo(target), true);
+  public Bullet afterStriking(Zombie target) {
+    List<Zombie> struckSoFar = new ArrayList<>(struck);
+    struckSoFar.add(target);
+    return new Bullet(
+        origin, aim, fired, weapon, wallHit, origin.distanceTo(target.position()), struckSoFar);
   }
 
   public boolean piercesTargets() {
@@ -48,7 +60,7 @@ public record Bullet(
   }
 
   public boolean bringsWallImpact() {
-    return !struck;
+    return struck.isEmpty();
   }
 
   public ShotOutcome outcomeAgainst(Position target) {

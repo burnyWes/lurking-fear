@@ -136,6 +136,44 @@ class ArenaTest {
         .isCloseTo(0.5, within(1e-9));
   }
 
+  @Test
+  void a_push_in_the_open_carries_the_full_distance_away_from_the_pusher() {
+    Arena arcade = Arena.arcade();
+
+    Position pushed = arcade.pushedAway(arcade.middle(), new Position(10, 15), new Distance(1.5));
+
+    assertThat(pushed).isEqualTo(new Position(10, 16.5));
+  }
+
+  @Test
+  void a_push_stops_half_a_meter_before_the_wall() {
+    Arena arcade = Arena.arcade();
+
+    Position pushed = arcade.pushedAway(arcade.middle(), new Position(10, 19), new Distance(1.5));
+
+    assertThat(pushed.rightMeters()).isCloseTo(10, within(1e-9));
+    assertThat(pushed.aheadMeters()).isCloseTo(19.5, within(1e-9));
+  }
+
+  @Test
+  void a_push_half_a_meter_before_the_wall_moves_nothing() {
+    Arena arcade = Arena.arcade();
+    Position atTheEdge = new Position(10, 19.5);
+
+    assertThat(arcade.pushedAway(arcade.middle(), atTheEdge, new Distance(1.5)))
+        .isEqualTo(atTheEdge);
+  }
+
+  @Test
+  void a_push_into_the_corner_stops_at_the_edge_spot_on_its_line() {
+    Arena arcade = Arena.arcade();
+
+    Position pushed = arcade.pushedAway(arcade.middle(), new Position(19, 19), new Distance(1.5));
+
+    assertThat(pushed.rightMeters()).isCloseTo(19.646, within(1e-3));
+    assertThat(pushed.aheadMeters()).isCloseTo(19.646, within(1e-3));
+  }
+
   private static void assertEdgeSpot(Angle direction, Position expected) {
     Arena arcade = Arena.arcade();
 

@@ -6,6 +6,7 @@ public enum WeaponKind {
       new Milliseconds(3100),
       new Milliseconds(0),
       new Damage(1),
+      new Distance(0),
       Sound.PISTOL_SHOT,
       Sound.PISTOL_EMPTY,
       Sound.PISTOL_MAGAZINE_OUT,
@@ -16,6 +17,7 @@ public enum WeaponKind {
       new Milliseconds(6200),
       new Milliseconds(3300),
       new Damage(3),
+      new Distance(1.5),
       Sound.SHOTGUN_SHOT,
       Sound.SHOTGUN_EMPTY,
       Sound.SHOTGUN_MAGAZINE_OUT,
@@ -33,6 +35,7 @@ public enum WeaponKind {
   private final Milliseconds reloadDuration;
   private final Milliseconds cycleTime;
   private final Damage damage;
+  private final Distance knockback;
   private final Sound shotSound;
   private final Sound emptySound;
   private final Sound magazineOutSound;
@@ -44,6 +47,7 @@ public enum WeaponKind {
       Milliseconds reloadDuration,
       Milliseconds cycleTime,
       Damage damage,
+      Distance knockback,
       Sound shotSound,
       Sound emptySound,
       Sound magazineOutSound,
@@ -53,6 +57,7 @@ public enum WeaponKind {
     this.reloadDuration = reloadDuration;
     this.cycleTime = cycleTime;
     this.damage = damage;
+    this.knockback = knockback;
     this.shotSound = shotSound;
     this.emptySound = emptySound;
     this.magazineOutSound = magazineOutSound;
@@ -78,6 +83,10 @@ public enum WeaponKind {
 
   public Damage damage() {
     return damage;
+  }
+
+  public Distance knockback() {
+    return knockback;
   }
 
   public Sound shotSound() {

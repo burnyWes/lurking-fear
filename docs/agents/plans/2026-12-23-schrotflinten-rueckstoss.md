@@ -53,14 +53,14 @@ Den Schubs-Klang hört man nicht, weil er gleichzeitig mit Biss (0,64 s) und Sch
 Abhängigkeiten: keine
 
 **Aufgaben**:
-- [ ] `Round`: neue Konstante `SHOVE_DELAY = new Milliseconds(500)`. `suffer` ruft im geschützten Fall `schedule(SoundCue.at(ZOMBIE_SHOVE, bite.spot()), now.plus(SHOVE_DELAY))` auf und gibt `List.of()` zurück.
-- [ ] `RoundTest.a_zombie_from_the_same_direction_right_after_a_bite_is_shoved_away` zuerst anpassen: Im Schubs-Frame erklingt kein `ZOMBIE_SHOVE`, nach genau 500 ms erklingt er an `BITE_SPOT`. `allSatisfy(... RECOILED)` muss die Zeit nach dem Schubs-Klang prüfen.
-- [ ] Neuer Test: Stirbt der Spieler, bevor die 500 ms um sind, erklingt `ZOMBIE_SHOVE` nicht.
-- [ ] `docs/design.md`, Abschnitt „Biss und Tod“: „Es erklingt nichts … steht in `docs/notes.txt`“ durch „`enemies/zombie/shove.wav` erklingt 0,5 s später an der Bissstelle, damit er nicht von Biss und Schmerzlaut überdeckt wird“ ersetzen.
+- [x] `Round`: neue Konstante `SHOVE_DELAY = new Milliseconds(500)`. `suffer` ruft im geschützten Fall `schedule(SoundCue.at(ZOMBIE_SHOVE, bite.spot()), now.plus(SHOVE_DELAY))` auf und gibt `List.of()` zurück.
+- [x] `RoundTest.a_zombie_from_the_same_direction_right_after_a_bite_is_shoved_away` zuerst anpassen: Im Schubs-Frame erklingt kein `ZOMBIE_SHOVE`, nach genau 500 ms erklingt er an `BITE_SPOT`. `allSatisfy(... RECOILED)` muss die Zeit nach dem Schubs-Klang prüfen.
+- [x] Neuer Test: Stirbt der Spieler, bevor die 500 ms um sind, erklingt `ZOMBIE_SHOVE` nicht.
+- [x] `docs/design.md`, Abschnitt „Biss und Tod“: „Es erklingt nichts … steht in `docs/notes.txt`“ durch „`enemies/zombie/shove.wav` erklingt 0,5 s später an der Bissstelle, damit er nicht von Biss und Schmerzlaut überdeckt wird“ ersetzen.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün.
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün.
 
 **Manuelle Verifikation**:
 - [ ] Im Arcade zwei Zombies aus derselben Richtung herankommen lassen: Nach Biss und Schmerzlaut ist das Schubsen deutlich zu hören.
@@ -70,18 +70,18 @@ Abhängigkeiten: keine
 Abhängigkeiten: keine
 
 **Aufgaben**:
-- [ ] `WeaponKindTest` zuerst, dann `WeaponKind.knockback()`: Pistole `new Distance(0)`, Schrotflinte `new Distance(1.5)`.
-- [ ] `ArenaTest` zuerst, dann `Arena.pushedAway(Position from, Position target, Distance push)`. Die Methode schiebt `target` auf der Linie vom Spieler weg, und zwar höchstens bis `edgeSpotFacing(from, from.bearingTo(target))`. Näher heran schiebt sie nie. Testfälle: in der Mitte volle 1,5 m, 1 m vor der Wand nur 0,5 m, 0,5 m vor der Wand unverändert, schräg zur Ecke.
-- [ ] `ZombieTest` zuerst, dann `Zombie.stagger(Position landing, Moment now)` mit `STAGGER = new Milliseconds(1000)`. Für `restingUntil` gilt das spätere von bisher und `now + STAGGER`, `lastMoved` und `nextStep` werden auf `restingUntil` gesetzt. Testfälle: neue Stelle, 1 s kein Schlurfen und kein Laufen, Stöhnen geht weiter, nach einem Biss bleibt die Ruhe bei 2 s.
-- [ ] `BulletTest` zuerst, dann `Bullet` umbauen: `boolean struck` wird zu `List<Zombie> struck`. `isDueToJudge(Zombie target, Moment now)` schließt Zombies in `struck` aus. `afterStriking(Zombie target)` hängt den Zombie an. `bringsWallImpact()` ist `struck.isEmpty()`. Die Aufrufer in `Round` werden angepasst.
-- [ ] `RoundTest` zuerst, dann `Round.strike`: Lebt der Zombie nach dem Treffer noch und ist `weapon.knockback()` größer als 0, folgt `target.stagger(rules.arena().pushedAway(player, target.position(), weapon.knockback()), now)`. Der Einschlag-Cue bleibt an der Stelle vor dem Rückstoß.
-- [ ] Neue `RoundTest`-Fälle: Ein Schrottreffer im Arcade stößt um 1,5 m zurück, und das nächste Stöhnen kommt von der neuen Stelle. Die Ladung trifft einen zurückgestoßenen Zombie nur einmal (Schaden 3, ein `BODY_IMPACT`). Ein Pistolentreffer stößt nicht zurück. Bestehende Schrotflinten-Tests, die mit festen Positionen rechnen, werden angepasst.
-- [ ] `docs/design.md`, Abschnitt „Schrotflinte“: Rückstoß, Wandgrenze, Taumeln und „jeden Zombie nur einmal“ ergänzen. In der Wertetabelle kommt die Zeile „Rückstoß | – | 1,5 m, dann 1 s Taumeln“ dazu.
-- [ ] `docs/notes.txt`: „Shotgun-Schuss stößt den Zombie um 1,5 m zurück.“ auf `x` setzen und nach DONE verschieben.
+- [x] `WeaponKindTest` zuerst, dann `WeaponKind.knockback()`: Pistole `new Distance(0)`, Schrotflinte `new Distance(1.5)`.
+- [x] `ArenaTest` zuerst, dann `Arena.pushedAway(Position from, Position target, Distance push)`. Die Methode schiebt `target` auf der Linie vom Spieler weg, und zwar höchstens bis `edgeSpotFacing(from, from.bearingTo(target))`. Näher heran schiebt sie nie. Testfälle: in der Mitte volle 1,5 m, 1 m vor der Wand nur 0,5 m, 0,5 m vor der Wand unverändert, schräg zur Ecke.
+- [x] `ZombieTest` zuerst, dann `Zombie.stagger(Position landing, Moment now)` mit `STAGGER = new Milliseconds(1000)`. Für `restingUntil` gilt das spätere von bisher und `now + STAGGER`, `lastMoved` und `nextStep` werden auf `restingUntil` gesetzt. Testfälle: neue Stelle, 1 s kein Schlurfen und kein Laufen, Stöhnen geht weiter, nach einem Biss bleibt die Ruhe bei 2 s.
+- [x] `BulletTest` zuerst, dann `Bullet` umbauen: `boolean struck` wird zu `List<Zombie> struck`. `isDueToJudge(Zombie target, Moment now)` schließt Zombies in `struck` aus. `afterStriking(Zombie target)` hängt den Zombie an. `bringsWallImpact()` ist `struck.isEmpty()`. Die Aufrufer in `Round` werden angepasst.
+- [x] `RoundTest` zuerst, dann `Round.strike`: Lebt der Zombie nach dem Treffer noch und ist `weapon.knockback()` größer als 0, folgt `target.stagger(rules.arena().pushedAway(player, target.position(), weapon.knockback()), now)`. Der Einschlag-Cue bleibt an der Stelle vor dem Rückstoß.
+- [x] Neue `RoundTest`-Fälle: Ein Schrottreffer im Arcade stößt um 1,5 m zurück, und das nächste Stöhnen kommt von der neuen Stelle. Die Ladung trifft einen zurückgestoßenen Zombie nur einmal (Schaden 3, ein `BODY_IMPACT`). Ein Pistolentreffer stößt nicht zurück. Bestehende Schrotflinten-Tests, die mit festen Positionen rechnen, werden angepasst.
+- [x] `docs/design.md`, Abschnitt „Schrotflinte“: Rückstoß, Wandgrenze, Taumeln und „jeden Zombie nur einmal“ ergänzen. In der Wertetabelle kommt die Zeile „Rückstoß | – | 1,5 m, dann 1 s Taumeln“ dazu.
+- [x] `docs/notes.txt`: „Shotgun-Schuss stößt den Zombie um 1,5 m zurück.“ auf `x` setzen und nach DONE verschieben.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` läuft grün, auch der Architekturtest.
-- [ ] `gradlew check -x test` läuft grün.
+- [x] `gradlew test` läuft grün, auch der Architekturtest.
+- [x] `gradlew check -x test` läuft grün.
 
 **Manuelle Verifikation**:
 - [ ] Im Arcade einen Zombie auf mittlere Entfernung mit der Schrotflinte treffen: Nach dem Einschlag schlurft er kurz nicht, und danach klingt er weiter entfernt.

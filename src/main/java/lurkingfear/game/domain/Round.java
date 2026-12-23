@@ -10,6 +10,7 @@ public final class Round {
 
   private static final Milliseconds FALL_DELAY = new Milliseconds(1000);
   private static final Milliseconds HEARTBEAT_INTERVAL = new Milliseconds(800);
+  private static final Milliseconds SHOVE_DELAY = new Milliseconds(500);
 
   private final RoundRules rules;
   private final Randomness randomness;
@@ -141,7 +142,8 @@ public final class Round {
   private List<SoundCue> suffer(Bite bite, Moment now) {
     Angle biter = player.bearingTo(bite.spot());
     if (isShieldedAgainst(biter, now)) {
-      return List.of(SoundCue.at(Sound.ZOMBIE_SHOVE, bite.spot()));
+      schedule(SoundCue.at(Sound.ZOMBIE_SHOVE, bite.spot()), now.plus(SHOVE_DELAY));
+      return List.of();
     }
     shields.add(BiteShield.raisedAgainst(biter, now));
     health = health.afterBite();
@@ -219,12 +221,13 @@ public final class Round {
         landing = landing.judged(target.position());
         continue;
       }
+      Bullet flyingOn = landing.afterStriking(target);
       cues.addAll(strike(target, outcome, landing.weapon(), now));
       if (!landing.piercesTargets() || isOver()) {
         flying.remove();
         return cues;
       }
-      landing = landing.afterStriking(target.position());
+      landing = flyingOn;
     }
     flying.set(landing);
     cues.addAll(flyOn(landing, flying, now));
@@ -233,7 +236,7 @@ public final class Round {
 
   private List<Zombie> targetsDueToJudge(Bullet bullet, Moment now) {
     return zombies.stream()
-        .filter(target -> bullet.isDueToJudge(target.position(), now))
+        .filter(target -> bullet.isDueToJudge(target, now))
         .sorted(Comparator.comparingDouble(target -> player.distanceTo(target.position()).meters()))
         .toList();
   }
@@ -247,8 +250,14 @@ public final class Round {
       cues.add(SoundCue.at(Sound.ZOMBIE_DEATH, target.position()));
       schedule(SoundCue.at(Sound.ZOMBIE_FALL, target.position()), now.plus(FALL_DELAY));
       bury(target, now);
+    } else if (knocksBack(weapon)) {
+      target.stagger(rules.arena().pushedAway(player, target.position(), weapon.knockback()), now);
     }
     return cues;
+  }
+
+  private static boolean knocksBack(WeaponKind weapon) {
+    return new Distance(0).isShorterThan(weapon.knockback());
   }
 
   private static List<SoundCue> flyOn(Bullet bullet, ListIterator<Bullet> flying, Moment now) {

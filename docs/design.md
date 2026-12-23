@@ -166,8 +166,9 @@ LF-010 (`docs/agents/plans/2026-12-23-zombie-horde.md`).
   Biss vergehen 2 s Ruhe und 6 s Weg.
 - Nach einem Biss gilt 1 s lang ein Schutzkegel von ±45° um die Richtung des Beißers
   (`BiteShield`). Ein Zombie, der darin die Beißweite erreicht, beißt nicht: Er wird
-  wie nach einem Biss 3 m zurückgestoßen und ruht 2 s. Es erklingt nichts, kein Leben
-  geht verloren. Ein eigener Klang dafür steht in `docs/notes.txt`.
+  wie nach einem Biss 3 m zurückgestoßen und ruht 2 s. Kein Leben geht verloren.
+  `enemies/zombie/shove.wav` erklingt 0,5 s später an der Bissstelle, damit er nicht von
+  Biss und Schmerzlaut überdeckt wird. Stirbt der Spieler vorher, entfällt er.
 - Ein Zombie außerhalb des Kegels beißt normal und erzeugt einen eigenen Schutzkegel um
   seine Richtung. Die Runde hält alle laufenden Kegel und verwirft abgelaufene.
 - Der Spieler verträgt drei Bisse (`PlayerHealth`). Beim dritten erklingt statt Biss
@@ -197,6 +198,7 @@ Plan LF-007 (`docs/agents/plans/2026-12-23-schrotflinte.md`).
 | Treffer | halber Körperwinkel (0,6 m) | halber Körperwinkel + 3° |
 | Kritisch | halber Kopfwinkel (0,14 m) | Abstand unter 1,0 m |
 | nach dem Treffer | bleibt stecken | fliegt weiter |
+| Rückstoß | – | 1,5 m, dann 1 s Taumeln |
 
 Die Werte stehen in `WeaponKind`, der Zustand je Waffe (Magazin, Nachladen,
 Feuerpause) in `Firearm`.
@@ -229,6 +231,16 @@ Feuerpause) in `Firearm`.
   Schrotflinte nie einen kritischen Treffer.
 - Die Ladung fliegt nach einem Treffer weiter (`WeaponKind.piercesTargets`). Ein
   Wandeinschlag erklingt nur, wenn sie nichts getroffen hat (`Bullet.bringsWallImpact`).
+- Ein Treffer, den der Zombie überlebt, stößt ihn 1,5 m vom Spieler weg, entlang der
+  Linie vom Spieler zum Zombie (`WeaponKind.knockback`). Der Rückstoß endet spätestens
+  0,5 m vor der Wand (`Arena.pushedAway`). Steht der Zombie schon dort, bleibt er stehen.
+  Ein tödlicher Treffer und die Pistole stoßen nicht zurück.
+- Danach taumelt der Zombie 1 s lang (`Zombie.stagger`): Er stöhnt, schlurft und läuft
+  aber nicht. Eine längere Ruhe, etwa nach einem Biss, wird nicht verkürzt.
+- Der Körpereinschlag erklingt an der Stelle vor dem Rückstoß. Einen eigenen Klang für
+  den Rückstoß gibt es nicht.
+- Die Ladung trifft jeden Zombie höchstens einmal. Sie merkt sich die getroffenen
+  Zombies, damit ein zurückgestoßener nicht ein zweites Mal gewertet wird.
 
 ### Sounds und Lautstärke
 
