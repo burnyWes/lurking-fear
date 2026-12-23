@@ -248,6 +248,27 @@ class ZombieTest {
   }
 
   @Test
+  void waits_at_biting_reach_and_keeps_claiming_the_bite_until_it_recoils() {
+    Zombie walker = arcadeZombie();
+    walker.closeInOn(PLAYER, after(18_000));
+
+    assertThat(walker.closeInOn(PLAYER, after(19_000))).contains(new Bite(new Position(10, 10.5)));
+    assertThat(walker.position()).isEqualTo(new Position(10, 10.5));
+  }
+
+  @Test
+  void recoils_three_meters_from_wherever_it_is_shoved() {
+    Zombie walker = arcadeZombie();
+    walker.closeInOn(PLAYER, after(17_000));
+
+    walker.recoilFrom(PLAYER, after(17_000));
+
+    assertThat(walker.position()).isEqualTo(new Position(10, 14));
+    assertThat(walker.closeInOn(PLAYER, after(18_999))).isEmpty();
+    assertThat(walker.position()).isEqualTo(new Position(10, 14));
+  }
+
+  @Test
   void recoils_three_meters_after_the_bite() {
     Zombie walker = bitingZombie();
 
@@ -353,6 +374,7 @@ class ZombieTest {
     Zombie walker = arcadeZombie();
     Optional<Bite> bite = walker.closeInOn(PLAYER, after(18_000));
     assertThat(bite).isPresent();
+    walker.recoilFrom(PLAYER, after(18_000));
     return walker;
   }
 

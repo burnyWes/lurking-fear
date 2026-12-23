@@ -5,7 +5,7 @@ branch: main
 story: LF-014
 topic: "Schubs-Klang zeitversetzt und Rückstoß der Schrotflinte"
 tags: [plan, round, zombie, weapon, bullet, arena, sound]
-status: ready
+status: in-progress
 ---
 
 # PLAN: LF-014 — Schubs-Klang zeitversetzt und Rückstoß der Schrotflinte
@@ -85,6 +85,39 @@ Abhängigkeiten: keine
 
 **Manuelle Verifikation**:
 - [ ] Im Arcade einen Zombie auf mittlere Entfernung mit der Schrotflinte treffen: Nach dem Einschlag schlurft er kurz nicht, und danach klingt er weiter entfernt.
+
+### Phase 3: Schubsen nur beim Biss, 2 s Bissschutz
+
+Abhängigkeiten: Phase 1. Ergebnis der Rückmeldung zum Test: Der Schutzkegel um den Beißer
+war nur 1 s offen, deshalb wurde kaum geschubst.
+
+Neue Regel:
+- Ein Biss kostet wie bisher ein Leben. Danach beißt 2 s lang kein Zombie, aus keiner
+  Richtung. Wer in dieser Zeit die Beißweite erreicht, bleibt dort und beißt danach.
+- Geschubst wird nur bei einem Biss, und zwar der Beißer und jeder Zombie, der höchstens
+  1,5 m entfernt ist und höchstens 60° neben der Richtung des Beißers steht. Alle werden
+  3 m zurückgestoßen und ruhen 2 s.
+- Der Schubs-Klang erklingt je Biss einmal, 0,5 s später an der Bissstelle. Beim
+  tödlichen Biss entfällt er.
+
+**Aufgaben**:
+- [x] `ShoveZoneTest` zuerst, dann `ShoveZone` (ersetzt `BiteShield`): Spielerposition,
+  Richtung des Beißers, `reaches(Position)` bis 1,5 m und ±60°.
+- [x] `ZombieTest` zuerst, dann `Zombie`: `closeInOn` meldet den `Bite`, stößt aber nicht
+  mehr selbst zurück. Ein Zombie in Beißweite bleibt stehen und meldet den Biss erneut.
+  Neue Methode `recoilFrom(Position prey, Moment now)`: 3 m zurück, 2 s Ruhe.
+- [x] `RoundTest` zuerst, dann `Round`: Bissschutz 2 s rundum, Schubsen im `ShoveZone`,
+  Schubs-Klang je Biss. Die Schildtests werden ersetzt.
+- [x] `docs/design.md`, Abschnitt „Biss und Tod“, auf die neue Regel umschreiben.
+
+**Automatisierte Verifikation**:
+- [x] `gradlew test` läuft grün, auch der Architekturtest.
+- [x] `gradlew check -x test` läuft grün.
+
+**Manuelle Verifikation**:
+- [ ] Nach jedem Biss ist 0,5 s später das Schubsen zu hören.
+- [ ] Zwei Zombies dicht hintereinander: Der zweite wird mit dem ersten weggeschubst.
+- [ ] Ein Zombie von der Seite kurz nach einem Biss wartet und beißt erst nach 2 s.
 
 ## Verweise
 

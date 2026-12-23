@@ -1169,9 +1169,9 @@ class PlayGameTest {
   }
 
   private void biteToDeath() {
-    for (long untilNextBite : new long[] {18_000, 8_000, 8_000}) {
+    for (long untilNextStep : new long[] {18_000, 500, 7_500, 500, 7_500}) {
       stage.takePlayed();
-      clock.advance(untilNextBite);
+      clock.advance(untilNextStep);
       game.onFrame();
     }
   }

@@ -160,17 +160,19 @@ LF-010 (`docs/agents/plans/2026-12-23-zombie-horde.md`).
 - Bei 0,5 m Abstand beißt der Zombie (`Zombie.closeInOn` meldet einen `Bite`). Der Biss
   erklingt räumlich an seiner Stelle, der Schmerzlaut mittig. Bisse werden nie
   angesagt.
-- Danach wird er sofort 3 m entlang derselben Linie zurückgestoßen, auf 3,5 m Abstand.
-  Dort ruht er 2 s: Er stöhnt, schlurft aber nicht, und man kann auf ihn schießen.
-  Danach läuft er wieder los, der Takt des Schlurfens beginnt neu. Bis zum nächsten
-  Biss vergehen 2 s Ruhe und 6 s Weg.
-- Nach einem Biss gilt 1 s lang ein Schutzkegel von ±45° um die Richtung des Beißers
-  (`BiteShield`). Ein Zombie, der darin die Beißweite erreicht, beißt nicht: Er wird
-  wie nach einem Biss 3 m zurückgestoßen und ruht 2 s. Kein Leben geht verloren.
-  `enemies/zombie/shove.wav` erklingt 0,5 s später an der Bissstelle, damit er nicht von
-  Biss und Schmerzlaut überdeckt wird. Stirbt der Spieler vorher, entfällt er.
-- Ein Zombie außerhalb des Kegels beißt normal und erzeugt einen eigenen Schutzkegel um
-  seine Richtung. Die Runde hält alle laufenden Kegel und verwirft abgelaufene.
+- Jeder Biss schubst: Der Beißer und jeder Zombie, der höchstens 1,5 m vom Spieler
+  entfernt ist und höchstens 60° neben der Richtung des Beißers steht (`ShoveZone`),
+  werden sofort 3 m vom Spieler weg zurückgestoßen (`Zombie.recoilFrom`). Der Beißer
+  landet so auf 3,5 m Abstand. Dort ruhen alle 2 s: Sie stöhnen, schlurfen aber nicht,
+  und man kann auf sie schießen. Danach laufen sie wieder los, der Takt des Schlurfens
+  beginnt neu. Bis zum nächsten Biss desselben Zombies vergehen 2 s Ruhe und 6 s Weg.
+- `enemies/zombie/shove.wav` erklingt einmal je Biss, 0,5 s später an der Bissstelle,
+  damit er nicht von Biss und Schmerzlaut überdeckt wird. Stirbt der Spieler vorher,
+  entfällt er. Der tödliche Biss schubst nicht.
+- Nach einem Biss beißt 2 s lang kein Zombie, aus keiner Richtung. Wer in dieser Zeit die
+  Beißweite erreicht, bleibt dort stehen, stöhnt und schlurft weiter und beißt, sobald
+  die 2 s vorbei sind. Erreichen zwei Zombies den Spieler im selben Frame, beißt der
+  erste, und der zweite wird mitgeschubst oder wartet.
 - Der Spieler verträgt drei Bisse (`PlayerHealth`). Beim dritten erklingt statt Biss
   und Schmerzlaut nur der Todesschrei (mittig). Die Runde ist vorbei, fliegende Kugeln
   verfallen.

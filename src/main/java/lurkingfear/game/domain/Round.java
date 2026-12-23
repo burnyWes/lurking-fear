@@ -11,6 +11,7 @@ public final class Round {
   private static final Milliseconds FALL_DELAY = new Milliseconds(1000);
   private static final Milliseconds HEARTBEAT_INTERVAL = new Milliseconds(800);
   private static final Milliseconds SHOVE_DELAY = new Milliseconds(500);
+  private static final Milliseconds BITE_PROTECTION = new Milliseconds(2000);
 
   private final RoundRules rules;
   private final Randomness randomness;
@@ -19,10 +20,10 @@ public final class Round {
   private final Arsenal arsenal = new Arsenal();
   private final List<Bullet> bulletsInFlight = new ArrayList<>();
   private final List<Zombie> zombies = new ArrayList<>();
-  private final List<BiteShield> shields = new ArrayList<>();
   private final List<ScheduledCue> scheduled = new ArrayList<>();
   private Optional<Moment> nextSpawn = Optional.empty();
   private Optional<Moment> nextHeartbeat = Optional.empty();
+  private Optional<Moment> protectedFromBitesUntil = Optional.empty();
   private PlayerHealth health = PlayerHealth.full();
   private Optional<Moment> finished = Optional.empty();
   private RoundEnding ending = RoundEnding.CLEARED;
@@ -60,7 +61,6 @@ public final class Round {
     if (isOver()) {
       return cues;
     }
-    shields.removeIf(shield -> shield.hasLapsedBy(now));
     cues.addAll(landBullets(now));
     if (isOver()) {
       return cues;
@@ -70,7 +70,7 @@ public final class Round {
     }
     for (Zombie zombie : zombies) {
       Optional<Bite> bite = zombie.closeInOn(player, now);
-      if (bite.isPresent()) {
+      if (bite.isPresent() && !isProtectedFromBites(now)) {
         cues.addAll(suffer(bite.get(), now));
       }
       if (isOver()) {
@@ -140,12 +140,7 @@ public final class Round {
   }
 
   private List<SoundCue> suffer(Bite bite, Moment now) {
-    Angle biter = player.bearingTo(bite.spot());
-    if (isShieldedAgainst(biter, now)) {
-      schedule(SoundCue.at(Sound.ZOMBIE_SHOVE, bite.spot()), now.plus(SHOVE_DELAY));
-      return List.of();
-    }
-    shields.add(BiteShield.raisedAgainst(biter, now));
+    protectedFromBitesUntil = Optional.of(now.plus(BITE_PROTECTION));
     health = health.afterBite();
     if (health.isOnTheBrink()) {
       nextHeartbeat = Optional.of(now.plus(HEARTBEAT_INTERVAL));
@@ -156,6 +151,7 @@ public final class Round {
       scheduled.clear();
       return List.of(SoundCue.atListener(Sound.PLAYER_DEATH));
     }
+    shoveAwayAround(bite, now);
     return List.of(
         SoundCue.at(Sound.ZOMBIE_BITE, bite.spot()), SoundCue.atListener(Sound.PLAYER_HURT));
   }
@@ -184,8 +180,18 @@ public final class Round {
     return due;
   }
 
-  private boolean isShieldedAgainst(Angle biter, Moment now) {
-    return shields.stream().anyMatch(shield -> shield.covers(biter, now));
+  private boolean isProtectedFromBites(Moment now) {
+    return protectedFromBitesUntil.filter(until -> !now.hasReached(until)).isPresent();
+  }
+
+  private void shoveAwayAround(Bite bite, Moment now) {
+    ShoveZone zone = ShoveZone.around(player, bite.spot());
+    for (Zombie zombie : zombies) {
+      if (zone.reaches(zombie.position())) {
+        zombie.recoilFrom(player, now);
+      }
+    }
+    schedule(SoundCue.at(Sound.ZOMBIE_SHOVE, bite.spot()), now.plus(SHOVE_DELAY));
   }
 
   private void finish(Moment now, RoundEnding how) {

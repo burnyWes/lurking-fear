@@ -42,6 +42,7 @@ class RoundTest {
   private static final double TO_THE_RIGHT = 0.25;
   private static final double BEHIND = 0.5;
   private static final Milliseconds SHOVE_DELAY = new Milliseconds(500);
+  private static final Milliseconds BITE_PROTECTION = new Milliseconds(2000);
 
   private final Round round = Round.tutorial(START, new FixedRandomness(0));
   private Moment latest = new Moment(1500);
@@ -101,6 +102,7 @@ class RoundTest {
     arcade.advance(new Moment(1000));
     arcade.advance(FIRST_BITE);
     arcade.advance(new Moment(19_000));
+    arcade.advance(new Moment(20_000));
     Moment aimedRight = new Moment(25_900);
     arcade.advance(aimedRight);
     arcade.shoot(new Angle(90), aimedRight);
@@ -472,6 +474,7 @@ class RoundTest {
     Round arcade = soloArcade();
     arcade.advance(START);
     arcade.advance(FIRST_BITE);
+    arcade.advance(FIRST_BITE.plus(SHOVE_DELAY));
 
     assertThat(arcade.advance(SECOND_BITE))
         .startsWith(
@@ -563,6 +566,7 @@ class RoundTest {
     assertThat(arcade.advance(death))
         .containsExactly(
             SoundCue.at(Sound.HEADSHOT, RECOILED), SoundCue.at(Sound.ZOMBIE_DEATH, RECOILED));
+    arcade.advance(FIRST_BITE.plus(SHOVE_DELAY));
     assertThat(arcade.advance(death.plus(new Milliseconds(2999))))
         .containsExactly(SoundCue.at(Sound.ZOMBIE_FALL, RECOILED));
     assertThat(arcade.advance(death.plus(new Milliseconds(3000))))
@@ -970,35 +974,39 @@ class RoundTest {
   }
 
   @Test
-  void two_zombies_biting_in_the_same_frame_take_two_lives() {
+  void a_second_zombie_reaching_the_player_in_the_same_frame_bites_two_seconds_later() {
     FixedRandomness randomness = new FixedRandomness(0);
     Round arcade = Round.arcade(START, randomness);
     arcade.advance(START);
-    randomness.settleOn(0.5);
+    randomness.settleOn(BEHIND);
     arcade.advance(SECOND_SPAWN);
-    Moment bothBite = new Moment(21_000);
+    Moment firstBite = new Moment(21_000);
+    Moment secondBite = firstBite.plus(BITE_PROTECTION);
 
-    assertThat(arcade.advance(bothBite))
+    assertThat(arcade.advance(firstBite))
         .extracting(SoundCue::sound)
-        .containsSequence(
-            Sound.ZOMBIE_BITE, Sound.PLAYER_HURT, Sound.ZOMBIE_BITE, Sound.PLAYER_HURT);
-    assertThat(arcade.status(bothBite).health()).isEqualTo(new PlayerHealth(1));
+        .containsOnlyOnce(Sound.ZOMBIE_BITE, Sound.PLAYER_HURT);
+    assertThat(arcade.status(firstBite).health()).isEqualTo(new PlayerHealth(2));
+    assertThat(advanceInSteps(arcade, firstBite.plus(FRAME), new Moment(22_975)))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.ZOMBIE_BITE);
+    assertThat(arcade.advance(secondBite))
+        .contains(SoundCue.at(Sound.ZOMBIE_BITE, new Position(10, 9.5)));
+    assertThat(arcade.status(secondBite).health()).isEqualTo(new PlayerHealth(1));
   }
 
   @Test
-  void a_zombie_from_the_same_direction_right_after_a_bite_is_shoved_away() {
-    Round arcade = zombiesArrivingApart(2, new Milliseconds(500), AHEAD);
-    advanceInSteps(arcade, START, FIRST_BITE);
-    Moment shoved = FIRST_BITE.plus(new Milliseconds(500));
+  void a_bite_shoves_the_biter_away_and_the_shove_is_heard_half_a_second_later() {
+    Round arcade = soloArcade();
+    arcade.advance(START);
+    Moment shoveHeard = FIRST_BITE.plus(SHOVE_DELAY);
 
-    Moment shoveHeard = shoved.plus(SHOVE_DELAY);
-
-    assertThat(arcade.advance(shoved))
+    assertThat(arcade.advance(FIRST_BITE))
         .extracting(SoundCue::sound)
-        .doesNotContain(Sound.ZOMBIE_SHOVE, Sound.ZOMBIE_BITE, Sound.PLAYER_HURT);
-    assertThat(arcade.status(shoved).health()).isEqualTo(new PlayerHealth(2));
-    assertThat(advanceInSteps(arcade, shoved.plus(FRAME), new Moment(18_999)))
-        .doesNotContain(SoundCue.at(Sound.ZOMBIE_SHOVE, BITE_SPOT));
+        .doesNotContain(Sound.ZOMBIE_SHOVE);
+    assertThat(arcade.advance(new Moment(18_499)))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.ZOMBIE_SHOVE);
     assertThat(arcade.advance(shoveHeard)).contains(SoundCue.at(Sound.ZOMBIE_SHOVE, BITE_SPOT));
     assertThat(advanceInSteps(arcade, shoveHeard.plus(FRAME), new Moment(19_975)))
         .allSatisfy(cue -> assertThat(cue.source()).contains(RECOILED))
@@ -1007,63 +1015,86 @@ class RoundTest {
   }
 
   @Test
-  void a_shove_is_never_heard_once_the_player_has_died() {
-    FixedRandomness randomness = new FixedRandomness(AHEAD);
-    Round arcade = zombiesArrivingApart(4, new Milliseconds(400), randomness);
-    randomness.settleOn(TO_THE_RIGHT);
-    advanceInSteps(arcade, START, new Moment(800));
-    randomness.settleOn(BEHIND);
-    Moment shovedFromTheRight = new Moment(18_800);
-    Moment bittenFromBehind = new Moment(19_200);
+  void a_zombie_close_behind_the_biter_is_shoved_away_along_with_it() {
+    Round arcade = zombiesArrivingApart(2, new Milliseconds(500), AHEAD);
+    advanceInSteps(arcade, START, FIRST_BITE);
+    Moment beforeTheNextBite = new Moment(25_975);
 
-    assertThat(advanceInSteps(arcade, new Moment(825), shovedFromTheRight))
+    assertThat(advanceInSteps(arcade, FIRST_BITE.plus(FRAME), beforeTheNextBite))
         .extracting(SoundCue::sound)
-        .containsSubsequence(
-            Sound.ZOMBIE_BITE, Sound.PLAYER_HURT, Sound.ZOMBIE_BITE, Sound.PLAYER_HURT);
-    assertThat(arcade.status(shovedFromTheRight).health()).isEqualTo(new PlayerHealth(1));
-    assertThat(advanceInSteps(arcade, shovedFromTheRight.plus(FRAME), bittenFromBehind))
-        .extracting(SoundCue::sound)
-        .contains(Sound.PLAYER_DEATH);
-    assertThat(advanceInSteps(arcade, bittenFromBehind.plus(FRAME), new Moment(20_000)))
-        .extracting(SoundCue::sound)
-        .doesNotContain(Sound.ZOMBIE_SHOVE);
+        .containsOnlyOnce(Sound.ZOMBIE_SHOVE)
+        .doesNotContain(Sound.ZOMBIE_BITE, Sound.PLAYER_HURT);
+    assertThat(arcade.status(beforeTheNextBite).health()).isEqualTo(new PlayerHealth(2));
   }
 
   @Test
-  void a_zombie_from_the_same_direction_one_second_after_a_bite_bites() {
-    Round arcade = zombiesArrivingApart(2, new Milliseconds(1000), AHEAD);
+  void a_zombie_more_than_one_and_a_half_meters_behind_the_biter_stays_and_bites_later() {
+    Round arcade = zombiesArrivingApart(2, new Milliseconds(3000), AHEAD);
     advanceInSteps(arcade, START, FIRST_BITE);
-    Moment secondBite = FIRST_BITE.plus(new Milliseconds(1000));
+    Moment secondBite = new Moment(21_000);
 
-    assertThat(advanceInSteps(arcade, FIRST_BITE.plus(FRAME), secondBite))
-        .containsSequence(
-            SoundCue.at(Sound.ZOMBIE_BITE, BITE_SPOT), SoundCue.atListener(Sound.PLAYER_HURT));
+    assertThat(advanceInSteps(arcade, FIRST_BITE.plus(FRAME), new Moment(20_975)))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.ZOMBIE_BITE);
+    assertThat(arcade.advance(secondBite)).contains(SoundCue.at(Sound.ZOMBIE_BITE, BITE_SPOT));
     assertThat(arcade.status(secondBite).health()).isEqualTo(new PlayerHealth(1));
   }
 
   @Test
-  void a_zombie_from_the_side_right_after_a_bite_from_ahead_bites() {
+  void a_zombie_from_the_side_waits_at_biting_reach_until_two_seconds_after_the_bite() {
     Round arcade = zombiesArrivingApart(2, new Milliseconds(500), TO_THE_RIGHT);
     advanceInSteps(arcade, START, FIRST_BITE);
-    Moment sideBite = FIRST_BITE.plus(new Milliseconds(500));
+    Moment sideBite = FIRST_BITE.plus(BITE_PROTECTION);
 
-    assertThat(advanceInSteps(arcade, FIRST_BITE.plus(FRAME), sideBite))
-        .containsSequence(
+    assertThat(advanceInSteps(arcade, FIRST_BITE.plus(FRAME), new Moment(19_975)))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.ZOMBIE_BITE, Sound.PLAYER_HURT);
+    assertThat(arcade.status(new Moment(19_975)).health()).isEqualTo(new PlayerHealth(2));
+    assertThat(arcade.advance(sideBite))
+        .containsSubsequence(
             SoundCue.at(Sound.ZOMBIE_BITE, new Position(10.5, 10)),
             SoundCue.atListener(Sound.PLAYER_HURT));
     assertThat(arcade.status(sideBite).health()).isEqualTo(new PlayerHealth(1));
   }
 
   @Test
-  void a_bite_from_the_side_shields_its_own_direction() {
-    Round arcade = zombiesArrivingApart(3, new Milliseconds(500), TO_THE_RIGHT);
-    advanceInSteps(arcade, START, FIRST_BITE.plus(new Milliseconds(500)));
-    Moment shoved = FIRST_BITE.plus(new Milliseconds(1000));
+  void a_close_zombie_fifty_degrees_beside_the_biter_is_shoved_along() {
+    FixedRandomness randomness = new FixedRandomness(50.0 / 360);
+    Round arcade = zombiesArrivingApart(2, new Milliseconds(5000), randomness);
+    randomness.settleOn(AHEAD);
+    Moment bite = new Moment(23_000);
 
-    assertThat(advanceInSteps(arcade, FIRST_BITE.plus(new Milliseconds(525)), shoved))
+    assertThat(advanceInSteps(arcade, START, bite))
         .extracting(SoundCue::sound)
-        .doesNotContain(Sound.ZOMBIE_BITE, Sound.PLAYER_HURT);
-    assertThat(arcade.status(shoved).health()).isEqualTo(new PlayerHealth(1));
+        .containsOnlyOnce(Sound.ZOMBIE_BITE);
+    assertThat(advanceInSteps(arcade, bite.plus(FRAME), new Moment(30_000)))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.ZOMBIE_BITE);
+  }
+
+  @Test
+  void a_close_zombie_seventy_degrees_beside_the_biter_is_not_shoved_and_bites_later() {
+    FixedRandomness randomness = new FixedRandomness(70.0 / 360);
+    Round arcade = zombiesArrivingApart(2, new Milliseconds(1000), randomness);
+    randomness.settleOn(AHEAD);
+    Moment bite = new Moment(19_000);
+    Moment sideBite = bite.plus(BITE_PROTECTION);
+
+    assertThat(advanceInSteps(arcade, START, bite))
+        .extracting(SoundCue::sound)
+        .containsOnlyOnce(Sound.ZOMBIE_BITE);
+    assertThat(advanceInSteps(arcade, bite.plus(FRAME), new Moment(20_975)))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.ZOMBIE_BITE);
+    assertThat(arcade.advance(sideBite)).extracting(SoundCue::sound).contains(Sound.ZOMBIE_BITE);
+    assertThat(arcade.status(sideBite).health()).isEqualTo(new PlayerHealth(1));
+  }
+
+  @Test
+  void the_fatal_bite_is_followed_by_no_shove() {
+    Round arcade = bittenToDeath();
+
+    assertThat(arcade.advance(THIRD_BITE.plus(SHOVE_DELAY))).isEmpty();
   }
 
   @Test
@@ -1080,7 +1111,9 @@ class RoundTest {
   private static void biteToDeath(Round arcade, Moment appeared) {
     arcade.advance(appeared);
     arcade.advance(appeared.plus(new Milliseconds(18_000)));
+    arcade.advance(appeared.plus(new Milliseconds(18_500)));
     arcade.advance(appeared.plus(new Milliseconds(26_000)));
+    arcade.advance(appeared.plus(new Milliseconds(26_500)));
     assertThat(arcade.advance(appeared.plus(new Milliseconds(34_000))))
         .containsExactly(SoundCue.atListener(Sound.PLAYER_DEATH));
   }
@@ -1089,7 +1122,9 @@ class RoundTest {
     Round arcade = soloArcade();
     arcade.advance(START);
     arcade.advance(FIRST_BITE);
+    arcade.advance(FIRST_BITE.plus(SHOVE_DELAY));
     arcade.advance(SECOND_BITE);
+    arcade.advance(SECOND_BITE.plus(SHOVE_DELAY));
     assertThat(arcade.advance(THIRD_BITE)).containsExactly(SoundCue.atListener(Sound.PLAYER_DEATH));
     return arcade;
   }

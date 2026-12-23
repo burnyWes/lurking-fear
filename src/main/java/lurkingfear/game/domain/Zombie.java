@@ -9,7 +9,7 @@ public final class Zombie {
   private static final Distance BITE_REACH = new Distance(0.5);
   private static final Distance MEASURING_TOLERANCE = new Distance(1e-9);
   private static final Distance RECOIL = new Distance(3);
-  private static final Milliseconds REST_AFTER_BITE = new Milliseconds(2000);
+  private static final Milliseconds REST_AFTER_RECOIL = new Milliseconds(2000);
   private static final Milliseconds STAGGER = new Milliseconds(1000);
   private static final Milliseconds SHORTEST_STEP = new Milliseconds(800);
   private static final Milliseconds LONGEST_STEP = new Milliseconds(1200);
@@ -54,7 +54,13 @@ public final class Zombie {
       position = position.towards(prey, walked);
       return Optional.empty();
     }
-    return Optional.of(bite(prey, now, position.towards(prey, leftToBite)));
+    position = position.towards(prey, leftToBite);
+    return Optional.of(new Bite(position));
+  }
+
+  public void recoilFrom(Position prey, Moment now) {
+    position = position.awayFrom(prey, RECOIL);
+    restUntilAtLeast(now.plus(REST_AFTER_RECOIL));
   }
 
   public void take(ShotOutcome outcome, Damage damage) {
@@ -97,12 +103,6 @@ public final class Zombie {
 
   private Distance distanceLeftToBite(Position prey) {
     return position.distanceTo(prey).reducedBy(BITE_REACH);
-  }
-
-  private Bite bite(Position prey, Moment now, Position spot) {
-    position = spot.awayFrom(prey, RECOIL);
-    restUntilAtLeast(now.plus(REST_AFTER_BITE));
-    return new Bite(spot);
   }
 
   private void restUntilAtLeast(Moment end) {
