@@ -4,7 +4,7 @@ import java.util.Optional;
 
 public interface SettingsStore {
 
-  Optional<AudioSettings> load();
+  Optional<GameSettings> load();
 
-  void save(AudioSettings settings);
+  void save(GameSettings settings);
 }

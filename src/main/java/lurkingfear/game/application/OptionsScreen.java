@@ -7,7 +7,9 @@ import java.util.function.Function;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
+import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.DialMenu;
+import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.MenuChange;
@@ -16,7 +18,6 @@ import lurkingfear.game.domain.OptionsItem;
 import lurkingfear.game.domain.SettingsStore;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
-import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
 import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.Volume;
@@ -24,22 +25,28 @@ import lurkingfear.game.domain.Volume;
 final class OptionsScreen {
 
   private final Speaker speaker;
-  private final SoundStage stage;
+  private final FeltSoundStage stage;
   private final MusicPlayer music;
   private final SettingsStore store;
-  private final DialMenu<OptionsItem> menu = new DialMenu<>(OptionsItem.fromLeftToRight());
+  private final DialMenu<OptionsItem> menu;
   private final Set<OptionsItem> explained = EnumSet.noneOf(OptionsItem.class);
-  private AudioSettings settings = AudioSettings.defaults();
+  private GameSettings settings = GameSettings.defaults();
 
-  OptionsScreen(Speaker speaker, SoundStage stage, MusicPlayer music, SettingsStore store) {
+  OptionsScreen(
+      Speaker speaker,
+      FeltSoundStage stage,
+      MusicPlayer music,
+      SettingsStore store,
+      DevicePlatform platform) {
     this.speaker = speaker;
     this.stage = stage;
     this.music = music;
     this.store = store;
+    this.menu = new DialMenu<>(OptionsItem.fromLeftToRightOn(platform));
   }
 
   void restoreSettings() {
-    settings = store.load().orElse(AudioSettings.defaults());
+    settings = store.load().orElse(GameSettings.defaults());
     applySettings();
   }
 
@@ -83,21 +90,21 @@ final class OptionsScreen {
 
   private void raise(OptionsItem item) {
     if (item == OptionsItem.SPEECH_RATE) {
-      changeSpeechRate(settings.faster(), SpokenOptions::fasterLimit);
+      changeSpeechRate(audio().faster(), SpokenOptions::fasterLimit);
     } else {
       item.channel()
           .ifPresent(channel ->
-              changeVolume(channel, settings.louder(channel), SpokenOptions::louderLimit));
+              changeVolume(channel, audio().louder(channel), SpokenOptions::louderLimit));
     }
   }
 
   private void lower(OptionsItem item) {
     if (item == OptionsItem.SPEECH_RATE) {
-      changeSpeechRate(settings.slower(), SpokenOptions::slowerLimit);
+      changeSpeechRate(audio().slower(), SpokenOptions::slowerLimit);
     } else {
       item.channel()
           .ifPresent(channel ->
-              changeVolume(channel, settings.quieter(channel), SpokenOptions::quieterLimit));
+              changeVolume(channel, audio().quieter(channel), SpokenOptions::quieterLimit));
     }
   }
 
@@ -117,19 +124,29 @@ final class OptionsScreen {
   }
 
   private void tapOn(OptionsItem item) {
-    if (item == OptionsItem.SPEECH_RATE) {
-      change(settings.withNormalSpeechRate());
-      say(SpokenOptions.stateOf(item, settings));
-    } else {
-      switchOnOrOff(item);
+    switch (item) {
+      case SPEECH_RATE -> {
+        changeAudio(audio().withNormalSpeechRate());
+        say(SpokenOptions.stateOf(item, settings));
+      }
+      case VIBRATION -> switchVibrationOnOrOff();
+      case BACK, SPEECH, EFFECTS, MUSIC -> switchOnOrOff(item);
     }
+  }
+
+  private void switchVibrationOnOrOff() {
+    change(settings.withVibrationToggled());
+    if (settings.vibration()) {
+      stage.sampleVibration();
+    }
+    say(SpokenOptions.stateOf(OptionsItem.VIBRATION, settings));
   }
 
   private void switchOnOrOff(OptionsItem item) {
     item.channel()
         .ifPresent(channel -> {
-          if (settings.canSwitchOff(channel)) {
-            change(settings.toggled(channel));
+          if (audio().canSwitchOff(channel)) {
+            changeAudio(audio().toggled(channel));
             say(SpokenOptions.stateOf(item, settings));
           } else {
             say(SpokenOptions.SPEECH_ALWAYS_ON);
@@ -139,41 +156,50 @@ final class OptionsScreen {
 
   private void changeVolume(
       AudioChannel channel, AudioSettings changed, Function<Volume, String> limitReached) {
-    if (changed.equals(settings)) {
-      say(limitReached.apply(settings.settingOf(channel).level()));
+    if (changed.equals(audio())) {
+      say(limitReached.apply(audio().settingOf(channel).level()));
     } else {
-      change(changed);
+      changeAudio(changed);
       menu.selected().ifPresent(item -> say(SpokenOptions.stateOf(item, settings)));
     }
     previewIfEffects(channel);
   }
 
   private void changeSpeechRate(AudioSettings changed, Function<SpeechRate, String> limitReached) {
-    if (changed.equals(settings)) {
-      say(limitReached.apply(settings.speechRate()));
+    if (changed.equals(audio())) {
+      say(limitReached.apply(audio().speechRate()));
     } else {
-      change(changed);
+      changeAudio(changed);
       say(SpokenOptions.stateOf(OptionsItem.SPEECH_RATE, settings));
     }
   }
 
   private void previewIfEffects(AudioChannel channel) {
     if (channel == AudioChannel.EFFECTS) {
-      stage.preview(Sound.PISTOL_SHOT, settings.effects().level());
+      stage.preview(Sound.PISTOL_SHOT, audio().effects().level());
     }
   }
 
-  private void change(AudioSettings changed) {
+  private void changeAudio(AudioSettings changed) {
+    change(settings.withAudio(changed));
+  }
+
+  private void change(GameSettings changed) {
     settings = changed;
     applySettings();
     store.save(settings);
   }
 
+  private AudioSettings audio() {
+    return settings.audio();
+  }
+
   private void applySettings() {
-    speaker.adjust(settings.speech().effective());
-    speaker.pace(settings.speechRate());
-    stage.adjust(settings.effects().effective());
-    music.adjust(settings.music().effective());
+    speaker.adjust(audio().speech().effective());
+    speaker.pace(audio().speechRate());
+    stage.adjust(audio().effects().effective());
+    music.adjust(audio().music().effective());
+    stage.feelVibrations(settings.vibration());
   }
 
   private void say(String text) {

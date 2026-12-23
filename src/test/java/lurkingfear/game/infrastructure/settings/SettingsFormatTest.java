@@ -1,0 +1,77 @@
+package lurkingfear.game.infrastructure.settings;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import lurkingfear.game.domain.AudioChannel;
+import lurkingfear.game.domain.AudioSettings;
+import lurkingfear.game.domain.GameSettings;
+import lurkingfear.game.domain.SpeechRate;
+import org.junit.jupiter.api.Test;
+
+class SettingsFormatTest {
+
+  @Test
+  void writes_the_defaults_as_readable_text() {
+    assertThat(SettingsFormat.write(GameSettings.defaults()))
+        .isEqualTo("music=on:50;speech=100;effects=on:100;rate=100;vibration=on");
+  }
+
+  @Test
+  void reads_what_it_wrote() {
+    GameSettings changed =
+        new GameSettings(
+            AudioSettings.defaults()
+                .toggled(AudioChannel.MUSIC)
+                .quieter(AudioChannel.SPEECH)
+                .quieter(AudioChannel.EFFECTS)
+                .faster(),
+            false);
+
+    assertThat(SettingsFormat.read(SettingsFormat.write(changed))).contains(changed);
+  }
+
+  @Test
+  void keeps_the_volumes_of_text_saved_before_the_speech_rate() {
+    AudioSettings read =
+        SettingsFormat.read("music=off:30;speech=80;effects=on:70").orElseThrow().audio();
+
+    assertThat(read.speechRate()).isEqualTo(SpeechRate.NORMAL);
+    assertThat(read.music().on()).isFalse();
+    assertThat(read.music().level().percent()).isEqualTo(30);
+    assertThat(read.speech().level().percent()).isEqualTo(80);
+    assertThat(read.effects().level().percent()).isEqualTo(70);
+  }
+
+  @Test
+  void switches_the_vibration_on_for_text_saved_before_it() {
+    GameSettings read =
+        SettingsFormat.read("music=on:50;speech=100;effects=on:100;rate=120").orElseThrow();
+
+    assertThat(read.vibration()).isTrue();
+    assertThat(read.audio().speechRate()).isEqualTo(new SpeechRate(120));
+  }
+
+  @Test
+  void rejects_an_invalid_vibration() {
+    assertThat(SettingsFormat.read("music=on:50;speech=100;effects=on:100;vibration=maybe"))
+        .isEmpty();
+  }
+
+  @Test
+  void rejects_an_invalid_speech_rate() {
+    assertThat(SettingsFormat.read("music=on:50;speech=100;effects=on:100;rate=999")).isEmpty();
+    assertThat(SettingsFormat.read("music=on:50;speech=100;effects=on:100;rate=abc")).isEmpty();
+    assertThat(SettingsFormat.read("music=on:50;speech=100;effects=on:100;rate=15")).isEmpty();
+  }
+
+  @Test
+  void rejects_invalid_text() {
+    assertThat(SettingsFormat.read("")).isEmpty();
+    assertThat(SettingsFormat.read("music=on:50;speech=100")).isEmpty();
+    assertThat(SettingsFormat.read("music=maybe:50;speech=100;effects=on:100")).isEmpty();
+    assertThat(SettingsFormat.read("music=on:55;speech=100;effects=on:100")).isEmpty();
+    assertThat(SettingsFormat.read("music=on:50;speech=10;effects=on:100")).isEmpty();
+    assertThat(SettingsFormat.read("music=on:50;speech=laut;effects=on:100")).isEmpty();
+    assertThat(SettingsFormat.read("music=on;speech=100;effects=on:100")).isEmpty();
+  }
+}

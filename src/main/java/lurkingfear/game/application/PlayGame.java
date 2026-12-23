@@ -8,6 +8,7 @@ import lurkingfear.game.domain.DialMenu;
 import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.GestureRecognizer;
 import lurkingfear.game.domain.GestureThresholds;
+import lurkingfear.game.domain.Haptics;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.HeadingReference;
 import lurkingfear.game.domain.HeadingSource;
@@ -43,7 +44,7 @@ public final class PlayGame {
   private static final String MAIN_MENU = "Hauptmenü. ";
   private static final String GESTURES =
       "Nach unten wischen schießt, nach rechts wischen lädt nach, nach links wischen wechselt"
-          + " die Waffe, nach oben wischen sagt den Status an.";
+          + " die Waffe, nach oben wischen sagt den Status an, unten tippen pausiert.";
   private static final Announcement ROUND_STARTED =
       new Announcement("Vor dir steht ein Zombie. " + GESTURES);
   private static final Announcement ARCADE_STARTED = new Announcement("Arcade-Modus");
@@ -58,7 +59,7 @@ public final class PlayGame {
   }
 
   private final Speaker speaker;
-  private final SoundStage stage;
+  private final FeltSoundStage stage;
   private final MusicPlayer music;
   private final HeadingSource headingSource;
   private final Clock clock;
@@ -80,6 +81,7 @@ public final class PlayGame {
   public PlayGame(
       Speaker speaker,
       SoundStage stage,
+      Haptics haptics,
       MusicPlayer music,
       SettingsStore settingsStore,
       HeadingSource headingSource,
@@ -87,15 +89,15 @@ public final class PlayGame {
       Randomness randomness,
       DevicePlatform platform) {
     this.speaker = speaker;
-    this.stage = stage;
+    this.stage = new FeltSoundStage(stage, haptics, clock);
     this.music = music;
     this.headingSource = headingSource;
     this.clock = clock;
     this.randomness = randomness;
     this.howToOpenMenu = howToOpenMenuOn(platform);
     this.awaitingInformation = howToOpenMenu;
-    this.options = new OptionsScreen(speaker, stage, music, settingsStore);
-    this.pauseScreen = new PauseScreen(speaker, stage);
+    this.options = new OptionsScreen(speaker, this.stage, music, settingsStore, platform);
+    this.pauseScreen = new PauseScreen(speaker, this.stage);
   }
 
   public void begin() {

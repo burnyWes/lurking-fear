@@ -3,6 +3,7 @@ package lurkingfear.game.application;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.ChannelSetting;
+import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.OptionsItem;
 import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.Volume;
@@ -12,6 +13,7 @@ final class SpokenOptions {
   static final String TITLE = "Optionen.";
   static final String SPEECH_ALWAYS_ON = "Die Sprache lässt sich nicht ausschalten.";
 
+  private static final String HOW_TO_SWITCH = "Tippe zum Ein- und Ausschalten.";
   private static final String HOW_TO_CHANGE_VOLUME =
       "Wische nach rechts für lauter, nach links für leiser.";
 
@@ -24,16 +26,20 @@ final class SpokenOptions {
       case SPEECH -> "Sprachlautstärke";
       case EFFECTS -> "Effektlautstärke";
       case MUSIC -> "Musiklautstärke";
+      case VIBRATION -> "Vibration";
     };
   }
 
-  static String stateOf(OptionsItem item, AudioSettings settings) {
-    if (item == OptionsItem.SPEECH_RATE) {
-      return nameOf(item) + " " + percent(settings.speechRate().percent()) + ".";
-    }
-    return item.channel()
-        .map(channel -> nameOf(item) + stateOf(channel, settings))
-        .orElse(nameOf(item) + ".");
+  static String stateOf(OptionsItem item, GameSettings settings) {
+    return switch (item) {
+      case SPEECH_RATE ->
+          nameOf(item) + " " + percent(settings.audio().speechRate().percent()) + ".";
+      case VIBRATION -> nameOf(item) + (settings.vibration() ? " an." : " aus.");
+      case BACK, SPEECH, EFFECTS, MUSIC ->
+          item.channel()
+              .map(channel -> nameOf(item) + stateOf(channel, settings.audio()))
+              .orElse(nameOf(item) + ".");
+    };
   }
 
   static String hintFor(OptionsItem item) {
@@ -42,7 +48,8 @@ final class SpokenOptions {
       case SPEECH_RATE ->
           "Tippe, um auf 100 Prozent zurückzusetzen. Wische nach rechts für schneller, nach"
               + " links für langsamer.";
-      case MUSIC, EFFECTS -> "Tippe zum Ein- und Ausschalten. " + HOW_TO_CHANGE_VOLUME;
+      case MUSIC, EFFECTS -> HOW_TO_SWITCH + " " + HOW_TO_CHANGE_VOLUME;
+      case VIBRATION -> HOW_TO_SWITCH;
       case SPEECH -> HOW_TO_CHANGE_VOLUME;
     };
   }

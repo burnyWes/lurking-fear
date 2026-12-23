@@ -6,6 +6,7 @@ import lurkingfear.game.infrastructure.audio.WebAudioMusicPlayer;
 import lurkingfear.game.infrastructure.audio.WebAudioSoundStage;
 import lurkingfear.game.infrastructure.browser.BackNavigationGuard;
 import lurkingfear.game.infrastructure.browser.FrameLoop;
+import lurkingfear.game.infrastructure.browser.NavigatorVibration;
 import lurkingfear.game.infrastructure.browser.PlatformDetection;
 import lurkingfear.game.infrastructure.browser.ScreenWakeLock;
 import lurkingfear.game.infrastructure.page.FailureReport;
@@ -39,6 +40,7 @@ public final class LurkingFear {
         new PlayGame(
             speaker,
             stage,
+            new NavigatorVibration(),
             music,
             new LocalStorageSettingsStore(),
             heading,

@@ -1,24 +1,24 @@
 package lurkingfear.game.application;
 
 import java.util.Optional;
-import lurkingfear.game.domain.AudioSettings;
+import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.SettingsStore;
 
 final class InMemorySettingsStore implements SettingsStore {
 
-  private Optional<AudioSettings> stored = Optional.empty();
+  private Optional<GameSettings> stored = Optional.empty();
 
   @Override
-  public Optional<AudioSettings> load() {
+  public Optional<GameSettings> load() {
     return stored;
   }
 
   @Override
-  public void save(AudioSettings settings) {
+  public void save(GameSettings settings) {
     stored = Optional.of(settings);
   }
 
-  Optional<AudioSettings> stored() {
+  Optional<GameSettings> stored() {
     return stored;
   }
 }

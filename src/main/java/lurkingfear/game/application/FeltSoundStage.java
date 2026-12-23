@@ -1,0 +1,60 @@
+package lurkingfear.game.application;
+
+import lurkingfear.game.domain.Clock;
+import lurkingfear.game.domain.Haptics;
+import lurkingfear.game.domain.Heading;
+import lurkingfear.game.domain.Position;
+import lurkingfear.game.domain.Sound;
+import lurkingfear.game.domain.SoundCue;
+import lurkingfear.game.domain.SoundStage;
+import lurkingfear.game.domain.Vibration;
+import lurkingfear.game.domain.VibrationMotor;
+import lurkingfear.game.domain.Volume;
+
+final class FeltSoundStage implements SoundStage {
+
+  private final SoundStage heard;
+  private final Haptics haptics;
+  private final Clock clock;
+  private final VibrationMotor motor = new VibrationMotor();
+
+  FeltSoundStage(SoundStage heard, Haptics haptics, Clock clock) {
+    this.heard = heard;
+    this.haptics = haptics;
+    this.clock = clock;
+  }
+
+  void feelVibrations(boolean on) {
+    motor.switchTo(on);
+  }
+
+  void sampleVibration() {
+    haptics.vibrate(Vibration.HIT);
+  }
+
+  @Override
+  public void placeListener(Position position) {
+    heard.placeListener(position);
+  }
+
+  @Override
+  public void face(Heading heading) {
+    heard.face(heading);
+  }
+
+  @Override
+  public void play(SoundCue cue) {
+    heard.play(cue);
+    motor.accompany(cue.sound(), clock.now()).ifPresent(haptics::vibrate);
+  }
+
+  @Override
+  public void adjust(Volume volume) {
+    heard.adjust(volume);
+  }
+
+  @Override
+  public void preview(Sound sound, Volume volume) {
+    heard.preview(sound, volume);
+  }
+}

@@ -6,6 +6,7 @@ import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.FixedRandomness;
+import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.Sound;
@@ -13,6 +14,7 @@ import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.TouchSample;
 import lurkingfear.game.domain.TouchTrace;
+import lurkingfear.game.domain.Vibration;
 import lurkingfear.game.domain.Volume;
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +31,7 @@ class PlayGameTest {
           + " Tutorial";
   private static final String GESTURES =
       "Nach unten wischen schießt, nach rechts wischen lädt nach, nach links wischen wechselt"
-          + " die Waffe, nach oben wischen sagt den Status an.";
+          + " die Waffe, nach oben wischen sagt den Status an, unten tippen pausiert.";
   private static final String PAUSED =
       "Pause. Dreh dich, um zu wählen, tippe zum Bestätigen, nach oben wischen wiederholt."
           + " Weiter.";
@@ -42,6 +44,7 @@ class PlayGameTest {
 
   private final RecordingSpeaker speaker = new RecordingSpeaker();
   private final RecordingSoundStage stage = new RecordingSoundStage();
+  private final RecordingHaptics haptics = new RecordingHaptics();
   private final RecordingMusicPlayer music = new RecordingMusicPlayer();
   private final InMemorySettingsStore settings = new InMemorySettingsStore();
   private final FakeHeadingSource heading = new FakeHeadingSource();
@@ -68,7 +71,7 @@ class PlayGameTest {
 
   private PlayGame gameOn(DevicePlatform platform) {
     return new PlayGame(
-        speaker, stage, music, settings, heading, clock, new FixedRandomness(0), platform);
+        speaker, stage, haptics, music, settings, heading, clock, new FixedRandomness(0), platform);
   }
 
   @Test
@@ -689,7 +692,7 @@ class PlayGameTest {
     game.onTouch(swipeLeft(), SCREEN);
     assertThat(speaker.lastSpoken()).isEqualTo("Musiklautstärke an, 40 Prozent.");
     assertThat(music.volume()).isEqualTo(new Volume(40));
-    assertThat(settings.stored().orElseThrow().music().level()).isEqualTo(new Volume(40));
+    assertThat(settings.stored().orElseThrow().audio().music().level()).isEqualTo(new Volume(40));
   }
 
   @Test
@@ -822,7 +825,7 @@ class PlayGameTest {
 
     assertThat(speaker.lastSpoken()).isEqualTo("Sprechtempo 110 Prozent.");
     assertThat(speaker.speechRateOfLastSpoken()).isEqualTo(new SpeechRate(110));
-    assertThat(settings.stored().orElseThrow().speechRate()).isEqualTo(new SpeechRate(110));
+    assertThat(settings.stored().orElseThrow().audio().speechRate()).isEqualTo(new SpeechRate(110));
   }
 
   @Test
@@ -857,7 +860,7 @@ class PlayGameTest {
 
     assertThat(speaker.lastSpoken()).isEqualTo("Sprechtempo 100 Prozent.");
     assertThat(speaker.speechRateOfLastSpoken()).isEqualTo(SpeechRate.NORMAL);
-    assertThat(settings.stored().orElseThrow().speechRate()).isEqualTo(SpeechRate.NORMAL);
+    assertThat(settings.stored().orElseThrow().audio().speechRate()).isEqualTo(SpeechRate.NORMAL);
   }
 
   @Test
@@ -873,11 +876,13 @@ class PlayGameTest {
   @Test
   void begin_applies_the_saved_settings() {
     settings.save(
-        AudioSettings.defaults()
-            .quieter(AudioChannel.MUSIC)
-            .quieter(AudioChannel.SPEECH)
-            .toggled(AudioChannel.EFFECTS)
-            .slower());
+        GameSettings.defaults()
+            .withAudio(
+                AudioSettings.defaults()
+                    .quieter(AudioChannel.MUSIC)
+                    .quieter(AudioChannel.SPEECH)
+                    .toggled(AudioChannel.EFFECTS)
+                    .slower()));
 
     game.begin();
 
@@ -1209,6 +1214,160 @@ class PlayGameTest {
 
     assertThat(speaker.spoken()).hasSize(spokenBefore + 1);
     assertThat(speaker.lastSpoken()).startsWith("Du bist tot.");
+  }
+
+  @Test
+  void a_hit_is_felt_with_the_impact_not_with_the_shot() {
+    startArcade();
+    haptics.takeFelt();
+
+    game.onTouch(swipeDown(), SCREEN);
+    assertThat(haptics.takeFelt()).isEmpty();
+
+    clock.advance(ARCADE_FLIGHT_TIME);
+    game.onFrame();
+    assertThat(haptics.takeFelt()).containsExactly(Vibration.HEADSHOT);
+  }
+
+  @Test
+  void a_body_hit_is_felt_as_a_hit() {
+    startRound();
+    heading.turnTo(FRONT + 5);
+    haptics.takeFelt();
+
+    game.onTouch(swipeDown(), SCREEN);
+    clock.advance(FLIGHT_TIME);
+    game.onFrame();
+
+    assertThat(haptics.takeFelt()).containsExactly(Vibration.HIT);
+  }
+
+  @Test
+  void a_miss_is_not_felt() {
+    startRound();
+    heading.turnTo(FRONT + 90);
+    haptics.takeFelt();
+
+    game.onTouch(swipeDown(), SCREEN);
+    clock.advance(2000);
+    game.onFrame();
+
+    assertThat(haptics.takeFelt()).isEmpty();
+  }
+
+  @Test
+  void bites_and_death_are_felt() {
+    startArcade();
+    haptics.takeFelt();
+
+    biteToDeath();
+
+    assertThat(haptics.takeFelt()).containsExactly(Vibration.BITE, Vibration.BITE, Vibration.DEATH);
+  }
+
+  @Test
+  void the_main_menu_is_felt() {
+    openMenu();
+
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    clock.advance(100);
+    heading.turnTo(FRONT - 40);
+    game.onFrame();
+    clock.advance(100);
+    heading.turnTo(FRONT);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(haptics.takeFelt())
+        .containsExactly(
+            Vibration.MENU_SELECT,
+            Vibration.MENU_UNSELECT,
+            Vibration.MENU_SELECT,
+            Vibration.MENU_CONFIRM);
+  }
+
+  @Test
+  void the_pause_menu_is_felt() {
+    startRound();
+    haptics.takeFelt();
+    clock.advance(100);
+
+    game.onTouch(tap(), SCREEN);
+    clock.advance(100);
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+
+    assertThat(haptics.takeFelt()).containsExactly(Vibration.MENU_CONFIRM, Vibration.MENU_SELECT);
+  }
+
+  @Test
+  void the_options_on_the_iphone_offer_no_vibration() {
+    openOptions();
+    turnToOption(120);
+
+    turnToOption(150);
+
+    assertThat(stage.takePlayed()).endsWith(SoundCue.atListener(Sound.MENU_UNSELECT));
+    assertThat(speaker.lastSpoken()).startsWith("Musiklautstärke an, 50 Prozent.");
+  }
+
+  @Test
+  void the_options_on_android_offer_the_vibration_right_of_the_music() {
+    PlayGame android = gameOn(DevicePlatform.ANDROID);
+    openOptionsOf(android);
+
+    turnToOptionOf(android, 150);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Vibration an. Tippe zum Ein- und Ausschalten.");
+    assertThat(haptics.takeFelt()).endsWith(Vibration.MENU_SELECT);
+  }
+
+  @Test
+  void a_tap_switches_the_vibration_off_and_on_again_with_a_sample() {
+    PlayGame android = gameOn(DevicePlatform.ANDROID);
+    openOptionsOf(android);
+    turnToOptionOf(android, 150);
+    haptics.takeFelt();
+
+    android.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Vibration aus.");
+    assertThat(settings.stored().orElseThrow().vibration()).isFalse();
+    assertThat(haptics.takeFelt()).isEmpty();
+
+    turnToOptionOf(android, 120);
+    assertThat(haptics.takeFelt()).isEmpty();
+    turnToOptionOf(android, 150);
+
+    android.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Vibration an.");
+    assertThat(settings.stored().orElseThrow().vibration()).isTrue();
+    assertThat(haptics.takeFelt()).containsExactly(Vibration.HIT);
+  }
+
+  @Test
+  void a_switched_off_vibration_stays_off_after_restarting() {
+    settings.save(GameSettings.defaults().withVibrationToggled());
+
+    startArcade();
+    biteToDeath();
+
+    assertThat(haptics.takeFelt()).isEmpty();
+  }
+
+  private void openOptionsOf(PlayGame android) {
+    android.begin();
+    heading.turnTo(FRONT);
+    android.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT + 60);
+    android.onFrame();
+    android.onTouch(tap(), SCREEN);
+  }
+
+  private void turnToOptionOf(PlayGame android, double degreesFromOptionsFront) {
+    clock.advance(100);
+    heading.turnTo(FRONT + 60 + degreesFromOptionsFront);
+    android.onFrame();
   }
 
   private void openOptions() {

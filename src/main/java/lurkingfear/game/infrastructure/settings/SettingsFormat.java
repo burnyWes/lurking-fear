@@ -5,21 +5,36 @@ import java.util.Map;
 import java.util.Optional;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.ChannelSetting;
+import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.Volume;
 
-final class AudioSettingsFormat {
+final class SettingsFormat {
 
   private static final String MUSIC = "music";
   private static final String SPEECH = "speech";
   private static final String EFFECTS = "effects";
   private static final String RATE = "rate";
+  private static final String VIBRATION = "vibration";
   private static final String ON = "on";
   private static final String OFF = "off";
 
-  private AudioSettingsFormat() {}
+  private SettingsFormat() {}
 
-  static String write(AudioSettings settings) {
+  static String write(GameSettings settings) {
+    return write(settings.audio()) + ";" + VIBRATION + "=" + onOrOff(settings.vibration());
+  }
+
+  static Optional<GameSettings> read(String text) {
+    try {
+      Map<String, String> fields = fieldsOf(text);
+      return Optional.of(new GameSettings(audioOf(fields), vibrationOf(fields)));
+    } catch (IllegalArgumentException invalid) {
+      return Optional.empty();
+    }
+  }
+
+  private static String write(AudioSettings settings) {
     return MUSIC
         + "="
         + switchable(settings.music())
@@ -37,22 +52,25 @@ final class AudioSettingsFormat {
         + settings.speechRate().percent();
   }
 
-  static Optional<AudioSettings> read(String text) {
-    try {
-      Map<String, String> fields = fieldsOf(text);
-      return Optional.of(
-          new AudioSettings(
-              readSwitchable(fieldOf(fields, MUSIC)),
-              new ChannelSetting(true, volumeOf(fieldOf(fields, SPEECH))),
-              readSwitchable(fieldOf(fields, EFFECTS)),
-              speechRateOf(fields)));
-    } catch (IllegalArgumentException invalid) {
-      return Optional.empty();
-    }
+  private static AudioSettings audioOf(Map<String, String> fields) {
+    return new AudioSettings(
+        readSwitchable(fieldOf(fields, MUSIC)),
+        new ChannelSetting(true, volumeOf(fieldOf(fields, SPEECH))),
+        readSwitchable(fieldOf(fields, EFFECTS)),
+        speechRateOf(fields));
+  }
+
+  private static boolean vibrationOf(Map<String, String> fields) {
+    String state = fields.get(VIBRATION);
+    return state == null || isOn(state);
   }
 
   private static String switchable(ChannelSetting setting) {
-    return (setting.on() ? ON : OFF) + ":" + setting.level().percent();
+    return onOrOff(setting.on()) + ":" + setting.level().percent();
+  }
+
+  private static String onOrOff(boolean on) {
+    return on ? ON : OFF;
   }
 
   private static Map<String, String> fieldsOf(String text) {
