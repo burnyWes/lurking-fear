@@ -24,6 +24,9 @@ x Geschossgeschwindigkeit: Der Einschlag soll erst hörbar sein, wenn die Kugel 
   Einschlag aus LF-002. Zu klären: Eine echte 9-mm-Patrone fliegt etwa 360 m/s, auf 2 m sind das nur 5 ms und nicht
   hörbar. Für ein spürbares Spielgefühl braucht es vermutlich eine langsamere Spielgeschwindigkeit oder einen
   Mindestversatz.
+x Fehlschuss-Sound:
+  - vlt später: Einschlag/Querschläger in der Wand, räumlich dort, wo die Schusslinie die Wand trifft. In LF-002
+  erstmal weggelassen.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -90,9 +93,6 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   - Trefferpunkte:
     - Zombies sollen leicht randomisierte Trefferpunkte bekommen: mit der Pistole verträgt ein Zombie zwischen 4 und
     8 Treffern. Mit der Shotgun gelten eigene Werte. Im Tutorial (LF-002) erstmal fest 3 Treffer, Krit tötet sofort.
-  - Fehlschuss-Sound:
-    - vlt später: Einschlag/Querschläger in der Wand, räumlich dort, wo die Schusslinie die Wand trifft. In LF-002
-    erstmal weggelassen.
   - Nachladen-Sound:
     - Statt einem reload.wav zwei getrennte Sounds: Magazin raus und Magazin rein (mit Schlitten).
   - Shotgun im Tutorial-Level einbauen.

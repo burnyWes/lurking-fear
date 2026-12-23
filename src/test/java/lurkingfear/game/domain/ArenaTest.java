@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 
 class ArenaTest {
 
+  private static final Position PLAYER_SPOT = new Position(1.5, 0.5);
+
   private final Arena tutorial = Arena.tutorial();
 
   @Test
@@ -31,8 +33,48 @@ class ArenaTest {
   }
 
   @Test
-  void spans_the_diagonal_of_the_arena() {
-    assertThat(tutorial.span().meters()).isCloseTo(Math.sqrt(18), within(1e-9));
+  void a_shot_straight_ahead_hits_the_front_wall() {
+    assertWallHit(new Angle(0), new Position(1.5, 3.0));
+  }
+
+  @Test
+  void a_shot_backwards_hits_the_back_wall() {
+    assertWallHit(new Angle(180), new Position(1.5, 0.0));
+  }
+
+  @Test
+  void a_shot_to_the_right_hits_the_right_wall() {
+    assertWallHit(new Angle(90), new Position(3.0, 0.5));
+  }
+
+  @Test
+  void a_shot_to_the_left_hits_the_left_wall() {
+    assertWallHit(new Angle(-90), new Position(0.0, 0.5));
+  }
+
+  @Test
+  void a_shot_thirty_degrees_right_hits_the_front_wall_right_of_center() {
+    assertWallHit(new Angle(30), new Position(2.943, 3.0));
+  }
+
+  @Test
+  void a_shot_into_the_corner_hits_the_corner() {
+    Angle intoFrontRightCorner = new Angle(Math.toDegrees(Math.atan2(1.5, 2.5)));
+
+    assertWallHit(intoFrontRightCorner, new Position(3.0, 3.0));
+  }
+
+  @Test
+  void rejects_shots_from_outside_the_arena() {
+    assertThatThrownBy(() -> tutorial.wallHitFrom(new Position(3.5, 0.5), new Angle(0)))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  private void assertWallHit(Angle aim, Position expected) {
+    Position wallHit = tutorial.wallHitFrom(PLAYER_SPOT, aim);
+
+    assertThat(wallHit.rightMeters()).isCloseTo(expected.rightMeters(), within(1e-3));
+    assertThat(wallHit.aheadMeters()).isCloseTo(expected.aheadMeters(), within(1e-3));
   }
 
   @Test

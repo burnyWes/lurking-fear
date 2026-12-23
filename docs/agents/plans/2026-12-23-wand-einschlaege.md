@@ -137,7 +137,7 @@ Fehlschüsse und Kugeln ohne Ziel schlagen räumlich und zeitlich passend in der
 
 **Aufgaben**:
 
-- [ ] TDD `ArenaTest` für `wallHitFrom` vom Spielerplatz (1,5 | 0,5) im Tutorial:
+- [x] TDD `ArenaTest` für `wallHitFrom` vom Spielerplatz (1,5 | 0,5) im Tutorial:
   - geradeaus (0°) → (1,5 | 3,0)
   - nach hinten (180°) → (1,5 | 0,0)
   - nach rechts (90°) → (3,0 | 0,5)
@@ -145,14 +145,14 @@ Fehlschüsse und Kugeln ohne Ziel schlagen räumlich und zeitlich passend in der
   - 30° rechts → (2,943 | 3,0)
   - genau in die Ecke rechts vorne (atan2(1,5; 2,5) ≈ 30,96°) → (3,0 | 3,0)
   - ein Ursprung außerhalb der Arena wird abgelehnt
-- [ ] `Arena.wallHitFrom` umsetzen, `span()` und seinen Test entfernen
-- [ ] TDD `BulletTest`: `hasReachedWall` bei 2,5 m Wandabstand nach 124 ms nein, nach
+- [x] `Arena.wallHitFrom` umsetzen, `span()` und seinen Test entfernen
+- [x] TDD `BulletTest`: `hasReachedWall` bei 2,5 m Wandabstand nach 124 ms nein, nach
   125 ms ja; `passedTarget()` setzt `pastTarget`; `isAimedPastWall` ist wahr, wenn die
   Wand näher liegt als das Ziel
-- [ ] `Bullet` umbauen, `hasFlownBeyond` entfernen
-- [ ] `Sound.WALL_IMPACT` anlegen, in `SoundFiles` und `SoundMix` (Lautstärke `2`)
+- [x] `Bullet` umbauen, `hasFlownBeyond` entfernen
+- [x] `Sound.WALL_IMPACT` anlegen, in `SoundFiles` und `SoundMix` (Lautstärke `2`)
   eintragen
-- [ ] `TutorialRoundTest` umschreiben:
+- [x] `TutorialRoundTest` umschreiben:
   - `a_miss_is_heard_only_as_the_shot` wird zu: Ein Fehlschuss (30°) ist bei 100 ms
     noch still, bei 145 ms ist `WALL_IMPACT` an (2,943 | 3,0) zu hören.
   - `a_bullet_without_a_target_vanishes_silently_beyond_the_arena` wird zu: Ohne Zombie
@@ -160,7 +160,7 @@ Fehlschüsse und Kugeln ohne Ziel schlagen räumlich und zeitlich passend in der
     erscheinenden Zombie nicht.
   - `a_bullet_arriving_after_the_lethal_impact_hits_nothing`: Die zweite Kugel schlägt
     bei 175 ms in der Wand ein.
-- [ ] Neue Tests in `TutorialRoundTest`:
+- [x] Neue Tests in `TutorialRoundTest`:
   - Ein Schuss nach hinten schlägt nach 25 ms an (1,5 | 0,0) ein.
   - Ein Fehlschuss wird nur einmal bewertet: Mehrere `advance()` zwischen 100 und
     144 ms bleiben still, danach kommt genau ein `WALL_IMPACT`.
@@ -169,17 +169,17 @@ Fehlschüsse und Kugeln ohne Ziel schlagen räumlich und zeitlich passend in der
   - Ein Treffer erzeugt keinen `WALL_IMPACT`.
   - Endet die Runde, kommt von noch fliegenden Kugeln kein `WALL_IMPACT` mehr.
   - Die Statistik zählt einen Wand-Einschlag nicht als Treffer.
-- [ ] `TutorialRound.landBullets` und `fire` umbauen, bis alle Tests grün sind
-- [ ] `PlayTutorialTest.turning_away_makes_the_shot_miss`: Nach 145 ms und einem
+- [x] `TutorialRound.landBullets` und `fire` umbauen, bis alle Tests grün sind
+- [x] `PlayTutorialTest.turning_away_makes_the_shot_miss`: Nach 145 ms und einem
   `onFrame()` ist genau `WALL_IMPACT` zu hören.
-- [ ] `docs/notes.txt`: den Punkt „Fehlschuss-Sound“ auf `x` setzen und nach DONE
+- [x] `docs/notes.txt`: den Punkt „Fehlschuss-Sound“ auf `x` setzen und nach DONE
   verschieben
 
 **Automatisierte Verifikation**:
 
-- [ ] `gradlew test` grün
-- [ ] `gradlew check -x test` grün (Lint und Architekturtest)
-- [ ] `gradlew build` grün (TeaVM-Ausgabe)
+- [x] `gradlew test` grün
+- [x] `gradlew check -x test` grün (Lint und Architekturtest)
+- [x] `gradlew build` grün (TeaVM-Ausgabe)
 
 **Manuelle Verifikation**:
 

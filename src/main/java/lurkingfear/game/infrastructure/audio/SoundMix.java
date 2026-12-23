@@ -7,6 +7,7 @@ final class SoundMix {
   private static final float FULL = 1;
   private static final float SHOT = 0.4f;
   private static final float BODY_IMPACT = 2;
+  private static final float WALL_IMPACT = 2;
 
   private SoundMix() {}
 
@@ -14,6 +15,7 @@ final class SoundMix {
     return switch (sound) {
       case PISTOL_SHOT -> SHOT;
       case BODY_IMPACT -> BODY_IMPACT;
+      case WALL_IMPACT -> WALL_IMPACT;
       default -> FULL;
     };
   }

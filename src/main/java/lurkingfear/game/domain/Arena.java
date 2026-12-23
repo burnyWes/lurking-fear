@@ -27,8 +27,20 @@ public record Arena(int columns, int rows) {
     return new Tile(columns / 2, rows - 1);
   }
 
-  public Distance span() {
-    return new Distance(Math.hypot(columns * TILE_METERS, rows * TILE_METERS));
+  public Position wallHitFrom(Position origin, Angle aim) {
+    if (!encloses(origin)) {
+      throw new IllegalArgumentException("a shot must start inside the arena");
+    }
+    double rightward = Math.sin(aim.radians());
+    double ahead = Math.cos(aim.radians());
+    double toSideWall = rayLengthTo(origin.rightMeters(), rightward, widthMeters());
+    double toFrontOrBackWall = rayLengthTo(origin.aheadMeters(), ahead, depthMeters());
+    if (toSideWall <= toFrontOrBackWall) {
+      return new Position(
+          wallAt(rightward, widthMeters()), origin.aheadMeters() + toSideWall * ahead);
+    }
+    return new Position(
+        origin.rightMeters() + toFrontOrBackWall * rightward, wallAt(ahead, depthMeters()));
   }
 
   public Position centerOf(Tile tile) {
@@ -38,5 +50,34 @@ public record Arena(int columns, int rows) {
     return new Position(
         (tile.column() + TO_TILE_CENTER) * TILE_METERS,
         (tile.row() + TO_TILE_CENTER) * TILE_METERS);
+  }
+
+  private boolean encloses(Position position) {
+    return position.rightMeters() >= 0
+        && position.rightMeters() <= widthMeters()
+        && position.aheadMeters() >= 0
+        && position.aheadMeters() <= depthMeters();
+  }
+
+  private double widthMeters() {
+    return columns * TILE_METERS;
+  }
+
+  private double depthMeters() {
+    return rows * TILE_METERS;
+  }
+
+  private static double rayLengthTo(double start, double step, double farWall) {
+    if (step > 0) {
+      return (farWall - start) / step;
+    }
+    if (step < 0) {
+      return -start / step;
+    }
+    return Double.POSITIVE_INFINITY;
+  }
+
+  private static double wallAt(double step, double farWall) {
+    return step > 0 ? farWall : 0;
   }
 }

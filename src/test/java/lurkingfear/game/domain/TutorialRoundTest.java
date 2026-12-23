@@ -2,7 +2,9 @@ package lurkingfear.game.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class TutorialRoundTest {
@@ -12,6 +14,10 @@ class TutorialRoundTest {
   private static final Angle STRAIGHT_AHEAD = new Angle(0);
   private static final Angle BODY_ONLY = new Angle(5);
   private static final Angle FAR_OFF = new Angle(30);
+  private static final Angle BACKWARDS = new Angle(180);
+  private static final Position FRONT_WALL_CENTER = new Position(1.5, 3.0);
+  private static final Position FRONT_WALL_RIGHT_OF_ZOMBIE = new Position(2.943, 3.0);
+  private static final Position BACK_WALL_BEHIND_PLAYER = new Position(1.5, 0.0);
   private static final Milliseconds RESPAWN_DELAY = new Milliseconds(5000);
   private static final Milliseconds FLIGHT_TIME = new Milliseconds(100);
 
@@ -69,11 +75,77 @@ class TutorialRoundTest {
   }
 
   @Test
-  void a_miss_is_heard_only_as_the_shot() {
+  void a_miss_flies_on_and_hits_the_wall_behind_the_zombie() {
     round.advance(START);
 
     assertThat(round.shoot(FAR_OFF, START)).containsExactly(SoundCue.atListener(Sound.PISTOL_SHOT));
     assertThat(round.advance(START.plus(FLIGHT_TIME))).isEmpty();
+    assertWallImpactAt(round.advance(new Moment(145)), FRONT_WALL_RIGHT_OF_ZOMBIE);
+  }
+
+  @Test
+  void a_shot_backwards_hits_the_wall_right_behind_the_player() {
+    round.advance(START);
+    round.shoot(BACKWARDS, START);
+
+    assertThat(round.advance(new Moment(24))).isEmpty();
+    assertWallImpactAt(round.advance(new Moment(25)), BACK_WALL_BEHIND_PLAYER);
+  }
+
+  @Test
+  void a_miss_is_judged_only_once() {
+    round.advance(START);
+    round.shoot(FAR_OFF, START);
+
+    assertThat(round.advance(new Moment(100))).isEmpty();
+    assertThat(round.advance(new Moment(110))).isEmpty();
+    assertThat(round.advance(new Moment(130))).isEmpty();
+    assertThat(round.advance(new Moment(144))).isEmpty();
+    assertWallImpactAt(round.advance(new Moment(145)), FRONT_WALL_RIGHT_OF_ZOMBIE);
+    assertThat(round.advance(new Moment(200))).isEmpty();
+  }
+
+  @Test
+  void a_miss_reaching_zombie_and_wall_in_one_frame_hits_the_wall_once() {
+    round.advance(START);
+    round.shoot(FAR_OFF, START);
+
+    assertWallImpactAt(round.advance(new Moment(200)), FRONT_WALL_RIGHT_OF_ZOMBIE);
+  }
+
+  @Test
+  void a_hit_does_not_reach_the_wall() {
+    round.advance(START);
+    round.shoot(BODY_ONLY, START);
+
+    assertThat(round.advance(START.plus(FLIGHT_TIME))).containsExactly(impact(Sound.BODY_IMPACT));
+    assertThat(round.advance(new Moment(400))).isEmpty();
+  }
+
+  @Test
+  void bullets_still_flying_when_the_round_ends_never_hit_the_wall() {
+    killZombies(4);
+    Moment lastShot = latest.plus(RESPAWN_DELAY);
+    round.advance(lastShot);
+    round.shoot(FAR_OFF, lastShot);
+    round.shoot(STRAIGHT_AHEAD, lastShot);
+
+    assertThat(round.advance(lastShot.plus(FLIGHT_TIME)))
+        .containsExactly(impact(Sound.HEADSHOT), impact(Sound.ZOMBIE_DEATH));
+    assertThat(round.isOver()).isTrue();
+    assertThat(round.advance(lastShot.plus(new Milliseconds(145)))).isEmpty();
+  }
+
+  @Test
+  void a_wall_impact_does_not_count_as_a_hit() {
+    round.advance(START);
+    round.shoot(FAR_OFF, START);
+    assertWallImpactAt(round.advance(new Moment(145)), FRONT_WALL_RIGHT_OF_ZOMBIE);
+    latest = new Moment(145);
+    killZombies(5);
+
+    assertThat(round.statistics())
+        .isEqualTo(new RoundStatistics(5, new Milliseconds(25_645), 6, 5, 5));
   }
 
   @Test
@@ -85,6 +157,7 @@ class TutorialRoundTest {
     assertThat(round.advance(new Moment(100)))
         .containsExactly(impact(Sound.HEADSHOT), impact(Sound.ZOMBIE_DEATH));
     assertThat(round.advance(new Moment(150))).isEmpty();
+    assertWallImpactAt(round.advance(new Moment(175)), FRONT_WALL_CENTER);
   }
 
   @Test
@@ -103,7 +176,7 @@ class TutorialRoundTest {
   }
 
   @Test
-  void a_bullet_without_a_target_vanishes_silently_beyond_the_arena() {
+  void a_bullet_without_a_target_hits_the_wall() {
     round.advance(START);
     round.shoot(STRAIGHT_AHEAD, START);
     Moment death = START.plus(FLIGHT_TIME);
@@ -111,7 +184,8 @@ class TutorialRoundTest {
 
     assertThat(round.shoot(STRAIGHT_AHEAD, new Moment(200)))
         .containsExactly(SoundCue.atListener(Sound.PISTOL_SHOT));
-    assertThat(round.advance(new Moment(300))).isEmpty();
+    assertThat(round.advance(new Moment(324))).isEmpty();
+    assertWallImpactAt(round.advance(new Moment(325)), FRONT_WALL_CENTER);
     round.advance(death.plus(RESPAWN_DELAY));
     assertThat(round.advance(death.plus(RESPAWN_DELAY).plus(FLIGHT_TIME))).isEmpty();
   }
@@ -196,6 +270,17 @@ class TutorialRoundTest {
   @Test
   void has_no_statistics_before_it_is_over() {
     assertThatThrownBy(round::statistics).isInstanceOf(IllegalStateException.class);
+  }
+
+  private static void assertWallImpactAt(List<SoundCue> cues, Position wallHit) {
+    assertThat(cues)
+        .singleElement()
+        .satisfies(cue -> {
+          assertThat(cue.sound()).isEqualTo(Sound.WALL_IMPACT);
+          Position source = cue.source().orElseThrow();
+          assertThat(source.rightMeters()).isCloseTo(wallHit.rightMeters(), within(1e-3));
+          assertThat(source.aheadMeters()).isCloseTo(wallHit.aheadMeters(), within(1e-3));
+        });
   }
 
   private static SoundCue impact(Sound sound) {

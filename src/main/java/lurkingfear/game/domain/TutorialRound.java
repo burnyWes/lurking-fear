@@ -1,8 +1,8 @@
 package lurkingfear.game.domain;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.Optional;
 
 public final class TutorialRound {
@@ -12,7 +12,7 @@ public final class TutorialRound {
 
   private final Randomness randomness;
   private final Moment started;
-  private final Distance span;
+  private final Arena arena;
   private final Position player;
   private final Position zombieSpawn;
   private final Pistol pistol = new Pistol();
@@ -28,7 +28,7 @@ public final class TutorialRound {
   private TutorialRound(Arena arena, Moment started, Randomness randomness) {
     this.randomness = randomness;
     this.started = started;
-    this.span = arena.span();
+    this.arena = arena;
     this.player = arena.centerOf(arena.bottomMiddle());
     this.zombieSpawn = arena.centerOf(arena.topMiddle());
     this.zombie = Optional.of(new Zombie(zombieSpawn, started));
@@ -88,22 +88,22 @@ public final class TutorialRound {
 
   private List<SoundCue> fire(Angle aim, Moment now) {
     shotsFired++;
-    bulletsInFlight.add(new Bullet(player, aim, now, pistol.muzzleVelocity()));
+    bulletsInFlight.add(
+        new Bullet(player, aim, now, pistol.muzzleVelocity(), arena.wallHitFrom(player, aim)));
     return List.of(SoundCue.atListener(Sound.PISTOL_SHOT));
   }
 
   private List<SoundCue> landBullets(Moment now) {
     List<SoundCue> cues = new ArrayList<>();
-    Iterator<Bullet> flying = bulletsInFlight.iterator();
+    ListIterator<Bullet> flying = bulletsInFlight.listIterator();
     while (flying.hasNext() && !isOver()) {
       Bullet bullet = flying.next();
       Optional<Zombie> reachedTarget =
-          zombie.filter(target -> bullet.hasReached(target.position(), now));
+          zombie.filter(target -> bullet.hasArrivedAt(target.position(), now));
       if (reachedTarget.isPresent()) {
-        flying.remove();
-        cues.addAll(strike(reachedTarget.get(), bullet, now));
-      } else if (bullet.hasFlownBeyond(span, now)) {
-        flying.remove();
+        cues.addAll(strike(reachedTarget.get(), bullet, flying, now));
+      } else {
+        cues.addAll(flyOn(bullet, flying, now));
       }
     }
     if (isOver()) {
@@ -112,13 +112,17 @@ public final class TutorialRound {
     return cues;
   }
 
-  private List<SoundCue> strike(Zombie target, Bullet bullet, Moment now) {
+  private List<SoundCue> strike(
+      Zombie target, Bullet bullet, ListIterator<Bullet> flying, Moment now) {
     ShotOutcome outcome = bullet.outcomeAgainst(target.position());
+    if (!outcome.isHit()) {
+      Bullet missed = bullet.passedTarget();
+      flying.set(missed);
+      return flyOn(missed, flying, now);
+    }
+    flying.remove();
     target.take(outcome);
     count(outcome);
-    if (!outcome.isHit()) {
-      return List.of();
-    }
     List<SoundCue> cues = new ArrayList<>();
     cues.add(SoundCue.at(impactOf(outcome), target.position()));
     if (target.isDead()) {
@@ -126,6 +130,14 @@ public final class TutorialRound {
       bury(now);
     }
     return cues;
+  }
+
+  private static List<SoundCue> flyOn(Bullet bullet, ListIterator<Bullet> flying, Moment now) {
+    if (!bullet.hasReachedWall(now)) {
+      return List.of();
+    }
+    flying.remove();
+    return List.of(SoundCue.at(Sound.WALL_IMPACT, bullet.wallHit()));
   }
 
   private void count(ShotOutcome outcome) {

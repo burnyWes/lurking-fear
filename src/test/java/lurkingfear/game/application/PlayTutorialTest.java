@@ -76,7 +76,7 @@ class PlayTutorialTest {
   }
 
   @Test
-  void turning_away_makes_the_shot_miss() {
+  void turning_away_makes_the_shot_miss_and_hit_the_wall() {
     startRound();
     stage.takePlayed();
     heading.turnTo(FRONT + 30);
@@ -85,8 +85,11 @@ class PlayTutorialTest {
 
     clock.advance(FLIGHT_TIME);
     tutorial.onFrame();
-
     assertThat(stage.takePlayed()).isEmpty();
+
+    clock.advance(45);
+    tutorial.onFrame();
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).containsExactly(Sound.WALL_IMPACT);
   }
 
   @Test
