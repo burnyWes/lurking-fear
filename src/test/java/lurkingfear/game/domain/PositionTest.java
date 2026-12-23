@@ -60,4 +60,18 @@ class PositionTest {
   void stays_put_when_already_at_the_target() {
     assertThat(player.towards(player, new Distance(1))).isEqualTo(player);
   }
+
+  @Test
+  void steps_back_along_the_line_away_from_another_position() {
+    assertThat(new Position(10, 10.5).awayFrom(new Position(10, 10), new Distance(3)))
+        .isEqualTo(new Position(10, 13.5));
+  }
+
+  @Test
+  void steps_back_diagonally_away_from_another_position() {
+    Position moved = new Position(3, 4).awayFrom(new Position(0, 0), new Distance(5));
+
+    assertThat(moved.rightMeters()).isCloseTo(6, within(1e-9));
+    assertThat(moved.aheadMeters()).isCloseTo(8, within(1e-9));
+  }
 }

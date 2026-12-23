@@ -17,6 +17,8 @@ TODO-List
 --------- 
 DONE 
 ----------------------------------------------------------------------------------------------------------------------------------
+x Wann beginnt er, sich zu bewegen? (Entfernung?, Geräusche?)
+x Was passiert, wenn er den Spieler gebissen hat? (zurückstoßen, um ein wenig Abstand zu haben?)
 x Kopfschuss im Tutorial nicht hörbar: Laut Statistik 2 Kopfschüsse, gehört wurden sie nicht. Vermutlich überdeckt der
   zu laute Schuss (beretta-shoot.wav, 2,1 s mit Nachhall) das Kopfschuss-Geräusch.
 x Geschossgeschwindigkeit: Der Einschlag soll erst hörbar sein, wenn die Kugel den Zombie erreicht hat, ein weit
@@ -76,8 +78,6 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
     -Zombie:
       - Standard-Gegner, und erstmal der einzige, den wir bauen und testen
       - bewegt sich, wenn möglich gerade auf den Spieler zu.
-      - Wann beginnt er, sich zu bewegen? (Entfernung?, Geräusche?)
-      - Was passiert, wenn er den Spieler gebissen hat? (zurückstoßen, um ein wenig Abstand zu haben?)
     -Dog
       - schneller, als ein Zombie
       - kommt erst gerade auf einen zu aber läuft dann random nach links oder rechts, beliebige grad weit, bevor er dann
@@ -104,3 +104,5 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   - Das Spiel soll auch auf Android spielbar werden.
 - Arcade: Der Zombie auf 9,5 m ist sehr leise, man ist unsicher, ob man ihn trifft. Lautstärke über die Entfernung
   (Abklingkurve in SoundMix/WebAudioSoundStage) nach Phase 2 (gehender Zombie) erneut prüfen.
+b Sprachausgabe auf dem iPhone stumm, schon seit LF-006 Phase 1. SpeechSynthesisSpeaker und index.html sind seit LF-005
+  unverändert, Ursache noch unklar.

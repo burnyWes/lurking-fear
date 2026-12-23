@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class ZombieTest {
@@ -161,15 +162,6 @@ class ZombieTest {
   }
 
   @Test
-  void comes_no_closer_than_biting_reach() {
-    Zombie walker = arcadeZombie();
-
-    walker.closeInOn(PLAYER, after(1_000_000));
-
-    assertThat(walker.position()).isEqualTo(new Position(10, 10.5));
-  }
-
-  @Test
   void walks_straight_at_its_prey_from_an_angle() {
     Position corner = new Position(0.5, 0.5);
     Zombie walker = Zombie.appear(corner, ZombieKind.arcade(), APPEARED, randomness);
@@ -215,6 +207,76 @@ class ZombieTest {
     walker.closeInOn(PLAYER, after(2000));
 
     assertThat(walker.position()).isEqualTo(ARCADE_SPAWN);
+  }
+
+  @Test
+  void bites_once_it_reaches_its_prey() {
+    Zombie walker = arcadeZombie();
+
+    assertThat(walker.closeInOn(PLAYER, after(17_999))).isEmpty();
+    assertThat(walker.closeInOn(PLAYER, after(18_000))).contains(new Bite(new Position(10, 10.5)));
+  }
+
+  @Test
+  void recoils_three_meters_after_the_bite() {
+    Zombie walker = bitingZombie();
+
+    assertThat(walker.position()).isEqualTo(new Position(10, 13.5));
+  }
+
+  @Test
+  void rests_for_two_seconds_after_the_bite_moaning_but_not_shuffling() {
+    Zombie walker = bitingZombie();
+
+    assertThat(walker.soundsDue(after(18_000), randomness))
+        .containsExactly(SoundCue.at(Sound.ZOMBIE_MOAN_1, new Position(10, 13.5)));
+    assertThat(walker.closeInOn(PLAYER, after(19_999))).isEmpty();
+    assertThat(walker.position()).isEqualTo(new Position(10, 13.5));
+    assertThat(walker.soundsDue(after(19_999), randomness)).isEmpty();
+  }
+
+  @Test
+  void walks_on_and_shuffles_again_after_resting() {
+    Zombie walker = bitingZombie();
+    walker.soundsDue(after(18_000), randomness);
+
+    walker.closeInOn(PLAYER, after(20_000));
+    assertThat(walker.soundsDue(after(20_000), randomness))
+        .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, new Position(10, 13.5)));
+
+    walker.closeInOn(PLAYER, after(21_000));
+    assertThat(walker.position()).isEqualTo(new Position(10, 13));
+  }
+
+  @Test
+  void bites_again_after_resting_two_seconds_and_walking_six() {
+    Zombie walker = bitingZombie();
+
+    assertThat(walker.closeInOn(PLAYER, after(25_999))).isEmpty();
+    assertThat(walker.closeInOn(PLAYER, after(26_000))).contains(new Bite(new Position(10, 10.5)));
+  }
+
+  @Test
+  void a_zombie_without_pace_never_bites() {
+    Zombie nextToThePlayer =
+        Zombie.appear(new Position(10, 10.5), ZombieKind.tutorial(), APPEARED, randomness);
+
+    assertThat(nextToThePlayer.closeInOn(PLAYER, after(60_000))).isEmpty();
+  }
+
+  @Test
+  void a_dead_zombie_does_not_bite() {
+    Zombie walker = arcadeZombie();
+    walker.take(ShotOutcome.CRITICAL);
+
+    assertThat(walker.closeInOn(PLAYER, after(60_000))).isEmpty();
+  }
+
+  private Zombie bitingZombie() {
+    Zombie walker = arcadeZombie();
+    Optional<Bite> bite = walker.closeInOn(PLAYER, after(18_000));
+    assertThat(bite).isPresent();
+    return walker;
   }
 
   private Zombie arcadeZombie() {

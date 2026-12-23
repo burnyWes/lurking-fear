@@ -329,10 +329,10 @@ aktuellen Position.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 
-- [ ] Man hört den Zombie Schritt für Schritt näherkommen und lauter werden. Nach etwa
+- [x] Man hört den Zombie Schritt für Schritt näherkommen und lauter werden. Nach etwa
   18 s steht er direkt vor einem.
-- [ ] Wenn man sich wegdreht, bleibt seine Richtung im Raum stehen.
-- [ ] Treffer auf den näherkommenden Zombie klingen zeitlich stimmig.
+- [x] Wenn man sich wegdreht, bleibt seine Richtung im Raum stehen.
+- [x] Treffer auf den näherkommenden Zombie klingen zeitlich stimmig.
 
 ### Phase 3: Biss, Rückstoß und Tod
 
@@ -345,16 +345,16 @@ stirbt der Spieler, und 3 s später kommt die Statistik.
 
 **Aufgaben**:
 
-- [ ] `PlayerHealthTest` zuerst:
+- [x] `PlayerHealthTest` zuerst:
   - `full()` lebt.
   - Nach einem und nach zwei Bissen lebt der Spieler noch.
   - Nach dem dritten Biss ist er tot.
   - Ein Biss bei einem Toten wirft `IllegalStateException`.
 
   Danach `PlayerHealth` als Record mit `bitesLeft` umsetzen.
-- [ ] `RoundEndingTest` zuerst: `CLEARED` hat 0 s Pause, `PLAYER_KILLED` 3 s. Danach
+- [x] `RoundEndingTest` zuerst: `CLEARED` hat 0 s Pause, `PLAYER_KILLED` 3 s. Danach
   `RoundEnding` umsetzen.
-- [ ] `ZombieTest` zuerst. Arcade-Zombie bei (10 | 19,5), Spieler bei (10 | 10):
+- [x] `ZombieTest` zuerst. Arcade-Zombie bei (10 | 19,5), Spieler bei (10 | 10):
   - Nach 18 s meldet `closeInOn` einen `Bite` mit der Stelle (10 | 10,5).
   - Unmittelbar danach steht er bei (10 | 13,5).
   - In den folgenden 2 s bleibt er bei (10 | 13,5). Er stöhnt in dieser Zeit, schlurft
@@ -362,7 +362,7 @@ stirbt der Spieler, und 3 s später kommt die Statistik.
   - Ab 2 s nach dem Biss läuft er wieder: 1 s später steht er bei (10 | 13,0).
   - Bis zum nächsten Biss vergehen 2 s Ruhe und 6 s Weg.
   - Ein Zombie mit 0 m/s beißt nie.
-- [ ] `Zombie`:
+- [x] `Zombie`:
   - `closeInOn` liefert `Optional<Bite>`.
   - Beim Erreichen der Beißweite:
     - Die Biss-Stelle wird gemerkt.
@@ -371,7 +371,7 @@ stirbt der Spieler, und 3 s später kommt die Statistik.
     - `restingUntil = now + 2 s` und `lastMoved = restingUntil`.
   - Während der Ruhe bewegt er sich nicht und schlurft nicht.
   - Der Takt des Schlurfens wird beim Weitergehen neu gestartet.
-- [ ] `RoundTest` zuerst, für Arcade:
+- [x] `RoundTest` zuerst, für Arcade:
   - Beim ersten Biss erklingen `ZOMBIE_BITE` an (10 | 10,5) und `PLAYER_HURT` mittig.
     Die Runde läuft weiter.
   - Beim zweiten Biss gilt dasselbe.
@@ -383,7 +383,7 @@ stirbt der Spieler, und 3 s später kommt die Statistik.
   - Ein Zombie, der während der Ruhe getötet wird, zählt normal, und der nächste
     erscheint nach 3 bis 6 s.
   - Tutorial: `statistics()` meldet `CLEARED`, `statisticsDue` ist sofort wahr.
-- [ ] `Round`:
+- [x] `Round`:
   - Feld `PlayerHealth health = PlayerHealth.full()`.
   - In `advance`: `zombie.closeInOn(player, now).ifPresent(bite -> …)`.
     - Ist der Spieler danach tot: `PLAYER_DEATH`, Ende `PLAYER_KILLED`, fliegende
@@ -391,45 +391,45 @@ stirbt der Spieler, und 3 s später kommt die Statistik.
     - Sonst: Biss und Schmerzlaut.
   - Das Erreichen von `killsToClear` endet mit `CLEARED`.
   - `statisticsDue(now)` prüft `finished + ending.statisticsPause()`.
-- [ ] `RoundStatistics` um `RoundEnding ending` erweitern.
-- [ ] `SpokenStatisticsTest` zuerst:
+- [x] `RoundStatistics` um `RoundEnding ending` erweitern.
+- [x] `SpokenStatisticsTest` zuerst:
   - `PLAYER_KILLED` beginnt mit „Du bist tot. “, `CLEARED` weiterhin mit „Tutorial
     geschafft. “.
   - Der Rest ist gleich, etwa: „Du bist tot. 7 Zombies in 3 Minuten 12. 40 Schüsse,
     30 Treffer, davon 4 Kopfschüsse. Tippe, um das Hauptmenü zu öffnen.“
-- [ ] `SpokenStatistics`: den ersten Satz aus `ending` ableiten.
-- [ ] `PlayGameTest` zuerst:
+- [x] `SpokenStatistics`: den ersten Satz aus `ending` ableiten.
+- [x] `PlayGameTest` zuerst:
   - Arcade: Nach dem dritten Biss wird noch nichts angesagt. 3 s später kommt „Du bist
     tot. …“.
   - Wischen und Tippen in diesen 3 s bewirken nichts und werfen keine Ausnahme.
   - Nach der Ansage öffnet Tippen das Menü.
   - Das Tutorial sagt die Statistik weiterhin mit dem tödlichen Einschlag an.
-- [ ] `PlayGame`:
+- [x] `PlayGame`:
   - `advanceRound()` sagt die Statistik erst bei `round.statisticsDue(now)` an und
     wechselt dann nach `AWAITING_MENU`.
   - `respondInRound` ignoriert Gesten, solange `round.isOver()` gilt.
   - `stage.face` läuft weiter, auch während der Pause.
-- [ ] `Sound`: `ZOMBIE_BITE`, `PLAYER_HURT` und `PLAYER_DEATH` ergänzen.
-- [ ] `SoundFiles`: Zuordnungen ergänzen:
+- [x] `Sound`: `ZOMBIE_BITE`, `PLAYER_HURT` und `PLAYER_DEATH` ergänzen.
+- [x] `SoundFiles`: Zuordnungen ergänzen:
   - `ZOMBIE_BITE` → `enemies/zombie/bite.wav`
   - `PLAYER_HURT` → `player/hurt.wav`
   - `PLAYER_DEATH` → `player/death.wav`
 
   `SoundMix` bleibt beim Standard, solange der Test auf dem iPhone nichts anderes zeigt.
-- [ ] `docs/design.md`, Abschnitt „Arcade“: Beißweite, Rückstoß, Ruhe, drei Bisse,
+- [x] `docs/design.md`, Abschnitt „Arcade“: Beißweite, Rückstoß, Ruhe, drei Bisse,
   Todesschrei und die 3 s bis zur Statistik ergänzen.
-- [ ] `docs/notes.txt`: Die erledigten Fragen unter „Zombie“ („Wann beginnt er, sich zu
+- [x] `docs/notes.txt`: Die erledigten Fragen unter „Zombie“ („Wann beginnt er, sich zu
   bewegen?“, „Was passiert, wenn er den Spieler gebissen hat?“) nach den Regeln aus
   `CLAUDE.md` behandeln. Nur nachweislich Erledigtes auf `x` setzen und nach DONE
   verschieben.
 
 **Automatisierte Verifikation**:
 
-- [ ] `PlayerHealthTest`, `RoundEndingTest`, `ZombieTest`, `RoundTest`,
+- [x] `PlayerHealthTest`, `RoundEndingTest`, `ZombieTest`, `RoundTest`,
   `SpokenStatisticsTest` und `PlayGameTest` laufen grün.
-- [ ] `gradlew test` läuft durch, einschließlich `ArchitectureTest`.
-- [ ] `gradlew check -x test` läuft durch.
-- [ ] `gradlew build` läuft durch, und die Ausgabe enthält `sounds/enemies/zombie/bite.wav`,
+- [x] `gradlew test` läuft durch, einschließlich `ArchitectureTest`.
+- [x] `gradlew check -x test` läuft durch.
+- [x] `gradlew build` läuft durch, und die Ausgabe enthält `sounds/enemies/zombie/bite.wav`,
   `sounds/player/hurt.wav` und `sounds/player/death.wav`.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):

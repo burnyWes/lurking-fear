@@ -2,10 +2,14 @@ package lurkingfear.game.domain;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public final class Zombie {
 
   private static final Distance BITE_REACH = new Distance(0.5);
+  private static final Distance MEASURING_TOLERANCE = new Distance(1e-9);
+  private static final Distance RECOIL = new Distance(3);
+  private static final Milliseconds REST_AFTER_BITE = new Milliseconds(2000);
   private static final Milliseconds SHORTEST_STEP = new Milliseconds(800);
   private static final Milliseconds LONGEST_STEP = new Milliseconds(1200);
   private static final Milliseconds SHORTEST_MOAN_PAUSE = new Milliseconds(2000);
@@ -14,6 +18,7 @@ public final class Zombie {
   private final Speed pace;
   private Position position;
   private Moment lastMoved;
+  private Moment restingUntil;
   private int lifePoints;
   private Moment nextMoan;
   private Moment nextStep;
@@ -23,6 +28,7 @@ public final class Zombie {
     this.position = position;
     this.pace = pace;
     this.lastMoved = appeared;
+    this.restingUntil = appeared;
     this.lifePoints = lifePoints;
     this.nextMoan = appeared;
     this.nextStep = appeared;
@@ -36,13 +42,18 @@ public final class Zombie {
     return position;
   }
 
-  public void closeInOn(Position prey, Moment now) {
-    if (isDead()) {
-      return;
+  public Optional<Bite> closeInOn(Position prey, Moment now) {
+    if (isDead() || isResting(now)) {
+      return Optional.empty();
     }
     Distance walked = pace.over(now.since(lastMoved));
+    Distance leftToBite = distanceLeftToBite(prey);
     lastMoved = now;
-    position = position.towards(prey, walked.shorterOf(distanceLeftToBite(prey)));
+    if (walked.meters() == 0 || walked.isShorterThan(leftToBite.reducedBy(MEASURING_TOLERANCE))) {
+      position = position.towards(prey, walked);
+      return Optional.empty();
+    }
+    return Optional.of(bite(prey, now, position.towards(prey, leftToBite)));
   }
 
   public void take(ShotOutcome outcome) {
@@ -69,7 +80,7 @@ public final class Zombie {
       due.add(SoundCue.at(randomness.oneOf(Sound.ZOMBIE_MOANS), position));
       nextMoan = now.plus(randomness.durationBetween(SHORTEST_MOAN_PAUSE, LONGEST_MOAN_PAUSE));
     }
-    if (now.hasReached(nextStep)) {
+    if (!isResting(now) && now.hasReached(nextStep)) {
       due.add(SoundCue.at(nextShuffle, position));
       nextShuffle =
           nextShuffle == Sound.ZOMBIE_SHUFFLE_1 ? Sound.ZOMBIE_SHUFFLE_2 : Sound.ZOMBIE_SHUFFLE_1;
@@ -80,5 +91,17 @@ public final class Zombie {
 
   private Distance distanceLeftToBite(Position prey) {
     return position.distanceTo(prey).reducedBy(BITE_REACH);
+  }
+
+  private Bite bite(Position prey, Moment now, Position spot) {
+    position = spot.awayFrom(prey, RECOIL);
+    restingUntil = now.plus(REST_AFTER_BITE);
+    lastMoved = restingUntil;
+    nextStep = restingUntil;
+    return new Bite(spot);
+  }
+
+  private boolean isResting(Moment now) {
+    return !now.hasReached(restingUntil);
   }
 }

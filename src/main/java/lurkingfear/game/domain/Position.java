@@ -23,4 +23,12 @@ public record Position(double rightMeters, double aheadMeters) {
     return new Position(
         rightMeters + rightwardShare * step.meters(), aheadMeters + aheadShare * step.meters());
   }
+
+  public Position awayFrom(Position other, Distance step) {
+    double apart = other.distanceTo(this).meters();
+    double rightwardShare = (rightMeters - other.rightMeters) / apart;
+    double aheadShare = (aheadMeters - other.aheadMeters) / apart;
+    return new Position(
+        rightMeters + rightwardShare * step.meters(), aheadMeters + aheadShare * step.meters());
+  }
 }

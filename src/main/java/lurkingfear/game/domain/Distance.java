@@ -15,4 +15,8 @@ public record Distance(double meters) {
   public Distance reducedBy(Distance other) {
     return new Distance(Math.max(0, meters - other.meters));
   }
+
+  public boolean isShorterThan(Distance other) {
+    return meters < other.meters;
+  }
 }

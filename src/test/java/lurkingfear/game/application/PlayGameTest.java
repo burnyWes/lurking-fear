@@ -347,6 +347,82 @@ class PlayGameTest {
     assertThat(stage.takePlayed()).isEmpty();
   }
 
+  @Test
+  void the_arcade_death_is_followed_by_the_statistics_three_seconds_later() {
+    startArcade();
+    int spokenBefore = speaker.spoken().size();
+
+    biteToDeath();
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.PLAYER_DEATH));
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+
+    clock.advance(2999);
+    game.onFrame();
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+
+    clock.advance(1);
+    game.onFrame();
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Du bist tot. 0 Zombies in 34 Sekunden. 0 Schüsse, 0 Treffer, davon 0 Kopfschüsse."
+                + " Tippe, um das Hauptmenü zu öffnen.");
+  }
+
+  @Test
+  void gestures_during_the_death_scream_do_nothing() {
+    startArcade();
+    biteToDeath();
+    stage.takePlayed();
+    int spokenBefore = speaker.spoken().size();
+
+    clock.advance(1000);
+    game.onTouch(swipeDown(), SCREEN);
+    game.onTouch(swipeRight(), SCREEN);
+    game.onTouch(tap(), SCREEN);
+    game.onFrame();
+
+    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+  }
+
+  @Test
+  void the_listener_keeps_turning_during_the_death_scream() {
+    startArcade();
+    biteToDeath();
+
+    heading.turnTo(FRONT + 60);
+    game.onFrame();
+
+    assertThat(stage.heading().direction().degrees()).isEqualTo(30);
+  }
+
+  @Test
+  void a_tap_after_the_death_statistics_opens_the_main_menu() {
+    startArcade();
+    biteToDeath();
+    clock.advance(3000);
+    game.onFrame();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+  }
+
+  private void startArcade() {
+    openMenu();
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
+  }
+
+  private void biteToDeath() {
+    for (long untilNextBite : new long[] {18_000, 8_000, 8_000}) {
+      stage.takePlayed();
+      clock.advance(untilNextBite);
+      game.onFrame();
+    }
+  }
+
   private void openMenu() {
     game.begin();
     heading.turnTo(FRONT);

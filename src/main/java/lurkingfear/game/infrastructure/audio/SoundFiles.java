@@ -19,6 +19,9 @@ final class SoundFiles {
       case BODY_IMPACT -> "impacts/body.wav";
       case HEADSHOT -> "enemies/zombie/headshot.wav";
       case ZOMBIE_DEATH -> "enemies/zombie/death.wav";
+      case ZOMBIE_BITE -> "enemies/zombie/bite.wav";
+      case PLAYER_HURT -> "player/hurt.wav";
+      case PLAYER_DEATH -> "player/death.wav";
       case WALL_IMPACT -> "impacts/concrete.wav";
       case PISTOL_SHOT -> "weapons/pistol/shot.wav";
       case PISTOL_EMPTY -> "weapons/pistol/empty.wav";

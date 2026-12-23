@@ -130,3 +130,23 @@ Plan LF-006 (`docs/agents/plans/2026-12-23-arcade-level.md`).
   Stelle gewertet, an der er im letzten Frame stand. Ein näherer Zombie wird also
   früher getroffen.
 - Der Tutorial-Zombie hat 0 m/s und bleibt deshalb ohne Sonderfall stehen.
+
+### Biss und Tod
+
+- Bei 0,5 m Abstand beißt der Zombie (`Zombie.closeInOn` meldet einen `Bite`). Der Biss
+  erklingt räumlich an seiner Stelle, der Schmerzlaut mittig. Bisse werden nie
+  angesagt.
+- Danach wird er sofort 3 m entlang derselben Linie zurückgestoßen, auf 3,5 m Abstand.
+  Dort ruht er 2 s: Er stöhnt, schlurft aber nicht, und man kann auf ihn schießen.
+  Danach läuft er wieder los, der Takt des Schlurfens beginnt neu. Bis zum nächsten
+  Biss vergehen 2 s Ruhe und 6 s Weg.
+- Der Spieler verträgt drei Bisse (`PlayerHealth`). Beim dritten erklingt statt Biss
+  und Schmerzlaut nur der Todesschrei (mittig). Die Runde ist vorbei, fliegende Kugeln
+  verfallen.
+- Die Statistik beginnt mit „Du bist tot.“ und kommt 3 s nach dem Tod
+  (`RoundEnding.PLAYER_KILLED`). Der lange Schrei soll hörbar sein, die Ansage aber
+  nicht auf sein Ende warten. Die Dauer ist die überlebte Zeit bis zum dritten Biss.
+- Bis zur Ansage bewirken Gesten nichts, der Hörer dreht sich aber weiter mit. Erst
+  danach öffnet Tippen das Hauptmenü.
+- Das Tutorial endet mit `RoundEnding.CLEARED` und sagt „Tutorial geschafft. …“ sofort
+  mit dem tödlichen Einschlag an.

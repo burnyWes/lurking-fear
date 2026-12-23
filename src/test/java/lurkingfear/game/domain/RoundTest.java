@@ -23,6 +23,11 @@ class RoundTest {
   private static final Position ARCADE_PLAYER = new Position(10, 10);
   private static final Position ARCADE_SPAWN = new Position(10, 19.5);
   private static final Moment ARCADE_FLIGHT_END = new Moment(475);
+  private static final Position BITE_SPOT = new Position(10, 10.5);
+  private static final Position RECOILED = new Position(10, 13.5);
+  private static final Moment FIRST_BITE = new Moment(18_000);
+  private static final Moment SECOND_BITE = new Moment(26_000);
+  private static final Moment THIRD_BITE = new Moment(34_000);
 
   private final Round round = Round.tutorial(START, new FixedRandomness(0));
   private Moment latest = new Moment(1500);
@@ -148,7 +153,7 @@ class RoundTest {
     killZombies(5);
 
     assertThat(round.statistics())
-        .isEqualTo(new RoundStatistics(5, new Milliseconds(25_645), 6, 5, 5));
+        .isEqualTo(new RoundStatistics(RoundEnding.CLEARED, 5, new Milliseconds(25_645), 6, 5, 5));
   }
 
   @Test
@@ -267,7 +272,7 @@ class RoundTest {
     killZombies(4);
 
     assertThat(round.statistics())
-        .isEqualTo(new RoundStatistics(5, new Milliseconds(22_050), 8, 6, 5));
+        .isEqualTo(new RoundStatistics(RoundEnding.CLEARED, 5, new Milliseconds(22_050), 8, 6, 5));
   }
 
   @Test
@@ -366,6 +371,105 @@ class RoundTest {
 
     assertThat(round.advance(new Moment(10_000)))
         .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_2, ZOMBIE_SPOT));
+  }
+
+  @Test
+  void a_bite_is_heard_at_the_zombie_and_the_pain_in_the_head() {
+    Round arcade = arcade();
+    arcade.advance(START);
+
+    assertThat(arcade.advance(FIRST_BITE))
+        .startsWith(
+            SoundCue.at(Sound.ZOMBIE_BITE, BITE_SPOT), SoundCue.atListener(Sound.PLAYER_HURT));
+    assertThat(arcade.isOver()).isFalse();
+  }
+
+  @Test
+  void the_second_bite_still_hurts() {
+    Round arcade = arcade();
+    arcade.advance(START);
+    arcade.advance(FIRST_BITE);
+
+    assertThat(arcade.advance(SECOND_BITE))
+        .startsWith(
+            SoundCue.at(Sound.ZOMBIE_BITE, BITE_SPOT), SoundCue.atListener(Sound.PLAYER_HURT));
+    assertThat(arcade.isOver()).isFalse();
+  }
+
+  @Test
+  void the_third_bite_kills_with_nothing_but_the_death_scream() {
+    Round arcade = bittenToDeath();
+
+    assertThat(arcade.isOver()).isTrue();
+  }
+
+  @Test
+  void the_dead_player_survived_until_the_third_bite() {
+    Round arcade = bittenToDeath();
+
+    assertThat(arcade.statistics())
+        .isEqualTo(
+            new RoundStatistics(RoundEnding.PLAYER_KILLED, 0, new Milliseconds(34_000), 0, 0, 0));
+  }
+
+  @Test
+  void the_statistics_wait_three_seconds_after_death() {
+    Round arcade = bittenToDeath();
+
+    assertThat(arcade.statisticsDue(new Moment(36_999))).isFalse();
+    assertThat(arcade.statisticsDue(new Moment(37_000))).isTrue();
+  }
+
+  @Test
+  void falls_silent_once_the_player_is_dead() {
+    Round arcade = arcade();
+    arcade.advance(START);
+    arcade.advance(FIRST_BITE);
+    arcade.advance(SECOND_BITE);
+    Moment lastShot = new Moment(33_990);
+    arcade.advance(lastShot);
+    arcade.shoot(FAR_OFF, lastShot);
+
+    assertThat(arcade.advance(THIRD_BITE)).containsExactly(SoundCue.atListener(Sound.PLAYER_DEATH));
+    assertThat(arcade.advance(new Moment(40_000))).isEmpty();
+  }
+
+  @Test
+  void a_zombie_shot_while_resting_counts_and_returns_later() {
+    Round arcade = arcade();
+    arcade.advance(START);
+    arcade.advance(FIRST_BITE);
+    arcade.shoot(STRAIGHT_AHEAD, FIRST_BITE);
+    Moment death = FIRST_BITE.plus(new Milliseconds(175));
+
+    assertThat(arcade.advance(death))
+        .containsExactly(
+            SoundCue.at(Sound.HEADSHOT, RECOILED), SoundCue.at(Sound.ZOMBIE_DEATH, RECOILED));
+    assertThat(arcade.advance(death.plus(new Milliseconds(2999)))).isEmpty();
+    assertThat(arcade.advance(death.plus(new Milliseconds(3000))))
+        .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ARCADE_SPAWN));
+  }
+
+  @Test
+  void the_tutorial_is_cleared_and_sums_up_at_once() {
+    killZombies(5);
+
+    assertThat(round.statistics().ending()).isEqualTo(RoundEnding.CLEARED);
+    assertThat(round.statisticsDue(latest)).isTrue();
+  }
+
+  @Test
+  void statistics_are_not_due_while_the_round_runs() {
+    assertThat(round.statisticsDue(new Moment(60_000))).isFalse();
+  }
+
+  private static Round bittenToDeath() {
+    Round arcade = arcade();
+    arcade.advance(START);
+    arcade.advance(FIRST_BITE);
+    arcade.advance(SECOND_BITE);
+    assertThat(arcade.advance(THIRD_BITE)).containsExactly(SoundCue.atListener(Sound.PLAYER_DEATH));
+    return arcade;
   }
 
   private static Round arcade() {

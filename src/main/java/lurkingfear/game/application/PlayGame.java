@@ -100,6 +100,9 @@ public final class PlayGame {
   }
 
   private void respondInRound(Gesture gesture) {
+    if (round.isOver()) {
+      return;
+    }
     switch (gesture) {
       case SWIPE_DOWN -> play(round.shoot(currentHeading().direction(), clock.now()));
       case SWIPE_RIGHT -> play(round.reload(clock.now()));
@@ -149,7 +152,7 @@ public final class PlayGame {
   private void advanceRound() {
     stage.face(currentHeading());
     play(round.advance(clock.now()));
-    if (round.isOver()) {
+    if (round.statisticsDue(clock.now())) {
       speaker.say(new Announcement(SpokenStatistics.of(round.statistics())));
       phase = Phase.AWAITING_MENU;
     }

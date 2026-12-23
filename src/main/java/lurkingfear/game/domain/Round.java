@@ -15,7 +15,9 @@ public final class Round {
   private final List<Bullet> bulletsInFlight = new ArrayList<>();
   private Optional<Zombie> zombie;
   private Moment nextSpawn;
+  private PlayerHealth health = PlayerHealth.full();
   private Optional<Moment> finished = Optional.empty();
+  private RoundEnding ending = RoundEnding.CLEARED;
   private int zombiesKilled;
   private int shotsFired;
   private int hits;
@@ -53,10 +55,13 @@ public final class Round {
     if (zombie.isEmpty() && now.hasReached(nextSpawn)) {
       zombie = Optional.of(newZombie(now));
     }
-    zombie.ifPresent(living -> {
-      living.closeInOn(player, now);
-      cues.addAll(living.soundsDue(now, randomness));
-    });
+    zombie
+        .flatMap(living -> living.closeInOn(player, now))
+        .ifPresent(bite -> cues.addAll(suffer(bite, now)));
+    if (isOver()) {
+      return cues;
+    }
+    zombie.ifPresent(living -> cues.addAll(living.soundsDue(now, randomness)));
     return cues;
   }
 
@@ -82,10 +87,31 @@ public final class Round {
     return finished.isPresent();
   }
 
+  public boolean statisticsDue(Moment now) {
+    return finished.filter(end -> now.hasReached(end.plus(ending.statisticsPause()))).isPresent();
+  }
+
   public RoundStatistics statistics() {
     Moment end =
         finished.orElseThrow(() -> new IllegalStateException("the round is still running"));
-    return new RoundStatistics(zombiesKilled, end.since(started), shotsFired, hits, headshots);
+    return new RoundStatistics(
+        ending, zombiesKilled, end.since(started), shotsFired, hits, headshots);
+  }
+
+  private List<SoundCue> suffer(Bite bite, Moment now) {
+    health = health.afterBite();
+    if (health.isDead()) {
+      finish(now, RoundEnding.PLAYER_KILLED);
+      bulletsInFlight.clear();
+      return List.of(SoundCue.atListener(Sound.PLAYER_DEATH));
+    }
+    return List.of(
+        SoundCue.at(Sound.ZOMBIE_BITE, bite.spot()), SoundCue.atListener(Sound.PLAYER_HURT));
+  }
+
+  private void finish(Moment now, RoundEnding how) {
+    finished = Optional.of(now);
+    ending = how;
   }
 
   private List<SoundCue> fire(Angle aim, Moment now) {
@@ -160,7 +186,7 @@ public final class Round {
     zombie = Optional.empty();
     zombiesKilled++;
     if (rules.isClearedAfter(zombiesKilled)) {
-      finished = Optional.of(now);
+      finish(now, RoundEnding.CLEARED);
     } else {
       nextSpawn =
           now.plus(randomness.durationBetween(rules.shortestRespawn(), rules.longestRespawn()));

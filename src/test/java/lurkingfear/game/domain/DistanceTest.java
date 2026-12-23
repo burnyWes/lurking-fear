@@ -23,4 +23,10 @@ class DistanceTest {
     assertThat(new Distance(3).reducedBy(new Distance(0.5))).isEqualTo(new Distance(2.5));
     assertThat(new Distance(0.2).reducedBy(new Distance(0.5))).isEqualTo(new Distance(0));
   }
+
+  @Test
+  void compares_lengths() {
+    assertThat(new Distance(1).isShorterThan(new Distance(2))).isTrue();
+    assertThat(new Distance(2).isShorterThan(new Distance(2))).isFalse();
+  }
 }

@@ -1,0 +1,39 @@
+package lurkingfear.game.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import org.junit.jupiter.api.Test;
+
+class PlayerHealthTest {
+
+  @Test
+  void a_fresh_player_is_alive() {
+    assertThat(PlayerHealth.full().isDead()).isFalse();
+  }
+
+  @Test
+  void survives_two_bites() {
+    PlayerHealth bitten = PlayerHealth.full().afterBite();
+    assertThat(bitten.isDead()).isFalse();
+
+    assertThat(bitten.afterBite().isDead()).isFalse();
+  }
+
+  @Test
+  void dies_from_the_third_bite() {
+    assertThat(PlayerHealth.full().afterBite().afterBite().afterBite().isDead()).isTrue();
+  }
+
+  @Test
+  void the_dead_cannot_be_bitten() {
+    PlayerHealth dead = PlayerHealth.full().afterBite().afterBite().afterBite();
+
+    assertThatThrownBy(dead::afterBite).isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
+  void rejects_negative_bites_left() {
+    assertThatThrownBy(() -> new PlayerHealth(-1)).isInstanceOf(IllegalArgumentException.class);
+  }
+}

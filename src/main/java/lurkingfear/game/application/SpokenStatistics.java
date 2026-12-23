@@ -1,6 +1,7 @@
 package lurkingfear.game.application;
 
 import lurkingfear.game.domain.Milliseconds;
+import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
 
 final class SpokenStatistics {
@@ -11,7 +12,7 @@ final class SpokenStatistics {
   private SpokenStatistics() {}
 
   static String of(RoundStatistics statistics) {
-    return "Tutorial geschafft. "
+    return openingFor(statistics.ending())
         + counted(statistics.zombiesKilled(), "Zombie", "Zombies")
         + " in "
         + spokenDuration(statistics.duration())
@@ -22,6 +23,13 @@ final class SpokenStatistics {
         + ", davon "
         + counted(statistics.headshots(), "Kopfschuss", "Kopfschüsse")
         + ". Tippe, um das Hauptmenü zu öffnen.";
+  }
+
+  private static String openingFor(RoundEnding ending) {
+    return switch (ending) {
+      case CLEARED -> "Tutorial geschafft. ";
+      case PLAYER_KILLED -> "Du bist tot. ";
+    };
   }
 
   private static String spokenDuration(Milliseconds duration) {

@@ -1,0 +1,27 @@
+package lurkingfear.game.domain;
+
+public record PlayerHealth(int bitesLeft) {
+
+  private static final int BITES_TO_DIE = 3;
+
+  public PlayerHealth {
+    if (bitesLeft < 0) {
+      throw new IllegalArgumentException("bites left must not be negative");
+    }
+  }
+
+  public static PlayerHealth full() {
+    return new PlayerHealth(BITES_TO_DIE);
+  }
+
+  public PlayerHealth afterBite() {
+    if (isDead()) {
+      throw new IllegalStateException("the dead cannot be bitten");
+    }
+    return new PlayerHealth(bitesLeft - 1);
+  }
+
+  public boolean isDead() {
+    return bitesLeft == 0;
+  }
+}
