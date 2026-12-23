@@ -158,51 +158,51 @@ Die vier Stücke laufen in den festgelegten Situationen, vorerst mit fester Laut
 50 Prozent.
 
 **Aufgaben**:
-- [ ] Nach Rückfrage ffmpeg installieren: `scoop install ffmpeg`.
-- [ ] `audio-sources/` in `.gitignore` eintragen (`/audio-sources/`).
-- [ ] Die vier WAV-Dateien nach `audio-sources/music/menus/` und
+- [x] Nach Rückfrage ffmpeg installieren: `scoop install ffmpeg`.
+- [x] `audio-sources/` in `.gitignore` eintragen (`/audio-sources/`).
+- [x] Die vier WAV-Dateien nach `audio-sources/music/menus/` und
       `audio-sources/music/levels/` verschieben.
-- [ ] Umwandeln, je Datei:
+- [x] Umwandeln, je Datei:
       `ffmpeg -i audio-sources/music/levels/arcade.wav -c:a aac -b:a 128k src/main/webapp/music/levels/arcade.m4a`
       Ergebnis: `music/menus/startmenu.m4a`, `music/menus/gameover.m4a`,
       `music/levels/tutorial.m4a`, `music/levels/arcade.m4a`.
-- [ ] `domain/Music.java`: `MENU`, `TUTORIAL`, `ARCADE`, `GAME_OVER` mit `loops()`;
+- [x] `domain/Music.java`: `MENU`, `TUTORIAL`, `ARCADE`, `GAME_OVER` mit `loops()`;
       nur `GAME_OVER` läuft nicht in Schleife.
-- [ ] `domain/MusicPlayer.java`: `play(Music music)`, `stop()`. Ein `play` mit dem
+- [x] `domain/MusicPlayer.java`: `play(Music music)`, `stop()`. Ein `play` mit dem
       laufenden Stück lässt es weiterlaufen.
-- [ ] `domain/Round`: `ending()` lesend, damit `PlayGame` Tod und geschafftes Tutorial
+- [x] `domain/Round`: `ending()` lesend, damit `PlayGame` Tod und geschafftes Tutorial
       unterscheidet.
-- [ ] `application/PlayGame`: Konstruktor nimmt `MusicPlayer`.
+- [x] `application/PlayGame`: Konstruktor nimmt `MusicPlayer`.
       - Menü öffnen: `play(MENU)`.
       - Runde starten: `play(TUTORIAL)` bzw. `play(ARCADE)`.
       - In `advanceRound`: Wird die Runde in diesem Frame vorbei, bei `PLAYER_KILLED`
         `play(GAME_OVER)`, bei `CLEARED` `stop()`.
-- [ ] Test-Fake `application/RecordingMusicPlayer` zeichnet die Aufrufe auf.
-- [ ] `infrastructure/audio/SharedAudioContext`: übernimmt `context()` samt
+- [x] Test-Fake `application/RecordingMusicPlayer` zeichnet die Aufrufe auf.
+- [x] `infrastructure/audio/SharedAudioContext`: übernimmt `context()` samt
       `AudioSession.mixWithSpeech()` und `resume()` aus `WebAudioSoundStage`. Beide
       Audio-Adapter bekommen ihn im Konstruktor.
-- [ ] `infrastructure/audio/MusicFiles`: `Music` auf `music/menus/startmenu.m4a` usw.
-- [ ] `infrastructure/audio/MediaElementMusicPlayer`:
+- [x] `infrastructure/audio/MusicFiles`: `Music` auf `music/menus/startmenu.m4a` usw.
+- [x] `infrastructure/audio/MediaElementMusicPlayer`:
       - ein `Audio`-Element, einmal über `createMediaElementSource` an einen `GainNode`
         (0,5) und die Ausgabe gehängt
       - `play`: bei anderem Stück `src` und `loop` setzen, `currentTime = 0`, `play()`
       - `stop`: `pause()`
       - Fehler beim Laden oder ein abgelehntes `play()`-Promise gehen an `onMissing`
-- [ ] `LurkingFear`: Player bauen und an `PlayGame` geben.
-- [ ] `docs/design.md`: Abschnitt „Musik“ mit Zuordnung, Format, Streaming und dem
+- [x] `LurkingFear`: Player bauen und an `PlayGame` geben.
+- [x] `docs/design.md`: Abschnitt „Musik“ mit Zuordnung, Format, Streaming und dem
       Grund für den `GainNode` (iOS).
 
 **Automatisierte Verifikation**:
-- [ ] `PlayGameTest`: Vor dem ersten Tippen wird keine Musik gespielt.
-- [ ] `PlayGameTest`: Menü öffnen spielt `MENU`.
-- [ ] `PlayGameTest`: Tutorial bzw. Arcade starten spielt `TUTORIAL` bzw. `ARCADE`.
-- [ ] `PlayGameTest`: Der dritte Biss spielt `GAME_OVER` genau einmal.
-- [ ] `PlayGameTest`: Das geschaffte Tutorial stoppt die Musik.
-- [ ] `MusicTest`: Nur `GAME_OVER` läuft nicht in Schleife.
-- [ ] `git check-ignore audio-sources/music/levels/arcade.wav` meldet die Datei.
-- [ ] Die vier `.m4a`-Dateien liegen unter `src/main/webapp/music/` und
+- [x] `PlayGameTest`: Vor dem ersten Tippen wird keine Musik gespielt.
+- [x] `PlayGameTest`: Menü öffnen spielt `MENU`.
+- [x] `PlayGameTest`: Tutorial bzw. Arcade starten spielt `TUTORIAL` bzw. `ARCADE`.
+- [x] `PlayGameTest`: Der dritte Biss spielt `GAME_OVER` genau einmal.
+- [x] `PlayGameTest`: Das geschaffte Tutorial stoppt die Musik.
+- [x] `MusicTest`: Nur `GAME_OVER` läuft nicht in Schleife.
+- [x] `git check-ignore audio-sources/music/levels/arcade.wav` meldet die Datei.
+- [x] Die vier `.m4a`-Dateien liegen unter `src/main/webapp/music/` und
       `build/site/music/`. Unter `src/main/webapp` liegt keine `.wav` mehr in `music/`.
-- [ ] `gradlew build` läuft grün.
+- [x] `gradlew build` läuft grün.
 
 **Manuelle Verifikation**:
 - [ ] iPhone: Nach dem Tippen ins Menü läuft die Menümusik, zusammen mit Sprache und
@@ -220,21 +220,21 @@ Der Wisch nach oben wiederholt in jeder Lage die passende Information, im Spiel 
 Status.
 
 **Aufgaben**:
-- [ ] `domain/Gesture`: `SWIPE_UP`.
-- [ ] `domain/GestureRecognizer.swipeDirection`: Ist die senkrechte Achse dominant und
+- [x] `domain/Gesture`: `SWIPE_UP`.
+- [x] `domain/GestureRecognizer.swipeDirection`: Ist die senkrechte Achse dominant und
       die Bewegung nach oben, ergibt das `SWIPE_UP`.
-- [ ] `domain/Firearm`: `roundsInMagazine(Moment now)` und `isReloading(Moment now)`,
+- [x] `domain/Firearm`: `roundsInMagazine(Moment now)` und `isReloading(Moment now)`,
       beide schließen ein fälliges Nachladen vorher ab.
-- [ ] `domain/WeaponStatus`: Record aus `WeaponKind kind`, `int roundsInMagazine`,
+- [x] `domain/WeaponStatus`: Record aus `WeaponKind kind`, `int roundsInMagazine`,
       `boolean reloading`.
-- [ ] `domain/Arsenal.status(Moment now)` liefert den `WeaponStatus` der gezogenen Waffe.
-- [ ] `domain/PlayerHealth.maximum()` liefert 3.
-- [ ] `domain/PlayerStatus`: Record aus `WeaponStatus weapon`, `PlayerHealth health`.
+- [x] `domain/Arsenal.status(Moment now)` liefert den `WeaponStatus` der gezogenen Waffe.
+- [x] `domain/PlayerHealth.maximum()` liefert 3.
+- [x] `domain/PlayerStatus`: Record aus `WeaponStatus weapon`, `PlayerHealth health`.
       `Round.status(Moment now)` liefert ihn.
-- [ ] `application/SpokenStatus.of(PlayerStatus)`:
+- [x] `application/SpokenStatus.of(PlayerStatus)`:
       „Pistole, 12 von 15 Schuss. 2 von 3 Leben.“ bzw.
       „Schrotflinte, lädt nach. 2 von 3 Leben.“
-- [ ] `application/PlayGame`:
+- [x] `application/PlayGame`:
       - Ein Feld `awaitingInformation` merkt die VoiceOver-Anleitung bzw. nach der Runde
         die Statistik.
       - Ein Feld merkt das laufende Level (`TUTORIAL` oder `ARCADE`).
@@ -243,27 +243,27 @@ Status.
         - `IN_MENU` sagt die Menüansage aus den Akzeptanzkriterien.
         - `IN_ROUND` bei laufender Runde: Status, im Tutorial nach der
           Gesten-Erklärung. Bei beendeter Runde nichts.
-- [ ] `PlayGame`: `MENU_INTRODUCTION` wird „Hauptmenü. Dreh dich, um zu wählen, tippe
+- [x] `PlayGame`: `MENU_INTRODUCTION` wird „Hauptmenü. Dreh dich, um zu wählen, tippe
       zum Bestätigen, nach oben wischen wiederholt. “ `ROUND_STARTED` endet auf „…
       nach links wischen wechselt die Waffe, nach oben wischen sagt den Status an.“
-- [ ] `docs/design.md`: Abschnitt „Informationen per Wisch nach oben“, samt Auslegung
+- [x] `docs/design.md`: Abschnitt „Informationen per Wisch nach oben“, samt Auslegung
       der Gesundheitsansage (Entscheidung 5).
-- [ ] `docs/design.md`, Abschnitt M5: Wisch nach oben als sechste Geste ergänzen.
+- [x] `docs/design.md`, Abschnitt M5: Wisch nach oben als sechste Geste ergänzen.
 
 **Automatisierte Verifikation**:
-- [ ] `GestureRecognizerTest`: `rejects_swipe_up` wird `recognizes_swipe_up`. Ein
+- [x] `GestureRecognizerTest`: `rejects_swipe_up` wird `recognizes_swipe_up`. Ein
       leicht schräger Wisch nach oben zählt ebenfalls als `SWIPE_UP`.
-- [ ] `FirearmTest`: Patronenzahl nach Schüssen. „Lädt nach“ während des Nachladens,
+- [x] `FirearmTest`: Patronenzahl nach Schüssen. „Lädt nach“ während des Nachladens,
       danach volles Magazin.
-- [ ] `ArsenalTest`: Der Status zeigt die gezogene Waffe, auch direkt nach einem Wechsel.
-- [ ] `RoundTest`: Der Status zeigt die Gesundheit nach einem Biss.
-- [ ] `SpokenStatusTest`: Beide Formulierungen aus den Akzeptanzkriterien.
-- [ ] `PlayGameTest`: Wisch nach oben vor dem ersten Tippen wiederholt die Anleitung.
-- [ ] `PlayGameTest`: Im Hauptmenü mit und ohne Auswahl.
-- [ ] `PlayGameTest`: Im Tutorial Erklärung plus Status, in Arcade nur der Status.
-- [ ] `PlayGameTest`: Zwischen Tod und Statistik keine Ansage, danach die Statistik
+- [x] `ArsenalTest`: Der Status zeigt die gezogene Waffe, auch direkt nach einem Wechsel.
+- [x] `RoundTest`: Der Status zeigt die Gesundheit nach einem Biss.
+- [x] `SpokenStatusTest`: Beide Formulierungen aus den Akzeptanzkriterien.
+- [x] `PlayGameTest`: Wisch nach oben vor dem ersten Tippen wiederholt die Anleitung.
+- [x] `PlayGameTest`: Im Hauptmenü mit und ohne Auswahl.
+- [x] `PlayGameTest`: Im Tutorial Erklärung plus Status, in Arcade nur der Status.
+- [x] `PlayGameTest`: Zwischen Tod und Statistik keine Ansage, danach die Statistik
       erneut.
-- [ ] `gradlew build` läuft grün.
+- [x] `gradlew build` läuft grün.
 
 **Manuelle Verifikation**:
 - [ ] iPhone: Nach oben wischen wird zuverlässig erkannt und nie mit dem Schuss nach
@@ -278,112 +278,112 @@ Im Optionsmenü werden Musik, Sprache und Effekte eingestellt. Die Einstellungen
 sofort und bleiben gespeichert.
 
 **Aufgaben**:
-- [ ] `domain/DialMenu<I>`:
+- [x] `domain/DialMenu<I>`:
       - Konstruktor mit `List<I> items`. Der Punkt mit Index `n` liegt bei `n · 30°`.
       - `open()` wählt den ersten Punkt.
       - `resumeAt(Heading heading)` leert die Auswahl und wählt den Punkt in
         Blickrichtung.
       - `selected()` und `turnTo(Heading)` wie bisher.
       - `ITEM_WIDTH` und `HOLD_MARGIN` unverändert.
-- [ ] `domain/MenuChange<I>` generisch machen. `MainMenu`, `MenuItem` und
+- [x] `domain/MenuChange<I>` generisch machen. `MainMenu`, `MenuItem` und
       `MainMenuTest` entfallen zugunsten von `DialMenu`, `MainMenuItem` und
       `DialMenuTest`.
-- [ ] `domain/MainMenuItem` (`TUTORIAL`, `ARCADE`, `OPTIONS`) und `domain/OptionsItem`
+- [x] `domain/MainMenuItem` (`TUTORIAL`, `ARCADE`, `OPTIONS`) und `domain/OptionsItem`
       (`BACK`, `MUSIC`, `SPEECH`, `EFFECTS`).
-- [ ] `domain/Volume`:
+- [x] `domain/Volume`:
       - Record `int percent`, 0 bis 100 in Zehnerschritten, sonst
         `IllegalArgumentException`
       - `louder()`, `quieter(Volume floor)`, `isMaximum()`, `isAtLeast(Volume)`
       - `fraction()` liefert 0,0 bis 1,0
       - Konstanten `SILENT` und `FULL`
-- [ ] `domain/ChannelSetting`: Record `boolean on`, `Volume level`, mit `toggled()`,
+- [x] `domain/ChannelSetting`: Record `boolean on`, `Volume level`, mit `toggled()`,
       `louder()`, `quieter(Volume floor)` und `effective()` (aus: `SILENT`).
-- [ ] `domain/AudioChannel`: `MUSIC`, `SPEECH`, `EFFECTS`.
-- [ ] `domain/AudioSettings`: Record aus `music`, `speech`, `effects`.
+- [x] `domain/AudioChannel`: `MUSIC`, `SPEECH`, `EFFECTS`.
+- [x] `domain/AudioSettings`: Record aus `music`, `speech`, `effects`.
       - `defaults()`: Musik an mit 50, Sprache an mit 100, Effekte an mit 100.
       - `canSwitchOff(channel)`: falsch für `SPEECH`. Dann wirft `toggled(channel)`.
       - `louder(channel)` und `quieter(channel)` mit Untergrenze 20 für `SPEECH`,
         sonst 0.
       - `settingOf(channel)`.
-- [ ] `domain/SettingsStore`: `Optional<AudioSettings> load()`,
+- [x] `domain/SettingsStore`: `Optional<AudioSettings> load()`,
       `void save(AudioSettings settings)`.
-- [ ] Ports: `Speaker.adjust(Volume)`, `SoundStage.adjust(Volume)`,
+- [x] Ports: `Speaker.adjust(Volume)`, `SoundStage.adjust(Volume)`,
       `SoundStage.preview(Sound, Volume)` (bricht die vorige Probe ab),
       `MusicPlayer.adjust(Volume)`.
-- [ ] `application/SpokenOptions`:
+- [x] `application/SpokenOptions`:
       - Namen „Zurück“, „Musik“, „Sprache“, „Effekte“
       - Zustand „Musik an, 50 Prozent.“, „Sprache 100 Prozent.“
       - Bedienhinweise je Punkt
       - Randansagen „… lauter geht nicht.“ / „… leiser geht nicht.“
       - „Die Sprache lässt sich nicht ausschalten.“
-- [ ] `application/PlayGame`, Konstruktor: Er nimmt `SettingsStore`. `begin()` lädt die
+- [x] `application/PlayGame`, Konstruktor: Er nimmt `SettingsStore`. `begin()` lädt die
       Einstellungen, sonst `defaults()`, und wendet sie auf alle drei Ports an.
-- [ ] `application/PlayGame`, Optionsmenü öffnen: Phase `IN_OPTIONS`. Das Öffnen merkt
+- [x] `application/PlayGame`, Optionsmenü öffnen: Phase `IN_OPTIONS`. Das Öffnen merkt
       das Hauptmenü-„vorne“ und legt ein neues fest. Angesagt wird: „Optionen. Dreh
       dich, um zu wählen, tippe zum Bestätigen, nach oben wischen wiederholt. Zurück.“
       Die Musik `MENU` läuft weiter.
-- [ ] `application/PlayGame`, Auswahl: Name und Zustand werden angesagt. Der
+- [x] `application/PlayGame`, Auswahl: Name und Zustand werden angesagt. Der
       Bedienhinweis kommt bei der ersten Auswahl eines Punkts je Besuch im Optionsmenü
       und bei jedem Wisch nach oben.
-- [ ] `application/PlayGame`, Tippen:
+- [x] `application/PlayGame`, Tippen:
       - „Zurück“ stellt das alte „vorne“ wieder her, `mainMenu.resumeAt(…)`, und sagt
         „Hauptmenü.“ samt Punkt an.
       - Musik und Effekte schalten um.
       - Sprache sagt den Hinweis.
       - Ohne Auswahl der bekannte Hinweis.
-- [ ] `application/PlayGame`, Wischen nach links und rechts: Es ändert den Kanal und
+- [x] `application/PlayGame`, Wischen nach links und rechts: Es ändert den Kanal und
       sagt den neuen Zustand an. Bei Effekten folgt `preview(PISTOL_SHOT, neuer Wert)`.
       Am Rand kommt die Randansage. Auf „Zurück“ und im Hauptmenü bewirkt Wischen
       nichts.
-- [ ] `application/PlayGame`, nach jeder Änderung: Ports nachstellen
+- [x] `application/PlayGame`, nach jeder Änderung: Ports nachstellen
       (`effective()`) und `settingsStore.save(…)`.
-- [ ] Test-Fakes: `application/InMemorySettingsStore`. `RecordingSpeaker`,
+- [x] Test-Fakes: `application/InMemorySettingsStore`. `RecordingSpeaker`,
       `RecordingSoundStage` und `RecordingMusicPlayer` zeichnen `adjust` und `preview`
       auf.
-- [ ] `infrastructure/audio/WebAudioSoundStage`:
+- [x] `infrastructure/audio/WebAudioSoundStage`:
       - ein Effekt-`GainNode`, über den Ziel und Panner laufen
       - `adjust` setzt seinen Wert
       - `preview` spielt mittig über einen eigenen Gain mit dem übergebenen Wert, am
         Effekt-Regler vorbei, und stoppt die vorige Probe
-- [ ] `infrastructure/audio/MediaElementMusicPlayer.adjust` setzt den Gain.
-- [ ] `infrastructure/speech/SpeechSynthesisSpeaker`: Er merkt den Wert und setzt
+- [x] `infrastructure/audio/MediaElementMusicPlayer.adjust` setzt den Gain.
+- [x] `infrastructure/speech/SpeechSynthesisSpeaker`: Er merkt den Wert und setzt
       `utterance.volume` vor `speak()`.
-- [ ] `infrastructure/page/ShownAndSpokenSpeaker`: zeigt an und spricht, `adjust` geht
+- [x] `infrastructure/page/ShownAndSpokenSpeaker`: zeigt an und spricht, `adjust` geht
       an die Sprachausgabe. Er ersetzt das Lambda in `LurkingFear`.
-- [ ] `infrastructure/settings/AudioSettingsFormat`: wandelt in einen Text wie
+- [x] `infrastructure/settings/AudioSettingsFormat`: wandelt in einen Text wie
       `music=on:50;speech=100;effects=on:100` und zurück. Ungültiges ergibt
       `Optional.empty()`.
-- [ ] `infrastructure/settings/LocalStorageSettingsStore`: speichert unter dem
+- [x] `infrastructure/settings/LocalStorageSettingsStore`: speichert unter dem
       Schlüssel `lurking-fear.audio-settings`.
-- [ ] `LurkingFear`: `LocalStorageSettingsStore` verdrahten.
-- [ ] `docs/design.md`:
+- [x] `LurkingFear`: `LocalStorageSettingsStore` verdrahten.
+- [x] `docs/design.md`:
       - Abschnitt „Optionen“ mit Bereichen, Bedienung, Startwerten und Speicherung
       - Hauptmenü-Bereiche um „Optionen“ ergänzen
       - Hinweis auf das Absenken von Tönen während der Sprache auf iOS
         (WebKit-Bug 278598)
-- [ ] `docs/notes.txt`: „Musik einbauen.“ und „Steuerung: Nach oben wischen gibt
+- [x] `docs/notes.txt`: „Musik einbauen.“ und „Steuerung: Nach oben wischen gibt
       Informationen.“ auf `x` setzen und nach DONE verschieben.
 
 **Automatisierte Verifikation**:
-- [ ] `DialMenuTest`: Die bisherigen Fälle aus `MainMenuTest` gelten für beliebige
+- [x] `DialMenuTest`: Die bisherigen Fälle aus `MainMenuTest` gelten für beliebige
       Punkte, ebenso `resumeAt`.
-- [ ] `VolumeTest`: Grenzen, Zehnerschritte, `louder` bei 100 und `quieter` an der
+- [x] `VolumeTest`: Grenzen, Zehnerschritte, `louder` bei 100 und `quieter` an der
       Untergrenze bleiben stehen.
-- [ ] `ChannelSettingTest`: Aus und wieder an stellt die Lautstärke her. Wischen bei
+- [x] `ChannelSettingTest`: Aus und wieder an stellt die Lautstärke her. Wischen bei
       „aus“ ändert den Wert, schaltet aber nicht ein.
-- [ ] `AudioSettingsTest`: Startwerte. Sprache nicht abschaltbar, Untergrenze 20.
-- [ ] `PlayGameTest`: Optionen öffnen, „Zurück“ zeigt im Hauptmenü wieder „Optionen“.
+- [x] `AudioSettingsTest`: Startwerte. Sprache nicht abschaltbar, Untergrenze 20.
+- [x] `PlayGameTest`: Optionen öffnen, „Zurück“ zeigt im Hauptmenü wieder „Optionen“.
       Die Musik startet dabei nicht neu.
-- [ ] `PlayGameTest`: Musik lauter und leiser stellt `MusicPlayer.adjust` nach und
+- [x] `PlayGameTest`: Musik lauter und leiser stellt `MusicPlayer.adjust` nach und
       speichert.
-- [ ] `PlayGameTest`: Effekte leiser spielt die Probe mit dem neuen Wert, auch bei
+- [x] `PlayGameTest`: Effekte leiser spielt die Probe mit dem neuen Wert, auch bei
       „aus“.
-- [ ] `PlayGameTest`: Sprache leiser stoppt bei 20, Tippen auf Sprache sagt den
+- [x] `PlayGameTest`: Sprache leiser stoppt bei 20, Tippen auf Sprache sagt den
       Hinweis.
-- [ ] `PlayGameTest`: Gespeicherte Einstellungen wirken beim `begin()`.
-- [ ] `PlayGameTest`: Wisch nach oben im Optionsmenü nennt Punkt, Zustand und Hinweis.
-- [ ] `AudioSettingsFormatTest`: Hin- und Rückweg. Ungültige Texte ergeben `empty`.
-- [ ] `ArchitectureTest` und `gradlew build` laufen grün.
+- [x] `PlayGameTest`: Gespeicherte Einstellungen wirken beim `begin()`.
+- [x] `PlayGameTest`: Wisch nach oben im Optionsmenü nennt Punkt, Zustand und Hinweis.
+- [x] `AudioSettingsFormatTest`: Hin- und Rückweg. Ungültige Texte ergeben `empty`.
+- [x] `ArchitectureTest` und `gradlew build` laufen grün.
 
 **Manuelle Verifikation**:
 - [ ] iPhone: Optionen rechts neben Arcade finden, öffnen, mit „Zurück“ wieder auf
@@ -396,6 +396,23 @@ sofort und bleiben gespeichert.
 - [ ] iPhone: Nach Neuladen der Seite gelten die eingestellten Werte.
 
 ## Notizen zur Umsetzung
+
+- ffmpeg 9.1 über scoop installiert. Die `.m4a`-Dateien sind zusammen rund 5,2 MB groß.
+- Ein abgelehntes `play()` meldet „Musik blockiert: …“ statt „Musik fehlt: …“. Ein
+  `AbortError` beim schnellen Wechsel der Stücke wird nicht gemeldet.
+- Neues `domain/Level` (`TUTORIAL`, `ARCADE`) für das laufende Level, weil
+  `MainMenuItem` auch `OPTIONS` enthält.
+- Die Optionen liegen in `application/OptionsScreen`, damit `PlayGame` nur die Phasen
+  steuert. Gemeinsame Menütexte stehen in `application/SpokenMenu`.
+- `Volume.isMaximum()` und `isAtLeast()` entfallen: Den Rand erkennt `OptionsScreen`
+  daran, dass sich die Einstellung nicht ändert.
+- Der Probeschuss der Effekte erklingt auch am Rand, damit man die Grenze hört.
+- „Zurück“ spielt wie jede Bestätigung den Bestätigungston.
+- Bedienhinweise: „Tippe zum Ein- und Ausschalten. Wische nach rechts für lauter, nach
+  links für leiser.“, bei Sprache nur der zweite Satz, bei Zurück „Tippe, um zum
+  Hauptmenü zurückzukehren.“
+- Die Erklärung im Tutorial beim Wisch nach oben lässt „Vor dir steht ein Zombie.“ weg,
+  weil das nach einem Abschuss nicht mehr stimmt.
 
 ## Verweise
 

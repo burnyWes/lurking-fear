@@ -3,24 +3,28 @@ package lurkingfear.game.application;
 import java.util.List;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Clock;
+import lurkingfear.game.domain.DialMenu;
 import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.GestureRecognizer;
 import lurkingfear.game.domain.GestureThresholds;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.HeadingReference;
 import lurkingfear.game.domain.HeadingSource;
-import lurkingfear.game.domain.MainMenu;
+import lurkingfear.game.domain.Level;
+import lurkingfear.game.domain.MainMenuItem;
 import lurkingfear.game.domain.MenuChange;
-import lurkingfear.game.domain.MenuItem;
+import lurkingfear.game.domain.Music;
+import lurkingfear.game.domain.MusicPlayer;
 import lurkingfear.game.domain.Randomness;
 import lurkingfear.game.domain.Round;
+import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.ScreenSize;
+import lurkingfear.game.domain.SettingsStore;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
 import lurkingfear.game.domain.TouchTrace;
-import lurkingfear.game.domain.WeaponKind;
 
 public final class PlayGame {
 
@@ -28,57 +32,65 @@ public final class PlayGame {
       new Announcement(
           "VoiceOver jetzt mit Dreifachklick ausschalten. Halte das iPhone vor dich und tippe,"
               + " um das Hauptmenü zu öffnen.");
-  private static final String MENU_INTRODUCTION =
-      "Hauptmenü. Dreh dich, um zu wählen, tippe zum Bestätigen. ";
-  private static final Announcement TUTORIAL = new Announcement("Tutorial");
-  private static final Announcement ARCADE = new Announcement("Arcade-Modus");
-  private static final Announcement NOTHING_SELECTED =
-      new Announcement("Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
+  private static final String MAIN_MENU = "Hauptmenü. ";
+  private static final String GESTURES =
+      "Nach unten wischen schießt, nach rechts wischen lädt nach, nach links wischen wechselt"
+          + " die Waffe, nach oben wischen sagt den Status an.";
   private static final Announcement ROUND_STARTED =
-      new Announcement(
-          "Vor dir steht ein Zombie. Nach unten wischen schießt, nach rechts wischen lädt nach,"
-              + " nach links wischen wechselt die Waffe.");
-  private static final Announcement PISTOL = new Announcement("Pistole");
-  private static final Announcement SHOTGUN = new Announcement("Schrotflinte");
+      new Announcement("Vor dir steht ein Zombie. " + GESTURES);
+  private static final Announcement ARCADE_STARTED = new Announcement("Arcade-Modus");
 
   private enum Phase {
     AWAITING_MENU,
     IN_MENU,
+    IN_OPTIONS,
     IN_ROUND
   }
 
   private final Speaker speaker;
   private final SoundStage stage;
+  private final MusicPlayer music;
   private final HeadingSource headingSource;
   private final Clock clock;
   private final Randomness randomness;
+  private final OptionsScreen options;
   private final GestureRecognizer recognizer = new GestureRecognizer(GestureThresholds.standard());
-  private final MainMenu menu = new MainMenu();
+  private final DialMenu<MainMenuItem> mainMenu = new DialMenu<>(MainMenuItem.fromLeftToRight());
   private Phase phase = Phase.AWAITING_MENU;
   private Round round;
+  private Level level;
   private HeadingReference front;
+  private HeadingReference mainMenuFront;
+  private Announcement awaitingInformation = HOW_TO_OPEN_MENU;
 
   public PlayGame(
       Speaker speaker,
       SoundStage stage,
+      MusicPlayer music,
+      SettingsStore settingsStore,
       HeadingSource headingSource,
       Clock clock,
       Randomness randomness) {
     this.speaker = speaker;
     this.stage = stage;
+    this.music = music;
     this.headingSource = headingSource;
     this.clock = clock;
     this.randomness = randomness;
+    this.options = new OptionsScreen(speaker, stage, music, settingsStore);
   }
 
   public void begin() {
-    speaker.say(HOW_TO_OPEN_MENU);
+    options.restoreSettings();
+    awaitingInformation = HOW_TO_OPEN_MENU;
+    speaker.say(awaitingInformation);
   }
 
   public void onFrame() {
     switch (phase) {
       case AWAITING_MENU -> {}
-      case IN_MENU -> menu.turnTo(currentHeading()).ifPresent(this::announce);
+      case IN_MENU -> mainMenu.turnTo(currentHeading()).ifPresent(this::announce);
+      case IN_OPTIONS -> options.turnTo(currentHeading());
       case IN_ROUND -> advanceRound();
     }
   }
@@ -88,10 +100,14 @@ public final class PlayGame {
   }
 
   private void respondTo(Gesture gesture) {
+    if (gesture == Gesture.SWIPE_UP) {
+      inform();
+      return;
+    }
     switch (phase) {
       case AWAITING_MENU -> {
         if (gesture.isTap()) {
-          openMenu();
+          openMainMenu();
         }
       }
       case IN_MENU -> {
@@ -99,7 +115,16 @@ public final class PlayGame {
           confirmSelection();
         }
       }
+      case IN_OPTIONS -> respondInOptions(gesture);
       case IN_ROUND -> respondInRound(gesture);
+    }
+  }
+
+  private void respondInOptions(Gesture gesture) {
+    if (gesture.isTap() && options.isBackSelected()) {
+      returnToMainMenu();
+    } else {
+      options.respondTo(gesture);
     }
   }
 
@@ -111,81 +136,151 @@ public final class PlayGame {
       case SWIPE_DOWN -> play(round.shoot(currentHeading().direction(), clock.now()));
       case SWIPE_RIGHT -> play(round.reload(clock.now()));
       case SWIPE_LEFT -> switchWeapon();
-      case TAP_TOP, TAP_BOTTOM -> {}
+      case SWIPE_UP, TAP_TOP, TAP_BOTTOM -> {}
     }
   }
 
   private void switchWeapon() {
     play(round.switchWeapon(clock.now()));
-    speaker.say(nameOf(round.drawnWeapon()));
+    speaker.say(new Announcement(SpokenStatus.nameOf(round.drawnWeapon())));
   }
 
-  private void announce(MenuChange change) {
-    if (change instanceof MenuChange.Selected selected) {
+  private void inform() {
+    switch (phase) {
+      case AWAITING_MENU -> speaker.say(awaitingInformation);
+      case IN_MENU -> speaker.say(describeMainMenu());
+      case IN_OPTIONS -> options.describe();
+      case IN_ROUND -> {
+        if (!round.isOver()) {
+          speaker.say(describeRound());
+        }
+      }
+    }
+  }
+
+  private Announcement describeMainMenu() {
+    return new Announcement(
+        MAIN_MENU
+            + mainMenu
+                .selected()
+                .map(item -> nameOf(item) + ". " + SpokenMenu.HOW_TO_CHOOSE + ".")
+                .orElse(SpokenMenu.NOTHING_SELECTED));
+  }
+
+  private Announcement describeRound() {
+    String status = SpokenStatus.of(round.status(clock.now()));
+    return new Announcement(level == Level.TUTORIAL ? GESTURES + " " + status : status);
+  }
+
+  private void announce(MenuChange<MainMenuItem> change) {
+    if (change instanceof MenuChange.Selected<MainMenuItem> selected) {
       stage.play(SoundCue.atListener(Sound.MENU_SELECT));
-      speaker.say(nameOf(selected.item()));
+      speaker.say(new Announcement(nameOf(selected.item())));
     } else {
       stage.play(SoundCue.atListener(Sound.MENU_UNSELECT));
     }
   }
 
-  private void openMenu() {
+  private void openMainMenu() {
     fixFront();
-    menu.open();
+    mainMenu.open();
     phase = Phase.IN_MENU;
-    speaker.say(new Announcement(MENU_INTRODUCTION + nameOf(MenuItem.TUTORIAL).text()));
+    music.play(Music.MENU);
+    speaker.say(
+        new Announcement(
+            MAIN_MENU + SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT + " " + nameOf(MainMenuItem.TUTORIAL)));
   }
 
   private void confirmSelection() {
-    menu.selected().ifPresentOrElse(this::confirm, () -> speaker.say(NOTHING_SELECTED));
+    mainMenu
+        .selected()
+        .ifPresentOrElse(
+            this::confirm, () -> speaker.say(new Announcement(SpokenMenu.NOTHING_SELECTED)));
   }
 
-  private void confirm(MenuItem item) {
+  private void confirm(MainMenuItem item) {
     stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
-    startRound(item);
+    switch (item) {
+      case TUTORIAL -> startRound(Level.TUTORIAL);
+      case ARCADE -> startRound(Level.ARCADE);
+      case OPTIONS -> openOptions();
+    }
   }
 
-  private void startRound(MenuItem item) {
+  private void openOptions() {
+    mainMenuFront = front;
     fixFront();
+    phase = Phase.IN_OPTIONS;
+    options.open();
+  }
+
+  private void returnToMainMenu() {
+    stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+    front = mainMenuFront;
+    mainMenu.resumeAt(currentHeading());
+    phase = Phase.IN_MENU;
+    speaker.say(
+        new Announcement(
+            MAIN_MENU
+                + mainMenu.selected().map(PlayGame::nameOf).orElse(SpokenMenu.NOTHING_SELECTED)));
+  }
+
+  private void startRound(Level chosen) {
+    fixFront();
+    level = chosen;
     round =
-        switch (item) {
+        switch (chosen) {
           case TUTORIAL -> Round.tutorial(clock.now(), randomness);
           case ARCADE -> Round.arcade(clock.now(), randomness);
         };
     phase = Phase.IN_ROUND;
+    music.play(musicOf(chosen));
     stage.placeListener(round.playerPosition());
     stage.face(currentHeading());
-    speaker.say(introductionTo(item));
+    speaker.say(introductionTo(chosen));
     play(round.advance(clock.now()));
   }
 
   private void advanceRound() {
     stage.face(currentHeading());
+    boolean wasRunning = !round.isOver();
     play(round.advance(clock.now()));
+    if (wasRunning) {
+      round.ending().ifPresent(this::playMusicFor);
+    }
     if (round.statisticsDue(clock.now())) {
-      speaker.say(new Announcement(SpokenStatistics.of(round.statistics())));
+      awaitingInformation = new Announcement(SpokenStatistics.of(round.statistics()));
+      speaker.say(awaitingInformation);
       phase = Phase.AWAITING_MENU;
     }
   }
 
-  private static Announcement introductionTo(MenuItem item) {
-    return switch (item) {
+  private void playMusicFor(RoundEnding ending) {
+    switch (ending) {
+      case PLAYER_KILLED -> music.play(Music.GAME_OVER);
+      case CLEARED -> music.stop();
+    }
+  }
+
+  private static Music musicOf(Level level) {
+    return switch (level) {
+      case TUTORIAL -> Music.TUTORIAL;
+      case ARCADE -> Music.ARCADE;
+    };
+  }
+
+  private static Announcement introductionTo(Level level) {
+    return switch (level) {
       case TUTORIAL -> ROUND_STARTED;
-      case ARCADE -> ARCADE;
+      case ARCADE -> ARCADE_STARTED;
     };
   }
 
-  private static Announcement nameOf(WeaponKind weapon) {
-    return switch (weapon) {
-      case PISTOL -> PISTOL;
-      case SHOTGUN -> SHOTGUN;
-    };
-  }
-
-  private static Announcement nameOf(MenuItem item) {
+  private static String nameOf(MainMenuItem item) {
     return switch (item) {
-      case TUTORIAL -> TUTORIAL;
-      case ARCADE -> ARCADE;
+      case TUTORIAL -> "Tutorial";
+      case ARCADE -> "Arcade-Modus";
+      case OPTIONS -> "Optionen";
     };
   }
 

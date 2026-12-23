@@ -8,6 +8,7 @@ import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
+import lurkingfear.game.domain.Volume;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.JSFunctor;
 import org.teavm.jso.JSObject;
@@ -22,9 +23,16 @@ public final class WebAudioSoundStage implements SoundStage {
 
   private static final float REFERENCE_DISTANCE_METERS = 1;
 
+  private final SharedAudioContext audio;
   private final Map<Sound, AudioBuffer> buffers = new EnumMap<>(Sound.class);
-  private AudioContext context;
   private Position listener;
+  private Volume effectsVolume = Volume.FULL;
+  private GainNode effects;
+  private AudioBufferSourceNode runningPreview;
+
+  public WebAudioSoundStage(SharedAudioContext audio) {
+    this.audio = audio;
+  }
 
   public void wakeAndLoad(Consumer<String> onMissing) {
     AudioContext audio = context();
@@ -60,12 +68,51 @@ public final class WebAudioSoundStage implements SoundStage {
     AudioContext audio = context();
     AudioBufferSourceNode source = audio.createBufferSource();
     source.setBuffer(buffer);
-    AudioNode output = cue.source().<AudioNode>map(this::pannerAt).orElse(audio.getDestination());
+    AudioNode output = cue.source().<AudioNode>map(this::pannerAt).orElse(effects());
     GainNode volume = audio.createGain();
     volume.getGain().setValue(SoundMix.volumeOf(cue.sound()));
     source.connect(volume);
     volume.connect(output);
     source.start();
+  }
+
+  @Override
+  public void adjust(Volume volume) {
+    effectsVolume = volume;
+    if (effects != null) {
+      effects.getGain().setValue((float) volume.fraction());
+    }
+  }
+
+  @Override
+  public void preview(Sound sound, Volume volume) {
+    if (runningPreview != null) {
+      runningPreview.stop();
+      runningPreview = null;
+    }
+    AudioBuffer buffer = buffers.get(sound);
+    if (buffer == null) {
+      return;
+    }
+    AudioContext audio = context();
+    AudioBufferSourceNode source = audio.createBufferSource();
+    source.setBuffer(buffer);
+    GainNode previewVolume = audio.createGain();
+    previewVolume.getGain().setValue(SoundMix.volumeOf(sound) * (float) volume.fraction());
+    source.connect(previewVolume);
+    previewVolume.connect(audio.getDestination());
+    source.start();
+    runningPreview = source;
+  }
+
+  private GainNode effects() {
+    if (effects == null) {
+      AudioContext audio = context();
+      effects = audio.createGain();
+      effects.getGain().setValue((float) effectsVolume.fraction());
+      effects.connect(audio.getDestination());
+    }
+    return effects;
   }
 
   private PannerNode pannerAt(Position position) {
@@ -82,19 +129,12 @@ public final class WebAudioSoundStage implements SoundStage {
         (float) (position.rightMeters() - listener.rightMeters()),
         0,
         (float) -(position.aheadMeters() - listener.aheadMeters()));
-    panner.connect(audio.getDestination());
+    panner.connect(effects());
     return panner;
   }
 
   private AudioContext context() {
-    if (context == null) {
-      AudioSession.mixWithSpeech();
-      context = new AudioContext();
-    }
-    if ("suspended".equals(context.getState())) {
-      context.resume();
-    }
-    return context;
+    return audio.context();
   }
 
   private static void playSilenceToUnlock(AudioContext audio) {

@@ -15,6 +15,10 @@ public final class Arsenal {
     return drawn.kind();
   }
 
+  public WeaponStatus status(Moment now) {
+    return new WeaponStatus(drawn.kind(), drawn.roundsInMagazine(now), drawn.isReloading(now));
+  }
+
   public WeaponKind switchWeapon(Moment now) {
     drawn.abortReload(now);
     drawn = drawn == pistol ? shotgun : pistol;

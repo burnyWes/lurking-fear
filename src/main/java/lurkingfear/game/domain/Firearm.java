@@ -18,6 +18,16 @@ public final class Firearm {
     return kind;
   }
 
+  public int roundsInMagazine(Moment now) {
+    finishReloadIfDone(now);
+    return roundsInMagazine;
+  }
+
+  public boolean isReloading(Moment now) {
+    finishReloadIfDone(now);
+    return reloadDone.isPresent();
+  }
+
   public TriggerPull pullTrigger(Moment now) {
     finishReloadIfDone(now);
     if (reloadDone.isPresent()) {

@@ -61,6 +61,8 @@ Gemessen als Web-App in Safari auf dem iPhone, mit Kopfhörern, Seite unter
   die Nebenachse.
 - Folgerung: Die geplante Steuerung aus `docs/notes.txt` lässt sich ohne VoiceOver
   umsetzen. Der Wechsel geschieht per Dreifachklick nach dem Start.
+- Mit LF-008 kommt Wischen nach oben als sechste Geste hinzu, mit denselben Schwellen
+  wie Wischen nach unten (siehe „Informationen per Wisch nach oben“).
 
 ## Hauptmenü
 
@@ -71,7 +73,7 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
 - Nach „Spiel starten“ wird erklärt, wie man VoiceOver ausschaltet. Das erste Tippen
   legt „vorne“ fest und öffnet das Hauptmenü. Beim Öffnen ist Tutorial ausgewählt.
 - Ausgewählt wird durch Drehen, bestätigt durch Tippen oben oder unten. Wischen bewirkt
-  im Menü nichts. Tippen ohne Auswahl bittet, sich nach vorne zurückzudrehen.
+  im Hauptmenü nichts, außer nach oben (siehe „Informationen per Wisch nach oben“). Tippen ohne Auswahl bittet, sich nach vorne zurückzudrehen.
 - Der Start einer Runde legt „vorne“ neu fest. Nach der Statistik öffnet das Tippen
   wieder das Menü, ebenfalls mit neuem „vorne“.
 - Tutorial startet die Tutorial-Runde mit kurzer Erklärung der Gesten. Arcade startet
@@ -79,18 +81,20 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
 
 ### Bereiche
 
-- Jeder Menüpunkt hat einen festen Bereich von 30° (`MainMenu.ITEM_WIDTH`), von vorne
+- Jeder Menüpunkt hat einen festen Bereich von 30° (`DialMenu.ITEM_WIDTH`), von vorne
   nach rechts aneinandergereiht und ohne Lücke:
   - Tutorial: −15° bis +15°
   - Arcade: +15° bis +45°
-- Außerhalb von −15° bis +45° ist nichts ausgewählt. Weitere Punkte (Story,
-  Options) werden rechts angehängt.
+  - Optionen: +45° bis +75° (seit LF-008, siehe „Optionen“)
+- Außerhalb von −15° bis +75° ist nichts ausgewählt. Weitere Punkte (Story) werden
+  eingefügt oder rechts angehängt.
+- Haupt- und Optionsmenü sind dasselbe Drehmenü (`DialMenu`), nur mit anderen Punkten.
 - Zuerst waren es 45°. Beim Testen am 2026-12-23 wirkten sie zu breit.
 
 ### Haltezuschlag
 
 - Der ausgewählte Punkt bleibt ausgewählt, bis man 5° über seine Grenze hinausdreht
-  (`MainMenu.HOLD_MARGIN`). Von außerhalb wird an der Nenngrenze ausgewählt.
+  (`DialMenu.HOLD_MARGIN`). Von außerhalb wird an der Nenngrenze ausgewählt.
 - Warum: Ohne den Zuschlag flackert die Auswahl im Takt des Handzitterns, so wie der
   Sichtkegel in `straight-line-navigation` (Eintritt bei 20°, Austritt bei 25°,
   `../straight-line-navigation/docs/design.md`, Abschnitt 4.1).
@@ -207,3 +211,102 @@ Feuerpause) in `Firearm`.
 - `weapons/switch.wav` ist vorerst bitgleich mit `pistol/empty.wav`.
 - Der Schrotschuss spielt in `SoundMix` mit 0,4, wie der Pistolenschuss. Am iPhone
   geprüft und für passend befunden.
+
+## Musik
+
+Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
+
+### Zuordnung
+
+- Vor dem ersten Tippen läuft keine Musik.
+- Hauptmenü und Optionen: `music/menus/startmenu.m4a` in Schleife. Beim Wechsel zwischen
+  beiden läuft das Stück ohne Neustart weiter.
+- Tutorial: `music/levels/tutorial.m4a`, Arcade: `music/levels/arcade.m4a`, beide in
+  Schleife.
+- Tod des Spielers: `music/menus/gameover.m4a` startet mit dem Todesschrei und läuft
+  einmal durch, auch während der Statistik.
+- Tutorial geschafft: Die Musik verstummt bis zum nächsten Öffnen des Menüs.
+- Alle Wechsel sind hart, ohne Überblendung.
+
+### Format und Wiedergabe
+
+- AAC mit 128 kbit/s in `.m4a`, umgewandelt mit
+  `ffmpeg -i <datei>.wav -c:a aac -b:a 128k <datei>.m4a`. Das sind rund 5 MB statt
+  56 MB WAV. Die WAV-Originale liegen im ignorierten Ordner `audio-sources/music/`.
+- Die Musik wird gestreamt, nicht als Puffer dekodiert: ein einziges `<audio>`-Element,
+  dessen `src` wechselt (`MediaElementMusicPlayer`). Einmal im Tippen abgespielt, bleibt
+  es freigegeben, auch wenn `gameover` später aus dem Frame-Takt startet.
+- Das Element läuft über `createMediaElementSource` und einen `GainNode` im
+  gemeinsamen `AudioContext` (`SharedAudioContext`). Warum: Auf iOS ist
+  `HTMLMediaElement.volume` nur lesbar, Lautstärke geht nur über Web Audio
+  (https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/Using_HTML5_Audio_Video/Device-SpecificConsiderations/Device-SpecificConsiderations.html).
+- Beim Neustart einer Schleife ist eine minimale Lücke möglich.
+- Fehlt eine Datei, wird „Musik fehlt: …“ angesagt, verweigert der Browser das
+  Abspielen, „Musik blockiert: …“.
+
+## Informationen per Wisch nach oben
+
+Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
+
+- Nach oben wischen sagt überall an, wo man gerade steht:
+  - vor dem ersten Tippen: die Anleitung zu VoiceOver noch einmal
+  - Hauptmenü: „Hauptmenü. Arcade-Modus. Dreh dich, um zu wählen, tippe zum
+    Bestätigen.“, ohne Auswahl „Hauptmenü. Kein Menüpunkt ausgewählt. Dreh dich zurück
+    nach vorne.“
+  - Optionen: „Optionen.“, der ausgewählte Punkt mit Zustand und seine Bedienung
+  - Arcade: „Pistole, 12 von 15 Schuss. 2 von 3 Leben.“, beim Nachladen „Pistole, lädt
+    nach. 2 von 3 Leben.“
+  - Tutorial: zuerst die Erklärung der Gesten, dann der Status
+  - zwischen Tod und Statistik: nichts; nach der Statistik: die Statistik noch einmal
+- Die Eingangsansagen von Hauptmenü und Tutorial nennen die Geste.
+- Gesundheit: Die Notiz „Keine Ansage der verbleibenden Bisse“ in `docs/notes.txt` meint
+  ungefragte Ansagen. Auf Wisch nach oben werden die Leben genannt, weil der Spieler
+  ausdrücklich danach fragt.
+
+## Optionen
+
+Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
+
+### Bereiche und Ablauf
+
+- Das Öffnen der Optionen legt ein neues „vorne“ fest. „Zurück“ ist ausgewählt.
+  - Zurück: −15° bis +15°
+  - Musik: +15° bis +45°
+  - Sprache: +45° bis +75°
+  - Effekte: +75° bis +105°
+- Die Menümusik läuft beim Wechsel zwischen Hauptmenü und Optionen ohne Neustart weiter.
+- „Zurück“ stellt das „vorne“ des Hauptmenüs wieder her und wählt den Punkt in
+  Blickrichtung, meist „Optionen“. Angesagt wird nur „Hauptmenü.“ und der Punkt.
+- Eine Auswahl nennt Punkt und Zustand („Musik an, 50 Prozent.“). Der Bedienhinweis
+  folgt bei der ersten Auswahl eines Punkts je Besuch und bei jedem Wisch nach oben.
+
+### Bedienung
+
+- Musik und Effekte: Tippen schaltet ein und aus. Nach rechts wischen 10 Prozent lauter,
+  nach links 10 Prozent leiser, von 0 bis 100 Prozent.
+- „Aus“ merkt sich die Lautstärke. Wischen bei „aus“ ändert den Wert und sagt ihn an,
+  schaltet aber nicht ein.
+- Sprache: Tippen sagt „Die Sprache lässt sich nicht ausschalten.“ Lautstärke 20 bis
+  100 Prozent, damit man das Spiel nie stumm schaltet.
+- Am Rand: „100 Prozent, lauter geht nicht.“ bzw. „… leiser geht nicht.“
+- Hörproben: Die Musik hört man an der laufenden Menümusik, die Sprache an der Ansage
+  des neuen Werts. Die Effekte spielen den Pistolenschuss mittig in der neuen
+  Lautstärke, auch wenn sie aus sind. Ein laufender Probeschuss bricht dabei ab.
+
+### Startwerte und Speicherung
+
+- Musik an mit 50 Prozent, Sprache 100 Prozent, Effekte an mit 100 Prozent.
+- Gespeichert wird nach jeder Änderung in `localStorage` unter
+  `lurking-fear.audio-settings`, als Text wie `music=on:50;speech=100;effects=on:100`.
+  Ungültiges wird verworfen, dann gelten die Startwerte.
+
+### Umsetzung der Lautstärken
+
+- Musik: `GainNode` hinter dem `<audio>`-Element (siehe „Musik“).
+- Effekte: ein gemeinsamer `GainNode`, über den alle Geräusche samt Pannern laufen. Die
+  Probe läuft an ihm vorbei über einen eigenen Gain.
+- Sprache: `SpeechSynthesisUtterance.volume`
+  (https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance/volume).
+- Auf iOS kann Safari andere Töne während der Sprachausgabe absenken
+  (https://bugs.webkit.org/show_bug.cgi?id=278598). Das betrifft Musik und Effekte
+  gleichermaßen und lässt sich aus der Seite nicht abstellen.

@@ -33,6 +33,11 @@ class PlayerHealthTest {
   }
 
   @Test
+  void can_take_three_bites_at_most() {
+    assertThat(PlayerHealth.full().afterBite().maximum()).isEqualTo(3);
+  }
+
+  @Test
   void rejects_negative_bites_left() {
     assertThatThrownBy(() -> new PlayerHealth(-1)).isInstanceOf(IllegalArgumentException.class);
   }

@@ -32,6 +32,8 @@ x Fehlschuss-Sound:
   - vlt später: Einschlag/Querschläger in der Wand, räumlich dort, wo die Schusslinie die Wand trifft. In LF-002
   erstmal weggelassen.
 x Shotgun im Tutorial-Level einbauen.
+x Musik einbauen.
+x Steuerung: Nach oben wischen gibt Informationen.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -98,7 +100,6 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
     8 Treffern. Mit der Shotgun gelten eigene Werte. Im Tutorial (LF-002) erstmal fest 3 Treffer, Krit tötet sofort.
   - Nachladen-Sound:
     - Statt einem reload.wav zwei getrennte Sounds: Magazin raus und Magazin rein (mit Schlitten).
-  - Musik einbauen.
   - Bewegung des Spielers (später): flüssig, nicht springend von Kachel zu Kachel. Positionen sind deshalb
   nicht an Kachelmitten gebunden.
   - Gesundheit des Spielers akustisch darstellen (später): z. B. schwere Atmung oder Herzpochen, je näher man dem
@@ -109,4 +110,3 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Waffenwechsel: Jede Waffe bekommt einen eigenen Wechselsound (weapons/switch.wav ist vorerst eine Kopie von
   pistol/empty.wav). Danach entfällt die Ansage „Pistole“/„Schrotflinte“.
 - Mehrere Zombies gleichzeitig. Dann prüfen, ob die Schrotflinte wie vorgesehen mehrere Zombies im Kegel trifft.
-- Steuerung: Nach oben wischen gibt Informationen.

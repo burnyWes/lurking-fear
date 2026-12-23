@@ -1,0 +1,90 @@
+package lurkingfear.game.infrastructure.settings;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import lurkingfear.game.domain.AudioSettings;
+import lurkingfear.game.domain.ChannelSetting;
+import lurkingfear.game.domain.Volume;
+
+final class AudioSettingsFormat {
+
+  private static final String MUSIC = "music";
+  private static final String SPEECH = "speech";
+  private static final String EFFECTS = "effects";
+  private static final String ON = "on";
+  private static final String OFF = "off";
+
+  private AudioSettingsFormat() {}
+
+  static String write(AudioSettings settings) {
+    return MUSIC
+        + "="
+        + switchable(settings.music())
+        + ";"
+        + SPEECH
+        + "="
+        + settings.speech().level().percent()
+        + ";"
+        + EFFECTS
+        + "="
+        + switchable(settings.effects());
+  }
+
+  static Optional<AudioSettings> read(String text) {
+    try {
+      Map<String, String> fields = fieldsOf(text);
+      return Optional.of(
+          new AudioSettings(
+              readSwitchable(fieldOf(fields, MUSIC)),
+              new ChannelSetting(true, volumeOf(fieldOf(fields, SPEECH))),
+              readSwitchable(fieldOf(fields, EFFECTS))));
+    } catch (IllegalArgumentException invalid) {
+      return Optional.empty();
+    }
+  }
+
+  private static String switchable(ChannelSetting setting) {
+    return (setting.on() ? ON : OFF) + ":" + setting.level().percent();
+  }
+
+  private static Map<String, String> fieldsOf(String text) {
+    Map<String, String> fields = new HashMap<>();
+    for (String field : text.split(";")) {
+      String[] keyAndValue = field.split("=", -1);
+      if (keyAndValue.length != 2) {
+        throw new IllegalArgumentException("not a field: " + field);
+      }
+      fields.put(keyAndValue[0], keyAndValue[1]);
+    }
+    return fields;
+  }
+
+  private static String fieldOf(Map<String, String> fields, String key) {
+    String value = fields.get(key);
+    if (value == null) {
+      throw new IllegalArgumentException("missing field: " + key);
+    }
+    return value;
+  }
+
+  private static ChannelSetting readSwitchable(String value) {
+    String[] stateAndLevel = value.split(":", -1);
+    if (stateAndLevel.length != 2) {
+      throw new IllegalArgumentException("not a channel setting: " + value);
+    }
+    return new ChannelSetting(isOn(stateAndLevel[0]), volumeOf(stateAndLevel[1]));
+  }
+
+  private static boolean isOn(String state) {
+    return switch (state) {
+      case ON -> true;
+      case OFF -> false;
+      default -> throw new IllegalArgumentException("neither on nor off: " + state);
+    };
+  }
+
+  private static Volume volumeOf(String percent) {
+    return new Volume(Integer.parseInt(percent));
+  }
+}

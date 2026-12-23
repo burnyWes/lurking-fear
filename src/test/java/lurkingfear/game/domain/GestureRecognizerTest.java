@@ -48,8 +48,13 @@ class GestureRecognizerTest {
   }
 
   @Test
-  void rejects_swipe_up() {
-    assertThat(recognizer.recognize(move(0, -150, 200), SCREEN)).isEmpty();
+  void recognizes_swipe_up() {
+    assertThat(recognizer.recognize(move(0, -150, 200), SCREEN)).contains(Gesture.SWIPE_UP);
+  }
+
+  @Test
+  void recognizes_slightly_slanted_swipe_up() {
+    assertThat(recognizer.recognize(move(-40, -150, 200), SCREEN)).contains(Gesture.SWIPE_UP);
   }
 
   @Test

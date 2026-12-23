@@ -4,6 +4,7 @@ public enum Gesture {
   SWIPE_DOWN,
   SWIPE_RIGHT,
   SWIPE_LEFT,
+  SWIPE_UP,
   TAP_TOP,
   TAP_BOTTOM;
 

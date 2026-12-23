@@ -35,7 +35,7 @@ public final class GestureRecognizer {
     double horizontal = Math.abs(trace.rightwardTravel());
     double vertical = Math.abs(trace.downwardTravel());
     if (vertical >= horizontal * thresholds.axisDominance()) {
-      return trace.downwardTravel() > 0 ? Optional.of(Gesture.SWIPE_DOWN) : Optional.empty();
+      return Optional.of(trace.downwardTravel() > 0 ? Gesture.SWIPE_DOWN : Gesture.SWIPE_UP);
     }
     if (horizontal >= vertical * thresholds.axisDominance()) {
       return Optional.of(trace.rightwardTravel() > 0 ? Gesture.SWIPE_RIGHT : Gesture.SWIPE_LEFT);

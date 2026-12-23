@@ -7,4 +7,8 @@ public interface SoundStage {
   void face(Heading heading);
 
   void play(SoundCue cue);
+
+  void adjust(Volume volume);
+
+  void preview(Sound sound, Volume volume);
 }

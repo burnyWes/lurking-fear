@@ -462,6 +462,30 @@ class RoundTest {
   }
 
   @Test
+  void reports_the_health_after_a_bite() {
+    Round arcade = arcade();
+    arcade.advance(START);
+    arcade.advance(FIRST_BITE);
+
+    assertThat(arcade.status(FIRST_BITE))
+        .isEqualTo(
+            new PlayerStatus(new WeaponStatus(WeaponKind.PISTOL, 15, false), new PlayerHealth(2)));
+  }
+
+  @Test
+  void has_no_ending_while_it_runs() {
+    assertThat(round.ending()).isEmpty();
+  }
+
+  @Test
+  void ends_cleared_or_with_the_player_killed() {
+    killZombies(5);
+
+    assertThat(round.ending()).contains(RoundEnding.CLEARED);
+    assertThat(bittenToDeath().ending()).contains(RoundEnding.PLAYER_KILLED);
+  }
+
+  @Test
   void statistics_are_not_due_while_the_round_runs() {
     assertThat(round.statisticsDue(new Moment(60_000))).isFalse();
   }

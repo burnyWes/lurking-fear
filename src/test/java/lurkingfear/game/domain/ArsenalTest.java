@@ -84,6 +84,25 @@ class ArsenalTest {
     assertThat(arsenal.pullTrigger(after(3800))).isEqualTo(TriggerPull.FIRED);
   }
 
+  @Test
+  void reports_the_status_of_the_drawn_weapon() {
+    fire(3, NOW);
+
+    assertThat(arsenal.status(NOW)).isEqualTo(new WeaponStatus(WeaponKind.PISTOL, 12, false));
+  }
+
+  @Test
+  void reports_the_new_weapon_right_after_a_switch() {
+    fire(3, NOW);
+    arsenal.reload(NOW);
+    assertThat(arsenal.status(NOW)).isEqualTo(new WeaponStatus(WeaponKind.PISTOL, 12, true));
+
+    arsenal.switchWeapon(after(100));
+
+    assertThat(arsenal.status(after(100)))
+        .isEqualTo(new WeaponStatus(WeaponKind.SHOTGUN, 6, false));
+  }
+
   private void fire(int rounds, Moment when) {
     for (int round = 0; round < rounds; round++) {
       assertThat(arsenal.pullTrigger(when)).isEqualTo(TriggerPull.FIRED);

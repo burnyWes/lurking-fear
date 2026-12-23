@@ -1,6 +1,6 @@
 package lurkingfear.game.domain;
 
-public enum MenuItem {
+public enum Level {
   TUTORIAL,
   ARCADE
 }

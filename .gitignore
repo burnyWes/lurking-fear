@@ -16,3 +16,6 @@ teavm-local.properties
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+### Audio-Originale ###
+/audio-sources/

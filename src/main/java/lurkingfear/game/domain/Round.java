@@ -91,12 +91,20 @@ public final class Round {
     return List.of(SoundCue.atListener(Sound.WEAPON_SWITCH));
   }
 
+  public PlayerStatus status(Moment now) {
+    return new PlayerStatus(arsenal.status(now), health);
+  }
+
   public WeaponKind drawnWeapon() {
     return arsenal.drawn();
   }
 
   public boolean isOver() {
     return finished.isPresent();
+  }
+
+  public Optional<RoundEnding> ending() {
+    return finished.map(end -> ending);
   }
 
   public boolean statisticsDue(Moment now) {

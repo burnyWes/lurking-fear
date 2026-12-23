@@ -14,6 +14,10 @@ public record PlayerHealth(int bitesLeft) {
     return new PlayerHealth(BITES_TO_DIE);
   }
 
+  public int maximum() {
+    return BITES_TO_DIE;
+  }
+
   public PlayerHealth afterBite() {
     if (isDead()) {
       throw new IllegalStateException("the dead cannot be bitten");

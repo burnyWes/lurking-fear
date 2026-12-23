@@ -1,8 +1,8 @@
 package lurkingfear.game.domain;
 
-public sealed interface MenuChange {
+public sealed interface MenuChange<I> {
 
-  record Selected(MenuItem item) implements MenuChange {}
+  record Selected<I>(I item) implements MenuChange<I> {}
 
-  record Unselected() implements MenuChange {}
+  record Unselected<I>() implements MenuChange<I> {}
 }

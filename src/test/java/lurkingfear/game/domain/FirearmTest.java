@@ -131,6 +131,26 @@ class FirearmTest {
     assertThat(pistol.reload(after(3100))).isEqualTo(ReloadAttempt.MAGAZINE_ALREADY_FULL);
   }
 
+  @Test
+  void counts_the_rounds_left_in_the_magazine() {
+    assertThat(pistol.roundsInMagazine(NOW)).isEqualTo(15);
+
+    emptyMagazine(pistol, 3);
+
+    assertThat(pistol.roundsInMagazine(NOW)).isEqualTo(12);
+    assertThat(pistol.isReloading(NOW)).isFalse();
+  }
+
+  @Test
+  void is_reloading_until_the_magazine_is_full_again() {
+    emptyMagazine(pistol, 3);
+    pistol.reload(NOW);
+
+    assertThat(pistol.isReloading(after(3099))).isTrue();
+    assertThat(pistol.isReloading(after(3100))).isFalse();
+    assertThat(pistol.roundsInMagazine(after(3100))).isEqualTo(15);
+  }
+
   private static void emptyMagazine(Firearm firearm, int rounds) {
     for (int round = 0; round < rounds; round++) {
       firearm.pullTrigger(NOW);

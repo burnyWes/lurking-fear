@@ -2,6 +2,8 @@ package lurkingfear.game.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import lurkingfear.game.domain.AudioChannel;
+import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.FixedRandomness;
 import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.ScreenSize;
@@ -9,6 +11,7 @@ import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.TouchSample;
 import lurkingfear.game.domain.TouchTrace;
+import lurkingfear.game.domain.Volume;
 import org.junit.jupiter.api.Test;
 
 class PlayGameTest {
@@ -20,23 +23,29 @@ class PlayGameTest {
   private static final Position ARCADE_SPAWN = new Position(10, 19.5);
   private static final long ARCADE_FLIGHT_TIME = 475;
   private static final String MENU_OPENED =
-      "Hauptmenü. Dreh dich, um zu wählen, tippe zum Bestätigen. Tutorial";
+      "Hauptmenü. Dreh dich, um zu wählen, tippe zum Bestätigen, nach oben wischen wiederholt."
+          + " Tutorial";
+  private static final String GESTURES =
+      "Nach unten wischen schießt, nach rechts wischen lädt nach, nach links wischen wechselt"
+          + " die Waffe, nach oben wischen sagt den Status an.";
+  private static final String HOW_TO_OPEN_MENU =
+      "VoiceOver jetzt mit Dreifachklick ausschalten. Halte das iPhone vor dich und tippe,"
+          + " um das Hauptmenü zu öffnen.";
 
   private final RecordingSpeaker speaker = new RecordingSpeaker();
   private final RecordingSoundStage stage = new RecordingSoundStage();
+  private final RecordingMusicPlayer music = new RecordingMusicPlayer();
+  private final InMemorySettingsStore settings = new InMemorySettingsStore();
   private final FakeHeadingSource heading = new FakeHeadingSource();
   private final SteppingClock clock = new SteppingClock();
   private final PlayGame game =
-      new PlayGame(speaker, stage, heading, clock, new FixedRandomness(0));
+      new PlayGame(speaker, stage, music, settings, heading, clock, new FixedRandomness(0));
 
   @Test
   void explains_how_to_open_the_main_menu() {
     game.begin();
 
-    assertThat(speaker.lastSpoken())
-        .isEqualTo(
-            "VoiceOver jetzt mit Dreifachklick ausschalten. Halte das iPhone vor dich und tippe,"
-                + " um das Hauptmenü zu öffnen.");
+    assertThat(speaker.lastSpoken()).isEqualTo(HOW_TO_OPEN_MENU);
   }
 
   @Test
@@ -159,10 +168,7 @@ class PlayGameTest {
   void a_tap_on_the_tutorial_explains_the_round() {
     startRound();
 
-    assertThat(speaker.lastSpoken())
-        .isEqualTo(
-            "Vor dir steht ein Zombie. Nach unten wischen schießt, nach rechts wischen lädt"
-                + " nach, nach links wischen wechselt die Waffe.");
+    assertThat(speaker.lastSpoken()).isEqualTo("Vor dir steht ein Zombie. " + GESTURES);
   }
 
   @Test
@@ -446,6 +452,372 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
   }
 
+  @Test
+  void no_music_plays_before_the_first_tap() {
+    game.begin();
+    game.onFrame();
+
+    assertThat(music.calls()).isEmpty();
+  }
+
+  @Test
+  void opening_the_main_menu_plays_the_menu_music() {
+    openMenu();
+
+    assertThat(music.calls()).containsExactly("play MENU");
+  }
+
+  @Test
+  void the_tutorial_plays_its_own_music() {
+    startRound();
+
+    assertThat(music.lastCall()).isEqualTo("play TUTORIAL");
+  }
+
+  @Test
+  void the_arcade_plays_its_own_music() {
+    startArcade();
+
+    assertThat(music.lastCall()).isEqualTo("play ARCADE");
+  }
+
+  @Test
+  void the_third_bite_plays_the_game_over_music_once() {
+    startArcade();
+    biteToDeath();
+    clock.advance(3000);
+    game.onFrame();
+    game.onFrame();
+
+    assertThat(music.calls()).containsExactly("play MENU", "play ARCADE", "play GAME_OVER");
+  }
+
+  @Test
+  void the_cleared_tutorial_stops_the_music() {
+    startRound();
+    killFiveZombies();
+    game.onFrame();
+
+    assertThat(music.calls()).containsExactly("play MENU", "play TUTORIAL", "stop");
+  }
+
+  @Test
+  void the_menu_music_returns_with_the_main_menu() {
+    startArcade();
+    biteToDeath();
+    clock.advance(3000);
+    game.onFrame();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(music.lastCall()).isEqualTo("play MENU");
+  }
+
+  @Test
+  void swipe_up_before_the_first_tap_repeats_the_instructions() {
+    game.begin();
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.spoken()).containsExactly(HOW_TO_OPEN_MENU, HOW_TO_OPEN_MENU);
+    assertThat(music.calls()).isEmpty();
+  }
+
+  @Test
+  void swipe_up_in_the_main_menu_names_the_selection_and_how_to_choose() {
+    openMenu();
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Hauptmenü. Arcade-Modus. Dreh dich, um zu wählen, tippe zum Bestätigen.");
+  }
+
+  @Test
+  void swipe_up_in_the_main_menu_without_selection_asks_to_turn_back() {
+    openMenu();
+    heading.turnTo(FRONT - 40);
+    game.onFrame();
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Hauptmenü. Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
+  }
+
+  @Test
+  void swipe_up_in_the_tutorial_explains_the_gestures_and_the_status() {
+    startRound();
+    game.onTouch(swipeDown(), SCREEN);
+    stage.takePlayed();
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(GESTURES + " Pistole, 14 von 15 Schuss. 3 von 3 Leben.");
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
+  void swipe_up_in_the_arcade_tells_the_status_only() {
+    startArcade();
+    clock.advance(18_000);
+    game.onFrame();
+    game.onTouch(swipeDown(), SCREEN);
+    game.onTouch(swipeRight(), SCREEN);
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Pistole, lädt nach. 2 von 3 Leben.");
+  }
+
+  @Test
+  void swipe_up_between_death_and_statistics_says_nothing() {
+    startArcade();
+    biteToDeath();
+    int spokenBefore = speaker.spoken().size();
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+  }
+
+  @Test
+  void swipe_up_after_the_statistics_repeats_them() {
+    startArcade();
+    biteToDeath();
+    clock.advance(3000);
+    game.onFrame();
+    String statistics = speaker.lastSpoken();
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo(statistics).startsWith("Du bist tot.");
+  }
+
+  @Test
+  void the_options_lie_right_of_arcade() {
+    openMenu();
+
+    heading.turnTo(FRONT + 60);
+    game.onFrame();
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Optionen");
+  }
+
+  @Test
+  void a_tap_on_options_opens_them_with_back_selected() {
+    openOptions();
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Optionen. Dreh dich, um zu wählen, tippe zum Bestätigen, nach oben wischen"
+                + " wiederholt. Zurück.");
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CONFIRM));
+  }
+
+  @Test
+  void back_returns_to_the_main_menu_at_the_options_without_restarting_the_music() {
+    openOptions();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü. Optionen");
+    assertThat(music.calls()).containsExactly("play MENU");
+
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
+  }
+
+  @Test
+  void the_options_fix_straight_ahead_anew() {
+    openOptions();
+
+    turnToOption(30);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Musik an, 50 Prozent. Tippe zum Ein- und Ausschalten. Wische nach rechts für"
+                + " lauter, nach links für leiser.");
+  }
+
+  @Test
+  void the_hint_comes_only_with_the_first_selection_of_each_visit() {
+    openOptions();
+    turnToOption(30);
+    turnToOption(0);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zurück. Tippe, um zum Hauptmenü zurückzukehren.");
+
+    turnToOption(30);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Musik an, 50 Prozent.");
+  }
+
+  @Test
+  void swiping_right_and_left_changes_the_music_volume_and_saves_it() {
+    openOptions();
+    turnToOption(30);
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Musik an, 60 Prozent.");
+    assertThat(music.volume()).isEqualTo(new Volume(60));
+
+    game.onTouch(swipeLeft(), SCREEN);
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Musik an, 40 Prozent.");
+    assertThat(music.volume()).isEqualTo(new Volume(40));
+    assertThat(settings.stored().orElseThrow().music().level()).isEqualTo(new Volume(40));
+  }
+
+  @Test
+  void a_tap_switches_the_music_off_and_on_again() {
+    openOptions();
+    turnToOption(30);
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Musik aus, 50 Prozent.");
+    assertThat(music.volume()).isEqualTo(Volume.SILENT);
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Musik aus, 60 Prozent.");
+    assertThat(music.volume()).isEqualTo(Volume.SILENT);
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Musik an, 60 Prozent.");
+    assertThat(music.volume()).isEqualTo(new Volume(60));
+  }
+
+  @Test
+  void the_effects_preview_the_shot_at_the_new_level_even_when_off() {
+    openOptions();
+    turnToOption(90);
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Effekte aus, 100 Prozent.");
+    assertThat(stage.volume()).isEqualTo(Volume.SILENT);
+
+    game.onTouch(swipeLeft(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Effekte aus, 90 Prozent.");
+    assertThat(stage.previews())
+        .containsExactly(new RecordingSoundStage.Preview(Sound.PISTOL_SHOT, new Volume(90)));
+    assertThat(stage.volume()).isEqualTo(Volume.SILENT);
+  }
+
+  @Test
+  void louder_than_one_hundred_percent_is_refused() {
+    openOptions();
+    turnToOption(90);
+
+    game.onTouch(swipeRight(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("100 Prozent, lauter geht nicht.");
+    assertThat(stage.previews())
+        .containsExactly(new RecordingSoundStage.Preview(Sound.PISTOL_SHOT, Volume.FULL));
+  }
+
+  @Test
+  void speech_stops_at_twenty_percent_and_speaks_at_its_new_volume() {
+    openOptions();
+    turnToOption(60);
+
+    for (int step = 0; step < 8; step++) {
+      game.onTouch(swipeLeft(), SCREEN);
+    }
+    assertThat(speaker.lastSpoken()).isEqualTo("Sprache 20 Prozent.");
+    assertThat(speaker.volumeOfLastSpoken()).isEqualTo(new Volume(20));
+
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("20 Prozent, leiser geht nicht.");
+  }
+
+  @Test
+  void a_tap_on_speech_explains_that_it_stays_on() {
+    openOptions();
+    turnToOption(60);
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Die Sprache lässt sich nicht ausschalten.");
+    assertThat(speaker.volume()).isEqualTo(Volume.FULL);
+  }
+
+  @Test
+  void swipes_on_back_do_nothing() {
+    openOptions();
+    int spokenBefore = speaker.spoken().size();
+
+    game.onTouch(swipeRight(), SCREEN);
+    game.onTouch(swipeLeft(), SCREEN);
+    game.onTouch(swipeDown(), SCREEN);
+
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+    assertThat(settings.stored()).isEmpty();
+  }
+
+  @Test
+  void a_tap_without_selection_in_the_options_asks_to_turn_back() {
+    openOptions();
+    turnToOption(-40);
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
+  }
+
+  @Test
+  void swipe_up_in_the_options_names_item_state_and_hint() {
+    openOptions();
+    turnToOption(30);
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Optionen. Musik an, 50 Prozent. Tippe zum Ein- und Ausschalten. Wische nach rechts"
+                + " für lauter, nach links für leiser.");
+  }
+
+  @Test
+  void begin_applies_the_default_settings_when_none_are_saved() {
+    game.begin();
+
+    assertThat(music.volume()).isEqualTo(new Volume(50));
+    assertThat(speaker.volume()).isEqualTo(Volume.FULL);
+    assertThat(stage.volume()).isEqualTo(Volume.FULL);
+  }
+
+  @Test
+  void begin_applies_the_saved_settings() {
+    settings.save(
+        AudioSettings.defaults()
+            .quieter(AudioChannel.MUSIC)
+            .quieter(AudioChannel.SPEECH)
+            .toggled(AudioChannel.EFFECTS));
+
+    game.begin();
+
+    assertThat(music.volume()).isEqualTo(new Volume(40));
+    assertThat(speaker.volume()).isEqualTo(new Volume(90));
+    assertThat(stage.volume()).isEqualTo(Volume.SILENT);
+  }
+
+  private void openOptions() {
+    openMenu();
+    heading.turnTo(FRONT + 60);
+    game.onFrame();
+    stage.takePlayed();
+    game.onTouch(tap(), SCREEN);
+  }
+
+  private void turnToOption(double degreesFromOptionsFront) {
+    heading.turnTo(FRONT + 60 + degreesFromOptionsFront);
+    game.onFrame();
+  }
+
   private void startArcade() {
     openMenu();
     heading.turnTo(FRONT + 30);
@@ -500,6 +872,10 @@ class PlayGameTest {
 
   private static TouchTrace swipeDown() {
     return move(0, 150);
+  }
+
+  private static TouchTrace swipeUp() {
+    return move(0, -150);
   }
 
   private static TouchTrace swipeRight() {

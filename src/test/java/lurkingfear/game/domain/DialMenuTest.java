@@ -1,0 +1,150 @@
+package lurkingfear.game.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class DialMenuTest {
+
+  private static final String LEFT = "left";
+  private static final String RIGHT = "right";
+
+  private final DialMenu<String> menu = new DialMenu<>(List.of(LEFT, RIGHT));
+
+  @Test
+  void opens_with_the_first_item_selected() {
+    menu.open();
+
+    assertThat(menu.selected()).contains(LEFT);
+  }
+
+  @Test
+  void keeps_the_first_item_until_five_degrees_past_its_border() {
+    menu.open();
+
+    assertThat(menu.turnTo(heading(20))).isEmpty();
+    assertThat(menu.turnTo(heading(21))).contains(new MenuChange.Selected<>(RIGHT));
+    assertThat(menu.selected()).contains(RIGHT);
+  }
+
+  @Test
+  void keeps_the_second_item_until_five_degrees_past_its_border() {
+    menu.open();
+    menu.turnTo(heading(30));
+
+    assertThat(menu.turnTo(heading(10))).isEmpty();
+    assertThat(menu.turnTo(heading(9))).contains(new MenuChange.Selected<>(LEFT));
+  }
+
+  @Test
+  void unselects_the_first_item_five_degrees_left_of_its_border() {
+    menu.open();
+
+    assertThat(menu.turnTo(heading(-20))).isEmpty();
+    assertThat(menu.turnTo(heading(-21))).contains(new MenuChange.Unselected<String>());
+    assertThat(menu.selected()).isEmpty();
+  }
+
+  @Test
+  void unselects_the_last_item_five_degrees_right_of_its_border() {
+    menu.open();
+    menu.turnTo(heading(30));
+
+    assertThat(menu.turnTo(heading(50))).isEmpty();
+    assertThat(menu.turnTo(heading(51))).contains(new MenuChange.Unselected<String>());
+  }
+
+  @Test
+  void selects_the_first_item_again_from_the_left_at_its_border() {
+    menu.open();
+    menu.turnTo(heading(-40));
+
+    assertThat(menu.turnTo(heading(-16))).isEmpty();
+    assertThat(menu.turnTo(heading(-15))).contains(new MenuChange.Selected<>(LEFT));
+  }
+
+  @Test
+  void selects_the_last_item_again_from_the_right_at_its_border() {
+    menu.open();
+    menu.turnTo(heading(30));
+    menu.turnTo(heading(90));
+
+    assertThat(menu.turnTo(heading(46))).isEmpty();
+    assertThat(menu.turnTo(heading(45))).contains(new MenuChange.Selected<>(RIGHT));
+  }
+
+  @Test
+  void trembling_at_a_border_changes_nothing() {
+    menu.open();
+
+    for (int tremble = 0; tremble < 5; tremble++) {
+      assertThat(menu.turnTo(heading(18))).isEmpty();
+      assertThat(menu.turnTo(heading(12))).isEmpty();
+    }
+    assertThat(menu.selected()).contains(LEFT);
+  }
+
+  @Test
+  void an_unchanged_selection_reports_nothing() {
+    menu.open();
+
+    assertThat(menu.turnTo(heading(0))).isEqualTo(Optional.empty());
+    assertThat(menu.turnTo(heading(10))).isEmpty();
+  }
+
+  @Test
+  void behind_the_player_nothing_is_selected() {
+    menu.open();
+
+    assertThat(menu.turnTo(heading(180))).contains(new MenuChange.Unselected<String>());
+    assertThat(menu.selected()).isEmpty();
+  }
+
+  @Test
+  void places_each_further_item_thirty_degrees_to_the_right() {
+    DialMenu<Integer> options = new DialMenu<>(List.of(0, 1, 2, 3));
+    options.open();
+
+    assertThat(options.turnTo(heading(76))).contains(new MenuChange.Selected<>(3));
+    assertThat(options.turnTo(heading(111))).contains(new MenuChange.Unselected<Integer>());
+  }
+
+  @Test
+  void resumes_with_the_item_straight_ahead_without_announcing_it() {
+    menu.resumeAt(heading(30));
+
+    assertThat(menu.selected()).contains(RIGHT);
+    assertThat(menu.turnTo(heading(30))).isEmpty();
+  }
+
+  @Test
+  void resumes_without_selection_when_facing_no_item() {
+    menu.open();
+
+    menu.resumeAt(heading(90));
+
+    assertThat(menu.selected()).isEmpty();
+  }
+
+  @Test
+  void resuming_ignores_the_hold_margin_of_the_previous_selection() {
+    menu.open();
+
+    menu.resumeAt(heading(18));
+
+    assertThat(menu.selected()).contains(RIGHT);
+  }
+
+  @Test
+  void needs_at_least_one_item() {
+    assertThatThrownBy(() -> new DialMenu<String>(List.of()))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  private static Heading heading(double degrees) {
+    return new Heading(new Angle(degrees));
+  }
+}
