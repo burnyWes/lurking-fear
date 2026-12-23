@@ -5,7 +5,7 @@ branch: main
 story: LF-017
 topic: "Highscore der besten Arcade-Runde"
 tags: [plan, highscore, main-menu, arcade, persistence]
-status: ready
+status: done
 ---
 
 # PLAN: LF-017 — Highscore der besten Arcade-Runde
@@ -53,4 +53,4 @@ Ziel: Das Spiel merkt sich lokal die beste Arcade-Runde mit allen Werten und dem
 - [x] `docs/design.md`: Bereiche im Hauptmenü aktualisieren, neuer Abschnitt „Highscore“.
 - [x] `docs/notes.txt` unter TODO: „Highscore global machen, etwa mit Firestore wie im Mahlzeitenplaner“ und „Highscore zurücksetzen“.
 - [x] Automatisiert: `gradlew test` und `gradlew check -x test` laufen grün.
-- [ ] Manuell: Am Handy eine Arcade-Runde spielen, „Neuer Highscore!“ hören, im Menü „Highscore“ den Rekord mit Datum hören und nach einem Neuladen erneut hören.
+- [x] Manuell: Am Handy eine Arcade-Runde spielen, „Neuer Highscore!“ hören, im Menü „Highscore“ den Rekord mit Datum hören und nach einem Neuladen erneut hören.
