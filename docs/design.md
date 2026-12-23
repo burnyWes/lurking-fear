@@ -242,6 +242,9 @@ Feuerpause) in `Firearm`.
   geprüft und für passend befunden.
 - Schlurfen spielt mit 1,5, Körper- und Wandeinschlag mit 3 (vorher 1 und 2), weil sie
   beim Spielen zu leise waren.
+- Schlurfen: `shuffle-01/02.wav` sind um 16,5 dB angehoben und auf −1 dB Spitze begrenzt
+  (ffmpeg `alimiter`), sonst hätte der Faktor zum Übersteuern geführt. Sie spielen jetzt
+  mit 3,5 statt 1,5 und sind damit etwa so laut wie ein Körpertreffer.
 - Schubsen und Aufschlag spielen mit 3,5. `dropLeather` liegt im Mittel 1,4 dB unter
   `impacts/body.wav`, so klingen beide etwa so laut wie ein Körpertreffer.
 
