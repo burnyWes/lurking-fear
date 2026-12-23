@@ -5,7 +5,7 @@ branch: main
 story: LF-012
 topic: "Klang-Feinschliff: Waffenwechsel, Nachladen, Schubsen, Aufschlag"
 tags: [plan, game, domain, audio]
-status: ready
+status: done
 ---
 
 # PLAN: LF-012 — Klang-Feinschliff
@@ -70,5 +70,5 @@ Vier neue Sounds einbinden. Die Dateien liegen schon unter `src/main/webapp/soun
 ### Verifikation, je Phase
 
 - [x] `gradlew test` und `gradlew check -x test` laufen grün.
-- [ ] Manuell im Browser prüfen: Wechsel, Schubsen, Aufschlag und Nachladen sind zu hören, und die Pause hält den Aufschlag an.
+- [x] Manuell im Browser prüfen: Wechsel, Schubsen, Aufschlag und Nachladen sind zu hören, und die Pause hält den Aufschlag an.
 - [x] In `docs/notes.txt` die Punkte Waffenwechsel, Toter Zombie und Schubs-Sound auf `x` setzen und nach DONE verschieben.
