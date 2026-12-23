@@ -2,6 +2,7 @@ package lurkingfear.game.infrastructure.speech;
 
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Speaker;
+import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.Volume;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.JSFunctor;
@@ -10,9 +11,9 @@ import org.teavm.jso.JSObject;
 public final class SpeechSynthesisSpeaker implements Speaker {
 
   private static final String GERMAN = "de-DE";
-  private static final double FAST_RATE = 1.5;
 
   private Volume volume = Volume.FULL;
+  private SpeechRate rate = SpeechRate.NORMAL;
   private JSObject germanVoice;
 
   public SpeechSynthesisSpeaker() {
@@ -27,12 +28,17 @@ public final class SpeechSynthesisSpeaker implements Speaker {
     if (!isSupported()) {
       throw new IllegalStateException("Sprachausgabe wird nicht unterstützt");
     }
-    interruptAndSpeak(announcement.text(), GERMAN, germanVoice, FAST_RATE, volume.fraction());
+    interruptAndSpeak(announcement.text(), GERMAN, germanVoice, rate.factor(), volume.fraction());
   }
 
   @Override
   public void adjust(Volume volume) {
     this.volume = volume;
+  }
+
+  @Override
+  public void pace(SpeechRate rate) {
+    this.rate = rate;
   }
 
   private void rememberGermanVoice() {

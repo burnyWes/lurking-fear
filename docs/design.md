@@ -252,8 +252,9 @@ Feuerpause) in `Firearm`.
 - Wechselsounds seit LF-012: `pistol/switch.wav` (Kenney `metalClick`) und
   `shotgun/switch.wav` (Kenney `metalLatch`). Schubsen und Aufschlag sind beide Kenney
   `dropLeather`. Alle Kenney-Sounds stehen unter CC0.
-- Der Schrotschuss spielt in `SoundMix` mit 0,4, wie der Pistolenschuss. Am iPhone
-  geprüft und für passend befunden.
+- Der Schrotschuss spielt in `SoundMix` wie der Pistolenschuss. Seit LF-015 spielen beide
+  mit 0,3 (vorher 0,4), etwa 2,5 dB leiser, weil sie etwas zu laut waren. Die Probe in
+  den Optionen wird damit ebenfalls leiser.
 - Schlurfen spielt mit 1,5, Körper- und Wandeinschlag mit 3 (vorher 1 und 2), weil sie
   beim Spielen zu leise waren.
 - Schlurfen: Die um 16,5 dB angehobenen und begrenzten Aufnahmen (Faktor 3,5) waren so
@@ -336,13 +337,16 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
 
 - Das Öffnen der Optionen legt ein neues „vorne“ fest. „Zurück“ ist ausgewählt.
   - Zurück: −15° bis +15°
-  - Musik: +15° bis +45°
-  - Sprache: +45° bis +75°
-  - Effekte: +75° bis +105°
+  - Sprechtempo: +15° bis +45° (seit LF-015)
+  - Sprachlautstärke: +45° bis +75°
+  - Effektlautstärke: +75° bis +105°
+  - Musiklautstärke: +105° bis +135°
+- Seit LF-015 heißen die Punkte „…lautstärke“ statt „Musik“, „Sprache“, „Effekte“, weil
+  „Sprache“ neben dem Tempo mehrdeutig wäre.
 - Die Menümusik läuft beim Wechsel zwischen Hauptmenü und Optionen ohne Neustart weiter.
 - „Zurück“ stellt das „vorne“ des Hauptmenüs wieder her und wählt den Punkt in
   Blickrichtung, meist „Optionen“. Angesagt wird nur „Hauptmenü.“ und der Punkt.
-- Eine Auswahl nennt Punkt und Zustand („Musik an, 50 Prozent.“). Der Bedienhinweis
+- Eine Auswahl nennt Punkt und Zustand („Musiklautstärke an, 50 Prozent.“). Der Bedienhinweis
   folgt bei der ersten Auswahl eines Punkts je Besuch und bei jedem Wisch nach oben.
 
 ### Bedienung
@@ -354,16 +358,25 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
 - Sprache: Tippen sagt „Die Sprache lässt sich nicht ausschalten.“ Lautstärke 20 bis
   100 Prozent, damit man das Spiel nie stumm schaltet.
 - Am Rand: „100 Prozent, lauter geht nicht.“ bzw. „… leiser geht nicht.“
+- Sprechtempo: nach rechts wischen 10 Prozent schneller, nach links 10 Prozent
+  langsamer, von 50 bis 200 Prozent. Am Rand „200 Prozent, schneller geht nicht.“ bzw.
+  „50 Prozent, langsamer geht nicht.“ Tippen setzt auf 100 Prozent zurück, als schneller
+  Ausweg bei unverständlichem Tempo. Das neue Tempo gilt schon für die Ansage des neuen
+  Werts.
 - Hörproben: Die Musik hört man an der laufenden Menümusik, die Sprache an der Ansage
   des neuen Werts. Die Effekte spielen den Pistolenschuss mittig in der neuen
   Lautstärke, auch wenn sie aus sind. Ein laufender Probeschuss bricht dabei ab.
 
 ### Startwerte und Speicherung
 
-- Musik an mit 50 Prozent, Sprache 100 Prozent, Effekte an mit 100 Prozent.
+- Musik an mit 50 Prozent, Sprache 100 Prozent, Effekte an mit 100 Prozent,
+  Sprechtempo 100 Prozent. Bis LF-015 sprach das Spiel fest mit Tempo 1,5.
 - Gespeichert wird nach jeder Änderung in `localStorage` unter
-  `lurking-fear.audio-settings`, als Text wie `music=on:50;speech=100;effects=on:100`.
-  Ungültiges wird verworfen, dann gelten die Startwerte.
+  `lurking-fear.audio-settings`, als Text wie
+  `music=on:50;speech=100;effects=on:100;rate=100`. Ungültiges wird verworfen, dann
+  gelten die Startwerte.
+- Fehlt `rate` (gespeichert vor LF-015), gilt 100 Prozent und die Lautstärken bleiben.
+  Ein ungültiger `rate`-Wert verwirft dagegen alles.
 
 ### Umsetzung der Lautstärken
 
@@ -373,6 +386,9 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
   Probe läuft an ihm vorbei über einen eigenen Gain.
 - Sprache: `SpeechSynthesisUtterance.volume`
   (https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance/volume).
+- Sprechtempo: `SpeechSynthesisUtterance.rate`
+  (https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance/rate);
+  100 Prozent entsprechen dem Browser-Tempo 1,0.
 - Auf iOS kann Safari andere Töne während der Sprachausgabe absenken
   (https://bugs.webkit.org/show_bug.cgi?id=278598). Das betrifft Musik und Effekte
   gleichermaßen und lässt sich aus der Seite nicht abstellen.

@@ -26,7 +26,10 @@ class AudioSettingsTest {
         .isInstanceOf(IllegalStateException.class);
     assertThatThrownBy(() ->
             new AudioSettings(
-                defaults.music(), new ChannelSetting(false, Volume.FULL), defaults.effects()))
+                defaults.music(),
+                new ChannelSetting(false, Volume.FULL),
+                defaults.effects(),
+                defaults.speechRate()))
         .isInstanceOf(IllegalArgumentException.class);
   }
 
@@ -63,5 +66,38 @@ class AudioSettingsTest {
     assertThat(louder.music().level()).isEqualTo(new Volume(60));
     assertThat(louder.speech()).isEqualTo(defaults.speech());
     assertThat(louder.effects()).isEqualTo(defaults.effects());
+    assertThat(louder.speechRate()).isEqualTo(defaults.speechRate());
+  }
+
+  @Test
+  void starts_with_the_normal_speech_rate() {
+    assertThat(defaults.speechRate()).isEqualTo(SpeechRate.NORMAL);
+  }
+
+  @Test
+  void speeds_up_and_slows_down_the_speech_only() {
+    AudioSettings faster = defaults.faster();
+
+    assertThat(faster.speechRate()).isEqualTo(new SpeechRate(110));
+    assertThat(faster.speech()).isEqualTo(defaults.speech());
+    assertThat(defaults.slower().speechRate()).isEqualTo(new SpeechRate(90));
+  }
+
+  @Test
+  void keeps_the_speech_rate_when_a_volume_changes() {
+    AudioSettings faster = defaults.faster();
+
+    assertThat(faster.quieter(AudioChannel.SPEECH).speechRate()).isEqualTo(new SpeechRate(110));
+    assertThat(faster.toggled(AudioChannel.MUSIC).speechRate()).isEqualTo(new SpeechRate(110));
+  }
+
+  @Test
+  void resets_the_speech_rate_to_normal() {
+    AudioSettings changed = defaults.faster().faster().louder(AudioChannel.MUSIC);
+
+    AudioSettings reset = changed.withNormalSpeechRate();
+
+    assertThat(reset.speechRate()).isEqualTo(SpeechRate.NORMAL);
+    assertThat(reset.music()).isEqualTo(changed.music());
   }
 }

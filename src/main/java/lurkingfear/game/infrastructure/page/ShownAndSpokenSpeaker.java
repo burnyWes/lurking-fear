@@ -2,6 +2,7 @@ package lurkingfear.game.infrastructure.page;
 
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Speaker;
+import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.Volume;
 
 public final class ShownAndSpokenSpeaker implements Speaker {
@@ -23,5 +24,10 @@ public final class ShownAndSpokenSpeaker implements Speaker {
   @Override
   public void adjust(Volume volume) {
     speech.adjust(volume);
+  }
+
+  @Override
+  public void pace(SpeechRate rate) {
+    speech.pace(rate);
   }
 }

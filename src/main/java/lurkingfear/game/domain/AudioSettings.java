@@ -1,6 +1,7 @@
 package lurkingfear.game.domain;
 
-public record AudioSettings(ChannelSetting music, ChannelSetting speech, ChannelSetting effects) {
+public record AudioSettings(
+    ChannelSetting music, ChannelSetting speech, ChannelSetting effects, SpeechRate speechRate) {
 
   private static final Volume SPEECH_FLOOR = new Volume(20);
 
@@ -17,7 +18,8 @@ public record AudioSettings(ChannelSetting music, ChannelSetting speech, Channel
     return new AudioSettings(
         new ChannelSetting(true, new Volume(50)),
         new ChannelSetting(true, Volume.FULL),
-        new ChannelSetting(true, Volume.FULL));
+        new ChannelSetting(true, Volume.FULL),
+        SpeechRate.NORMAL);
   }
 
   public ChannelSetting settingOf(AudioChannel channel) {
@@ -47,15 +49,27 @@ public record AudioSettings(ChannelSetting music, ChannelSetting speech, Channel
     return with(channel, settingOf(channel).quieter(floorOf(channel)));
   }
 
+  public AudioSettings faster() {
+    return new AudioSettings(music, speech, effects, speechRate.faster());
+  }
+
+  public AudioSettings slower() {
+    return new AudioSettings(music, speech, effects, speechRate.slower());
+  }
+
+  public AudioSettings withNormalSpeechRate() {
+    return new AudioSettings(music, speech, effects, SpeechRate.NORMAL);
+  }
+
   private static Volume floorOf(AudioChannel channel) {
     return channel == AudioChannel.SPEECH ? SPEECH_FLOOR : Volume.SILENT;
   }
 
   private AudioSettings with(AudioChannel channel, ChannelSetting setting) {
     return switch (channel) {
-      case MUSIC -> new AudioSettings(setting, speech, effects);
-      case SPEECH -> new AudioSettings(music, setting, effects);
-      case EFFECTS -> new AudioSettings(music, speech, setting);
+      case MUSIC -> new AudioSettings(setting, speech, effects, speechRate);
+      case SPEECH -> new AudioSettings(music, setting, effects, speechRate);
+      case EFFECTS -> new AudioSettings(music, speech, setting, speechRate);
     };
   }
 }

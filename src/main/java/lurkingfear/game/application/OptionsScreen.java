@@ -18,6 +18,7 @@ import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
+import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.Volume;
 
 final class OptionsScreen {
@@ -74,15 +75,29 @@ final class OptionsScreen {
   void respondTo(Gesture gesture) {
     switch (gesture) {
       case TAP_TOP, TAP_BOTTOM -> switchSelected();
-      case SWIPE_RIGHT ->
-          selectedChannel()
-              .ifPresent(channel ->
-                  changeVolume(channel, settings.louder(channel), SpokenOptions::louderLimit));
-      case SWIPE_LEFT ->
-          selectedChannel()
-              .ifPresent(channel ->
-                  changeVolume(channel, settings.quieter(channel), SpokenOptions::quieterLimit));
+      case SWIPE_RIGHT -> menu.selected().ifPresent(this::raise);
+      case SWIPE_LEFT -> menu.selected().ifPresent(this::lower);
       case SWIPE_DOWN, SWIPE_UP -> {}
+    }
+  }
+
+  private void raise(OptionsItem item) {
+    if (item == OptionsItem.SPEECH_RATE) {
+      changeSpeechRate(settings.faster(), SpokenOptions::fasterLimit);
+    } else {
+      item.channel()
+          .ifPresent(channel ->
+              changeVolume(channel, settings.louder(channel), SpokenOptions::louderLimit));
+    }
+  }
+
+  private void lower(OptionsItem item) {
+    if (item == OptionsItem.SPEECH_RATE) {
+      changeSpeechRate(settings.slower(), SpokenOptions::slowerLimit);
+    } else {
+      item.channel()
+          .ifPresent(channel ->
+              changeVolume(channel, settings.quieter(channel), SpokenOptions::quieterLimit));
     }
   }
 
@@ -98,7 +113,16 @@ final class OptionsScreen {
   }
 
   private void switchSelected() {
-    menu.selected().ifPresentOrElse(this::switchOnOrOff, () -> say(SpokenMenu.NOTHING_SELECTED));
+    menu.selected().ifPresentOrElse(this::tapOn, () -> say(SpokenMenu.NOTHING_SELECTED));
+  }
+
+  private void tapOn(OptionsItem item) {
+    if (item == OptionsItem.SPEECH_RATE) {
+      change(settings.withNormalSpeechRate());
+      say(SpokenOptions.stateOf(item, settings));
+    } else {
+      switchOnOrOff(item);
+    }
   }
 
   private void switchOnOrOff(OptionsItem item) {
@@ -124,14 +148,19 @@ final class OptionsScreen {
     previewIfEffects(channel);
   }
 
+  private void changeSpeechRate(AudioSettings changed, Function<SpeechRate, String> limitReached) {
+    if (changed.equals(settings)) {
+      say(limitReached.apply(settings.speechRate()));
+    } else {
+      change(changed);
+      say(SpokenOptions.stateOf(OptionsItem.SPEECH_RATE, settings));
+    }
+  }
+
   private void previewIfEffects(AudioChannel channel) {
     if (channel == AudioChannel.EFFECTS) {
       stage.preview(Sound.PISTOL_SHOT, settings.effects().level());
     }
-  }
-
-  private Optional<AudioChannel> selectedChannel() {
-    return menu.selected().flatMap(OptionsItem::channel);
   }
 
   private void change(AudioSettings changed) {
@@ -142,6 +171,7 @@ final class OptionsScreen {
 
   private void applySettings() {
     speaker.adjust(settings.speech().effective());
+    speaker.pace(settings.speechRate());
     stage.adjust(settings.effects().effective());
     music.adjust(settings.music().effective());
   }

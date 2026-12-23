@@ -5,9 +5,10 @@ import java.util.Optional;
 
 public enum OptionsItem {
   BACK,
-  MUSIC,
+  SPEECH_RATE,
   SPEECH,
-  EFFECTS;
+  EFFECTS,
+  MUSIC;
 
   public static List<OptionsItem> fromLeftToRight() {
     return List.of(values());
@@ -15,7 +16,7 @@ public enum OptionsItem {
 
   public Optional<AudioChannel> channel() {
     return switch (this) {
-      case BACK -> Optional.empty();
+      case BACK, SPEECH_RATE -> Optional.empty();
       case MUSIC -> Optional.of(AudioChannel.MUSIC);
       case SPEECH -> Optional.of(AudioChannel.SPEECH);
       case EFFECTS -> Optional.of(AudioChannel.EFFECTS);

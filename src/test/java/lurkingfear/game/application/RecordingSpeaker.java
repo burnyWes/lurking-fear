@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Speaker;
+import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.Volume;
 
 final class RecordingSpeaker implements Speaker {
@@ -11,16 +12,24 @@ final class RecordingSpeaker implements Speaker {
   private final List<String> spoken = new ArrayList<>();
   private Volume volume;
   private Volume volumeOfLastSpoken;
+  private SpeechRate speechRate;
+  private SpeechRate speechRateOfLastSpoken;
 
   @Override
   public void say(Announcement announcement) {
     spoken.add(announcement.text());
     volumeOfLastSpoken = volume;
+    speechRateOfLastSpoken = speechRate;
   }
 
   @Override
   public void adjust(Volume volume) {
     this.volume = volume;
+  }
+
+  @Override
+  public void pace(SpeechRate rate) {
+    this.speechRate = rate;
   }
 
   List<String> spoken() {
@@ -37,5 +46,13 @@ final class RecordingSpeaker implements Speaker {
 
   Volume volumeOfLastSpoken() {
     return volumeOfLastSpoken;
+  }
+
+  SpeechRate speechRate() {
+    return speechRate;
+  }
+
+  SpeechRate speechRateOfLastSpoken() {
+    return speechRateOfLastSpoken;
   }
 }

@@ -10,6 +10,7 @@ import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
+import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.TouchSample;
 import lurkingfear.game.domain.TouchTrace;
 import lurkingfear.game.domain.Volume;
@@ -655,38 +656,38 @@ class PlayGameTest {
   void the_options_fix_straight_ahead_anew() {
     openOptions();
 
-    turnToOption(30);
+    turnToOption(120);
 
     assertThat(speaker.lastSpoken())
         .isEqualTo(
-            "Musik an, 50 Prozent. Tippe zum Ein- und Ausschalten. Wische nach rechts für"
+            "Musiklautstärke an, 50 Prozent. Tippe zum Ein- und Ausschalten. Wische nach rechts für"
                 + " lauter, nach links für leiser.");
   }
 
   @Test
   void the_hint_comes_only_with_the_first_selection_of_each_visit() {
     openOptions();
-    turnToOption(30);
+    turnToOption(120);
     turnToOption(0);
     assertThat(speaker.lastSpoken()).isEqualTo("Zurück. Tippe, um zum Hauptmenü zurückzukehren.");
 
-    turnToOption(30);
+    turnToOption(120);
 
-    assertThat(speaker.lastSpoken()).isEqualTo("Musik an, 50 Prozent.");
+    assertThat(speaker.lastSpoken()).isEqualTo("Musiklautstärke an, 50 Prozent.");
   }
 
   @Test
   void swiping_right_and_left_changes_the_music_volume_and_saves_it() {
     openOptions();
-    turnToOption(30);
+    turnToOption(120);
 
     game.onTouch(swipeRight(), SCREEN);
-    assertThat(speaker.lastSpoken()).isEqualTo("Musik an, 60 Prozent.");
+    assertThat(speaker.lastSpoken()).isEqualTo("Musiklautstärke an, 60 Prozent.");
     assertThat(music.volume()).isEqualTo(new Volume(60));
 
     game.onTouch(swipeLeft(), SCREEN);
     game.onTouch(swipeLeft(), SCREEN);
-    assertThat(speaker.lastSpoken()).isEqualTo("Musik an, 40 Prozent.");
+    assertThat(speaker.lastSpoken()).isEqualTo("Musiklautstärke an, 40 Prozent.");
     assertThat(music.volume()).isEqualTo(new Volume(40));
     assertThat(settings.stored().orElseThrow().music().level()).isEqualTo(new Volume(40));
   }
@@ -694,18 +695,18 @@ class PlayGameTest {
   @Test
   void a_tap_switches_the_music_off_and_on_again() {
     openOptions();
-    turnToOption(30);
+    turnToOption(120);
 
     game.onTouch(tap(), SCREEN);
-    assertThat(speaker.lastSpoken()).isEqualTo("Musik aus, 50 Prozent.");
+    assertThat(speaker.lastSpoken()).isEqualTo("Musiklautstärke aus, 50 Prozent.");
     assertThat(music.volume()).isEqualTo(Volume.SILENT);
 
     game.onTouch(swipeRight(), SCREEN);
-    assertThat(speaker.lastSpoken()).isEqualTo("Musik aus, 60 Prozent.");
+    assertThat(speaker.lastSpoken()).isEqualTo("Musiklautstärke aus, 60 Prozent.");
     assertThat(music.volume()).isEqualTo(Volume.SILENT);
 
     game.onTouch(tap(), SCREEN);
-    assertThat(speaker.lastSpoken()).isEqualTo("Musik an, 60 Prozent.");
+    assertThat(speaker.lastSpoken()).isEqualTo("Musiklautstärke an, 60 Prozent.");
     assertThat(music.volume()).isEqualTo(new Volume(60));
   }
 
@@ -714,12 +715,12 @@ class PlayGameTest {
     openOptions();
     turnToOption(90);
     game.onTouch(tap(), SCREEN);
-    assertThat(speaker.lastSpoken()).isEqualTo("Effekte aus, 100 Prozent.");
+    assertThat(speaker.lastSpoken()).isEqualTo("Effektlautstärke aus, 100 Prozent.");
     assertThat(stage.volume()).isEqualTo(Volume.SILENT);
 
     game.onTouch(swipeLeft(), SCREEN);
 
-    assertThat(speaker.lastSpoken()).isEqualTo("Effekte aus, 90 Prozent.");
+    assertThat(speaker.lastSpoken()).isEqualTo("Effektlautstärke aus, 90 Prozent.");
     assertThat(stage.previews())
         .containsExactly(new RecordingSoundStage.Preview(Sound.PISTOL_SHOT, new Volume(90)));
     assertThat(stage.volume()).isEqualTo(Volume.SILENT);
@@ -745,7 +746,7 @@ class PlayGameTest {
     for (int step = 0; step < 8; step++) {
       game.onTouch(swipeLeft(), SCREEN);
     }
-    assertThat(speaker.lastSpoken()).isEqualTo("Sprache 20 Prozent.");
+    assertThat(speaker.lastSpoken()).isEqualTo("Sprachlautstärke 20 Prozent.");
     assertThat(speaker.volumeOfLastSpoken()).isEqualTo(new Volume(20));
 
     game.onTouch(swipeLeft(), SCREEN);
@@ -790,14 +791,73 @@ class PlayGameTest {
   @Test
   void swipe_up_in_the_options_names_item_state_and_hint() {
     openOptions();
-    turnToOption(30);
+    turnToOption(120);
 
     game.onTouch(swipeUp(), SCREEN);
 
     assertThat(speaker.lastSpoken())
         .isEqualTo(
-            "Optionen. Musik an, 50 Prozent. Tippe zum Ein- und Ausschalten. Wische nach rechts"
+            "Optionen. Musiklautstärke an, 50 Prozent. Tippe zum Ein- und Ausschalten. Wische nach rechts"
                 + " für lauter, nach links für leiser.");
+  }
+
+  @Test
+  void the_speech_rate_lies_right_of_back_and_starts_at_one_hundred_percent() {
+    openOptions();
+
+    turnToOption(30);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Sprechtempo 100 Prozent. Tippe, um auf 100 Prozent zurückzusetzen. Wische nach"
+                + " rechts für schneller, nach links für langsamer.");
+  }
+
+  @Test
+  void swiping_right_speeds_up_the_speech_already_for_the_announcement_and_saves_it() {
+    openOptions();
+    turnToOption(30);
+
+    game.onTouch(swipeRight(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Sprechtempo 110 Prozent.");
+    assertThat(speaker.speechRateOfLastSpoken()).isEqualTo(new SpeechRate(110));
+    assertThat(settings.stored().orElseThrow().speechRate()).isEqualTo(new SpeechRate(110));
+  }
+
+  @Test
+  void the_speech_rate_stops_at_fifty_and_two_hundred_percent() {
+    openOptions();
+    turnToOption(30);
+
+    for (int step = 0; step < 5; step++) {
+      game.onTouch(swipeLeft(), SCREEN);
+    }
+    assertThat(speaker.lastSpoken()).isEqualTo("Sprechtempo 50 Prozent.");
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("50 Prozent, langsamer geht nicht.");
+
+    for (int step = 0; step < 15; step++) {
+      game.onTouch(swipeRight(), SCREEN);
+    }
+    assertThat(speaker.lastSpoken()).isEqualTo("Sprechtempo 200 Prozent.");
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("200 Prozent, schneller geht nicht.");
+    assertThat(speaker.speechRateOfLastSpoken()).isEqualTo(new SpeechRate(200));
+  }
+
+  @Test
+  void a_tap_on_the_speech_rate_resets_it_to_one_hundred_percent() {
+    openOptions();
+    turnToOption(30);
+    game.onTouch(swipeLeft(), SCREEN);
+    game.onTouch(swipeLeft(), SCREEN);
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Sprechtempo 100 Prozent.");
+    assertThat(speaker.speechRateOfLastSpoken()).isEqualTo(SpeechRate.NORMAL);
+    assertThat(settings.stored().orElseThrow().speechRate()).isEqualTo(SpeechRate.NORMAL);
   }
 
   @Test
@@ -807,6 +867,7 @@ class PlayGameTest {
     assertThat(music.volume()).isEqualTo(new Volume(50));
     assertThat(speaker.volume()).isEqualTo(Volume.FULL);
     assertThat(stage.volume()).isEqualTo(Volume.FULL);
+    assertThat(speaker.speechRate()).isEqualTo(SpeechRate.NORMAL);
   }
 
   @Test
@@ -815,13 +876,15 @@ class PlayGameTest {
         AudioSettings.defaults()
             .quieter(AudioChannel.MUSIC)
             .quieter(AudioChannel.SPEECH)
-            .toggled(AudioChannel.EFFECTS));
+            .toggled(AudioChannel.EFFECTS)
+            .slower());
 
     game.begin();
 
     assertThat(music.volume()).isEqualTo(new Volume(40));
     assertThat(speaker.volume()).isEqualTo(new Volume(90));
     assertThat(stage.volume()).isEqualTo(Volume.SILENT);
+    assertThat(speaker.speechRate()).isEqualTo(new SpeechRate(90));
   }
 
   @Test

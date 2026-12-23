@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.ChannelSetting;
+import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.Volume;
 
 final class AudioSettingsFormat {
@@ -12,6 +13,7 @@ final class AudioSettingsFormat {
   private static final String MUSIC = "music";
   private static final String SPEECH = "speech";
   private static final String EFFECTS = "effects";
+  private static final String RATE = "rate";
   private static final String ON = "on";
   private static final String OFF = "off";
 
@@ -28,7 +30,11 @@ final class AudioSettingsFormat {
         + ";"
         + EFFECTS
         + "="
-        + switchable(settings.effects());
+        + switchable(settings.effects())
+        + ";"
+        + RATE
+        + "="
+        + settings.speechRate().percent();
   }
 
   static Optional<AudioSettings> read(String text) {
@@ -38,7 +44,8 @@ final class AudioSettingsFormat {
           new AudioSettings(
               readSwitchable(fieldOf(fields, MUSIC)),
               new ChannelSetting(true, volumeOf(fieldOf(fields, SPEECH))),
-              readSwitchable(fieldOf(fields, EFFECTS))));
+              readSwitchable(fieldOf(fields, EFFECTS)),
+              speechRateOf(fields)));
     } catch (IllegalArgumentException invalid) {
       return Optional.empty();
     }
@@ -66,6 +73,11 @@ final class AudioSettingsFormat {
       throw new IllegalArgumentException("missing field: " + key);
     }
     return value;
+  }
+
+  private static SpeechRate speechRateOf(Map<String, String> fields) {
+    String percent = fields.get(RATE);
+    return percent == null ? SpeechRate.NORMAL : new SpeechRate(Integer.parseInt(percent));
   }
 
   private static ChannelSetting readSwitchable(String value) {
