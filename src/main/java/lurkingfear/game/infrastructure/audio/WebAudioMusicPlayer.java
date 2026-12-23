@@ -17,7 +17,7 @@ import org.teavm.jso.webaudio.GainNode;
 
 public final class WebAudioMusicPlayer implements MusicPlayer {
 
-  private static final double MUFFLED_FACTOR = 0.5;
+  private static final double MUFFLED_FACTOR = 0.25;
 
   private final SharedAudioContext audio;
   private final Consumer<String> onFailure;

@@ -237,6 +237,9 @@ Pause-Menü.
 
 ## Notizen zur Umsetzung
 
+- Test am iPhone (2026-12-23): Die halbe Lautstärke war in der Pause noch zu laut. Der
+  Faktor sinkt von 0,5 auf 0,25.
+
 ## Verweise
 
 - `docs/design.md`, Abschnitte „Hauptmenü“, „Musik“, „Optionen“

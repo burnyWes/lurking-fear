@@ -227,8 +227,8 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
   einmal durch, auch während der Statistik.
 - Tutorial geschafft: Die Musik verstummt bis zum nächsten Öffnen des Menüs.
 - Alle Wechsel sind hart, ohne Überblendung.
-- Pause: Die Level-Musik läuft mit der Hälfte der eingestellten Lautstärke weiter
-  (`MusicPlayer.muffle()`, Gain mal 0,5 in `WebAudioMusicPlayer`), nach „Weiter“ wieder
+- Pause: Die Level-Musik läuft mit einem Viertel der eingestellten Lautstärke weiter
+  (`MusicPlayer.muffle()`, Gain mal 0,25 in `WebAudioMusicPlayer`), nach „Weiter“ wieder
   voll. Ist die Musik aus, bleibt sie aus. „Hauptmenü“ hebt die Absenkung vor der
   Menümusik auf.
 
