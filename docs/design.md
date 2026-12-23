@@ -245,8 +245,9 @@ Feuerpause) in `Firearm`.
 - Schlurfen: Die um 16,5 dB angehobenen und begrenzten Aufnahmen (Faktor 3,5) waren so
   laut wie ein Körpertreffer und klangen durch den Limiter wie Stampfen. Seitdem gelten
   wieder die unbearbeiteten `shuffle-01/02.wav` (Spitze −15 dB). Auch Faktor 4 war noch zu
-  laut, 1,5 wieder zu leise. Sie spielen jetzt mit 2,5, etwa in der Mitte (rund 4,4 dB
-  über 1,5 und 4 dB unter 4).
+  laut, 1,5 wieder zu leise. Danach spielten sie mit 2,5, etwa in der Mitte (rund 4,4 dB
+  über 1,5 und 4 dB unter 4). Auch das war am 2026-12-23 noch etwas zu leise, jetzt gilt 3
+  (rund 1,6 dB über 2,5 und 2,5 dB unter 4).
 - Schubsen und Aufschlag spielen mit 3,5. `dropLeather` liegt im Mittel 1,4 dB unter
   `impacts/body.wav`, so klingen beide etwa so laut wie ein Körpertreffer.
 - Herzschlag: `player/heartbeat.wav` ist selbst synthetisiert (gefiltertes
