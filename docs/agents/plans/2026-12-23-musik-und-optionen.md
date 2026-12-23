@@ -209,7 +209,7 @@ Die vier Stücke laufen in den festgelegten Situationen, vorerst mit fester Laut
       Effekten.
 - [x] iPhone: Tutorial und Arcade spielen ihre Musik. Der Wechsel ist sofort.
 - [x] iPhone: Beim Tod startet `gameover` hörbar, obwohl kein Tippen vorausging.
-- [ ] iPhone: Die Lücke beim Neustart der 4-s-Menüschleife stört nicht.
+- [x] iPhone: Die Lücke beim Neustart der 4-s-Menüschleife stört nicht.
 - [x] iPhone: Die Zombies bleiben bei 50 Prozent Musik gut ortbar.
 
 ### Phase 2: Nach oben wischen
