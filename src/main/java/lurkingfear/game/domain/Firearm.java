@@ -2,17 +2,20 @@ package lurkingfear.game.domain;
 
 import java.util.Optional;
 
-public final class Pistol {
+public final class Firearm {
 
-  private static final int MAGAZINE_CAPACITY = 15;
-  private static final Milliseconds RELOAD_DURATION = new Milliseconds(3100);
-  private static final Speed MUZZLE_VELOCITY = new Speed(20);
-
-  private int roundsInMagazine = MAGAZINE_CAPACITY;
+  private final WeaponKind kind;
+  private int roundsInMagazine;
   private Optional<Moment> reloadDone = Optional.empty();
+  private Optional<Moment> cycleDone = Optional.empty();
 
-  public Speed muzzleVelocity() {
-    return MUZZLE_VELOCITY;
+  public Firearm(WeaponKind kind) {
+    this.kind = kind;
+    this.roundsInMagazine = kind.magazineCapacity();
+  }
+
+  public WeaponKind kind() {
+    return kind;
   }
 
   public TriggerPull pullTrigger(Moment now) {
@@ -20,10 +23,14 @@ public final class Pistol {
     if (reloadDone.isPresent()) {
       return TriggerPull.BLOCKED_BY_RELOAD;
     }
+    if (isCycling(now)) {
+      return TriggerPull.NOT_READY;
+    }
     if (roundsInMagazine == 0) {
       return TriggerPull.CLICKED_EMPTY;
     }
     roundsInMagazine--;
+    cycleDone = Optional.of(now.plus(kind.cycleTime()));
     return TriggerPull.FIRED;
   }
 
@@ -32,16 +39,25 @@ public final class Pistol {
     if (reloadDone.isPresent()) {
       return ReloadAttempt.ALREADY_RELOADING;
     }
-    if (roundsInMagazine == MAGAZINE_CAPACITY) {
+    if (roundsInMagazine == kind.magazineCapacity()) {
       return ReloadAttempt.MAGAZINE_ALREADY_FULL;
     }
-    reloadDone = Optional.of(now.plus(RELOAD_DURATION));
+    reloadDone = Optional.of(now.plus(kind.reloadDuration()));
     return ReloadAttempt.STARTED;
+  }
+
+  public void abortReload(Moment now) {
+    finishReloadIfDone(now);
+    reloadDone = Optional.empty();
+  }
+
+  private boolean isCycling(Moment now) {
+    return cycleDone.filter(done -> !now.hasReached(done)).isPresent();
   }
 
   private void finishReloadIfDone(Moment now) {
     if (reloadDone.filter(now::hasReached).isPresent()) {
-      roundsInMagazine = MAGAZINE_CAPACITY;
+      roundsInMagazine = kind.magazineCapacity();
       reloadDone = Optional.empty();
     }
   }

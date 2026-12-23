@@ -5,7 +5,7 @@ branch: main
 story: LF-007
 topic: "Schrotflinte als zweite Waffe mit Waffenwechsel"
 tags: [plan, weapon, arsenal, round, bullet, zombie, play-game, sound]
-status: ready
+status: implemented
 ---
 
 # PLAN: LF-007 — Schrotflinte als zweite Waffe mit Waffenwechsel
@@ -239,9 +239,9 @@ wie die Pistolenkugel im ersten Treffer stecken.
 
 **Aufgaben**:
 
-- [ ] `DamageTest` zuerst: `new Damage(0)` wirft `IllegalArgumentException`. Danach
+- [x] `DamageTest` zuerst: `new Damage(0)` wirft `IllegalArgumentException`. Danach
   `Damage` anlegen.
-- [ ] `WeaponKindTest` zuerst:
+- [x] `WeaponKindTest` zuerst:
   - Die Fälle aus `ShotOutcomeTest` laufen gegen `WeaponKind.PISTOL.judge`.
   - `SHOTGUN` auf 9,5 m: Bei 4,5° Abweichung ist es `HIT`, bei 5,0° `MISS`. Die
     Pistole verfehlt bei 4,5°.
@@ -253,7 +253,7 @@ wie die Pistolenkugel im ersten Treffer stecken.
 
   Danach `WeaponKind` umsetzen. `ShotOutcome.judge` entfällt, `ShotOutcomeTest`
   behält nur `only_a_miss_is_no_hit`.
-- [ ] `PistolTest` → `FirearmTest`, alle bisherigen Fälle gegen `new Firearm(PISTOL)`.
+- [x] `PistolTest` → `FirearmTest`, alle bisherigen Fälle gegen `new Firearm(PISTOL)`.
   Neue Fälle zuerst:
   - Die Schrotflinte feuert 6 Schuss, danach klickt sie nur noch.
   - Nach einem Schuss liefert ein Abdrücken bis 3299 ms `NOT_READY`, ab 3300 ms
@@ -266,7 +266,7 @@ wie die Pistolenkugel im ersten Treffer stecken.
 
   Danach `Pistol` in `Firearm` umbenennen und erweitern. `TriggerPull.NOT_READY`
   ergänzen.
-- [ ] `ArsenalTest` zuerst:
+- [x] `ArsenalTest` zuerst:
   - Zu Beginn ist `PISTOL` gezogen.
   - `switchWeapon(now)` liefert `SHOTGUN`, ein zweiter Wechsel wieder `PISTOL`.
   - Bis 499 ms nach dem Wechsel liefern `pullTrigger` und `reload` den Wert
@@ -279,19 +279,19 @@ wie die Pistolenkugel im ersten Treffer stecken.
   - Die Feuerpause der Flinte läuft über einen Wechsel hinweg weiter.
 
   Danach `Arsenal` umsetzen und `ReloadAttempt.NOT_READY` ergänzen.
-- [ ] `ZombieTest` zuerst:
+- [x] `ZombieTest` zuerst:
   - Ein Zombie mit 4 Punkten überlebt einen Treffer mit `Damage(3)` und stirbt am
     zweiten.
   - Ein Zombie mit 3 Punkten stirbt am ersten Treffer mit `Damage(3)`.
   - `CRITICAL` tötet unabhängig vom Schaden.
 
   Danach `take(ShotOutcome, Damage)` mit Untergrenze 0 umsetzen.
-- [ ] `BulletTest` zuerst:
+- [x] `BulletTest` zuerst:
   - Die Geschwindigkeit kommt aus der Waffe.
   - Eine Ladung der Schrotflinte wertet 4,5° Abweichung auf 9,5 m als `HIT`.
 
   Danach `Bullet` um `WeaponKind weapon` erweitern. Das Feld `speed` entfällt.
-- [ ] `RoundTest` zuerst, für Tutorial und Arcade:
+- [x] `RoundTest` zuerst, für Tutorial und Arcade:
   - `drawnWeapon()` ist zu Beginn `PISTOL`.
   - `switchWeapon(now)` liefert `WEAPON_SWITCH` mittig, danach ist `SHOTGUN` gezogen.
   - Ein Schuss innerhalb der 0,5 s nach dem Wechsel ist stumm und zählt nicht als
@@ -306,7 +306,7 @@ wie die Pistolenkugel im ersten Treffer stecken.
     bei vollem Magazin `SHOTGUN_EMPTY`.
   - Ein Wechsel während des Nachladens bricht es ab.
   - Die Pistole verhält sich unverändert, alle bisherigen Fälle bleiben grün.
-- [ ] `Round`:
+- [x] `Round`:
   - `Arsenal` statt `Pistol`.
   - `switchWeapon(now)` liefert `List.of(SoundCue.atListener(Sound.WEAPON_SWITCH))`.
   - `drawnWeapon()`.
@@ -315,9 +315,9 @@ wie die Pistolenkugel im ersten Treffer stecken.
   - `fire` erzeugt die `Bullet` mit der gezogenen `WeaponKind`.
   - `strike` ruft `target.take(outcome, bullet.weapon().damage())` auf.
   - `switchWeapon` prüft `requireRunning()`.
-- [ ] `Sound`: `SHOTGUN_SHOT`, `SHOTGUN_EMPTY`, `SHOTGUN_RELOAD` und `WEAPON_SWITCH`
+- [x] `Sound`: `SHOTGUN_SHOT`, `SHOTGUN_EMPTY`, `SHOTGUN_RELOAD` und `WEAPON_SWITCH`
   ergänzen.
-- [ ] `PlayGameTest` zuerst:
+- [x] `PlayGameTest` zuerst:
   - Wischen nach links in der Runde spielt `WEAPON_SWITCH` und sagt „Schrotflinte“ an,
     ein zweites Mal „Pistole“.
   - Nach dem Wechsel und 0,5 s ist ein Wischen nach unten als `SHOTGUN_SHOT` zu hören.
@@ -325,26 +325,26 @@ wie die Pistolenkugel im ersten Treffer stecken.
   - `other_gestures_stay_silent_during_the_round` deckt nur noch die beiden Arten zu
     tippen ab.
   - Wischen nach links nach dem Ende der Runde bewirkt nichts.
-- [ ] `PlayGame`:
+- [x] `PlayGame`:
   - `SWIPE_LEFT` → `play(round.switchWeapon(now))`, danach
     `speaker.say(nameOf(round.drawnWeapon()))`.
   - Ansagen `PISTOL` → „Pistole“, `SHOTGUN` → „Schrotflinte“.
   - `ROUND_STARTED` bekommt den ergänzten Satz.
-- [ ] `SoundFiles`: Zuordnungen ergänzen:
+- [x] `SoundFiles`: Zuordnungen ergänzen:
   - `SHOTGUN_SHOT` → `weapons/shotgun/shot.wav`
   - `SHOTGUN_EMPTY` → `weapons/shotgun/empty.wav`
   - `SHOTGUN_RELOAD` → `weapons/shotgun/reload.wav`
   - `WEAPON_SWITCH` → `weapons/switch.wav`
-- [ ] `SoundMix`: `SHOTGUN_SHOT` mit 0,4.
-- [ ] Die vier Sounddateien mit der Phase einchecken.
+- [x] `SoundMix`: `SHOTGUN_SHOT` mit 0,4.
+- [x] Die vier Sounddateien mit der Phase einchecken.
 
 **Automatisierte Verifikation**:
 
-- [ ] `DamageTest`, `WeaponKindTest`, `FirearmTest`, `ArsenalTest`, `ZombieTest`,
+- [x] `DamageTest`, `WeaponKindTest`, `FirearmTest`, `ArsenalTest`, `ZombieTest`,
   `BulletTest`, `ShotOutcomeTest`, `RoundTest` und `PlayGameTest` laufen grün.
-- [ ] `gradlew test` läuft durch, einschließlich `ArchitectureTest`.
-- [ ] `gradlew check -x test` läuft durch.
-- [ ] `gradlew build` läuft durch.
+- [x] `gradlew test` läuft durch, einschließlich `ArchitectureTest`.
+- [x] `gradlew check -x test` läuft durch.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 
@@ -370,7 +370,7 @@ Dokumentation und die Notizen.
 
 **Aufgaben**:
 
-- [ ] `WeaponKindTest` zuerst:
+- [x] `WeaponKindTest` zuerst:
   - `SHOTGUN` auf 0,99 m bei 0° ist `CRITICAL`.
   - `SHOTGUN` auf 0,9 m bei 15° ist `CRITICAL`, denn der Kegel deckt dort ±21,4° ab.
   - `SHOTGUN` auf genau 1,0 m bei 0° ist `HIT`.
@@ -379,14 +379,14 @@ Dokumentation und die Notizen.
 
   Danach die Regel der Flinte erweitern: Bei einem Treffer und einem Abstand unter
   1,0 m ist er `CRITICAL`.
-- [ ] `BulletTest` zuerst:
+- [x] `BulletTest` zuerst:
   - `afterStrike()` einer Flintenladung ist an diesem Ziel vorbei und hat `struck`.
   - `bringsWallImpact()` ist bei `struck` falsch.
   - Eine Pistolenkugel bleibt stecken: `piercesTargets()` ist falsch.
 
   Danach `Bullet` um `struck` erweitern. `WeaponKind` bekommt `piercesTargets()`:
   `SHOTGUN` wahr, `PISTOL` falsch.
-- [ ] `RoundTest` zuerst:
+- [x] `RoundTest` zuerst:
   - Arcade, Flinte gezogen: Der Zombie steht 0,9 m vor dem Spieler, das ist 17,2 s
     nach dem Erscheinen. Ein Schuss geradeaus tötet ihn sofort mit `HEADSHOT` und
     `ZOMBIE_DEATH`. Die Statistik zählt einen Kopfschuss.
@@ -397,10 +397,10 @@ Dokumentation und die Notizen.
   - Ein Flintenschuss daneben erzeugt `WALL_IMPACT` an der Wand.
   - Pistole: Der Treffer bleibt stecken, ein Fehlschuss erzeugt weiterhin
     `WALL_IMPACT`.
-- [ ] `Round.strike`: Bei `piercesTargets()` wird die Kugel durch `afterStrike()`
+- [x] `Round.strike`: Bei `piercesTargets()` wird die Kugel durch `afterStrike()`
   ersetzt und fliegt weiter. Sonst wird sie wie bisher entfernt. `flyOn` spielt
   `WALL_IMPACT` nur bei `bringsWallImpact()`.
-- [ ] `docs/design.md`: Neuer Abschnitt „Waffen“ mit
+- [x] `docs/design.md`: Neuer Abschnitt „Waffen“ mit
   - den Werten beider Waffen
   - dem Wechsel mit 0,5 s, Abbruch des Nachladens, Ansage und gemeinsamem
     Wechselsound
@@ -409,21 +409,21 @@ Dokumentation und die Notizen.
   - der Herkunft der Sounds: `shotgun/reload.wav` ist eine Kopie, `switch.wav` vorerst
     gleich `pistol/empty.wav`, die Feuerpause entspricht der Länge von `shot.wav`
   - dem eingestellten Lautstärkewert
-- [ ] `docs/notes.txt`, unten unter TODO anhängen:
+- [x] `docs/notes.txt`, unten unter TODO anhängen:
   - `- Waffenwechsel: Jede Waffe bekommt einen eigenen Wechselsound (weapons/switch.wav
     ist vorerst eine Kopie von pistol/empty.wav). Danach entfällt die Ansage
     „Pistole“/„Schrotflinte“.`
   - `- Mehrere Zombies gleichzeitig. Dann prüfen, ob die Schrotflinte wie vorgesehen
     mehrere Zombies im Kegel trifft.`
-- [ ] `docs/notes.txt`: „Shotgun im Tutorial-Level einbauen.“ auf `x` setzen und nach
+- [x] `docs/notes.txt`: „Shotgun im Tutorial-Level einbauen.“ auf `x` setzen und nach
   DONE verschieben.
 
 **Automatisierte Verifikation**:
 
-- [ ] `WeaponKindTest`, `BulletTest` und `RoundTest` laufen grün.
-- [ ] `gradlew test` läuft durch.
-- [ ] `gradlew check -x test` läuft durch.
-- [ ] `gradlew build` läuft durch.
+- [x] `WeaponKindTest`, `BulletTest` und `RoundTest` laufen grün.
+- [x] `gradlew test` läuft durch.
+- [x] `gradlew check -x test` läuft durch.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 
@@ -433,6 +433,19 @@ Dokumentation und die Notizen.
   Schuss weit daneben schlägt hörbar in der Wand ein.
 
 ## Notizen zur Umsetzung
+
+- Beide Phasen wurden auf Wunsch in einem Zug umgesetzt. `Bullet` hat deshalb gleich
+  das Feld `struck`, und die manuelle Prüfung von Phase 1 und 2 steht noch aus.
+- `Firearm.abortReload(Moment now)` bekommt den Zeitpunkt, anders als im Plan
+  (`abortReload()`). So geht ein Nachladen, das schon abgelaufen, aber noch nicht
+  verbucht ist, beim Wechsel nicht verloren (`FirearmTest.a_reload_finished_before_the_abort_is_kept`).
+- Während des Nachladens liefert `Firearm.pullTrigger` weiterhin `BLOCKED_BY_RELOAD`,
+  in der Feuerpause `NOT_READY`. `Round` behandelt beide stumm.
+- `Bullet.piercesTargets()` reicht an `WeaponKind.piercesTargets()` durch.
+- Nahschuss im `RoundTest`: Der Einschlag wird 50 ms nach dem Schuss bei 17,2 s geprüft
+  und nur über die Sounds, weil die Position nach 17,2 s Gehweg ein Gleitkommawert ist.
+- `SoundMix`: Der Schrotschuss steht vorläufig auf 0,4. Der am iPhone eingestellte Wert
+  ist noch einzutragen.
 
 ## Verweise
 

@@ -26,6 +26,10 @@ final class SoundFiles {
       case PISTOL_SHOT -> "weapons/pistol/shot.wav";
       case PISTOL_EMPTY -> "weapons/pistol/empty.wav";
       case PISTOL_RELOAD -> "weapons/pistol/reload.wav";
+      case SHOTGUN_SHOT -> "weapons/shotgun/shot.wav";
+      case SHOTGUN_EMPTY -> "weapons/shotgun/empty.wav";
+      case SHOTGUN_RELOAD -> "weapons/shotgun/reload.wav";
+      case WEAPON_SWITCH -> "weapons/switch.wav";
       case MENU_SELECT -> "menu/select.wav";
       case MENU_UNSELECT -> "menu/unselect.wav";
       case MENU_CONFIRM -> "menu/confirm.wav";

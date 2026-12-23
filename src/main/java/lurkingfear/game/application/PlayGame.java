@@ -20,6 +20,7 @@ import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
 import lurkingfear.game.domain.TouchTrace;
+import lurkingfear.game.domain.WeaponKind;
 
 public final class PlayGame {
 
@@ -35,7 +36,10 @@ public final class PlayGame {
       new Announcement("Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
   private static final Announcement ROUND_STARTED =
       new Announcement(
-          "Vor dir steht ein Zombie. Nach unten wischen schießt, nach rechts wischen lädt nach.");
+          "Vor dir steht ein Zombie. Nach unten wischen schießt, nach rechts wischen lädt nach,"
+              + " nach links wischen wechselt die Waffe.");
+  private static final Announcement PISTOL = new Announcement("Pistole");
+  private static final Announcement SHOTGUN = new Announcement("Schrotflinte");
 
   private enum Phase {
     AWAITING_MENU,
@@ -106,8 +110,14 @@ public final class PlayGame {
     switch (gesture) {
       case SWIPE_DOWN -> play(round.shoot(currentHeading().direction(), clock.now()));
       case SWIPE_RIGHT -> play(round.reload(clock.now()));
-      case SWIPE_LEFT, TAP_TOP, TAP_BOTTOM -> {}
+      case SWIPE_LEFT -> switchWeapon();
+      case TAP_TOP, TAP_BOTTOM -> {}
     }
+  }
+
+  private void switchWeapon() {
+    play(round.switchWeapon(clock.now()));
+    speaker.say(nameOf(round.drawnWeapon()));
   }
 
   private void announce(MenuChange change) {
@@ -162,6 +172,13 @@ public final class PlayGame {
     return switch (item) {
       case TUTORIAL -> ROUND_STARTED;
       case ARCADE -> ARCADE;
+    };
+  }
+
+  private static Announcement nameOf(WeaponKind weapon) {
+    return switch (weapon) {
+      case PISTOL -> PISTOL;
+      case SHOTGUN -> SHOTGUN;
     };
   }
 

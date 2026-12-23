@@ -1,14 +1,20 @@
 package lurkingfear.game.domain;
 
 public record Bullet(
-    Position origin, Angle aim, Moment fired, Speed speed, Position wallHit, boolean pastTarget) {
+    Position origin,
+    Angle aim,
+    Moment fired,
+    WeaponKind weapon,
+    Position wallHit,
+    boolean pastTarget,
+    boolean struck) {
 
-  public Bullet(Position origin, Angle aim, Moment fired, Speed speed, Position wallHit) {
-    this(origin, aim, fired, speed, wallHit, false);
+  public Bullet(Position origin, Angle aim, Moment fired, WeaponKind weapon, Position wallHit) {
+    this(origin, aim, fired, weapon, wallHit, false, false);
   }
 
   public Distance travelledBy(Moment now) {
-    return speed.over(now.since(fired));
+    return weapon.muzzleVelocity().over(now.since(fired));
   }
 
   public boolean hasReached(Position target, Moment now) {
@@ -28,11 +34,23 @@ public record Bullet(
   }
 
   public Bullet passedTarget() {
-    return new Bullet(origin, aim, fired, speed, wallHit, true);
+    return new Bullet(origin, aim, fired, weapon, wallHit, true, struck);
+  }
+
+  public Bullet afterStrike() {
+    return new Bullet(origin, aim, fired, weapon, wallHit, true, true);
+  }
+
+  public boolean piercesTargets() {
+    return weapon.piercesTargets();
+  }
+
+  public boolean bringsWallImpact() {
+    return !struck;
   }
 
   public ShotOutcome outcomeAgainst(Position target) {
     Angle aimError = aim.minus(origin.bearingTo(target));
-    return ShotOutcome.judge(aimError, origin.distanceTo(target));
+    return weapon.judge(aimError, origin.distanceTo(target));
   }
 }

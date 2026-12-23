@@ -162,7 +162,7 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken())
         .isEqualTo(
             "Vor dir steht ein Zombie. Nach unten wischen schießt, nach rechts wischen lädt"
-                + " nach.");
+                + " nach, nach links wischen wechselt die Waffe.");
   }
 
   @Test
@@ -284,9 +284,47 @@ class PlayGameTest {
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(swipeLeft(), SCREEN);
     game.onTouch(tap(), SCREEN);
     game.onTouch(diagonal(), SCREEN);
+
+    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+  }
+
+  @Test
+  void swipe_left_switches_weapons_with_sound_and_announcement() {
+    startRound();
+    stage.takePlayed();
+
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.WEAPON_SWITCH));
+    assertThat(speaker.lastSpoken()).isEqualTo("Schrotflinte");
+
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.WEAPON_SWITCH));
+    assertThat(speaker.lastSpoken()).isEqualTo("Pistole");
+  }
+
+  @Test
+  void the_shotgun_is_heard_half_a_second_after_the_switch() {
+    startRound();
+    game.onTouch(swipeLeft(), SCREEN);
+    stage.takePlayed();
+
+    clock.advance(500);
+    game.onTouch(swipeDown(), SCREEN);
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.SHOTGUN_SHOT));
+  }
+
+  @Test
+  void swipe_left_after_the_round_does_nothing() {
+    startRound();
+    killFiveZombies();
+    stage.takePlayed();
+    int spokenBefore = speaker.spoken().size();
+
+    game.onTouch(swipeLeft(), SCREEN);
 
     assertThat(stage.takePlayed()).isEmpty();
     assertThat(speaker.spoken()).hasSize(spokenBefore);

@@ -150,3 +150,60 @@ Plan LF-006 (`docs/agents/plans/2026-12-23-arcade-level.md`).
   danach öffnet Tippen das Hauptmenü.
 - Das Tutorial endet mit `RoundEnding.CLEARED` und sagt „Tutorial geschafft. …“ sofort
   mit dem tödlichen Einschlag an.
+
+## Waffen
+
+Plan LF-007 (`docs/agents/plans/2026-12-23-schrotflinte.md`).
+
+### Werte
+
+| | Pistole | Schrotflinte |
+|---|---|---|
+| Magazin | 15 | 6 |
+| Nachladen | 3,1 s | 6,2 s, ganzes Magazin auf einmal |
+| Feuerpause | keine | 3,3 s |
+| Geschwindigkeit | 20 m/s | 20 m/s |
+| Schaden | 1 | 3 |
+| Treffer | halber Körperwinkel (0,6 m) | halber Körperwinkel + 3° |
+| Kritisch | halber Kopfwinkel (0,14 m) | Abstand unter 1,0 m |
+| nach dem Treffer | bleibt stecken | fliegt weiter |
+
+Die Werte stehen in `WeaponKind`, der Zustand je Waffe (Magazin, Nachladen,
+Feuerpause) in `Firearm`.
+
+### Wechsel
+
+- Tutorial und Arcade geben Pistole und Schrotflinte, jede mit eigenem Magazin und
+  unbegrenzter Munition (`Arsenal`). Jede Runde beginnt mit der Pistole.
+- Nach links wischen wechselt die Waffe. Es erklingt `weapons/switch.wav` mittig, für
+  beide Waffen derselbe Sound. Danach sagt die Sprachausgabe „Pistole“ oder
+  „Schrotflinte“ an.
+- Der Wechsel dauert 0,5 s. Bis dahin bewirken Schießen und Nachladen nichts. Ein
+  erneuter Wechsel in dieser Zeit wechselt zurück und startet die 0,5 s neu.
+- Ein Wechsel bricht ein laufendes Nachladen ab, das Magazin bleibt so voll wie vorher.
+  Die Feuerpause der Schrotflinte läuft über einen Wechsel hinweg weiter.
+
+### Schrotflinte
+
+- Nach jedem Schuss bleibt ein Wischen nach unten 3,3 s lang stumm. Das entspricht der
+  Länge von `shot.wav` einschließlich Repetieren.
+- Nachladen ist auch in der Feuerpause erlaubt. Geschossen wird erst, wenn Nachladen
+  und Feuerpause beide abgelaufen sind.
+- Die Ladung streut ohne Zufall in einem Kegel: Sie trifft, wenn die Zielabweichung
+  höchstens den halben Körperwinkel plus 3° beträgt (±4,8° auf 9,5 m, ±7,9° auf
+  3,5 m).
+- Ein Treffer zieht 3 Lebenspunkte ab, höchstens bis 0. Der Tutorial-Zombie stirbt am
+  ersten, ein Arcade-Zombie mit 4 bis 8 Punkten braucht 2 bis 3 Treffer.
+- Unter 1,0 m Abstand beim Einschlag ist ein Treffer kritisch: Er tötet sofort, klingt
+  wie der Kopfschuss und zählt in der Statistik als Kopfschuss. Ab 1,0 m gibt es mit der
+  Schrotflinte nie einen kritischen Treffer.
+- Die Ladung fliegt nach einem Treffer weiter (`WeaponKind.piercesTargets`). Ein
+  Wandeinschlag erklingt nur, wenn sie nichts getroffen hat (`Bullet.bringsWallImpact`).
+
+### Sounds und Lautstärke
+
+- `weapons/shotgun/shot.wav` (3,34 s) und `weapons/shotgun/empty.wav` sind geliefert.
+- `weapons/shotgun/reload.wav` ist vorerst eine Kopie von `pistol/reload.wav`.
+- `weapons/switch.wav` ist vorerst bitgleich mit `pistol/empty.wav`.
+- Der Schrotschuss spielt in `SoundMix` mit 0,4, wie der Pistolenschuss. Der Wert wird
+  am iPhone nachgeregelt.

@@ -56,13 +56,13 @@ public final class Zombie {
     return Optional.of(bite(prey, now, position.towards(prey, leftToBite)));
   }
 
-  public void take(ShotOutcome outcome) {
+  public void take(ShotOutcome outcome, Damage damage) {
     if (isDead()) {
       throw new IllegalStateException("a dead zombie cannot be shot");
     }
     switch (outcome) {
       case MISS -> {}
-      case HIT -> lifePoints--;
+      case HIT -> lifePoints = Math.max(0, lifePoints - damage.lifePoints());
       case CRITICAL -> lifePoints = 0;
     }
   }

@@ -1,0 +1,96 @@
+package lurkingfear.game.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+class ArsenalTest {
+
+  private static final Moment NOW = new Moment(1000);
+
+  private final Arsenal arsenal = new Arsenal();
+
+  @Test
+  void starts_with_the_pistol_drawn() {
+    assertThat(arsenal.drawn()).isEqualTo(WeaponKind.PISTOL);
+  }
+
+  @Test
+  void switches_between_pistol_and_shotgun() {
+    assertThat(arsenal.switchWeapon(NOW)).isEqualTo(WeaponKind.SHOTGUN);
+    assertThat(arsenal.drawn()).isEqualTo(WeaponKind.SHOTGUN);
+    assertThat(arsenal.switchWeapon(after(1000))).isEqualTo(WeaponKind.PISTOL);
+    assertThat(arsenal.drawn()).isEqualTo(WeaponKind.PISTOL);
+  }
+
+  @Test
+  void the_new_weapon_is_ready_half_a_second_after_the_switch() {
+    arsenal.switchWeapon(NOW);
+
+    assertThat(arsenal.pullTrigger(after(499))).isEqualTo(TriggerPull.NOT_READY);
+    assertThat(arsenal.reload(after(499))).isEqualTo(ReloadAttempt.NOT_READY);
+    assertThat(arsenal.pullTrigger(after(500))).isEqualTo(TriggerPull.FIRED);
+  }
+
+  @Test
+  void switching_again_restarts_the_half_second() {
+    arsenal.switchWeapon(NOW);
+    arsenal.switchWeapon(after(300));
+
+    assertThat(arsenal.drawn()).isEqualTo(WeaponKind.PISTOL);
+    assertThat(arsenal.pullTrigger(after(799))).isEqualTo(TriggerPull.NOT_READY);
+    assertThat(arsenal.pullTrigger(after(800))).isEqualTo(TriggerPull.FIRED);
+  }
+
+  @Test
+  void each_weapon_keeps_its_own_magazine() {
+    fire(3, NOW);
+    arsenal.switchWeapon(NOW);
+    Moment shotgunReady = after(500);
+    for (int round = 0; round < 6; round++) {
+      Moment shot = shotgunReady.plus(new Milliseconds(3300L * round));
+      assertThat(arsenal.pullTrigger(shot)).isEqualTo(TriggerPull.FIRED);
+    }
+    Moment back = after(30_000);
+    arsenal.switchWeapon(back);
+
+    Moment pistolReady = back.plus(new Milliseconds(500));
+    fire(12, pistolReady);
+    assertThat(arsenal.pullTrigger(pistolReady)).isEqualTo(TriggerPull.CLICKED_EMPTY);
+  }
+
+  @Test
+  void switching_aborts_the_reload_of_the_weapon_put_away() {
+    fire(15, NOW);
+    arsenal.reload(NOW);
+    arsenal.switchWeapon(after(1000));
+    Moment back = after(2000);
+    arsenal.switchWeapon(back);
+
+    Moment pistolReady = after(10_000);
+    assertThat(arsenal.pullTrigger(pistolReady)).isEqualTo(TriggerPull.CLICKED_EMPTY);
+    assertThat(arsenal.reload(pistolReady)).isEqualTo(ReloadAttempt.STARTED);
+  }
+
+  @Test
+  void the_shotgun_pump_goes_on_across_a_switch() {
+    arsenal.switchWeapon(NOW);
+    Moment shot = after(500);
+    arsenal.pullTrigger(shot);
+    arsenal.switchWeapon(after(600));
+    arsenal.switchWeapon(after(1200));
+
+    assertThat(arsenal.pullTrigger(after(3799))).isEqualTo(TriggerPull.NOT_READY);
+    assertThat(arsenal.pullTrigger(after(3800))).isEqualTo(TriggerPull.FIRED);
+  }
+
+  private void fire(int rounds, Moment when) {
+    for (int round = 0; round < rounds; round++) {
+      assertThat(arsenal.pullTrigger(when)).isEqualTo(TriggerPull.FIRED);
+    }
+  }
+
+  private static Moment after(long millis) {
+    return NOW.plus(new Milliseconds(millis));
+  }
+}

@@ -11,7 +11,7 @@ public final class Round {
   private final Randomness randomness;
   private final Moment started;
   private final Position player;
-  private final Pistol pistol = new Pistol();
+  private final Arsenal arsenal = new Arsenal();
   private final List<Bullet> bulletsInFlight = new ArrayList<>();
   private Optional<Zombie> zombie;
   private Moment nextSpawn;
@@ -67,20 +67,32 @@ public final class Round {
 
   public List<SoundCue> shoot(Angle aim, Moment now) {
     requireRunning();
-    return switch (pistol.pullTrigger(now)) {
-      case FIRED -> fire(aim, now);
-      case CLICKED_EMPTY -> List.of(SoundCue.atListener(Sound.PISTOL_EMPTY));
-      case BLOCKED_BY_RELOAD -> List.of();
+    WeaponKind weapon = arsenal.drawn();
+    return switch (arsenal.pullTrigger(now)) {
+      case FIRED -> fire(weapon, aim, now);
+      case CLICKED_EMPTY -> List.of(SoundCue.atListener(weapon.emptySound()));
+      case BLOCKED_BY_RELOAD, NOT_READY -> List.of();
     };
   }
 
   public List<SoundCue> reload(Moment now) {
     requireRunning();
-    return switch (pistol.reload(now)) {
-      case STARTED -> List.of(SoundCue.atListener(Sound.PISTOL_RELOAD));
-      case MAGAZINE_ALREADY_FULL -> List.of(SoundCue.atListener(Sound.PISTOL_EMPTY));
-      case ALREADY_RELOADING -> List.of();
+    WeaponKind weapon = arsenal.drawn();
+    return switch (arsenal.reload(now)) {
+      case STARTED -> List.of(SoundCue.atListener(weapon.reloadSound()));
+      case MAGAZINE_ALREADY_FULL -> List.of(SoundCue.atListener(weapon.emptySound()));
+      case ALREADY_RELOADING, NOT_READY -> List.of();
     };
+  }
+
+  public List<SoundCue> switchWeapon(Moment now) {
+    requireRunning();
+    arsenal.switchWeapon(now);
+    return List.of(SoundCue.atListener(Sound.WEAPON_SWITCH));
+  }
+
+  public WeaponKind drawnWeapon() {
+    return arsenal.drawn();
   }
 
   public boolean isOver() {
@@ -114,12 +126,11 @@ public final class Round {
     ending = how;
   }
 
-  private List<SoundCue> fire(Angle aim, Moment now) {
+  private List<SoundCue> fire(WeaponKind weapon, Angle aim, Moment now) {
     shotsFired++;
     bulletsInFlight.add(
-        new Bullet(
-            player, aim, now, pistol.muzzleVelocity(), rules.arena().wallHitFrom(player, aim)));
-    return List.of(SoundCue.atListener(Sound.PISTOL_SHOT));
+        new Bullet(player, aim, now, weapon, rules.arena().wallHitFrom(player, aim)));
+    return List.of(SoundCue.atListener(weapon.shotSound()));
   }
 
   private List<SoundCue> landBullets(Moment now) {
@@ -149,14 +160,20 @@ public final class Round {
       flying.set(missed);
       return flyOn(missed, flying, now);
     }
-    flying.remove();
-    target.take(outcome);
+    target.take(outcome, bullet.weapon().damage());
     count(outcome);
     List<SoundCue> cues = new ArrayList<>();
     cues.add(SoundCue.at(impactOf(outcome), target.position()));
     if (target.isDead()) {
       cues.add(SoundCue.at(Sound.ZOMBIE_DEATH, target.position()));
       bury(now);
+    }
+    if (bullet.piercesTargets()) {
+      Bullet flyingOn = bullet.afterStrike();
+      flying.set(flyingOn);
+      cues.addAll(flyOn(flyingOn, flying, now));
+    } else {
+      flying.remove();
     }
     return cues;
   }
@@ -166,6 +183,9 @@ public final class Round {
       return List.of();
     }
     flying.remove();
+    if (!bullet.bringsWallImpact()) {
+      return List.of();
+    }
     return List.of(SoundCue.at(Sound.WALL_IMPACT, bullet.wallHit()));
   }
 

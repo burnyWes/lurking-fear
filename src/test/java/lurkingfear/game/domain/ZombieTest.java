@@ -13,17 +13,19 @@ class ZombieTest {
   private static final Moment APPEARED = new Moment(10_000);
   private static final Position ARCADE_SPAWN = new Position(10, 19.5);
   private static final Position PLAYER = new Position(10, 10);
+  private static final Damage PISTOL_DAMAGE = new Damage(1);
+  private static final Damage SHOTGUN_DAMAGE = new Damage(3);
 
   private final FixedRandomness randomness = new FixedRandomness(0);
   private final Zombie zombie = Zombie.appear(SPOT, ZombieKind.tutorial(), APPEARED, randomness);
 
   @Test
   void survives_two_body_hits_and_dies_on_the_third() {
-    zombie.take(ShotOutcome.HIT);
-    zombie.take(ShotOutcome.HIT);
+    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE);
+    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE);
     assertThat(zombie.isDead()).isFalse();
 
-    zombie.take(ShotOutcome.HIT);
+    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE);
     assertThat(zombie.isDead()).isTrue();
   }
 
@@ -31,11 +33,11 @@ class ZombieTest {
   void survives_one_hit_less_than_its_rolled_life_points() {
     Zombie tough = Zombie.appear(SPOT, ZombieKind.arcade(), APPEARED, new FixedRandomness(0.25));
     for (int hit = 0; hit < 4; hit++) {
-      tough.take(ShotOutcome.HIT);
+      tough.take(ShotOutcome.HIT, PISTOL_DAMAGE);
     }
     assertThat(tough.isDead()).isFalse();
 
-    tough.take(ShotOutcome.HIT);
+    tough.take(ShotOutcome.HIT, PISTOL_DAMAGE);
     assertThat(tough.isDead()).isTrue();
   }
 
@@ -43,32 +45,59 @@ class ZombieTest {
   void dies_at_once_from_a_critical_hit_however_tough() {
     Zombie tough = Zombie.appear(SPOT, ZombieKind.arcade(), APPEARED, new FixedRandomness(0.9999));
 
-    tough.take(ShotOutcome.CRITICAL);
+    tough.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE);
+
+    assertThat(tough.isDead()).isTrue();
+  }
+
+  @Test
+  void a_zombie_with_four_life_points_survives_one_shotgun_hit_and_dies_on_the_second() {
+    Zombie tough = Zombie.appear(SPOT, ZombieKind.arcade(), APPEARED, new FixedRandomness(0));
+
+    tough.take(ShotOutcome.HIT, SHOTGUN_DAMAGE);
+    assertThat(tough.isDead()).isFalse();
+
+    tough.take(ShotOutcome.HIT, SHOTGUN_DAMAGE);
+    assertThat(tough.isDead()).isTrue();
+  }
+
+  @Test
+  void the_tutorial_zombie_dies_from_one_shotgun_hit() {
+    zombie.take(ShotOutcome.HIT, SHOTGUN_DAMAGE);
+
+    assertThat(zombie.isDead()).isTrue();
+  }
+
+  @Test
+  void a_critical_hit_kills_whatever_the_damage() {
+    Zombie tough = Zombie.appear(SPOT, ZombieKind.arcade(), APPEARED, new FixedRandomness(0.9999));
+
+    tough.take(ShotOutcome.CRITICAL, SHOTGUN_DAMAGE);
 
     assertThat(tough.isDead()).isTrue();
   }
 
   @Test
   void dies_at_once_from_a_critical_hit() {
-    zombie.take(ShotOutcome.CRITICAL);
+    zombie.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE);
 
     assertThat(zombie.isDead()).isTrue();
   }
 
   @Test
   void ignores_a_miss() {
-    zombie.take(ShotOutcome.MISS);
-    zombie.take(ShotOutcome.HIT);
-    zombie.take(ShotOutcome.HIT);
+    zombie.take(ShotOutcome.MISS, PISTOL_DAMAGE);
+    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE);
+    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE);
 
     assertThat(zombie.isDead()).isFalse();
   }
 
   @Test
   void cannot_be_shot_once_dead() {
-    zombie.take(ShotOutcome.CRITICAL);
+    zombie.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE);
 
-    assertThatThrownBy(() -> zombie.take(ShotOutcome.HIT))
+    assertThatThrownBy(() -> zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE))
         .isInstanceOf(IllegalStateException.class);
   }
 
@@ -137,7 +166,7 @@ class ZombieTest {
 
   @Test
   void falls_silent_when_dead() {
-    zombie.take(ShotOutcome.CRITICAL);
+    zombie.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE);
 
     assertThat(zombie.soundsDue(APPEARED, randomness)).isEmpty();
   }
@@ -202,7 +231,7 @@ class ZombieTest {
   @Test
   void a_dead_zombie_stays_where_it_fell() {
     Zombie walker = arcadeZombie();
-    walker.take(ShotOutcome.CRITICAL);
+    walker.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE);
 
     walker.closeInOn(PLAYER, after(2000));
 
@@ -267,7 +296,7 @@ class ZombieTest {
   @Test
   void a_dead_zombie_does_not_bite() {
     Zombie walker = arcadeZombie();
-    walker.take(ShotOutcome.CRITICAL);
+    walker.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE);
 
     assertThat(walker.closeInOn(PLAYER, after(60_000))).isEmpty();
   }
