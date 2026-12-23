@@ -31,4 +31,33 @@ class PositionTest {
     assertThat(player.bearingTo(new Position(0.5, 0.5)).degrees()).isCloseTo(-90, within(1e-9));
     assertThat(player.bearingTo(new Position(1.5, -0.5)).degrees()).isCloseTo(180, within(1e-9));
   }
+
+  @Test
+  void goes_a_given_distance_towards_a_target() {
+    Position moved = new Position(10, 19.5).towards(new Position(10, 10), new Distance(1));
+
+    assertThat(moved).isEqualTo(new Position(10, 18.5));
+  }
+
+  @Test
+  void goes_diagonally_along_the_straight_line() {
+    Position start = new Position(0, 0);
+    Position target = new Position(3, 4);
+
+    Position moved = start.towards(target, new Distance(2.5));
+
+    assertThat(moved.rightMeters()).isCloseTo(1.5, within(1e-9));
+    assertThat(moved.aheadMeters()).isCloseTo(2, within(1e-9));
+  }
+
+  @Test
+  void stops_at_the_target_instead_of_overshooting() {
+    assertThat(player.towards(new Position(1.5, 2.5), new Distance(5)))
+        .isEqualTo(new Position(1.5, 2.5));
+  }
+
+  @Test
+  void stays_put_when_already_at_the_target() {
+    assertThat(player.towards(player, new Distance(1))).isEqualTo(player);
+  }
 }

@@ -273,12 +273,12 @@ vorigen. Die Runde endet in dieser Phase noch nicht.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 
-- [ ] „Arcade“ wählen: Angesagt wird nur „Arcade-Modus“. Der Zombie ist deutlich
+- [x] „Arcade“ wählen: Angesagt wird nur „Arcade-Modus“. Der Zombie ist deutlich
   leiser und ferner als im Tutorial, aber geradeaus ortbar.
-- [ ] Mit Körpertreffern braucht er spürbar mehr als 3 Treffer. Ein Kopfschuss trifft
+- [x] Mit Körpertreffern braucht er spürbar mehr als 3 Treffer. Ein Kopfschuss trifft
   auf 9,5 m nur selten, tötet aber sofort.
-- [ ] Der nächste Zombie kommt nach unterschiedlich langen Pausen.
-- [ ] Das Tutorial verhält sich wie bisher.
+- [x] Der nächste Zombie kommt nach unterschiedlich langen Pausen.
+- [x] Das Tutorial verhält sich wie bisher.
 
 ### Phase 2: Gehender Zombie
 
@@ -290,7 +290,7 @@ aktuellen Position.
 
 **Aufgaben**:
 
-- [ ] `ZombieTest` zuerst. Ein Arcade-Zombie erscheint bei (10 | 19,5), der Spieler
+- [x] `ZombieTest` zuerst. Ein Arcade-Zombie erscheint bei (10 | 19,5), der Spieler
   steht bei (10 | 10):
   - Nach 2 s steht er bei (10 | 18,5).
   - Zwei Aufrufe nach je 1 s ergeben dasselbe wie einer nach 2 s.
@@ -301,31 +301,31 @@ aktuellen Position.
   - Ein Zombie mit 0 m/s bleibt stehen und schlurft weiter.
   - Stöhnen und Schlurfen erklingen an der Position zum Zeitpunkt des Geräuschs.
   - Ein toter Zombie bewegt sich nicht mehr.
-- [ ] `Zombie.closeInOn(Position prey, Moment now)`:
+- [x] `Zombie.closeInOn(Position prey, Moment now)`:
   - Die Position wird um `pace.over(now.since(lastMoved))` Richtung Beute verschoben,
     gedeckelt auf Beißweite `BITE_REACH = 0,5 m`.
   - `lastMoved` wird auf `now` gesetzt.
   - In dieser Phase ist der Rückgabewert noch `void`.
-- [ ] `Position`: Hilfsmethode, um eine Strecke auf eine andere Position zu gehen,
+- [x] `Position`: Hilfsmethode, um eine Strecke auf eine andere Position zu gehen,
   etwa `towards(Position target, Distance step)`. Test in `PositionTest` zuerst.
-- [ ] `RoundTest` zuerst:
+- [x] `RoundTest` zuerst:
   - Im Arcade-Modus ist das Schlurfen nach 2 s von (10 | 18,5) zu hören.
   - Eine geradeaus abgefeuerte Kugel trifft den näherkommenden Zombie früher als einen
     stehenden. Bei 4 s nach dem Erscheinen ist er 7,5 m entfernt, die Kugel braucht
     375 ms.
   - Das Tutorial bleibt unverändert, der Zombie steht bei (1,5 | 2,5).
-- [ ] `Round.advance`: Nach dem Landen der Kugeln und dem Erscheinen rückt der Zombie
+- [x] `Round.advance`: Nach dem Landen der Kugeln und dem Erscheinen rückt der Zombie
   auf den Spieler vor (`closeInOn(player, now)`). Danach werden seine Geräusche
   eingesammelt.
-- [ ] `docs/design.md`, Abschnitt „Arcade“: Geschwindigkeit, gleichmäßige Bewegung und
+- [x] `docs/design.md`, Abschnitt „Arcade“: Geschwindigkeit, gleichmäßige Bewegung und
   Geräusche an der aktuellen Stelle ergänzen.
 
 **Automatisierte Verifikation**:
 
-- [ ] `PositionTest`, `ZombieTest` und `RoundTest` laufen grün.
-- [ ] `gradlew test` läuft durch.
-- [ ] `gradlew check -x test` läuft durch.
-- [ ] `gradlew build` läuft durch.
+- [x] `PositionTest`, `ZombieTest` und `RoundTest` laufen grün.
+- [x] `gradlew test` läuft durch.
+- [x] `gradlew check -x test` läuft durch.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 

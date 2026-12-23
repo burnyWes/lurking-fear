@@ -117,3 +117,16 @@ Plan LF-006 (`docs/agents/plans/2026-12-23-arcade-level.md`).
 - Der nächste Zombie erscheint zufällig 3 bis 6 s nach dem Tod des vorigen, wieder an
   derselben Stelle.
 - Die Runde hat kein Abschussziel. Sie endet nur durch den Tod des Spielers.
+
+### Bewegung
+
+- Der Zombie läuft sofort nach dem Erscheinen los, gleichmäßig mit 0,5 m/s geradewegs
+  auf den Spieler zu (`ZombieKind.arcade()`, `Zombie.closeInOn`). Von vorne braucht er
+  etwa 18 s.
+- Die Bewegung ist flüssig und nicht an Kacheln gebunden. Jeder Frame rückt ihn um die
+  seit dem letzten Frame vergangene Zeit vor, höchstens bis auf Beißweite (0,5 m).
+- Treffer halten ihn nicht auf.
+- Stöhnen und Schlurfen erklingen an seiner aktuellen Stelle. Schüsse werden gegen die
+  Stelle gewertet, an der er im letzten Frame stand. Ein näherer Zombie wird also
+  früher getroffen.
+- Der Tutorial-Zombie hat 0 m/s und bleibt deshalb ohne Sonderfall stehen.

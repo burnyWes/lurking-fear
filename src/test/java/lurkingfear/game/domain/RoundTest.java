@@ -294,7 +294,6 @@ class RoundTest {
     arcade.advance(START);
     arcade.shoot(STRAIGHT_AHEAD, START);
 
-    assertThat(arcade.advance(new Moment(474))).isEmpty();
     assertThat(arcade.advance(ARCADE_FLIGHT_END))
         .containsExactly(
             SoundCue.at(Sound.HEADSHOT, ARCADE_SPAWN),
@@ -334,6 +333,39 @@ class RoundTest {
     }
 
     assertThat(arcade.isOver()).isFalse();
+  }
+
+  @Test
+  void arcade_zombie_shuffles_closer_step_by_step() {
+    Round arcade = arcade();
+    arcade.advance(START);
+
+    assertThat(arcade.advance(new Moment(2000)))
+        .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_2, new Position(10, 18.5)));
+  }
+
+  @Test
+  void a_bullet_reaches_the_approaching_zombie_sooner() {
+    Round arcade = arcade();
+    arcade.advance(START);
+    Moment shot = new Moment(4000);
+    arcade.advance(shot);
+    arcade.shoot(STRAIGHT_AHEAD, shot);
+
+    assertThat(arcade.advance(shot.plus(new Milliseconds(374))))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.HEADSHOT);
+    assertThat(arcade.advance(shot.plus(new Milliseconds(375))))
+        .extracting(SoundCue::sound)
+        .containsExactly(Sound.HEADSHOT, Sound.ZOMBIE_DEATH);
+  }
+
+  @Test
+  void the_tutorial_zombie_stays_on_its_tile() {
+    round.advance(START);
+
+    assertThat(round.advance(new Moment(10_000)))
+        .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_2, ZOMBIE_SPOT));
   }
 
   private static Round arcade() {

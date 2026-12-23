@@ -2,6 +2,7 @@ package lurkingfear.game.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 import org.junit.jupiter.api.Test;
 
@@ -9,6 +10,8 @@ class ZombieTest {
 
   private static final Position SPOT = new Position(1.5, 2.5);
   private static final Moment APPEARED = new Moment(10_000);
+  private static final Position ARCADE_SPAWN = new Position(10, 19.5);
+  private static final Position PLAYER = new Position(10, 10);
 
   private final FixedRandomness randomness = new FixedRandomness(0);
   private final Zombie zombie = Zombie.appear(SPOT, ZombieKind.tutorial(), APPEARED, randomness);
@@ -136,5 +139,89 @@ class ZombieTest {
     zombie.take(ShotOutcome.CRITICAL);
 
     assertThat(zombie.soundsDue(APPEARED, randomness)).isEmpty();
+  }
+
+  @Test
+  void walks_half_a_meter_per_second_towards_its_prey() {
+    Zombie walker = arcadeZombie();
+
+    walker.closeInOn(PLAYER, after(2000));
+
+    assertThat(walker.position()).isEqualTo(new Position(10, 18.5));
+  }
+
+  @Test
+  void walks_evenly_however_often_it_is_moved() {
+    Zombie walker = arcadeZombie();
+
+    walker.closeInOn(PLAYER, after(1000));
+    walker.closeInOn(PLAYER, after(2000));
+
+    assertThat(walker.position()).isEqualTo(new Position(10, 18.5));
+  }
+
+  @Test
+  void comes_no_closer_than_biting_reach() {
+    Zombie walker = arcadeZombie();
+
+    walker.closeInOn(PLAYER, after(1_000_000));
+
+    assertThat(walker.position()).isEqualTo(new Position(10, 10.5));
+  }
+
+  @Test
+  void walks_straight_at_its_prey_from_an_angle() {
+    Position corner = new Position(0.5, 0.5);
+    Zombie walker = Zombie.appear(corner, ZombieKind.arcade(), APPEARED, randomness);
+    double startDistance = corner.distanceTo(PLAYER).meters();
+
+    walker.closeInOn(PLAYER, after(4000));
+
+    assertThat(walker.position().distanceTo(PLAYER).meters())
+        .isCloseTo(startDistance - 2, within(1e-9));
+    assertThat(walker.position().bearingTo(PLAYER).degrees())
+        .isCloseTo(corner.bearingTo(PLAYER).degrees(), within(1e-9));
+  }
+
+  @Test
+  void a_zombie_without_pace_stays_put_and_keeps_shuffling() {
+    zombie.soundsDue(APPEARED, randomness);
+
+    zombie.closeInOn(PLAYER, after(800));
+
+    assertThat(zombie.position()).isEqualTo(SPOT);
+    assertThat(zombie.soundsDue(after(800), randomness))
+        .containsExactly(SoundCue.at(Sound.ZOMBIE_SHUFFLE_2, SPOT));
+  }
+
+  @Test
+  void is_heard_where_it_has_walked_to() {
+    Zombie walker = arcadeZombie();
+    walker.soundsDue(APPEARED, randomness);
+
+    walker.closeInOn(PLAYER, after(2000));
+
+    assertThat(walker.soundsDue(after(2000), randomness))
+        .containsExactly(
+            SoundCue.at(Sound.ZOMBIE_MOAN_1, new Position(10, 18.5)),
+            SoundCue.at(Sound.ZOMBIE_SHUFFLE_2, new Position(10, 18.5)));
+  }
+
+  @Test
+  void a_dead_zombie_stays_where_it_fell() {
+    Zombie walker = arcadeZombie();
+    walker.take(ShotOutcome.CRITICAL);
+
+    walker.closeInOn(PLAYER, after(2000));
+
+    assertThat(walker.position()).isEqualTo(ARCADE_SPAWN);
+  }
+
+  private Zombie arcadeZombie() {
+    return Zombie.appear(ARCADE_SPAWN, ZombieKind.arcade(), APPEARED, randomness);
+  }
+
+  private static Moment after(long millis) {
+    return APPEARED.plus(new Milliseconds(millis));
   }
 }

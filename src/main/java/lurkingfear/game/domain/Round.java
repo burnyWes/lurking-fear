@@ -53,7 +53,10 @@ public final class Round {
     if (zombie.isEmpty() && now.hasReached(nextSpawn)) {
       zombie = Optional.of(newZombie(now));
     }
-    zombie.ifPresent(living -> cues.addAll(living.soundsDue(now, randomness)));
+    zombie.ifPresent(living -> {
+      living.closeInOn(player, now);
+      cues.addAll(living.soundsDue(now, randomness));
+    });
     return cues;
   }
 
