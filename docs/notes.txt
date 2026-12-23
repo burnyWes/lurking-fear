@@ -17,6 +17,8 @@ TODO-List
 --------- 
 DONE 
 ----------------------------------------------------------------------------------------------------------------------------------
+x Sprachausgabe auf dem iPhone stumm, schon seit LF-006 Phase 1. SpeechSynthesisSpeaker und index.html sind seit LF-005
+  unverändert, Ursache noch unklar.
 x Wann beginnt er, sich zu bewegen? (Entfernung?, Geräusche?)
 x Was passiert, wenn er den Spieler gebissen hat? (zurückstoßen, um ein wenig Abstand zu haben?)
 x Kopfschuss im Tutorial nicht hörbar: Laut Statistik 2 Kopfschüsse, gehört wurden sie nicht. Vermutlich überdeckt der
@@ -104,5 +106,3 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   - Das Spiel soll auch auf Android spielbar werden.
 - Arcade: Der Zombie auf 9,5 m ist sehr leise, man ist unsicher, ob man ihn trifft. Lautstärke über die Entfernung
   (Abklingkurve in SoundMix/WebAudioSoundStage) nach Phase 2 (gehender Zombie) erneut prüfen.
-b Sprachausgabe auf dem iPhone stumm, schon seit LF-006 Phase 1. SpeechSynthesisSpeaker und index.html sind seit LF-005
-  unverändert, Ursache noch unklar.

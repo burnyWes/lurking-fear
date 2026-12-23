@@ -5,7 +5,7 @@ branch: main
 story: LF-006
 topic: "Arcade-Level mit gehendem und beißendem Zombie"
 tags: [plan, round, zombie, arena, player-health, play-game, sound]
-status: ready
+status: done
 ---
 
 # PLAN: LF-006 — Arcade-Level mit gehendem und beißendem Zombie
@@ -434,14 +434,14 @@ stirbt der Spieler, und 3 s später kommt die Statistik.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 
-- [ ] Der Biss kommt hörbar von vorne, der Schmerzlaut aus dem Kopf. Beides ist ohne
+- [x] Der Biss kommt hörbar von vorne, der Schmerzlaut aus dem Kopf. Beides ist ohne
   Ansage als „gebissen“ zu verstehen.
-- [ ] Nach dem Biss ist der Zombie deutlich weiter weg, steht kurz und kommt dann
+- [x] Nach dem Biss ist der Zombie deutlich weiter weg, steht kurz und kommt dann
   wieder.
-- [ ] Beim dritten Biss kommt der Todesschrei. Die Statistik setzt nach etwa 3 s ein
+- [x] Beim dritten Biss kommt der Todesschrei. Die Statistik setzt nach etwa 3 s ein
   und ist trotz des ausklingenden Schreis verständlich.
-- [ ] Tippen während des Schreis bewirkt nichts. Nach der Ansage führt Tippen ins Menü.
-- [ ] Lautstärke von Biss, Schmerzlaut und Todesschrei passt zum Rest. Sonst in
+- [x] Tippen während des Schreis bewirkt nichts. Nach der Ansage führt Tippen ins Menü.
+- [x] Lautstärke von Biss, Schmerzlaut und Todesschrei passt zum Rest. Sonst in
   `SoundMix` nachregeln.
 
 ## Notizen zur Umsetzung
