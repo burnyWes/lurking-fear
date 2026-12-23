@@ -109,3 +109,4 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Waffenwechsel: Jede Waffe bekommt einen eigenen Wechselsound (weapons/switch.wav ist vorerst eine Kopie von
   pistol/empty.wav). Danach entfällt die Ansage „Pistole“/„Schrotflinte“.
 - Mehrere Zombies gleichzeitig. Dann prüfen, ob die Schrotflinte wie vorgesehen mehrere Zombies im Kegel trifft.
+- Steuerung: Nach oben wischen gibt Informationen.
