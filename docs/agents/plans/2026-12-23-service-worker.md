@@ -5,7 +5,7 @@ branch: main
 story: LF-013
 topic: "Service Worker: versionierter Vorrat, Offline-Betrieb und zuverlässige Updates"
 tags: [plan, infrastructure, page, build, service-worker]
-status: ready
+status: done
 ---
 
 # PLAN: LF-013 — Service Worker mit zuverlässigen Updates
@@ -146,7 +146,7 @@ Die Versionszeile nennt Hash und Build-Zeit. Der Update-Mechanismus bleibt vorer
 - [x] Mit gesetztem `GITHUB_SHA` enthält `build/site/index.html` „Version <7 Zeichen> vom “
 
 **Manuelle Verifikation**:
-- [ ] Nach dem Deploy zeigt der Startbildschirm Hash und Uhrzeit des Builds, VoiceOver liest die Zeile vor.
+- [x] Nach dem Deploy zeigt der Startbildschirm Hash und Uhrzeit des Builds, VoiceOver liest die Zeile vor.
 
 ### Phase 2: Service Worker mit Vorrat und Update-Knopf
 
@@ -179,11 +179,11 @@ Abhängigkeiten: Phase 1
 - [x] `build/site/version.txt` existiert nicht mehr
 
 **Manuelle Verifikation**:
-- [ ] iPhone, App vom Home-Bildschirm: einmal öffnen, schließen, Flugmodus an, wieder öffnen -> Startbildschirm erscheint, Spiel startet mit Sounds, Arcade-Musik läuft
-- [ ] Bei geöffnetem Startbildschirm einen Commit pushen -> nach Deploy erscheint binnen 30 s „Neue Version laden“, VoiceOver sagt es an
-- [ ] Knopf tippen -> Seite lädt neu, Versionszeile zeigt den neuen Hash und die neue Uhrzeit
-- [ ] Nach einer Änderung an einem Sound klingt nach dem Update der neue Sound
-- [ ] Mitten im Spiel deployen -> keine Unterbrechung, kein Hinweis
+- [x] iPhone, App vom Home-Bildschirm: einmal öffnen, schließen, Flugmodus an, wieder öffnen -> Startbildschirm erscheint, Spiel startet mit Sounds, Arcade-Musik läuft
+- [x] Bei geöffnetem Startbildschirm einen Commit pushen -> nach Deploy erscheint binnen 30 s „Neue Version laden“, VoiceOver sagt es an
+- [x] Knopf tippen -> Seite lädt neu, Versionszeile zeigt den neuen Hash und die neue Uhrzeit
+- [x] Nach einer Änderung an einem Sound klingt nach dem Update der neue Sound
+- [x] Mitten im Spiel deployen -> keine Unterbrechung, kein Hinweis
 
 ## Notizen zur Umsetzung
 
