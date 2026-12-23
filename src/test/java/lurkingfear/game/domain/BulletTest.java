@@ -44,17 +44,18 @@ class BulletTest {
   }
 
   @Test
-  void is_not_past_its_target_when_fired() {
-    assertThat(bullet.pastTarget()).isFalse();
+  void has_judged_nothing_when_fired() {
+    assertThat(bullet.judgedUpTo()).isEqualTo(new Distance(0));
   }
 
   @Test
-  void keeps_flying_past_its_target() {
-    Bullet passed = bullet.passedTarget();
+  void remembers_how_far_it_has_been_judged() {
+    Bullet judged = bullet.judged(TARGET);
 
-    assertThat(passed.pastTarget()).isTrue();
-    assertThat(passed.wallHit()).isEqualTo(WALL_HIT);
-    assertThat(passed.fired()).isEqualTo(FIRED);
+    assertThat(judged.judgedUpTo()).isEqualTo(new Distance(2));
+    assertThat(judged.struck()).isFalse();
+    assertThat(judged.wallHit()).isEqualTo(WALL_HIT);
+    assertThat(judged.fired()).isEqualTo(FIRED);
   }
 
   @Test
@@ -64,14 +65,26 @@ class BulletTest {
   }
 
   @Test
-  void arrives_at_a_target_in_front_of_the_wall_once() {
-    Moment arrival = FIRED.plus(new Milliseconds(100));
+  void is_due_to_judge_a_target_once_it_has_reached_it() {
+    assertThat(bullet.isDueToJudge(TARGET, FIRED.plus(new Milliseconds(99)))).isFalse();
+    assertThat(bullet.isDueToJudge(TARGET, FIRED.plus(new Milliseconds(100)))).isTrue();
+  }
+
+  @Test
+  void is_due_to_judge_only_targets_beyond_what_it_has_judged() {
+    Moment later = FIRED.plus(new Milliseconds(125));
+    Bullet judged = bullet.judged(TARGET);
+
+    assertThat(judged.isDueToJudge(TARGET, later)).isFalse();
+    assertThat(judged.isDueToJudge(new Position(1.5, 2.0), later)).isFalse();
+    assertThat(judged.isDueToJudge(new Position(1.5, 2.9), later)).isTrue();
+  }
+
+  @Test
+  void is_never_due_to_judge_a_target_behind_the_wall() {
     Position behindTheWall = new Position(1.5, 4.0);
 
-    assertThat(bullet.hasArrivedAt(TARGET, FIRED.plus(new Milliseconds(99)))).isFalse();
-    assertThat(bullet.hasArrivedAt(TARGET, arrival)).isTrue();
-    assertThat(bullet.passedTarget().hasArrivedAt(TARGET, arrival)).isFalse();
-    assertThat(bullet.hasArrivedAt(behindTheWall, FIRED.plus(new Milliseconds(500)))).isFalse();
+    assertThat(bullet.isDueToJudge(behindTheWall, FIRED.plus(new Milliseconds(500)))).isFalse();
   }
 
   @Test
@@ -98,10 +111,10 @@ class BulletTest {
   void a_shotgun_charge_flies_on_past_what_it_struck() {
     Bullet charge = shotgunChargeAimedAt(new Angle(0), WALL_HIT);
 
-    Bullet flyingOn = charge.afterStrike();
+    Bullet flyingOn = charge.afterStriking(TARGET);
 
     assertThat(charge.piercesTargets()).isTrue();
-    assertThat(flyingOn.pastTarget()).isTrue();
+    assertThat(flyingOn.judgedUpTo()).isEqualTo(new Distance(2));
     assertThat(flyingOn.struck()).isTrue();
     assertThat(flyingOn.fired()).isEqualTo(FIRED);
     assertThat(flyingOn.wallHit()).isEqualTo(WALL_HIT);
@@ -112,8 +125,9 @@ class BulletTest {
     Bullet charge = shotgunChargeAimedAt(new Angle(0), WALL_HIT);
 
     assertThat(charge.bringsWallImpact()).isTrue();
-    assertThat(charge.passedTarget().bringsWallImpact()).isTrue();
-    assertThat(charge.afterStrike().bringsWallImpact()).isFalse();
+    assertThat(charge.judged(TARGET).bringsWallImpact()).isTrue();
+    assertThat(charge.afterStriking(TARGET).bringsWallImpact()).isFalse();
+    assertThat(charge.afterStriking(TARGET).judged(WALL_HIT).bringsWallImpact()).isFalse();
   }
 
   private static Bullet aimedAt(Angle aim) {

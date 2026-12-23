@@ -4,6 +4,7 @@ public record Arena(int columns, int rows) {
 
   private static final double TILE_METERS = 1;
   private static final double TO_TILE_CENTER = 0.5;
+  private static final Distance EDGE_CLEARANCE = new Distance(TO_TILE_CENTER * TILE_METERS);
 
   public Arena {
     if (columns < 1 || rows < 1) {
@@ -35,8 +36,9 @@ public record Arena(int columns, int rows) {
     return new Position(widthMeters() / 2, depthMeters() / 2);
   }
 
-  public Position frontEdgeStraightAheadOf(Position position) {
-    return new Position(position.rightMeters(), depthMeters() - TO_TILE_CENTER * TILE_METERS);
+  public Position edgeSpotFacing(Position from, Angle direction) {
+    Position wallHit = wallHitFrom(from, direction);
+    return wallHit.towards(from, EDGE_CLEARANCE);
   }
 
   public Position wallHitFrom(Position origin, Angle aim) {

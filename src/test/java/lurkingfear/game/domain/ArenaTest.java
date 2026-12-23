@@ -103,10 +103,46 @@ class ArenaTest {
   }
 
   @Test
-  void the_front_edge_straight_ahead_lies_in_the_center_of_the_last_row() {
+  void the_edge_spot_straight_ahead_lies_half_a_meter_before_the_front_wall() {
+    assertEdgeSpot(new Angle(0), new Position(10, 19.5));
+  }
+
+  @Test
+  void the_edge_spots_to_the_sides_and_behind_lie_half_a_meter_before_their_walls() {
+    assertEdgeSpot(new Angle(90), new Position(19.5, 10));
+    assertEdgeSpot(new Angle(180), new Position(10, 0.5));
+    assertEdgeSpot(new Angle(-90), new Position(0.5, 10));
+  }
+
+  @Test
+  void the_edge_spot_in_the_corner_lies_half_a_meter_before_the_corner() {
     Arena arcade = Arena.arcade();
 
-    assertThat(arcade.frontEdgeStraightAheadOf(arcade.middle())).isEqualTo(new Position(10, 19.5));
+    Position spot = arcade.edgeSpotFacing(arcade.middle(), new Angle(45));
+
+    assertEdgeSpot(new Angle(45), new Position(19.646, 19.646));
+    assertThat(arcade.middle().distanceTo(spot).meters()).isCloseTo(13.642, within(1e-3));
+  }
+
+  @Test
+  void a_slanted_edge_spot_keeps_its_direction_half_a_meter_before_the_wall_hit() {
+    Arena arcade = Arena.arcade();
+    Angle slanted = new Angle(30);
+
+    Position spot = arcade.edgeSpotFacing(arcade.middle(), slanted);
+
+    assertThat(arcade.middle().bearingTo(spot).degrees()).isCloseTo(30, within(1e-9));
+    assertThat(spot.distanceTo(arcade.wallHitFrom(arcade.middle(), slanted)).meters())
+        .isCloseTo(0.5, within(1e-9));
+  }
+
+  private static void assertEdgeSpot(Angle direction, Position expected) {
+    Arena arcade = Arena.arcade();
+
+    Position spot = arcade.edgeSpotFacing(arcade.middle(), direction);
+
+    assertThat(spot.rightMeters()).isCloseTo(expected.rightMeters(), within(1e-3));
+    assertThat(spot.aheadMeters()).isCloseTo(expected.aheadMeters(), within(1e-3));
   }
 
   @Test

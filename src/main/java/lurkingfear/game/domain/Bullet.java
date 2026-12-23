@@ -6,11 +6,11 @@ public record Bullet(
     Moment fired,
     WeaponKind weapon,
     Position wallHit,
-    boolean pastTarget,
+    Distance judgedUpTo,
     boolean struck) {
 
   public Bullet(Position origin, Angle aim, Moment fired, WeaponKind weapon, Position wallHit) {
-    this(origin, aim, fired, weapon, wallHit, false, false);
+    this(origin, aim, fired, weapon, wallHit, new Distance(0), false);
   }
 
   public Distance travelledBy(Moment now) {
@@ -29,16 +29,18 @@ public record Bullet(
     return origin.distanceTo(wallHit).meters() < origin.distanceTo(target).meters();
   }
 
-  public boolean hasArrivedAt(Position target, Moment now) {
-    return !pastTarget && !isAimedPastWall(target) && hasReached(target, now);
+  public boolean isDueToJudge(Position target, Moment now) {
+    return judgedUpTo.isShorterThan(origin.distanceTo(target))
+        && !isAimedPastWall(target)
+        && hasReached(target, now);
   }
 
-  public Bullet passedTarget() {
-    return new Bullet(origin, aim, fired, weapon, wallHit, true, struck);
+  public Bullet judged(Position target) {
+    return new Bullet(origin, aim, fired, weapon, wallHit, origin.distanceTo(target), struck);
   }
 
-  public Bullet afterStrike() {
-    return new Bullet(origin, aim, fired, weapon, wallHit, true, true);
+  public Bullet afterStriking(Position target) {
+    return new Bullet(origin, aim, fired, weapon, wallHit, origin.distanceTo(target), true);
   }
 
   public boolean piercesTargets() {

@@ -195,7 +195,7 @@ in dieser Phase noch.
 
 **Aufgaben**:
 
-- [ ] `ArenaTest` zuerst, für `Arena.arcade()` und den Spieler bei (10 | 10):
+- [x] `ArenaTest` zuerst, für `Arena.arcade()` und den Spieler bei (10 | 10):
   - Richtung 0°: (10 | 19,5).
   - Richtung 90°: (19,5 | 10), Richtung 180°: (10 | 0,5), Richtung −90°: (0,5 | 10).
   - Richtung 45°: 0,5 m vor (20 | 20) auf der Diagonalen, also etwa (19,646 | 19,646),
@@ -212,20 +212,20 @@ in dieser Phase noch.
   }
   ```
 
-- [ ] `SpawnPointTest` zuerst:
+- [x] `SpawnPointTest` zuerst:
   - `FixedSpot` liefert immer seine Position.
   - `RandomEdge` bei `fraction` 0 liefert (10 | 19,5), bei 0,25 (19,5 | 10), bei 0,5
     (10 | 0,5), bei 0,75 (0,5 | 10).
 
   Danach `SpawnPoint` umsetzen.
-- [ ] `RoundRulesTest` zuerst:
+- [x] `RoundRulesTest` zuerst:
   - Tutorial: `FixedSpot` bei (1,5 | 2,5), höchstens 1 Zombie, 5 bis 5 s, 5 Abschüsse.
   - Arcade: `RandomEdge`, höchstens 8 Zombies, 3 bis 10 s, kein Abschussziel.
   - Fehlerfall: Höchstzahl kleiner als 1.
 
   Danach `RoundRules` umbauen. Die bisherigen Felder `shortestRespawn` und
   `longestRespawn` heißen `shortestSpawnPause` und `longestSpawnPause`.
-- [ ] `BulletTest` zuerst:
+- [x] `BulletTest` zuerst:
   - Eine frische Kugel ist für einen Zombie fällig, sobald sie seinen Abstand
     erreicht hat.
   - Nach `judged(target)` ist sie für alle Zombies bis zu diesem Abstand nicht mehr
@@ -235,7 +235,7 @@ in dieser Phase noch.
     umgestellt. `bringsWallImpact` bleibt über `struck`.
 
   Danach `Bullet` umbauen.
-- [ ] `Round` umbauen:
+- [x] `Round` umbauen:
   - `Round.under(RoundRules, Moment, Randomness)` öffentlich, `tutorial`/`arcade`
     rufen sie auf.
   - `List<Zombie> zombies`, `Optional<Moment> nextSpawn` wie in Entscheidung 1.
@@ -247,7 +247,7 @@ in dieser Phase noch.
     Wartezeit bei vorher voller Zahl starten.
   - `advance`: jeder Zombie rückt vor, jeder `Bite` geht durch `suffer`. Nach dem Tod
     des Spielers keine weiteren Bisse und Geräusche in diesem Frame.
-- [ ] `RoundTest` zuerst. Bestehende Fälle zu einem einzelnen Arcade-Zombie (Gehen,
+- [x] `RoundTest` zuerst. Bestehende Fälle zu einem einzelnen Arcade-Zombie (Gehen,
   Biss, Rückstoß, Tod, Schrotflinte) laufen über `Round.under` mit Arcade-Werten und
   Höchstzahl 1. Die Erwartungen bleiben gleich. Neue Fälle für `Round.arcade`:
   - Bei `fraction` 0 erscheint der zweite Zombie nach 3 s, ohne dass der erste
@@ -262,11 +262,11 @@ in dieser Phase noch.
     geradeaus. Die Kugel fliegt am nahen vorbei und trifft den fernen.
   - Schrotflinte: Zwei Zombies im Kegel werden beide getroffen, ohne Wandeinschlag.
   - Zwei Zombies, die im selben Frame beißen, kosten zwei Leben.
-- [ ] `RoundTest`, Tutorial: alle bisherigen Fälle laufen unverändert.
-- [ ] `PlayGameTest`: Arcade-Fälle prüfen und anpassen, wo nachrückende Zombies die
+- [x] `RoundTest`, Tutorial: alle bisherigen Fälle laufen unverändert.
+- [x] `PlayGameTest`: Arcade-Fälle prüfen und anpassen, wo nachrückende Zombies die
   Erwartung ändern, etwa `biteToDeath` und die Statistik nach 34 s. Die Prüfabsicht
   bleibt erhalten.
-- [ ] `docs/design.md`, Abschnitt „Arcade“:
+- [x] `docs/design.md`, Abschnitt „Arcade“:
   - „Feld und Plätze“: Erscheinen in zufälliger Richtung 0,5 m vor der Wand.
   - „Zombies“: Takt 3 bis 10 s, höchstens 8, Verhalten bei voller Zahl.
   - Neuer Unterabschnitt „Mehrere Ziele“: Reihenfolge der Wertung, Pistole bleibt
@@ -274,11 +274,11 @@ in dieser Phase noch.
 
 **Automatisierte Verifikation**:
 
-- [ ] `ArenaTest`, `SpawnPointTest`, `RoundRulesTest`, `BulletTest`, `RoundTest` und
+- [x] `ArenaTest`, `SpawnPointTest`, `RoundRulesTest`, `BulletTest`, `RoundTest` und
   `PlayGameTest` laufen grün.
-- [ ] `gradlew test` läuft durch, einschließlich `ArchitectureTest`.
-- [ ] `gradlew check -x test` läuft durch.
-- [ ] `gradlew build` läuft durch.
+- [x] `gradlew test` läuft durch, einschließlich `ArchitectureTest`.
+- [x] `gradlew check -x test` läuft durch.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 
@@ -361,6 +361,20 @@ lautlos weg. Zombies aus anderen Richtungen beißen weiterhin.
 - [ ] Ein Zombie von der Seite oder von hinten beißt trotzdem.
 
 ## Notizen zur Umsetzung
+
+- Phase 1: Die Ecke liegt √2 · 10 m − 0,5 m ≈ 13,64 m vom Spieler entfernt, nicht
+  13,43 m. `ArenaTest` und `docs/design.md` nennen den richtigen Wert.
+- Phase 1: Eine Kugel wertet je Frame alle erreichten Zombies jenseits von `judgedUpTo`
+  auf einmal, vom nächsten zum fernsten. So werden auch zwei Zombies im selben Abstand
+  (übereinander stehend) beide gewertet. Getroffen setzt `Bullet.afterStriking(target)`
+  zugleich `judgedUpTo` und `struck`.
+- Phase 1: `RoundRules` bekam `hasRoomBeside(int)` und `spawnPauseFrom(Randomness)`,
+  damit die Regel zum Takt bei den Regeln liegt.
+- Phase 1: Für die Fälle „kein neunter Zombie“ und „neue Wartezeit bei voller Zahl“
+  nutzt `RoundTest` eine stehende Horde (`Round.under` mit Arcade-Regeln, aber
+  `ZombieKind.tutorial()`), damit nach 21 s keine Bisse dazwischenkommen.
+- Phase 1: `PlayGameTest` brauchte keine Änderung. Die Tests lösen Frames nur in groben
+  Abständen aus, nachrückende Zombies verändern die Erwartungen dort nicht.
 
 ## Verweise
 

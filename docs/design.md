@@ -103,23 +103,33 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
 
 ## Arcade
 
-Plan LF-006 (`docs/agents/plans/2026-12-23-arcade-level.md`).
+Plan LF-006 (`docs/agents/plans/2026-12-23-arcade-level.md`), mehrere Zombies ab Plan
+LF-010 (`docs/agents/plans/2026-12-23-zombie-horde.md`).
 
 ### Feld und Plätze
 
 - Das Feld hat 20×20 Kacheln zu je 1 m (`Arena.arcade()`).
 - Der Spieler steht genau im Mittelpunkt bei (10 | 10) (`Arena.middle()`), nicht in
   einer Kachelmitte.
-- Der Zombie erscheint vorne bei (10 | 19,5), in der Mitte der Randkachel geradeaus
-  (`Arena.frontEdgeStraightAheadOf`). `topMiddle()` läge bei 20 Spalten auf
-  (10,5 | 19,5) und damit schräg vor dem Spieler.
+- Jeder Zombie erscheint in einer zufälligen Richtung von 0° bis 360°, vom Spieler aus
+  gemessen (`SpawnPoint.RandomEdge`). Er steht auf der Linie vom Spieler zur Wand,
+  0,5 m vor dem Wandpunkt (`Arena.edgeSpotFacing`): 9,5 m an der Wandmitte bis etwa
+  13,6 m in der Ecke. Geradeaus ist das (10 | 19,5).
+- Das Tutorial nutzt dafür einen festen Ort (`SpawnPoint.FixedSpot`).
 
 ### Zombies
 
 - Ein Zombie verträgt zufällig 4 bis 8 Treffer, gewürfelt beim Erscheinen
   (`ZombieKind.arcade()`). Ein Kopfschuss tötet sofort.
-- Der nächste Zombie erscheint zufällig 3 bis 6 s nach dem Tod des vorigen, wieder an
-  derselben Stelle.
+- Der erste Zombie erscheint sofort beim Start. Danach erscheint jeweils nach zufälligen
+  3 bis 10 s ein weiterer, unabhängig von Abschüssen (`RoundRules.spawnPauseFrom`).
+- Höchstens 8 Zombies sind gleichzeitig im Spiel (`RoundRules.mostZombiesAtOnce`). Bei 8
+  setzt der Takt aus. Stirbt dann einer, beginnt eine neue Wartezeit von 3 bis 10 s.
+  Stirbt einer bei weniger als 8, läuft die bisherige Wartezeit einfach weiter.
+- Je Frame erscheint höchstens ein Zombie.
+- Jeder Zombie läuft, stöhnt, schlurft, beißt und ruht unabhängig von den anderen.
+  Zombies dürfen sich überlappen.
+- Das Tutorial folgt derselben Regel mit höchstens 1 Zombie und 5 s Wartezeit.
 - Die Runde hat kein Abschussziel. Sie endet nur durch den Tod des Spielers.
 
 ### Bewegung
@@ -134,6 +144,16 @@ Plan LF-006 (`docs/agents/plans/2026-12-23-arcade-level.md`).
   Stelle gewertet, an der er im letzten Frame stand. Ein näherer Zombie wird also
   früher getroffen.
 - Der Tutorial-Zombie hat 0 m/s und bleibt deshalb ohne Sonderfall stehen.
+
+### Mehrere Ziele
+
+- Eine Kugel wird nacheinander gegen jeden Zombie gewertet, den sie erreicht, vom
+  nächsten zum fernsten. Sie merkt sich die schon gewertete Strecke
+  (`Bullet.judgedUpTo`) und wertet jeden Zombie davor nur einmal.
+- Die Pistolenkugel bleibt im ersten getroffenen Zombie stecken. An einem verfehlten
+  fliegt sie vorbei zum nächsten.
+- Die Schrotladung trifft alle Zombies im Kegel, jeden mit 3 Schaden.
+- Ein Wandeinschlag erklingt nur, wenn die Kugel nichts getroffen hat.
 
 ### Biss und Tod
 

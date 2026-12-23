@@ -1,6 +1,7 @@
 package lurkingfear.game.domain;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Optional;
@@ -13,8 +14,8 @@ public final class Round {
   private final Position player;
   private final Arsenal arsenal = new Arsenal();
   private final List<Bullet> bulletsInFlight = new ArrayList<>();
-  private Optional<Zombie> zombie;
-  private Moment nextSpawn;
+  private final List<Zombie> zombies = new ArrayList<>();
+  private Optional<Moment> nextSpawn = Optional.empty();
   private PlayerHealth health = PlayerHealth.full();
   private Optional<Moment> finished = Optional.empty();
   private RoundEnding ending = RoundEnding.CLEARED;
@@ -28,16 +29,19 @@ public final class Round {
     this.randomness = randomness;
     this.started = started;
     this.player = rules.player();
-    this.zombie = Optional.of(newZombie(started));
-    this.nextSpawn = started;
+    spawn(started);
+  }
+
+  public static Round under(RoundRules rules, Moment now, Randomness randomness) {
+    return new Round(rules, now, randomness);
   }
 
   public static Round tutorial(Moment now, Randomness randomness) {
-    return new Round(RoundRules.tutorial(), now, randomness);
+    return under(RoundRules.tutorial(), now, randomness);
   }
 
   public static Round arcade(Moment now, Randomness randomness) {
-    return new Round(RoundRules.arcade(), now, randomness);
+    return under(RoundRules.arcade(), now, randomness);
   }
 
   public Position playerPosition() {
@@ -52,16 +56,21 @@ public final class Round {
     if (isOver()) {
       return cues;
     }
-    if (zombie.isEmpty() && now.hasReached(nextSpawn)) {
-      zombie = Optional.of(newZombie(now));
+    if (nextSpawn.filter(now::hasReached).isPresent()) {
+      spawn(now);
     }
-    zombie
-        .flatMap(living -> living.closeInOn(player, now))
-        .ifPresent(bite -> cues.addAll(suffer(bite, now)));
-    if (isOver()) {
-      return cues;
+    for (Zombie zombie : zombies) {
+      Optional<Bite> bite = zombie.closeInOn(player, now);
+      if (bite.isPresent()) {
+        cues.addAll(suffer(bite.get(), now));
+      }
+      if (isOver()) {
+        return cues;
+      }
     }
-    zombie.ifPresent(living -> cues.addAll(living.soundsDue(now, randomness)));
+    for (Zombie zombie : zombies) {
+      cues.addAll(zombie.soundsDue(now, randomness));
+    }
     return cues;
   }
 
@@ -145,14 +154,7 @@ public final class Round {
     List<SoundCue> cues = new ArrayList<>();
     ListIterator<Bullet> flying = bulletsInFlight.listIterator();
     while (flying.hasNext() && !isOver()) {
-      Bullet bullet = flying.next();
-      Optional<Zombie> reachedTarget =
-          zombie.filter(target -> bullet.hasArrivedAt(target.position(), now));
-      if (reachedTarget.isPresent()) {
-        cues.addAll(strike(reachedTarget.get(), bullet, flying, now));
-      } else {
-        cues.addAll(flyOn(bullet, flying, now));
-      }
+      cues.addAll(land(flying.next(), flying, now));
     }
     if (isOver()) {
       bulletsInFlight.clear();
@@ -160,28 +162,42 @@ public final class Round {
     return cues;
   }
 
-  private List<SoundCue> strike(
-      Zombie target, Bullet bullet, ListIterator<Bullet> flying, Moment now) {
-    ShotOutcome outcome = bullet.outcomeAgainst(target.position());
-    if (!outcome.isHit()) {
-      Bullet missed = bullet.passedTarget();
-      flying.set(missed);
-      return flyOn(missed, flying, now);
+  private List<SoundCue> land(Bullet bullet, ListIterator<Bullet> flying, Moment now) {
+    List<SoundCue> cues = new ArrayList<>();
+    Bullet landing = bullet;
+    for (Zombie target : targetsDueToJudge(bullet, now)) {
+      ShotOutcome outcome = landing.outcomeAgainst(target.position());
+      if (!outcome.isHit()) {
+        landing = landing.judged(target.position());
+        continue;
+      }
+      cues.addAll(strike(target, outcome, landing.weapon(), now));
+      if (!landing.piercesTargets() || isOver()) {
+        flying.remove();
+        return cues;
+      }
+      landing = landing.afterStriking(target.position());
     }
-    target.take(outcome, bullet.weapon().damage());
+    flying.set(landing);
+    cues.addAll(flyOn(landing, flying, now));
+    return cues;
+  }
+
+  private List<Zombie> targetsDueToJudge(Bullet bullet, Moment now) {
+    return zombies.stream()
+        .filter(target -> bullet.isDueToJudge(target.position(), now))
+        .sorted(Comparator.comparingDouble(target -> player.distanceTo(target.position()).meters()))
+        .toList();
+  }
+
+  private List<SoundCue> strike(Zombie target, ShotOutcome outcome, WeaponKind weapon, Moment now) {
+    target.take(outcome, weapon.damage());
     count(outcome);
     List<SoundCue> cues = new ArrayList<>();
     cues.add(SoundCue.at(impactOf(outcome), target.position()));
     if (target.isDead()) {
       cues.add(SoundCue.at(Sound.ZOMBIE_DEATH, target.position()));
-      bury(now);
-    }
-    if (bullet.piercesTargets()) {
-      Bullet flyingOn = bullet.afterStrike();
-      flying.set(flyingOn);
-      cues.addAll(flyOn(flyingOn, flying, now));
-    } else {
-      flying.remove();
+      bury(target, now);
     }
     return cues;
   }
@@ -210,19 +226,24 @@ public final class Round {
     return outcome == ShotOutcome.CRITICAL ? Sound.HEADSHOT : Sound.BODY_IMPACT;
   }
 
-  private void bury(Moment now) {
-    zombie = Optional.empty();
+  private void bury(Zombie dead, Moment now) {
+    boolean wasFull = !rules.hasRoomBeside(zombies.size());
+    zombies.remove(dead);
     zombiesKilled++;
     if (rules.isClearedAfter(zombiesKilled)) {
       finish(now, RoundEnding.CLEARED);
-    } else {
-      nextSpawn =
-          now.plus(randomness.durationBetween(rules.shortestRespawn(), rules.longestRespawn()));
+    } else if (wasFull) {
+      nextSpawn = Optional.of(now.plus(rules.spawnPauseFrom(randomness)));
     }
   }
 
-  private Zombie newZombie(Moment now) {
-    return Zombie.appear(rules.zombieSpawn(), rules.zombieKind(), now, randomness);
+  private void spawn(Moment now) {
+    Position spot = rules.zombieSpawn().spotFor(randomness);
+    zombies.add(Zombie.appear(spot, rules.zombieKind(), now, randomness));
+    nextSpawn =
+        rules.hasRoomBeside(zombies.size())
+            ? Optional.of(now.plus(rules.spawnPauseFrom(randomness)))
+            : Optional.empty();
   }
 
   private void requireRunning() {
