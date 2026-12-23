@@ -35,6 +35,8 @@ x Shotgun im Tutorial-Level einbauen.
 x Musik einbauen.
 x Steuerung: Nach oben wischen gibt Informationen.
 x Mehrere Zombies gleichzeitig. Dann prüfen, ob die Schrotflinte wie vorgesehen mehrere Zombies im Kegel trifft.
+n Arcade: Der Zombie auf 9,5 m ist sehr leise, man ist unsicher, ob man ihn trifft. Lautstärke über die Entfernung
+  (Abklingkurve in SoundMix/WebAudioSoundStage) nach Phase 2 (gehender Zombie) erneut prüfen.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -106,8 +108,6 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   - Gesundheit des Spielers akustisch darstellen (später): z. B. schwere Atmung oder Herzpochen, je näher man dem
   Tod ist. Keine Ansage der verbleibenden Bisse.
   - Das Spiel soll auch auf Android spielbar werden.
-- Arcade: Der Zombie auf 9,5 m ist sehr leise, man ist unsicher, ob man ihn trifft. Lautstärke über die Entfernung
-  (Abklingkurve in SoundMix/WebAudioSoundStage) nach Phase 2 (gehender Zombie) erneut prüfen.
 - Waffenwechsel: Jede Waffe bekommt einen eigenen Wechselsound (weapons/switch.wav ist vorerst eine Kopie von
   pistol/empty.wav). Danach entfällt die Ansage „Pistole“/„Schrotflinte“.
 - Sound für einen toten Zombie, der auf den Boden aufschlägt.
