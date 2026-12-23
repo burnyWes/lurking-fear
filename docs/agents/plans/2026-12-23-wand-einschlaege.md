@@ -183,10 +183,10 @@ Fehlschüsse und Kugeln ohne Ziel schlagen räumlich und zeitlich passend in der
 
 **Manuelle Verifikation**:
 
-- [ ] iPhone mit Kopfhörern: Ein Schuss knapp rechts am Zombie vorbei schlägt hörbar
+- [x] iPhone mit Kopfhörern: Ein Schuss knapp rechts am Zombie vorbei schlägt hörbar
   rechts hinter ihm ein. Ein Schuss zur Seite schlägt seitlich und früher ein, ein
   Schuss nach hinten sofort hinter dir.
-- [ ] Der Wand-Einschlag ist gegen den Schuss gut hörbar, aber nicht unangenehm laut,
+- [x] Der Wand-Einschlag ist gegen den Schuss gut hörbar, aber nicht unangenehm laut,
   auch nicht direkt hinter dir.
 
 ## Notizen zur Umsetzung
