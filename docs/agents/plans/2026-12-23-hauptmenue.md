@@ -207,11 +207,11 @@ Menütöne fehlen noch.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 
-- [ ] Nach „Spiel starten“ und Tippen kommt die Menüansage mit „Tutorial“.
-- [ ] Bei einer Drehung nach rechts wird „Arcade-Modus“ angesagt, beim Zurückdrehen
+- [x] Nach „Spiel starten“ und Tippen kommt die Menüansage mit „Tutorial“.
+- [x] Bei einer Drehung nach rechts wird „Arcade-Modus“ angesagt, beim Zurückdrehen
   „Tutorial“. An der Grenze flackert nichts.
-- [ ] Tippen auf beide Punkte startet das Tutorial. Der Zombie steht vorne.
-- [ ] Nach der Statistik führt das Tippen zurück ins Menü.
+- [x] Tippen auf beide Punkte startet das Tutorial. Der Zombie steht vorne.
+- [x] Nach der Statistik führt das Tippen zurück ins Menü.
 
 ### Phase 2: Menütöne
 
@@ -221,22 +221,22 @@ Abhängigkeiten: Phase 1
 
 - [x] Die Dateien `menu-select.wav`, `menu-unselect.wav` und `menu-confirm.wav` liegen in
   `src/main/webapp/sounds/`.
-- [ ] Tests in `PlayGameTest` zuerst schreiben:
+- [x] Tests in `PlayGameTest` zuerst schreiben:
   - Ein Wechsel spielt `SoundCue.atListener(MENU_SELECT)`.
   - Das Herausdrehen spielt `atListener(MENU_UNSELECT)`.
   - Tippen auf einen Punkt spielt zuerst `atListener(MENU_CONFIRM)` und danach die
     Rundentöne.
   - Tippen ohne Auswahl spielt keinen Ton.
   - Das Öffnen des Menüs spielt keinen Ton.
-- [ ] `Sound`: `MENU_SELECT`, `MENU_UNSELECT` und `MENU_CONFIRM` ergänzen.
-- [ ] `SoundFiles`: die drei Werte auf die Dateien abbilden.
-- [ ] `PlayGame`: Töne bei `Selected`, `Unselected` und beim Bestätigen abspielen.
+- [x] `Sound`: `MENU_SELECT`, `MENU_UNSELECT` und `MENU_CONFIRM` ergänzen.
+- [x] `SoundFiles`: die drei Werte auf die Dateien abbilden.
+- [x] `PlayGame`: Töne bei `Selected`, `Unselected` und beim Bestätigen abspielen.
 
 **Automatisierte Verifikation**:
 
-- [ ] `gradlew test` läuft durch.
-- [ ] `gradlew check -x test` läuft durch.
-- [ ] `gradlew build` läuft durch, und die drei Dateien liegen in der Ausgabe unter
+- [x] `gradlew test` läuft durch.
+- [x] `gradlew check -x test` läuft durch.
+- [x] `gradlew build` läuft durch, und die drei Dateien liegen in der Ausgabe unter
   `sounds/`.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):

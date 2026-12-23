@@ -14,6 +14,7 @@ import lurkingfear.game.domain.MenuChange;
 import lurkingfear.game.domain.MenuItem;
 import lurkingfear.game.domain.Randomness;
 import lurkingfear.game.domain.ScreenSize;
+import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
@@ -108,7 +109,10 @@ public final class PlayGame {
 
   private void announce(MenuChange change) {
     if (change instanceof MenuChange.Selected selected) {
+      stage.play(SoundCue.atListener(Sound.MENU_SELECT));
       speaker.say(nameOf(selected.item()));
+    } else {
+      stage.play(SoundCue.atListener(Sound.MENU_UNSELECT));
     }
   }
 
@@ -120,7 +124,12 @@ public final class PlayGame {
   }
 
   private void confirmSelection() {
-    menu.selected().ifPresentOrElse(item -> startRound(), () -> speaker.say(NOTHING_SELECTED));
+    menu.selected().ifPresentOrElse(item -> confirm(), () -> speaker.say(NOTHING_SELECTED));
+  }
+
+  private void confirm() {
+    stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+    startRound();
   }
 
   private void startRound() {

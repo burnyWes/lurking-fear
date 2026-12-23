@@ -69,6 +69,28 @@ class PlayGameTest {
   }
 
   @Test
+  void a_change_of_selection_plays_the_select_sound_at_the_listener() {
+    openMenu();
+
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_SELECT));
+  }
+
+  @Test
+  void leaving_the_menu_plays_the_unselect_sound_without_announcement() {
+    openMenu();
+    int spokenBefore = speaker.spoken().size();
+
+    heading.turnTo(FRONT - 40);
+    game.onFrame();
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_UNSELECT));
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+  }
+
+  @Test
   void an_unchanged_selection_is_not_announced_again() {
     openMenu();
     int spokenBefore = speaker.spoken().size();
@@ -81,13 +103,14 @@ class PlayGameTest {
   }
 
   @Test
-  void a_tap_on_the_tutorial_starts_the_round() {
+  void a_tap_on_the_tutorial_confirms_and_starts_the_round() {
     openMenu();
 
     game.onTouch(tap(), SCREEN);
 
     assertThat(stage.takePlayed())
         .containsExactly(
+            SoundCue.atListener(Sound.MENU_CONFIRM),
             SoundCue.at(Sound.ZOMBIE_MOAN_1, ZOMBIE_SPOT),
             SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ZOMBIE_SPOT));
   }
@@ -113,6 +136,7 @@ class PlayGameTest {
     openMenu();
     heading.turnTo(FRONT - 40);
     game.onFrame();
+    stage.takePlayed();
 
     game.onTouch(tap(), SCREEN);
 
@@ -142,6 +166,7 @@ class PlayGameTest {
     assertThat(stage.listener()).isEqualTo(new Position(1.5, 0.5));
     assertThat(stage.takePlayed())
         .containsExactly(
+            SoundCue.atListener(Sound.MENU_CONFIRM),
             SoundCue.at(Sound.ZOMBIE_MOAN_1, ZOMBIE_SPOT),
             SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ZOMBIE_SPOT));
     assertThat(speaker.lastSpoken()).contains("Zombie");

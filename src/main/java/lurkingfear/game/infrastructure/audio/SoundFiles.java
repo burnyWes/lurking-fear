@@ -23,6 +23,9 @@ final class SoundFiles {
       case PISTOL_SHOT -> "beretta-shoot.wav";
       case PISTOL_EMPTY -> "beretta-empty.wav";
       case PISTOL_RELOAD -> "reload.wav";
+      case MENU_SELECT -> "menu-select.wav";
+      case MENU_UNSELECT -> "menu-unselect.wav";
+      case MENU_CONFIRM -> "menu-confirm.wav";
     };
   }
 
