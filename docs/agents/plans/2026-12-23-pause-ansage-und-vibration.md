@@ -5,7 +5,7 @@ branch: main
 story: LF-016
 topic: "Pausen-Ansage im Tutorial und Vibration auf Android"
 tags: [plan, tutorial, haptics, options, android]
-status: ready
+status: done
 ---
 
 # PLAN: LF-016 — Pause im Tutorial ansagen und Vibration auf Android
