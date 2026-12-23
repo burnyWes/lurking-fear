@@ -95,3 +95,5 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
     erstmal weggelassen.
   - Nachladen-Sound:
     - Statt einem reload.wav zwei getrennte Sounds: Magazin raus und Magazin rein (mit Schlitten).
+  - Shotgun im Tutorial-Level einbauen.
+  - Musik einbauen.
