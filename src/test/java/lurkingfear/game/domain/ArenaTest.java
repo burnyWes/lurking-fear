@@ -2,6 +2,7 @@ package lurkingfear.game.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 import org.junit.jupiter.api.Test;
 
@@ -27,6 +28,11 @@ class ArenaTest {
   void tile_centers_are_one_meter_apart() {
     assertThat(tutorial.centerOf(new Tile(0, 0))).isEqualTo(new Position(0.5, 0.5));
     assertThat(tutorial.centerOf(new Tile(1, 2))).isEqualTo(new Position(1.5, 2.5));
+  }
+
+  @Test
+  void spans_the_diagonal_of_the_arena() {
+    assertThat(tutorial.span().meters()).isCloseTo(Math.sqrt(18), within(1e-9));
   }
 
   @Test

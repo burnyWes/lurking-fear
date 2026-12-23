@@ -27,6 +27,10 @@ public record Arena(int columns, int rows) {
     return new Tile(columns / 2, rows - 1);
   }
 
+  public Distance span() {
+    return new Distance(Math.hypot(columns * TILE_METERS, rows * TILE_METERS));
+  }
+
   public Position centerOf(Tile tile) {
     if (!contains(tile)) {
       throw new IllegalArgumentException("tile lies outside the arena");

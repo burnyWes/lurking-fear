@@ -21,7 +21,6 @@ import org.teavm.jso.webaudio.PannerNode;
 public final class WebAudioSoundStage implements SoundStage {
 
   private static final float REFERENCE_DISTANCE_METERS = 1;
-  private static final double MILLIS_PER_SECOND = 1000.0;
 
   private final Map<Sound, AudioBuffer> buffers = new EnumMap<>(Sound.class);
   private AudioContext context;
@@ -66,7 +65,7 @@ public final class WebAudioSoundStage implements SoundStage {
     volume.getGain().setValue(SoundMix.volumeOf(cue.sound()));
     source.connect(volume);
     volume.connect(output);
-    source.start(audio.getCurrentTime() + cue.delay().value() / MILLIS_PER_SECOND);
+    source.start();
   }
 
   private PannerNode pannerAt(Position position) {

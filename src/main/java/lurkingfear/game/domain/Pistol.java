@@ -6,9 +6,14 @@ public final class Pistol {
 
   private static final int MAGAZINE_CAPACITY = 15;
   private static final Milliseconds RELOAD_DURATION = new Milliseconds(3100);
+  private static final Speed MUZZLE_VELOCITY = new Speed(20);
 
   private int roundsInMagazine = MAGAZINE_CAPACITY;
   private Optional<Moment> reloadDone = Optional.empty();
+
+  public Speed muzzleVelocity() {
+    return MUZZLE_VELOCITY;
+  }
 
   public TriggerPull pullTrigger(Moment now) {
     finishReloadIfDone(now);

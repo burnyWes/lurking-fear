@@ -142,19 +142,19 @@ am Einschlag, und die Anwendung sagt das Rundenende im Frame an.
 
 **Aufgaben**:
 
-- [ ] TDD `SpeedTest`: negative Geschwindigkeit wird abgelehnt; 20 m/s über 100 ms
+- [x] TDD `SpeedTest`: negative Geschwindigkeit wird abgelehnt; 20 m/s über 100 ms
   ergeben 2 m
-- [ ] `Speed` umsetzen
-- [ ] TDD `BulletTest`: `travelledBy(fired)` ist 0 m, nach 100 ms 2 m bei 20 m/s
-- [ ] `Bullet` umsetzen
-- [ ] TDD `ArenaTest`: `Arena.tutorial().span()` ist etwa 4,243 m (√18)
-- [ ] `Arena.span()` umsetzen
-- [ ] TDD `PistolTest`: Mündungsgeschwindigkeit ist 20 m/s
-- [ ] `Pistol.muzzleVelocity()` umsetzen
-- [ ] `TutorialRoundTest` umschreiben: `AFTER_THE_SHOT` heißt jetzt `FLIGHT_TIME`
+- [x] `Speed` umsetzen
+- [x] TDD `BulletTest`: `travelledBy(fired)` ist 0 m, nach 100 ms 2 m bei 20 m/s
+- [x] `Bullet` umsetzen
+- [x] TDD `ArenaTest`: `Arena.tutorial().span()` ist etwa 4,243 m (√18)
+- [x] `Arena.span()` umsetzen
+- [x] TDD `PistolTest`: Mündungsgeschwindigkeit ist 20 m/s
+- [x] `Pistol.muzzleVelocity()` umsetzen
+- [x] `TutorialRoundTest` umschreiben: `AFTER_THE_SHOT` heißt jetzt `FLIGHT_TIME`
   (100 ms); `impact()` ohne `delayedBy`; `shoot()` liefert nur `PISTOL_SHOT`; die
   Treffer-Töne liefert `advance(START.plus(FLIGHT_TIME))`
-- [ ] Neue Tests in `TutorialRoundTest`:
+- [x] Neue Tests in `TutorialRoundTest`:
   - bei 99 ms ist noch kein Einschlag zu hören, bei 100 ms schon
   - mehrere Körpertreffer hintereinander, der dritte Einschlag tötet
   - eine zweite Kugel, die nach dem tödlichen Einschlag ankommt, verfehlt; `hits`
@@ -166,19 +166,19 @@ am Einschlag, und die Anwendung sagt das Rundenende im Frame an.
   - eine Kugel ohne Ziel (kein Zombie da) bleibt stumm und ist nach Überschreiten
     von `span()` aus der Liste verschwunden (beobachtbar daran, dass sie einen später
     erscheinenden Zombie nicht trifft)
-- [ ] `TutorialRound` umbauen, bis alle Tests grün sind
-- [ ] `PlayTutorialTest` anpassen: Nach dem Wischen ist nur der Schuss zu hören;
+- [x] `TutorialRound` umbauen, bis alle Tests grün sind
+- [x] `PlayTutorialTest` anpassen: Nach dem Wischen ist nur der Schuss zu hören;
   der Kopfschuss kommt nach `clock` + 100 ms und einem `onFrame()`; die Ansage am
   Rundenende kommt aus `onFrame()` und nur einmal
-- [ ] `PlayTutorial.onFrame()` und `shoot()` umbauen
-- [ ] `docs/notes.txt`: den Punkt „Geschossgeschwindigkeit“ auf `x` setzen und nach
+- [x] `PlayTutorial.onFrame()` und `shoot()` umbauen
+- [x] `docs/notes.txt`: den Punkt „Geschossgeschwindigkeit“ auf `x` setzen und nach
   DONE verschieben
 
 **Automatisierte Verifikation**:
 
-- [ ] `gradlew test` grün
-- [ ] `gradlew check -x test` grün (Lint und Architekturtest)
-- [ ] `gradlew build` grün (TeaVM-Ausgabe)
+- [x] `gradlew test` grün
+- [x] `gradlew check -x test` grün (Lint und Architekturtest)
+- [x] `gradlew build` grün (TeaVM-Ausgabe)
 
 **Manuelle Verifikation**:
 
@@ -186,6 +186,17 @@ am Einschlag, und die Anwendung sagt das Rundenende im Frame an.
   erscheint 5 s nach dem Tod wieder, und am Ende wird die Statistik angesagt.
 
 ## Notizen zur Umsetzung
+
+- `Bullet` hat neben `travelledBy` auch `hasReached(target, now)`,
+  `hasFlownBeyond(span, now)` und `outcomeAgainst(target)`. Damit liegt die Bewertung
+  bei der Kugel, `TutorialRound` fragt nur noch ab.
+- In `advance()` werden die Kugeln **vor** dem Respawn ausgewertet. Eine Kugel ohne
+  Ziel, die schon über `span()` hinaus ist, verschwindet so, bevor ein neuer Zombie
+  erscheint, auch wenn dazwischen kein Frame lag.
+- `SoundCue.delayedBy` war danach ungenutzt. Entfernt wurde es zusammen mit dem Feld
+  `delay`, das immer 0 gewesen wäre. `WebAudioSoundStage` startet Töne jetzt sofort.
+- Wegen des Einschlags bei 100 ms dauert die Runde in `PlayTutorialTest` 20,5 s. Die
+  Ansage lautet deshalb „21 Sekunden“ statt „20 Sekunden“.
 
 ## Verweise
 

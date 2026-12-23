@@ -20,6 +20,11 @@ class PistolTest {
   }
 
   @Test
+  void fires_bullets_at_twenty_meters_per_second() {
+    assertThat(pistol.muzzleVelocity()).isEqualTo(new Speed(20));
+  }
+
+  @Test
   void refuses_to_reload_a_full_magazine() {
     assertThat(pistol.reload(NOW)).isEqualTo(ReloadAttempt.MAGAZINE_ALREADY_FULL);
   }

@@ -1,6 +1,7 @@
 package lurkingfear.game.domain;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
@@ -8,13 +9,14 @@ public final class TutorialRound {
 
   private static final int ZOMBIES_TO_KILL = 5;
   private static final Milliseconds RESPAWN_DELAY = new Milliseconds(5000);
-  private static final Milliseconds IMPACT_AFTER_SHOT = new Milliseconds(100);
 
   private final Randomness randomness;
   private final Moment started;
+  private final Distance span;
   private final Position player;
   private final Position zombieSpawn;
   private final Pistol pistol = new Pistol();
+  private final List<Bullet> bulletsInFlight = new ArrayList<>();
   private Optional<Zombie> zombie;
   private Moment nextSpawn;
   private Optional<Moment> finished = Optional.empty();
@@ -26,6 +28,7 @@ public final class TutorialRound {
   private TutorialRound(Arena arena, Moment started, Randomness randomness) {
     this.randomness = randomness;
     this.started = started;
+    this.span = arena.span();
     this.player = arena.centerOf(arena.bottomMiddle());
     this.zombieSpawn = arena.centerOf(arena.topMiddle());
     this.zombie = Optional.of(new Zombie(zombieSpawn, started));
@@ -44,10 +47,15 @@ public final class TutorialRound {
     if (isOver()) {
       return List.of();
     }
+    List<SoundCue> cues = new ArrayList<>(landBullets(now));
+    if (isOver()) {
+      return cues;
+    }
     if (zombie.isEmpty() && now.hasReached(nextSpawn)) {
       zombie = Optional.of(new Zombie(zombieSpawn, now));
     }
-    return zombie.map(living -> living.soundsDue(now, randomness)).orElse(List.of());
+    zombie.ifPresent(living -> cues.addAll(living.soundsDue(now, randomness)));
+    return cues;
   }
 
   public List<SoundCue> shoot(Angle aim, Moment now) {
@@ -80,24 +88,41 @@ public final class TutorialRound {
 
   private List<SoundCue> fire(Angle aim, Moment now) {
     shotsFired++;
+    bulletsInFlight.add(new Bullet(player, aim, now, pistol.muzzleVelocity()));
+    return List.of(SoundCue.atListener(Sound.PISTOL_SHOT));
+  }
+
+  private List<SoundCue> landBullets(Moment now) {
     List<SoundCue> cues = new ArrayList<>();
-    cues.add(SoundCue.atListener(Sound.PISTOL_SHOT));
-    zombie.ifPresent(target -> cues.addAll(strike(target, aim, now)));
+    Iterator<Bullet> flying = bulletsInFlight.iterator();
+    while (flying.hasNext() && !isOver()) {
+      Bullet bullet = flying.next();
+      Optional<Zombie> reachedTarget =
+          zombie.filter(target -> bullet.hasReached(target.position(), now));
+      if (reachedTarget.isPresent()) {
+        flying.remove();
+        cues.addAll(strike(reachedTarget.get(), bullet, now));
+      } else if (bullet.hasFlownBeyond(span, now)) {
+        flying.remove();
+      }
+    }
+    if (isOver()) {
+      bulletsInFlight.clear();
+    }
     return cues;
   }
 
-  private List<SoundCue> strike(Zombie target, Angle aim, Moment now) {
-    Angle aimError = aim.minus(player.bearingTo(target.position()));
-    ShotOutcome outcome = ShotOutcome.judge(aimError, player.distanceTo(target.position()));
+  private List<SoundCue> strike(Zombie target, Bullet bullet, Moment now) {
+    ShotOutcome outcome = bullet.outcomeAgainst(target.position());
     target.take(outcome);
     count(outcome);
     if (!outcome.isHit()) {
       return List.of();
     }
     List<SoundCue> cues = new ArrayList<>();
-    cues.add(impactAt(impactOf(outcome), target.position()));
+    cues.add(SoundCue.at(impactOf(outcome), target.position()));
     if (target.isDead()) {
-      cues.add(impactAt(Sound.ZOMBIE_DEATH, target.position()));
+      cues.add(SoundCue.at(Sound.ZOMBIE_DEATH, target.position()));
       bury(now);
     }
     return cues;
@@ -110,10 +135,6 @@ public final class TutorialRound {
     if (outcome == ShotOutcome.CRITICAL) {
       headshots++;
     }
-  }
-
-  private static SoundCue impactAt(Sound sound, Position position) {
-    return SoundCue.at(sound, position).delayedBy(IMPACT_AFTER_SHOT);
   }
 
   private static Sound impactOf(ShotOutcome outcome) {

@@ -13,7 +13,7 @@ class TutorialRoundTest {
   private static final Angle BODY_ONLY = new Angle(5);
   private static final Angle FAR_OFF = new Angle(30);
   private static final Milliseconds RESPAWN_DELAY = new Milliseconds(5000);
-  private static final Milliseconds AFTER_THE_SHOT = new Milliseconds(100);
+  private static final Milliseconds FLIGHT_TIME = new Milliseconds(100);
 
   private final TutorialRound round = TutorialRound.begin(START, new FixedRandomness(0));
   private Moment latest = new Moment(1500);
@@ -32,37 +32,68 @@ class TutorialRoundTest {
   }
 
   @Test
-  void a_well_aimed_shot_is_a_lethal_headshot() {
+  void pulling_the_trigger_is_heard_only_as_the_shot() {
     assertThat(round.shoot(STRAIGHT_AHEAD, START))
-        .containsExactly(
-            SoundCue.atListener(Sound.PISTOL_SHOT),
-            impact(Sound.HEADSHOT),
-            impact(Sound.ZOMBIE_DEATH));
+        .containsExactly(SoundCue.atListener(Sound.PISTOL_SHOT));
   }
 
   @Test
-  void the_third_body_hit_kills() {
-    assertThat(round.shoot(BODY_ONLY, START))
-        .containsExactly(SoundCue.atListener(Sound.PISTOL_SHOT), impact(Sound.BODY_IMPACT));
-    round.shoot(BODY_ONLY, START);
+  void a_well_aimed_shot_is_a_lethal_headshot() {
+    round.advance(START);
+    round.shoot(STRAIGHT_AHEAD, START);
 
-    assertThat(round.shoot(BODY_ONLY, START))
-        .containsExactly(
-            SoundCue.atListener(Sound.PISTOL_SHOT),
-            impact(Sound.BODY_IMPACT),
-            impact(Sound.ZOMBIE_DEATH));
+    assertThat(round.advance(START.plus(FLIGHT_TIME)))
+        .containsExactly(impact(Sound.HEADSHOT), impact(Sound.ZOMBIE_DEATH));
+  }
+
+  @Test
+  void the_impact_is_heard_once_the_bullet_has_flown_two_meters() {
+    round.advance(START);
+    round.shoot(STRAIGHT_AHEAD, START);
+
+    assertThat(round.advance(START.plus(new Milliseconds(99)))).isEmpty();
+    assertThat(round.advance(START.plus(FLIGHT_TIME))).contains(impact(Sound.HEADSHOT));
+  }
+
+  @Test
+  void the_third_body_impact_kills() {
+    round.advance(START);
+    round.shoot(BODY_ONLY, new Moment(0));
+    round.shoot(BODY_ONLY, new Moment(50));
+    assertThat(round.advance(new Moment(100))).containsExactly(impact(Sound.BODY_IMPACT));
+
+    round.shoot(BODY_ONLY, new Moment(100));
+    assertThat(round.advance(new Moment(150))).containsExactly(impact(Sound.BODY_IMPACT));
+    assertThat(round.advance(new Moment(200)))
+        .containsExactly(impact(Sound.BODY_IMPACT), impact(Sound.ZOMBIE_DEATH));
   }
 
   @Test
   void a_miss_is_heard_only_as_the_shot() {
+    round.advance(START);
+
     assertThat(round.shoot(FAR_OFF, START)).containsExactly(SoundCue.atListener(Sound.PISTOL_SHOT));
+    assertThat(round.advance(START.plus(FLIGHT_TIME))).isEmpty();
   }
 
   @Test
-  void a_new_zombie_appears_five_seconds_after_a_death() {
+  void a_bullet_arriving_after_the_lethal_impact_hits_nothing() {
     round.advance(START);
-    Moment death = new Moment(1000);
-    round.shoot(STRAIGHT_AHEAD, death);
+    round.shoot(STRAIGHT_AHEAD, new Moment(0));
+    round.shoot(STRAIGHT_AHEAD, new Moment(50));
+
+    assertThat(round.advance(new Moment(100)))
+        .containsExactly(impact(Sound.HEADSHOT), impact(Sound.ZOMBIE_DEATH));
+    assertThat(round.advance(new Moment(150))).isEmpty();
+  }
+
+  @Test
+  void a_new_zombie_appears_five_seconds_after_the_lethal_impact() {
+    round.advance(START);
+    Moment shot = new Moment(1000);
+    round.shoot(STRAIGHT_AHEAD, shot);
+    Moment death = shot.plus(FLIGHT_TIME);
+    round.advance(death);
 
     assertThat(round.advance(death.plus(new Milliseconds(4999)))).isEmpty();
     assertThat(round.advance(death.plus(RESPAWN_DELAY)))
@@ -72,11 +103,17 @@ class TutorialRoundTest {
   }
 
   @Test
-  void shots_into_the_empty_arena_hit_nothing() {
+  void a_bullet_without_a_target_vanishes_silently_beyond_the_arena() {
+    round.advance(START);
     round.shoot(STRAIGHT_AHEAD, START);
+    Moment death = START.plus(FLIGHT_TIME);
+    round.advance(death);
 
-    assertThat(round.shoot(STRAIGHT_AHEAD, START))
+    assertThat(round.shoot(STRAIGHT_AHEAD, new Moment(200)))
         .containsExactly(SoundCue.atListener(Sound.PISTOL_SHOT));
+    assertThat(round.advance(new Moment(300))).isEmpty();
+    round.advance(death.plus(RESPAWN_DELAY));
+    assertThat(round.advance(death.plus(RESPAWN_DELAY).plus(FLIGHT_TIME))).isEmpty();
   }
 
   @Test
@@ -113,6 +150,23 @@ class TutorialRoundTest {
   }
 
   @Test
+  void is_over_only_with_the_fifth_lethal_impact() {
+    killZombies(4);
+    Moment lastShot = latest.plus(RESPAWN_DELAY);
+    round.advance(lastShot);
+    round.shoot(STRAIGHT_AHEAD, lastShot);
+
+    assertThat(round.isOver()).isFalse();
+    assertThatThrownBy(round::statistics).isInstanceOf(IllegalStateException.class);
+
+    round.advance(lastShot.plus(new Milliseconds(99)));
+    assertThat(round.isOver()).isFalse();
+
+    round.advance(lastShot.plus(FLIGHT_TIME));
+    assertThat(round.isOver()).isTrue();
+  }
+
+  @Test
   void falls_silent_when_over() {
     killZombies(5);
 
@@ -124,16 +178,19 @@ class TutorialRoundTest {
   }
 
   @Test
-  void counts_time_shots_hits_and_headshots() {
+  void counts_shots_when_fired_and_hits_when_they_land() {
     round.shoot(FAR_OFF, new Moment(500));
     round.shoot(BODY_ONLY, new Moment(1000));
+    round.advance(new Moment(1100));
     round.shoot(STRAIGHT_AHEAD, new Moment(1500));
-    round.shoot(STRAIGHT_AHEAD, new Moment(2000));
+    round.shoot(STRAIGHT_AHEAD, new Moment(1550));
+    latest = new Moment(1650);
+    round.advance(latest);
     round.reload(new Moment(2000));
     killZombies(4);
 
     assertThat(round.statistics())
-        .isEqualTo(new RoundStatistics(5, new Milliseconds(21_500), 8, 6, 5));
+        .isEqualTo(new RoundStatistics(5, new Milliseconds(22_050), 8, 6, 5));
   }
 
   @Test
@@ -142,14 +199,16 @@ class TutorialRoundTest {
   }
 
   private static SoundCue impact(Sound sound) {
-    return SoundCue.at(sound, ZOMBIE_SPOT).delayedBy(AFTER_THE_SHOT);
+    return SoundCue.at(sound, ZOMBIE_SPOT);
   }
 
   private void killZombies(int count) {
     for (int kill = 0; kill < count; kill++) {
-      latest = latest.plus(RESPAWN_DELAY);
+      Moment shot = latest.plus(RESPAWN_DELAY);
+      round.advance(shot);
+      round.shoot(STRAIGHT_AHEAD, shot);
+      latest = shot.plus(FLIGHT_TIME);
       round.advance(latest);
-      round.shoot(STRAIGHT_AHEAD, latest);
     }
   }
 }

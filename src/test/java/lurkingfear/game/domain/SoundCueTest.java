@@ -17,13 +17,4 @@ class SoundCueTest {
   void listener_cue_has_no_source_in_the_arena() {
     assertThat(SoundCue.atListener(Sound.PISTOL_SHOT).source()).isEmpty();
   }
-
-  @Test
-  void plays_at_once_unless_delayed() {
-    SoundCue shot = SoundCue.atListener(Sound.PISTOL_SHOT);
-
-    assertThat(shot.delay()).isEqualTo(new Milliseconds(0));
-    assertThat(shot.delayedBy(new Milliseconds(100)).delay()).isEqualTo(new Milliseconds(100));
-    assertThat(shot.delayedBy(new Milliseconds(100)).sound()).isEqualTo(Sound.PISTOL_SHOT);
-  }
 }

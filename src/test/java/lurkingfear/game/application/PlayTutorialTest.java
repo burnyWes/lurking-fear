@@ -16,6 +16,7 @@ class PlayTutorialTest {
   private static final ScreenSize SCREEN = new ScreenSize(400, 800);
   private static final Position ZOMBIE_SPOT = new Position(1.5, 2.5);
   private static final double FRONT = 40;
+  private static final long FLIGHT_TIME = 100;
 
   private final RecordingSpeaker speaker = new RecordingSpeaker();
   private final RecordingSoundStage stage = new RecordingSoundStage();
@@ -53,11 +54,23 @@ class PlayTutorialTest {
   }
 
   @Test
-  void the_tap_fixes_straight_ahead() {
+  void a_swipe_down_is_heard_only_as_the_shot() {
     startRound();
     stage.takePlayed();
 
     tutorial.onTouch(swipeDown(), SCREEN);
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.PISTOL_SHOT));
+  }
+
+  @Test
+  void the_tap_fixes_straight_ahead() {
+    startRound();
+    tutorial.onTouch(swipeDown(), SCREEN);
+    stage.takePlayed();
+
+    clock.advance(FLIGHT_TIME);
+    tutorial.onFrame();
 
     assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.HEADSHOT);
   }
@@ -67,10 +80,13 @@ class PlayTutorialTest {
     startRound();
     stage.takePlayed();
     heading.turnTo(FRONT + 30);
-
     tutorial.onTouch(swipeDown(), SCREEN);
+    stage.takePlayed();
 
-    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.PISTOL_SHOT));
+    clock.advance(FLIGHT_TIME);
+    tutorial.onFrame();
+
+    assertThat(stage.takePlayed()).isEmpty();
   }
 
   @Test
@@ -125,7 +141,25 @@ class PlayTutorialTest {
     startRound();
     killFiveZombies();
 
-    assertThat(speaker.lastSpoken()).startsWith("Tutorial geschafft. 5 Zombies in 20 Sekunden.");
+    assertThat(speaker.lastSpoken()).startsWith("Tutorial geschafft. 5 Zombies in 21 Sekunden.");
+  }
+
+  @Test
+  void announces_the_statistics_with_the_lethal_impact_not_with_the_shot() {
+    startRound();
+    killFourZombies();
+    clock.advance(5000);
+    tutorial.onFrame();
+    int spokenBefore = speaker.spoken().size();
+
+    tutorial.onTouch(swipeDown(), SCREEN);
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+
+    clock.advance(FLIGHT_TIME);
+    tutorial.onFrame();
+    tutorial.onFrame();
+    assertThat(speaker.spoken()).hasSize(spokenBefore + 1);
+    assertThat(speaker.lastSpoken()).startsWith("Tutorial geschafft.");
   }
 
   @Test
@@ -159,12 +193,25 @@ class PlayTutorialTest {
   }
 
   private void killFiveZombies() {
-    tutorial.onTouch(swipeDown(), SCREEN);
-    for (int kill = 1; kill < 5; kill++) {
+    killFourZombies();
+    clock.advance(5000);
+    tutorial.onFrame();
+    shootAndLetTheBulletLand();
+  }
+
+  private void killFourZombies() {
+    shootAndLetTheBulletLand();
+    for (int kill = 1; kill < 4; kill++) {
       clock.advance(5000);
       tutorial.onFrame();
-      tutorial.onTouch(swipeDown(), SCREEN);
+      shootAndLetTheBulletLand();
     }
+  }
+
+  private void shootAndLetTheBulletLand() {
+    tutorial.onTouch(swipeDown(), SCREEN);
+    clock.advance(FLIGHT_TIME);
+    tutorial.onFrame();
   }
 
   private static TouchTrace tap() {

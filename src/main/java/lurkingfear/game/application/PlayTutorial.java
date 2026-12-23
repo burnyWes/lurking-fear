@@ -59,6 +59,7 @@ public final class PlayTutorial {
         .ifPresent(running -> {
           stage.face(currentHeading());
           play(running.advance(clock.now()));
+          announceStatisticsIfOver(running);
         });
   }
 
@@ -75,7 +76,7 @@ public final class PlayTutorial {
       return;
     }
     switch (gesture) {
-      case SWIPE_DOWN -> shoot(running.get());
+      case SWIPE_DOWN -> play(running.get().shoot(currentHeading().direction(), clock.now()));
       case SWIPE_RIGHT -> play(running.get().reload(clock.now()));
       case SWIPE_LEFT, TAP_TOP, TAP_BOTTOM -> {}
     }
@@ -91,8 +92,7 @@ public final class PlayTutorial {
     play(started.advance(clock.now()));
   }
 
-  private void shoot(TutorialRound running) {
-    play(running.shoot(currentHeading().direction(), clock.now()));
+  private void announceStatisticsIfOver(TutorialRound running) {
     if (running.isOver()) {
       speaker.say(new Announcement(SpokenStatistics.of(running.statistics())));
     }
