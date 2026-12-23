@@ -5,7 +5,7 @@ branch: main
 story: LF-003
 topic: "Fliegende Kugeln mit 20 m/s"
 tags: [plan, tutorial-round, pistol, bullet, play-tutorial]
-status: ready
+status: done
 ---
 
 # PLAN: LF-003 — Fliegende Kugeln mit 20 m/s
@@ -182,7 +182,7 @@ am Einschlag, und die Anwendung sagt das Rundenende im Frame an.
 
 **Manuelle Verifikation**:
 
-- [ ] iPhone mit Kopfhörern: Kopf- und Körpertreffer klingen wie bisher, der Zombie
+- [x] iPhone mit Kopfhörern: Kopf- und Körpertreffer klingen wie bisher, der Zombie
   erscheint 5 s nach dem Tod wieder, und am Ende wird die Statistik angesagt.
 
 ## Notizen zur Umsetzung
