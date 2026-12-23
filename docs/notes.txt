@@ -121,3 +121,5 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Highscore-Board, vielleicht sogar global.
 - Gegnerbewegung grundsätzlich überdenken, sobald Spielerbewegung und Wände dazukommen (bisher laufen Gegner
   gerade auf den Spieler zu; mit Wänden braucht es z. B. Wegfindung um Hindernisse).
+- Highscore global machen, etwa mit Firestore wie im Mahlzeitenplaner.
+- Highscore zurücksetzen.

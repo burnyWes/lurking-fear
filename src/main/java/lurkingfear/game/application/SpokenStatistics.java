@@ -11,9 +11,17 @@ final class SpokenStatistics {
 
   private SpokenStatistics() {}
 
-  static String of(RoundStatistics statistics) {
+  private static final String NEW_HIGHSCORE = "Neuer Highscore! ";
+
+  static String of(RoundStatistics statistics, boolean newHighscore) {
     return openingFor(statistics.ending())
-        + counted(statistics.zombiesKilled(), "Zombie", "Zombies")
+        + (newHighscore ? NEW_HIGHSCORE : "")
+        + summaryOf(statistics)
+        + " Tippe, um das Hauptmenü zu öffnen.";
+  }
+
+  static String summaryOf(RoundStatistics statistics) {
+    return counted(statistics.zombiesKilled(), "Zombie", "Zombies")
         + " in "
         + spokenDuration(statistics.duration())
         + ". "
@@ -22,7 +30,7 @@ final class SpokenStatistics {
         + counted(statistics.hits(), "Treffer", "Treffer")
         + ", davon "
         + counted(statistics.headshots(), "Kopfschuss", "Kopfschüsse")
-        + ". Tippe, um das Hauptmenü zu öffnen.";
+        + ".";
   }
 
   private static String openingFor(RoundEnding ending) {

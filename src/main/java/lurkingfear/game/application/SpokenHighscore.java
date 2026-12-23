@@ -1,0 +1,60 @@
+package lurkingfear.game.application;
+
+import java.util.List;
+import java.util.Optional;
+import lurkingfear.game.domain.CalendarDate;
+import lurkingfear.game.domain.Highscore;
+import lurkingfear.game.domain.HighscoreItem;
+
+final class SpokenHighscore {
+
+  static final String TITLE = "Highscore.";
+  static final String HOW_TO_RETURN = "Dreh dich nach links und tippe, um zurückzukehren.";
+
+  private static final String NO_HIGHSCORE =
+      "Noch kein Highscore. Spiele den Arcade-Modus, um einen aufzustellen.";
+  private static final List<String> MONTHS =
+      List.of(
+          "Januar",
+          "Februar",
+          "März",
+          "April",
+          "Mai",
+          "Juni",
+          "Juli",
+          "August",
+          "September",
+          "Oktober",
+          "November",
+          "Dezember");
+
+  private SpokenHighscore() {}
+
+  static String nameOf(HighscoreItem item, Optional<Highscore> highscore) {
+    return switch (item) {
+      case BACK -> "Zurück";
+      case RECORD -> recordOf(highscore);
+    };
+  }
+
+  static String describe(HighscoreItem item, Optional<Highscore> highscore) {
+    return switch (item) {
+      case BACK -> "Zurück. Tippe, um zum Hauptmenü zurückzukehren.";
+      case RECORD -> recordOf(highscore);
+    };
+  }
+
+  static String recordOf(Optional<Highscore> highscore) {
+    return highscore
+        .map(best ->
+            SpokenStatistics.summaryOf(best.round())
+                + " Erzielt am "
+                + spokenDate(best.achievedOn())
+                + ".")
+        .orElse(NO_HIGHSCORE);
+  }
+
+  private static String spokenDate(CalendarDate date) {
+    return date.day() + ". " + MONTHS.get(date.month() - 1) + " " + date.year();
+  }
+}

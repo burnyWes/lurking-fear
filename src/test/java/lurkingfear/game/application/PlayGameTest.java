@@ -4,10 +4,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
+import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.FixedRandomness;
 import lurkingfear.game.domain.GameSettings;
+import lurkingfear.game.domain.Highscore;
+import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Position;
+import lurkingfear.game.domain.RoundEnding;
+import lurkingfear.game.domain.RoundStatistics;
 import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
@@ -38,6 +43,17 @@ class PlayGameTest {
   private static final String HOW_TO_OPEN_MENU =
       "VoiceOver jetzt mit Dreifachklick ausschalten. Halte das iPhone vor dich und tippe,"
           + " um das Hauptmenü zu öffnen.";
+  private static final CalendarDate TODAY = new CalendarDate(23, 12, 2026);
+  private static final RoundStatistics ARCADE_DEATH_WITHOUT_KILLS =
+      new RoundStatistics(RoundEnding.PLAYER_KILLED, 0, new Milliseconds(34_000), 0, 0, 0);
+  private static final Highscore RECORD =
+      new Highscore(
+          new RoundStatistics(RoundEnding.PLAYER_KILLED, 23, new Milliseconds(252_000), 80, 60, 9),
+          TODAY);
+  private static final String RECORD_READ =
+      "23 Zombies in 4 Minuten 12. 80 Schüsse, 60 Treffer, davon 9 Kopfschüsse. Erzielt am 23."
+          + " Dezember 2026.";
+  private static final String HOW_TO_RETURN = "Dreh dich nach links und tippe, um zurückzukehren.";
   private static final String HOW_TO_OPEN_MENU_ON_ANDROID =
       "TalkBack jetzt ausschalten, dazu beide Lautstärketasten drei Sekunden gedrückt halten."
           + " Halte das Handy vor dich und tippe, um das Hauptmenü zu öffnen.";
@@ -47,6 +63,7 @@ class PlayGameTest {
   private final RecordingHaptics haptics = new RecordingHaptics();
   private final RecordingMusicPlayer music = new RecordingMusicPlayer();
   private final InMemorySettingsStore settings = new InMemorySettingsStore();
+  private final InMemoryHighscoreStore highscores = new InMemoryHighscoreStore();
   private final FakeHeadingSource heading = new FakeHeadingSource();
   private final SteppingClock clock = new SteppingClock();
   private final PlayGame game = gameOn(DevicePlatform.IPHONE);
@@ -71,7 +88,17 @@ class PlayGameTest {
 
   private PlayGame gameOn(DevicePlatform platform) {
     return new PlayGame(
-        speaker, stage, haptics, music, settings, heading, clock, new FixedRandomness(0), platform);
+        speaker,
+        stage,
+        haptics,
+        music,
+        settings,
+        highscores,
+        heading,
+        clock,
+        new FixedCalendar(TODAY),
+        new FixedRandomness(0),
+        platform);
   }
 
   @Test
@@ -431,8 +458,46 @@ class PlayGameTest {
     game.onFrame();
     assertThat(speaker.lastSpoken())
         .isEqualTo(
-            "Du bist tot. 0 Zombies in 34 Sekunden. 0 Schüsse, 0 Treffer, davon 0 Kopfschüsse."
-                + " Tippe, um das Hauptmenü zu öffnen.");
+            "Du bist tot. Neuer Highscore! 0 Zombies in 34 Sekunden. 0 Schüsse, 0 Treffer,"
+                + " davon 0 Kopfschüsse. Tippe, um das Hauptmenü zu öffnen.");
+  }
+
+  @Test
+  void the_first_arcade_death_sets_the_highscore_of_today() {
+    startArcade();
+    biteToDeath();
+    assertThat(highscores.stored()).isEmpty();
+
+    clock.advance(3000);
+    game.onFrame();
+
+    assertThat(highscores.stored()).contains(new Highscore(ARCADE_DEATH_WITHOUT_KILLS, TODAY));
+  }
+
+  @Test
+  void a_worse_arcade_death_keeps_the_highscore() {
+    Highscore best =
+        new Highscore(
+            new RoundStatistics(RoundEnding.PLAYER_KILLED, 3, new Milliseconds(90_000), 9, 6, 1),
+            new CalendarDate(1, 12, 2026));
+    highscores.save(best);
+
+    startArcade();
+    biteToDeath();
+    clock.advance(3000);
+    game.onFrame();
+
+    assertThat(speaker.lastSpoken()).startsWith("Du bist tot. 0 Zombies in 34 Sekunden.");
+    assertThat(highscores.stored()).contains(best);
+  }
+
+  @Test
+  void the_tutorial_sets_no_highscore() {
+    startRound();
+    killFiveZombies();
+
+    assertThat(speaker.lastSpoken()).startsWith("Tutorial geschafft. 5 Zombies");
+    assertThat(highscores.stored()).isEmpty();
   }
 
   @Test
@@ -621,13 +686,133 @@ class PlayGameTest {
   }
 
   @Test
-  void the_options_lie_right_of_arcade() {
+  void the_highscore_lies_right_of_arcade_and_the_options_right_of_it() {
     openMenu();
 
     heading.turnTo(FRONT + 60);
     game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Highscore");
 
+    heading.turnTo(FRONT + 90);
+    game.onFrame();
     assertThat(speaker.lastSpoken()).isEqualTo("Optionen");
+  }
+
+  @Test
+  void a_tap_on_highscore_reads_the_record_with_back_selected() {
+    highscores.save(RECORD);
+
+    openHighscore();
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Highscore. " + RECORD_READ + " " + HOW_TO_RETURN);
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CONFIRM));
+  }
+
+  @Test
+  void a_tap_on_highscore_without_record_invites_to_the_arcade() {
+    openHighscore();
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Highscore. Noch kein Highscore. Spiele den Arcade-Modus, um einen aufzustellen. "
+                + HOW_TO_RETURN);
+  }
+
+  @Test
+  void turning_right_in_the_highscore_reads_the_record_and_back_names_back() {
+    highscores.save(RECORD);
+    openHighscore();
+    stage.takePlayed();
+
+    turnToHighscoreItem(30);
+    assertThat(speaker.lastSpoken()).isEqualTo(RECORD_READ);
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_SELECT));
+
+    turnToHighscoreItem(0);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zurück");
+  }
+
+  @Test
+  void a_tap_on_the_record_reads_it_again() {
+    highscores.save(RECORD);
+    openHighscore();
+    turnToHighscoreItem(30);
+    stage.takePlayed();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.spoken()).endsWith(RECORD_READ, RECORD_READ);
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
+  void the_record_without_highscore_repeats_the_invitation() {
+    openHighscore();
+
+    turnToHighscoreItem(30);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Noch kein Highscore. Spiele den Arcade-Modus, um einen aufzustellen.");
+  }
+
+  @Test
+  void back_returns_to_the_main_menu_at_the_highscore_without_restarting_the_music() {
+    openHighscore();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü. Highscore");
+    assertThat(music.calls()).containsExactly("play MENU");
+
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
+  }
+
+  @Test
+  void swipe_up_in_the_highscore_repeats_the_selected_item() {
+    highscores.save(RECORD);
+    openHighscore();
+
+    game.onTouch(swipeUp(), SCREEN);
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Highscore. Zurück. Tippe, um zum Hauptmenü zurückzukehren.");
+
+    turnToHighscoreItem(30);
+    game.onTouch(swipeUp(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Highscore. " + RECORD_READ);
+
+    turnToHighscoreItem(-40);
+    game.onTouch(swipeUp(), SCREEN);
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Highscore. Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
+  }
+
+  @Test
+  void a_tap_without_selection_in_the_highscore_asks_to_turn_back() {
+    openHighscore();
+    turnToHighscoreItem(-40);
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
+  }
+
+  @Test
+  void other_swipes_in_the_highscore_do_nothing() {
+    highscores.save(RECORD);
+    openHighscore();
+    stage.takePlayed();
+    int spokenBefore = speaker.spoken().size();
+
+    game.onTouch(swipeRight(), SCREEN);
+    game.onTouch(swipeLeft(), SCREEN);
+    game.onTouch(swipeDown(), SCREEN);
+
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(highscores.stored()).contains(RECORD);
   }
 
   @Test
@@ -1359,18 +1544,31 @@ class PlayGameTest {
     android.begin();
     heading.turnTo(FRONT);
     android.onTouch(tap(), SCREEN);
-    heading.turnTo(FRONT + 60);
+    heading.turnTo(FRONT + 90);
     android.onFrame();
     android.onTouch(tap(), SCREEN);
   }
 
   private void turnToOptionOf(PlayGame android, double degreesFromOptionsFront) {
     clock.advance(100);
-    heading.turnTo(FRONT + 60 + degreesFromOptionsFront);
+    heading.turnTo(FRONT + 90 + degreesFromOptionsFront);
     android.onFrame();
   }
 
   private void openOptions() {
+    openMenu();
+    heading.turnTo(FRONT + 90);
+    game.onFrame();
+    stage.takePlayed();
+    game.onTouch(tap(), SCREEN);
+  }
+
+  private void turnToOption(double degreesFromOptionsFront) {
+    heading.turnTo(FRONT + 90 + degreesFromOptionsFront);
+    game.onFrame();
+  }
+
+  private void openHighscore() {
     openMenu();
     heading.turnTo(FRONT + 60);
     game.onFrame();
@@ -1378,8 +1576,8 @@ class PlayGameTest {
     game.onTouch(tap(), SCREEN);
   }
 
-  private void turnToOption(double degreesFromOptionsFront) {
-    heading.turnTo(FRONT + 60 + degreesFromOptionsFront);
+  private void turnToHighscoreItem(double degreesFromHighscoreFront) {
+    heading.turnTo(FRONT + 60 + degreesFromHighscoreFront);
     game.onFrame();
   }
 

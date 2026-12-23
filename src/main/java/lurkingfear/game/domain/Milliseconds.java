@@ -19,4 +19,8 @@ public record Milliseconds(long value) {
   public boolean isAtMost(Milliseconds limit) {
     return value <= limit.value;
   }
+
+  public boolean isShorterThan(Milliseconds other) {
+    return value < other.value;
+  }
 }

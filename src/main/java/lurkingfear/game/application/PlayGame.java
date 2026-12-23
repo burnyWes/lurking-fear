@@ -2,6 +2,7 @@ package lurkingfear.game.application;
 
 import java.util.List;
 import lurkingfear.game.domain.Announcement;
+import lurkingfear.game.domain.Calendar;
 import lurkingfear.game.domain.Clock;
 import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.DialMenu;
@@ -12,6 +13,8 @@ import lurkingfear.game.domain.Haptics;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.HeadingReference;
 import lurkingfear.game.domain.HeadingSource;
+import lurkingfear.game.domain.Highscore;
+import lurkingfear.game.domain.HighscoreStore;
 import lurkingfear.game.domain.Level;
 import lurkingfear.game.domain.MainMenuItem;
 import lurkingfear.game.domain.MenuChange;
@@ -22,6 +25,7 @@ import lurkingfear.game.domain.PauseMenuItem;
 import lurkingfear.game.domain.Randomness;
 import lurkingfear.game.domain.Round;
 import lurkingfear.game.domain.RoundEnding;
+import lurkingfear.game.domain.RoundStatistics;
 import lurkingfear.game.domain.RoundTime;
 import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.SettingsStore;
@@ -53,6 +57,7 @@ public final class PlayGame {
     AWAITING_MENU,
     IN_MENU,
     IN_OPTIONS,
+    IN_HIGHSCORE,
     IN_ROUND,
     SUSPENDED,
     PAUSED
@@ -63,9 +68,12 @@ public final class PlayGame {
   private final MusicPlayer music;
   private final HeadingSource headingSource;
   private final Clock clock;
+  private final Calendar calendar;
+  private final HighscoreStore highscores;
   private final Randomness randomness;
   private final Announcement howToOpenMenu;
   private final OptionsScreen options;
+  private final HighscoreScreen highscoreScreen;
   private final PauseScreen pauseScreen;
   private final GestureRecognizer recognizer = new GestureRecognizer(GestureThresholds.standard());
   private final DialMenu<MainMenuItem> mainMenu = new DialMenu<>(MainMenuItem.fromLeftToRight());
@@ -84,8 +92,10 @@ public final class PlayGame {
       Haptics haptics,
       MusicPlayer music,
       SettingsStore settingsStore,
+      HighscoreStore highscores,
       HeadingSource headingSource,
       Clock clock,
+      Calendar calendar,
       Randomness randomness,
       DevicePlatform platform) {
     this.speaker = speaker;
@@ -93,10 +103,13 @@ public final class PlayGame {
     this.music = music;
     this.headingSource = headingSource;
     this.clock = clock;
+    this.calendar = calendar;
+    this.highscores = highscores;
     this.randomness = randomness;
     this.howToOpenMenu = howToOpenMenuOn(platform);
     this.awaitingInformation = howToOpenMenu;
     this.options = new OptionsScreen(speaker, this.stage, music, settingsStore, platform);
+    this.highscoreScreen = new HighscoreScreen(speaker, this.stage, highscores);
     this.pauseScreen = new PauseScreen(speaker, this.stage);
   }
 
@@ -111,6 +124,7 @@ public final class PlayGame {
       case AWAITING_MENU -> {}
       case IN_MENU -> mainMenu.turnTo(currentHeading()).ifPresent(this::announce);
       case IN_OPTIONS -> options.turnTo(currentHeading());
+      case IN_HIGHSCORE -> highscoreScreen.turnTo(currentHeading());
       case IN_ROUND -> advanceRound();
       case SUSPENDED -> {}
       case PAUSED -> pauseScreen.turnTo(currentHeading());
@@ -150,6 +164,7 @@ public final class PlayGame {
         }
       }
       case IN_OPTIONS -> respondInOptions(gesture);
+      case IN_HIGHSCORE -> respondInHighscore(gesture);
       case IN_ROUND -> respondInRound(gesture);
       case SUSPENDED -> {}
       case PAUSED -> respondInPause(gesture);
@@ -161,6 +176,14 @@ public final class PlayGame {
       returnToMainMenu();
     } else {
       options.respondTo(gesture);
+    }
+  }
+
+  private void respondInHighscore(Gesture gesture) {
+    if (gesture.isTap() && highscoreScreen.isBackSelected()) {
+      returnToMainMenu();
+    } else {
+      highscoreScreen.respondTo(gesture);
     }
   }
 
@@ -230,6 +253,7 @@ public final class PlayGame {
       case AWAITING_MENU -> speaker.say(awaitingInformation);
       case IN_MENU -> speaker.say(describeMainMenu());
       case IN_OPTIONS -> options.describe();
+      case IN_HIGHSCORE -> highscoreScreen.describe();
       case IN_ROUND -> {
         if (!round.isOver()) {
           speaker.say(describeRound());
@@ -289,15 +313,25 @@ public final class PlayGame {
     switch (item) {
       case TUTORIAL -> startRound(Level.TUTORIAL);
       case ARCADE -> startRound(Level.ARCADE);
+      case HIGHSCORE -> openHighscore();
       case OPTIONS -> openOptions();
     }
   }
 
+  private void openHighscore() {
+    leaveMainMenuFor(Phase.IN_HIGHSCORE);
+    highscoreScreen.open();
+  }
+
   private void openOptions() {
+    leaveMainMenuFor(Phase.IN_OPTIONS);
+    options.open();
+  }
+
+  private void leaveMainMenuFor(Phase submenu) {
     mainMenuFront = front;
     fixFront();
-    phase = Phase.IN_OPTIONS;
-    options.open();
+    phase = submenu;
   }
 
   private void returnToMainMenu() {
@@ -336,10 +370,21 @@ public final class PlayGame {
       round.ending().ifPresent(this::playMusicFor);
     }
     if (round.statisticsDue(roundNow())) {
-      awaitingInformation = new Announcement(SpokenStatistics.of(round.statistics()));
+      RoundStatistics statistics = round.statistics();
+      awaitingInformation =
+          new Announcement(SpokenStatistics.of(statistics, isNewHighscore(statistics)));
       speaker.say(awaitingInformation);
       phase = Phase.AWAITING_MENU;
     }
+  }
+
+  private boolean isNewHighscore(RoundStatistics statistics) {
+    if (level != Level.ARCADE
+        || !highscores.load().map(best -> best.isBeatenBy(statistics)).orElse(true)) {
+      return false;
+    }
+    highscores.save(new Highscore(statistics, calendar.today()));
+    return true;
   }
 
   private void playMusicFor(RoundEnding ending) {
@@ -374,6 +419,7 @@ public final class PlayGame {
     return switch (item) {
       case TUTORIAL -> "Tutorial";
       case ARCADE -> "Arcade-Modus";
+      case HIGHSCORE -> "Highscore";
       case OPTIONS -> "Optionen";
     };
   }

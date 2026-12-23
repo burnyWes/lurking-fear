@@ -85,8 +85,9 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
   nach rechts aneinandergereiht und ohne Lücke:
   - Tutorial: −15° bis +15°
   - Arcade: +15° bis +45°
-  - Optionen: +45° bis +75° (seit LF-008, siehe „Optionen“)
-- Außerhalb von −15° bis +75° ist nichts ausgewählt. Weitere Punkte (Story) werden
+  - Highscore: +45° bis +75° (seit LF-017, siehe „Highscore“)
+  - Optionen: +75° bis +105° (seit LF-008, bis LF-017 bei +45° bis +75°, siehe „Optionen“)
+- Außerhalb von −15° bis +105° ist nichts ausgewählt. Weitere Punkte (Story) werden
   eingefügt oder rechts angehängt.
 - Haupt- und Optionsmenü sind dasselbe Drehmenü (`DialMenu`), nur mit anderen Punkten.
 - Zuerst waren es 45°. Beim Testen am 2026-12-23 wirkten sie zu breit.
@@ -278,8 +279,8 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
 ### Zuordnung
 
 - Vor dem ersten Tippen läuft keine Musik.
-- Hauptmenü und Optionen: `music/menus/startmenu.wav` in Schleife. Beim Wechsel zwischen
-  beiden läuft das Stück ohne Neustart weiter.
+- Hauptmenü, Optionen und Highscore: `music/menus/startmenu.wav` in Schleife. Beim
+  Wechsel zwischen ihnen läuft das Stück ohne Neustart weiter.
 - Tutorial: `music/levels/tutorial.m4a`, Arcade: `music/levels/arcade.m4a`, beide in
   Schleife.
 - Tod des Spielers: `music/menus/gameover.m4a` startet mit dem Todesschrei und läuft
@@ -392,6 +393,41 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
 - Auf iOS kann Safari andere Töne während der Sprachausgabe absenken
   (https://bugs.webkit.org/show_bug.cgi?id=278598). Das betrifft Musik und Effekte
   gleichermaßen und lässt sich aus der Seite nicht abstellen.
+
+## Highscore
+
+Plan LF-017 (`docs/agents/plans/2026-12-23-highscore.md`).
+
+### Rekord
+
+- Nur Arcade-Runden zählen. Eine Runde ist ein neuer Rekord, wenn sie mehr Zombies
+  getötet hat, oder gleich viele in kürzerer Zeit (`Highscore.isBeatenBy`). Bei gleicher
+  Dauer bleibt der alte Rekord. Die erste Arcade-Runde ist immer ein Rekord.
+- Verglichen und gespeichert wird, wenn die Statistik fällig ist, 3 s nach dem Tod. Bei
+  einem neuen Rekord beginnt sie mit „Du bist tot. Neuer Highscore! 23 Zombies in …“.
+- Gemerkt werden alle Werte der Statistik und das Datum (`Calendar.today()`, im Browser
+  die lokale Zeit über `new Date()` in `BrowserCalendar`).
+- Gespeichert wird in `localStorage` unter `lurking-fear.highscore`, als Text wie
+  `ending=PLAYER_KILLED;zombies=23;duration=252000;shots=80;hits=60;headshots=9;date=2026-12-23`.
+  Ungültiges wird verworfen, dann gibt es keinen Rekord.
+- Der Port `HighscoreStore` ist so geschnitten, dass später ein globaler Speicher
+  dahinter stecken kann.
+
+### Bereiche und Ablauf
+
+- Tippen auf „Highscore“ legt ein neues „vorne“ fest. „Zurück“ ist ausgewählt.
+  - Zurück: −15° bis +15°
+  - Rekord: +15° bis +45°
+- Angesagt wird „Highscore. 23 Zombies in 4 Minuten 12. 80 Schüsse, 60 Treffer, davon 9
+  Kopfschüsse. Erzielt am 23. Dezember 2026. Dreh dich nach links und tippe, um
+  zurückzukehren.“ Ohne Rekord statt der Werte „Noch kein Highscore. Spiele den
+  Arcade-Modus, um einen aufzustellen.“
+- Drehen auf den Rekord und Tippen darauf lesen ihn vor, Drehen auf „Zurück“ sagt
+  „Zurück“. Wischen nach oben wiederholt „Highscore.“ und den gewählten Punkt. Die
+  übrigen Wischgesten bewirken nichts.
+- „Zurück“ funktioniert wie in den Optionen: altes „vorne“, „Hauptmenü. Highscore“, die
+  Menümusik läuft ohne Neustart weiter.
+- Zurücksetzen lässt sich der Rekord nicht.
 
 ## Pause
 

@@ -9,6 +9,7 @@ import lurkingfear.game.infrastructure.browser.FrameLoop;
 import lurkingfear.game.infrastructure.browser.NavigatorVibration;
 import lurkingfear.game.infrastructure.browser.PlatformDetection;
 import lurkingfear.game.infrastructure.browser.ScreenWakeLock;
+import lurkingfear.game.infrastructure.highscore.LocalStorageHighscoreStore;
 import lurkingfear.game.infrastructure.page.FailureReport;
 import lurkingfear.game.infrastructure.page.GameSurface;
 import lurkingfear.game.infrastructure.page.PageVisibility;
@@ -19,6 +20,7 @@ import lurkingfear.game.infrastructure.random.JavaRandomness;
 import lurkingfear.game.infrastructure.sensor.DeviceOrientationHeading;
 import lurkingfear.game.infrastructure.settings.LocalStorageSettingsStore;
 import lurkingfear.game.infrastructure.speech.SpeechSynthesisSpeaker;
+import lurkingfear.game.infrastructure.time.BrowserCalendar;
 import lurkingfear.game.infrastructure.time.SystemClock;
 import lurkingfear.game.infrastructure.touch.TouchInput;
 
@@ -43,8 +45,10 @@ public final class LurkingFear {
             new NavigatorVibration(),
             music,
             new LocalStorageSettingsStore(),
+            new LocalStorageHighscoreStore(),
             heading,
             new SystemClock(),
+            new BrowserCalendar(),
             new JavaRandomness(),
             PlatformDetection.current());
 

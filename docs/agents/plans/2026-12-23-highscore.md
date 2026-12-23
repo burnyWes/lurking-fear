@@ -34,23 +34,23 @@ Ziel: Das Spiel merkt sich lokal die beste Arcade-Runde mit allen Werten und dem
 
 ## Phase 1: Arcade merkt sich den Rekord und sagt ihn an
 
-- [ ] TDD `CalendarDate` mit Prüfung der Werte (Monat 1 bis 12, Tag 1 bis 31).
-- [ ] TDD `Highscore.isBeatenBy`: mehr Kills gewinnen, bei Gleichstand die kürzere Dauer, bei gleicher Dauer bleibt der alte Rekord.
-- [ ] Ports `HighscoreStore` und `Calendar` in `domain`, Fakes `InMemoryHighscoreStore` und `FixedCalendar` in den Tests.
-- [ ] `PlayGame`: Wenn die Statistik einer Arcade-Runde fällig ist, wird sie mit dem gespeicherten Rekord verglichen. Ein neuer Rekord wird mit `calendar.today()` gespeichert.
-- [ ] `SpokenStatistics.of(statistics, newHighscore)` setzt „Neuer Highscore! “ hinter die Eröffnung.
-- [ ] `HighscoreFormat` (Text mit Schlüsseln wie bei `SettingsFormat`, ungültiger Text liefert `Optional.empty()`) und `LocalStorageHighscoreStore`.
-- [ ] `BrowserCalendar` über `@JSBody`, dazu die Verdrahtung in `LurkingFear`.
-- [ ] Tests: der erste Arcade-Tod ist ein Rekord, ein schlechterer Tod nicht, das Tutorial speichert nichts, `HighscoreFormatTest` mit Hin- und Rückweg.
-- [ ] Automatisiert: `gradlew test` und `gradlew check -x test` laufen grün, ebenso der Architekturtest.
+- [x] TDD `CalendarDate` mit Prüfung der Werte (Monat 1 bis 12, Tag 1 bis 31).
+- [x] TDD `Highscore.isBeatenBy`: mehr Kills gewinnen, bei Gleichstand die kürzere Dauer, bei gleicher Dauer bleibt der alte Rekord.
+- [x] Ports `HighscoreStore` und `Calendar` in `domain`, Fakes `InMemoryHighscoreStore` und `FixedCalendar` in den Tests.
+- [x] `PlayGame`: Wenn die Statistik einer Arcade-Runde fällig ist, wird sie mit dem gespeicherten Rekord verglichen. Ein neuer Rekord wird mit `calendar.today()` gespeichert.
+- [x] `SpokenStatistics.of(statistics, newHighscore)` setzt „Neuer Highscore! “ hinter die Eröffnung.
+- [x] `HighscoreFormat` (Text mit Schlüsseln wie bei `SettingsFormat`, ungültiger Text liefert `Optional.empty()`) und `LocalStorageHighscoreStore`.
+- [x] `BrowserCalendar` über `@JSBody`, dazu die Verdrahtung in `LurkingFear`.
+- [x] Tests: der erste Arcade-Tod ist ein Rekord, ein schlechterer Tod nicht, das Tutorial speichert nichts, `HighscoreFormatTest` mit Hin- und Rückweg.
+- [x] Automatisiert: `gradlew test` und `gradlew check -x test` laufen grün, ebenso der Architekturtest.
 
 ## Phase 2: Menüpunkt „Highscore“
 
-- [ ] `MainMenuItem.HIGHSCORE` zwischen `ARCADE` und `OPTIONS`, Name „Highscore“.
-- [ ] `HighscoreItem`, `SpokenHighscore` (Monatsnamen, Dauer wie in `SpokenStatistics`, gemeinsamer Satzbau ohne Doppelung) und `HighscoreScreen`.
-- [ ] `PlayGame`: `IN_HIGHSCORE` in `onFrame`, `respondTo` und `inform`. Für Öffnen und Zurück werden dieselben Hilfen wie bei den Optionen verwendet.
-- [ ] Tests in `PlayGameTest`: Lage im Menü, Ansage beim Öffnen mit und ohne Rekord, Rekord beim Drehen und Tippen, Zurück, Wischen nach oben. Die Optionen-Tests werden auf +90° angepasst.
-- [ ] `docs/design.md`: Bereiche im Hauptmenü aktualisieren, neuer Abschnitt „Highscore“.
-- [ ] `docs/notes.txt` unter TODO: „Highscore global machen, etwa mit Firestore wie im Mahlzeitenplaner“ und „Highscore zurücksetzen“.
-- [ ] Automatisiert: `gradlew test` und `gradlew check -x test` laufen grün.
+- [x] `MainMenuItem.HIGHSCORE` zwischen `ARCADE` und `OPTIONS`, Name „Highscore“.
+- [x] `HighscoreItem`, `SpokenHighscore` (Monatsnamen, Dauer wie in `SpokenStatistics`, gemeinsamer Satzbau ohne Doppelung) und `HighscoreScreen`.
+- [x] `PlayGame`: `IN_HIGHSCORE` in `onFrame`, `respondTo` und `inform`. Für Öffnen und Zurück werden dieselben Hilfen wie bei den Optionen verwendet.
+- [x] Tests in `PlayGameTest`: Lage im Menü, Ansage beim Öffnen mit und ohne Rekord, Rekord beim Drehen und Tippen, Zurück, Wischen nach oben. Die Optionen-Tests werden auf +90° angepasst.
+- [x] `docs/design.md`: Bereiche im Hauptmenü aktualisieren, neuer Abschnitt „Highscore“.
+- [x] `docs/notes.txt` unter TODO: „Highscore global machen, etwa mit Firestore wie im Mahlzeitenplaner“ und „Highscore zurücksetzen“.
+- [x] Automatisiert: `gradlew test` und `gradlew check -x test` laufen grün.
 - [ ] Manuell: Am Handy eine Arcade-Runde spielen, „Neuer Highscore!“ hören, im Menü „Highscore“ den Rekord mit Datum hören und nach einem Neuladen erneut hören.
