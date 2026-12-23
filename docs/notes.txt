@@ -42,6 +42,8 @@ x Waffenwechsel: Jede Waffe bekommt einen eigenen Wechselsound (weapons/switch.w
 x Sound für einen toten Zombie, der auf den Boden aufschlägt.
 x Schubs-Sound: Wenn der Spieler nach einem Biss einen Zombie aus derselben Richtung wegschubst (LF-010), soll ein
   eigener Klang erklingen, räumlich an der Stelle des Zombies.
+x Gesundheit des Spielers akustisch darstellen (später): z. B. schwere Atmung oder Herzpochen, je näher man dem
+  Tod ist. Keine Ansage der verbleibenden Bisse.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -110,8 +112,6 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
     - Statt einem reload.wav zwei getrennte Sounds: Magazin raus und Magazin rein (mit Schlitten).
   - Bewegung des Spielers (später): flüssig, nicht springend von Kachel zu Kachel. Positionen sind deshalb
   nicht an Kachelmitten gebunden.
-  - Gesundheit des Spielers akustisch darstellen (später): z. B. schwere Atmung oder Herzpochen, je näher man dem
-  Tod ist. Keine Ansage der verbleibenden Bisse.
   - Das Spiel soll auch auf Android spielbar werden.
 - Android (LF-011): Richtungshören (M1) und Zielgenauigkeit (M4) auf einem echten Android-Gerät prüfen.
 - Vibration auf Android für Treffer und Bisse.
