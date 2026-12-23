@@ -348,16 +348,16 @@ wie die Pistolenkugel im ersten Treffer stecken.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 
-- [ ] Tutorial: Die Ansage nennt das Wischen nach links. Wischen nach links spielt den
+- [x] Tutorial: Die Ansage nennt das Wischen nach links. Wischen nach links spielt den
   Wechselsound und sagt „Schrotflinte“ an, ein zweites Mal „Pistole“.
-- [ ] Der Schrotschuss ist deutlich als andere Waffe erkennbar. Die Lautstärke in
+- [x] Der Schrotschuss ist deutlich als andere Waffe erkennbar. Die Lautstärke in
   `SoundMix` ist so eingestellt, dass er den Einschlag nicht überdeckt. Der eingestellte
   Wert steht in den Notizen zur Umsetzung.
-- [ ] Ein Wischen nach unten während des Repetierens bleibt stumm. Nach dem Ende des
+- [x] Ein Wischen nach unten während des Repetierens bleibt stumm. Nach dem Ende des
   Sounds schießt die Flinte wieder.
-- [ ] Ein Flintentreffer tötet den Tutorial-Zombie. Im Arcade-Modus braucht es 2 bis 3
+- [x] Ein Flintentreffer tötet den Tutorial-Zombie. Im Arcade-Modus braucht es 2 bis 3
   Treffer, auch etwas neben dem Zombie trifft man noch.
-- [ ] Nach 6 Schuss klickt die Flinte. Das Nachladen dauert spürbar länger als bei der
+- [x] Nach 6 Schuss klickt die Flinte. Das Nachladen dauert spürbar länger als bei der
   Pistole.
 
 ### Phase 2: Kritischer Nahschuss und weiterfliegende Ladung
@@ -427,15 +427,15 @@ Dokumentation und die Notizen.
 
 **Manuelle Verifikation** (iPhone, Kopfhörer):
 
-- [ ] Arcade: Den Zombie bis kurz vor den Biss herankommen lassen, dann mit der Flinte
+- [x] Arcade: Den Zombie bis kurz vor den Biss herankommen lassen, dann mit der Flinte
   schießen. Er stirbt sofort mit dem Kopfschuss-Geräusch.
-- [ ] Ein Flintentreffer auf größere Entfernung ist ohne Wandeinschlag zu hören. Ein
+- [x] Ein Flintentreffer auf größere Entfernung ist ohne Wandeinschlag zu hören. Ein
   Schuss weit daneben schlägt hörbar in der Wand ein.
 
 ## Notizen zur Umsetzung
 
 - Beide Phasen wurden auf Wunsch in einem Zug umgesetzt. `Bullet` hat deshalb gleich
-  das Feld `struck`, und die manuelle Prüfung von Phase 1 und 2 steht noch aus.
+  das Feld `struck`. Phase 1 und 2 wurden gemeinsam manuell am iPhone geprüft.
 - `Firearm.abortReload(Moment now)` bekommt den Zeitpunkt, anders als im Plan
   (`abortReload()`). So geht ein Nachladen, das schon abgelaufen, aber noch nicht
   verbucht ist, beim Wechsel nicht verloren (`FirearmTest.a_reload_finished_before_the_abort_is_kept`).
@@ -444,8 +444,8 @@ Dokumentation und die Notizen.
 - `Bullet.piercesTargets()` reicht an `WeaponKind.piercesTargets()` durch.
 - Nahschuss im `RoundTest`: Der Einschlag wird 50 ms nach dem Schuss bei 17,2 s geprüft
   und nur über die Sounds, weil die Position nach 17,2 s Gehweg ein Gleitkommawert ist.
-- `SoundMix`: Der Schrotschuss steht vorläufig auf 0,4. Der am iPhone eingestellte Wert
-  ist noch einzutragen.
+- `SoundMix`: Der Schrotschuss bleibt auf 0,4. Bei der manuellen Prüfung am iPhone war
+  das passend.
 
 ## Verweise
 

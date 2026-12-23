@@ -205,5 +205,5 @@ Feuerpause) in `Firearm`.
 - `weapons/shotgun/shot.wav` (3,34 s) und `weapons/shotgun/empty.wav` sind geliefert.
 - `weapons/shotgun/reload.wav` ist vorerst eine Kopie von `pistol/reload.wav`.
 - `weapons/switch.wav` ist vorerst bitgleich mit `pistol/empty.wav`.
-- Der Schrotschuss spielt in `SoundMix` mit 0,4, wie der Pistolenschuss. Der Wert wird
-  am iPhone nachgeregelt.
+- Der Schrotschuss spielt in `SoundMix` mit 0,4, wie der Pistolenschuss. Am iPhone
+  geprüft und für passend befunden.
