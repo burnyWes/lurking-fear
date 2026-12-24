@@ -5,7 +5,7 @@ branch: main
 story: LF-018
 topic: "Tutorial-Gang 3 × 20 und Zielhilfe-Töne"
 tags: [plan, tutorial, arena, spawn, shotgun, aim-assist, options, settings, sound]
-status: ready
+status: done
 ---
 
 # PLAN: LF-018 — Tutorial-Gang und Zielhilfe
@@ -221,9 +221,9 @@ lassen sich nicht mehr verschieben.
 - [x] `gradlew check -x test` läuft grün.
 
 **Manuelle Verifikation**:
-- [ ] Im Tutorial klingen die Zombies hörbar immer weiter entfernt. Der letzte steht hinten an
+- [x] Im Tutorial klingen die Zombies hörbar immer weiter entfernt. Der letzte steht hinten an
       der Wand.
-- [ ] Ein Schrotflintentreffer im Tutorial verändert die Richtung und Entfernung des Zombies
+- [x] Ein Schrotflintentreffer im Tutorial verändert die Richtung und Entfernung des Zombies
       nicht.
 
 ### Phase 2: Zielhilfe in der Runde
@@ -306,14 +306,14 @@ Die Zielhilfe wird abschaltbar, ist standardmäßig aus und bleibt gespeichert.
 - [x] `gradlew build` läuft grün.
 
 **Manuelle Verifikation**:
-- [ ] Rechts von „Musiklautstärke“ steht „Zielhilfe aus“. Tippen schaltet ein, mit Hörprobe.
+- [x] Rechts von „Musiklautstärke“ steht „Zielhilfe aus“. Tippen schaltet ein, mit Hörprobe.
       Nach dem Neuladen ist sie weiterhin an.
-- [ ] Mit eingeschalteter Zielhilfe kommt im Tutorial beim Schwenk auf den Kopf der Ton
+- [x] Mit eingeschalteter Zielhilfe kommt im Tutorial beim Schwenk auf den Kopf der Ton
       „an“, beim Wegdrehen der Ton „aus“. Bei 15 m und 19 m flattert der Ton nicht. Wenn doch,
       wird `EXIT_ALLOWANCE_DEGREES` angepasst.
-- [ ] Nach einem Kopfschuss kommt kein Ton „aus“. Nach dem Fortsetzen aus der Pause kommt kein
+- [x] Nach einem Kopfschuss kommt kein Ton „aus“. Nach dem Fortsetzen aus der Pause kommt kein
       Ton ohne eigene Bewegung.
-- [ ] Ist die Zielhilfe aus, kommen im Tutorial und in Arcade keine Zielhilfe-Töne.
+- [x] Ist die Zielhilfe aus, kommen im Tutorial und in Arcade keine Zielhilfe-Töne.
 
 ## Notizen zur Umsetzung
 
