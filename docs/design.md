@@ -494,8 +494,10 @@ Plan LF-020 (`docs/agents/plans/2026-12-24-stimmung-niedlich.md`).
     #1, #3, #4, #6 (Nr. 1212, 1214, 1215, 1217).
   - Zombie-Tod → `unicorn/snort.wav`: BigSoundBank „Breath Horse #4“ (1543), ab 0,45 s
     ein synthetischer Glitzer-Tusch (C–E–G–C, 1047 bis 2093 Hz, 60 ms Abstand) mit 35 %.
-  - Biss → `unicorn/kiss.wav`: BigSoundBank „Kisses #2“ (2197), 12 dB über dem Pegel von
-    `bite.wav`, weil der Kuss sonst nicht zu hören war.
+  - Biss → `unicorn/kiss.wav`: doppelter Knutscher aus BigSoundBank „Kiss #3“ (2201),
+    der zweite nach 0,2 s, 2 Halbtöne höher und mit 85 %. Auf −1 dB Spitze angehoben, in
+    `SoundMix` mit Faktor 2. Die kurzen Schmatzer aus „Kisses #2“ (2197) waren auch 12 dB
+    über `bite.wav` noch zu leise.
   - Körpertreffer → `impacts/pop.wav`: synthetisiert, Sinus von 700 auf 180 Hz in 90 ms.
   - Wandeinschlag → `impacts/bell.wav`: synthetisiert, Glöckchen auf 2093 Hz mit
     Teiltönen 2,76, 5,4 und 8,93, 0,6 s, 3 dB unter `concrete.wav`.

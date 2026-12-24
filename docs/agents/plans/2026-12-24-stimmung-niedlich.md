@@ -414,6 +414,11 @@ besonders die Ergebnisse der Abhörrunden.
   statt „Du bist tot.“ Umgesetzt mit einem `Mood`-Parameter an `SpokenStatistics`,
   `SpokenStatus` und `SpokenHighscore`.
 
+**Abhörrunde 2 (2026-12-24)**
+- Die Knutscher waren noch zu leise. „Kisses #2“ besteht aus zwei Schmatzern von je rund
+  20 ms mit wenig Energie. Jetzt ein doppelter Knutscher aus dem vollen „Kiss #3“, auf
+  −1 dB Spitze, in `SoundMix` mit Faktor 2.
+
 ## Verweise
 
 - `docs/design.md`, Abschnitte „Sounds und Lautstärke“, „Musik“ und „Optionen“
