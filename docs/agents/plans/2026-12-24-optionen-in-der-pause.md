@@ -5,7 +5,7 @@ branch: main
 story: LF-019
 topic: "Optionen im Pausenmenü"
 tags: [plan, pause, options, menu]
-status: implemented
+status: done
 ---
 
 # PLAN: LF-019 — Optionen im Pausenmenü
@@ -173,9 +173,9 @@ Test-getrieben in `PlayGameTest`: jeder Test zuerst rot, dann der Code.
 - [x] Build läuft durch: `gradlew build`
 
 **Manuelle Verifikation**:
-- [ ] Am Handy eine Runde starten, unten tippen, nach rechts auf „Optionen“ drehen und
+- [x] Am Handy eine Runde starten, unten tippen, nach rechts auf „Optionen“ drehen und
   tippen: Die Optionen öffnen, die Level-Musik bleibt leise.
-- [ ] Musiklautstärke ändern, „Zurück“: „Pause. Optionen“ ist zu hören, „Weiter“ setzt die
+- [x] Musiklautstärke ändern, „Zurück“: „Pause. Optionen“ ist zu hören, „Weiter“ setzt die
   Runde fort, und die Musik spielt mit der neuen Lautstärke.
 
 ## Notizen zur Umsetzung
