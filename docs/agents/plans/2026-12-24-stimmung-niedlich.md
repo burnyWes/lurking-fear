@@ -402,6 +402,18 @@ besonders die Ergebnisse der Abhörrunden.
   Abhörrunde lassen sich Ausschnitte und Pegel dort ändern und neu erzeugen.
 - Der Eintrag in `docs/notes.txt` wird erst nach der Abhörrunde auf erledigt gesetzt.
 
+**Abhörrunde 1 (2026-12-24)**
+- Plopp etwas lauter: `SoundMix` 4,8 statt 3. Schüsse etwas leiser: Feenstaub 0,21 statt
+  0,3. Der Kuss war nicht zu hören: jetzt „Kisses #2“, 12 dB lauter.
+- Das Kinderlachen beim Verletztwerden klang gruselig: ersatzlos gestrichen
+  (`PLAYER_GIGGLE` entfällt), `Mood.voiceOf` liefert dafür `Optional.empty()`, nur der
+  Kuss bleibt hörbar. Die Vibration bleibt.
+- Neue Vorgabe des Nutzers, abweichend von den Akzeptanzkriterien: Auch die Ansagen
+  werden niedlich. „Einhorn“ statt „Zombie“, „Zauberstab“ und „Glitzerkanone“ statt
+  „Pistole“ und „Schrotflinte“, „Herztreffer“ statt „Kopfschuss“, „Du bist verknuddelt.“
+  statt „Du bist tot.“ Umgesetzt mit einem `Mood`-Parameter an `SpokenStatistics`,
+  `SpokenStatus` und `SpokenHighscore`.
+
 ## Verweise
 
 - `docs/design.md`, Abschnitte „Sounds und Lautstärke“, „Musik“ und „Optionen“

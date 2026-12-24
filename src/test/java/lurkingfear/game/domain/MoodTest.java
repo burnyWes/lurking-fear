@@ -18,7 +18,7 @@ class MoodTest {
   @ParameterizedTest
   @EnumSource(Sound.class)
   void the_scary_mood_voices_every_sound_as_it_is(Sound sound) {
-    assertThat(Mood.SCARY.voiceOf(sound)).isEqualTo(sound);
+    assertThat(Mood.SCARY.voiceOf(sound)).contains(sound);
   }
 
   @ParameterizedTest
@@ -34,7 +34,6 @@ class MoodTest {
     "BODY_IMPACT, SOFT_POP",
     "WALL_IMPACT, BELL_PLING",
     "HEADSHOT, CHILDREN_CHEER",
-    "PLAYER_HURT, PLAYER_GIGGLE",
     "PLAYER_DEATH, CHILDREN_AWW",
     "PISTOL_SHOT, FAIRY_DUST_SMALL",
     "SHOTGUN_SHOT, FAIRY_DUST_BURST",
@@ -48,7 +47,7 @@ class MoodTest {
     "SHOTGUN_SWITCH, POUCH_RUSTLE_LONG"
   })
   void the_cute_mood_voices_the_zombie_world_cutely(Sound scary, Sound cute) {
-    assertThat(Mood.CUTE.voiceOf(scary)).isEqualTo(cute);
+    assertThat(Mood.CUTE.voiceOf(scary)).contains(cute);
   }
 
   @ParameterizedTest
@@ -67,7 +66,12 @@ class MoodTest {
         "FAIRY_DUST_SMALL"
       })
   void the_cute_mood_keeps_menu_landing_heartbeat_aim_assist_and_its_own_sounds(Sound sound) {
-    assertThat(Mood.CUTE.voiceOf(sound)).isEqualTo(sound);
+    assertThat(Mood.CUTE.voiceOf(sound)).contains(sound);
+  }
+
+  @Test
+  void the_cute_mood_leaves_the_hurt_player_silent_so_only_the_kiss_is_heard() {
+    assertThat(Mood.CUTE.voiceOf(Sound.PLAYER_HURT)).isEmpty();
   }
 
   @Test

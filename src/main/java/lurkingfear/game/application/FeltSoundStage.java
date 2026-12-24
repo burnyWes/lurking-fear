@@ -50,7 +50,7 @@ final class FeltSoundStage implements SoundStage {
 
   @Override
   public void play(SoundCue cue) {
-    heard.play(cue.withSound(mood.voiceOf(cue.sound())));
+    mood.voiceOf(cue.sound()).map(cue::withSound).ifPresent(heard::play);
     motor.accompany(cue.sound(), clock.now()).ifPresent(haptics::vibrate);
   }
 
@@ -61,6 +61,6 @@ final class FeltSoundStage implements SoundStage {
 
   @Override
   public void preview(Sound sound, Volume volume) {
-    heard.preview(mood.voiceOf(sound), volume);
+    mood.voiceOf(sound).ifPresent(voiced -> heard.preview(voiced, volume));
   }
 }

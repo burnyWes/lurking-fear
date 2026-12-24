@@ -1944,6 +1944,66 @@ class PlayGameTest {
   }
 
   @Test
+  void a_cute_bite_is_heard_only_as_a_kiss_and_still_felt() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    startArcade();
+    stage.takePlayed();
+    haptics.takeFelt();
+
+    clock.advance(18_000);
+    game.onFrame();
+
+    assertThat(stage.takePlayed())
+        .extracting(SoundCue::sound)
+        .contains(Sound.UNICORN_KISS)
+        .doesNotContain(Sound.PLAYER_HURT, Sound.ZOMBIE_BITE);
+    assertThat(haptics.takeFelt()).containsExactly(Vibration.BITE);
+  }
+
+  @Test
+  void the_cute_tutorial_places_a_unicorn_in_front() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+
+    startRound();
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Vor dir steht ein Einhorn. " + GESTURES);
+  }
+
+  @Test
+  void the_cute_status_names_the_wand() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    startArcade();
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Zauberstab, 15 von 15 Schuss. 3 von 3 Leben.");
+  }
+
+  @Test
+  void the_cute_death_cuddles_the_player_and_counts_unicorns() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    startArcade();
+    biteToDeath();
+    clock.advance(3000);
+
+    game.onFrame();
+
+    assertThat(speaker.lastSpoken())
+        .startsWith("Du bist verknuddelt. Neuer Highscore! 0 Einhörner");
+  }
+
+  @Test
+  void the_cute_highscore_counts_unicorns_and_heart_hits() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    highscores.save(RECORD);
+
+    openHighscore();
+
+    assertThat(speaker.lastSpoken())
+        .contains("23 Einhörner in 4 Minuten 12. 80 Schüsse, 60 Treffer, davon 9 Herztreffer.");
+  }
+
+  @Test
   void swipe_up_on_the_mood_names_its_state_and_hint() {
     openOptions();
     turnToOption(180);

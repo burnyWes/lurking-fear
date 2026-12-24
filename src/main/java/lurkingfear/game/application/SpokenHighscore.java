@@ -5,6 +5,7 @@ import java.util.Optional;
 import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.Highscore;
 import lurkingfear.game.domain.HighscoreItem;
+import lurkingfear.game.domain.Mood;
 
 final class SpokenHighscore {
 
@@ -30,24 +31,24 @@ final class SpokenHighscore {
 
   private SpokenHighscore() {}
 
-  static String nameOf(HighscoreItem item, Optional<Highscore> highscore) {
+  static String nameOf(HighscoreItem item, Optional<Highscore> highscore, Mood mood) {
     return switch (item) {
       case BACK -> "Zurück";
-      case RECORD -> recordOf(highscore);
+      case RECORD -> recordOf(highscore, mood);
     };
   }
 
-  static String describe(HighscoreItem item, Optional<Highscore> highscore) {
+  static String describe(HighscoreItem item, Optional<Highscore> highscore, Mood mood) {
     return switch (item) {
       case BACK -> "Zurück. Tippe, um zum Hauptmenü zurückzukehren.";
-      case RECORD -> recordOf(highscore);
+      case RECORD -> recordOf(highscore, mood);
     };
   }
 
-  static String recordOf(Optional<Highscore> highscore) {
+  static String recordOf(Optional<Highscore> highscore, Mood mood) {
     return highscore
         .map(best ->
-            SpokenStatistics.summaryOf(best.round())
+            SpokenStatistics.summaryOf(best.round(), mood)
                 + " Erzielt am "
                 + spokenDate(best.achievedOn())
                 + ".")

@@ -53,7 +53,6 @@ final class SoundFiles {
       case BELL_PLING -> "cute/impacts/bell.wav";
       case CHILDREN_CHEER -> "cute/player/cheer.wav";
       case CHILDREN_AWW -> "cute/player/aww.wav";
-      case PLAYER_GIGGLE -> "cute/player/giggle.wav";
       case FAIRY_DUST_SMALL -> "cute/weapons/fairy-dust-small.wav";
       case FAIRY_DUST_BURST -> "cute/weapons/fairy-dust-burst.wav";
       case SQUEAKY_TOY -> "cute/weapons/squeak.wav";

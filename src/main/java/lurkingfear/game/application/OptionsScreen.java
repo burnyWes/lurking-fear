@@ -63,6 +63,10 @@ final class OptionsScreen {
             + SpokenOptions.stateOf(OptionsItem.BACK, settings));
   }
 
+  Mood mood() {
+    return settings.mood();
+  }
+
   boolean aimAssist() {
     return settings.aimAssist();
   }

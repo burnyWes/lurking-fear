@@ -429,8 +429,14 @@ Plan LF-020 (`docs/agents/plans/2026-12-24-stimmung-niedlich.md`).
 - Tippen schaltet um, nach links wischen stellt „niedlich“ ein, nach rechts „gruselig“.
   Wischen zum geltenden Zustand sagt „Stimmung niedlich, niedlicher geht nicht.“ bzw.
   „Stimmung gruselig, gruseliger geht nicht.“ und ändert nichts.
-- Die Stimmung ändert nur Klänge und Musik. Ansagen, Vibration und Spielregeln bleiben
-  gleich, die Sprache sagt weiter „Zombie“.
+- Die Stimmung ändert Klänge, Musik und einige Wörter der Ansagen. Vibration und
+  Spielregeln bleiben gleich.
+- Wörter im niedlichen Modus (seit der ersten Abhörrunde, 2026-12-24): „Einhorn“ bzw.
+  „Einhörner“ statt „Zombie(s)“ (Tutorial-Ansage, Statistik, Highscore), „Zauberstab“
+  statt „Pistole“, „Glitzerkanone“ statt „Schrotflinte“ (Status), „Herztreffer“ statt
+  „Kopfschuss/Kopfschüsse“ und „Du bist verknuddelt.“ statt „Du bist tot.“ „Schuss“,
+  „Treffer“ und „schießt“ bleiben. Die Wörter richten sich nach der Stimmung beim
+  Ansagen, auch für einen Rekord aus der anderen Stimmung.
 
 ### Speicherung
 
@@ -475,7 +481,9 @@ Plan LF-020 (`docs/agents/plans/2026-12-24-stimmung-niedlich.md`).
   `audio-sources/cute/sounds/`: Ausschnitt, Stille unter −45 dB abgeschnitten, 5 ms
   Einblenden, 50 ms Ausblenden. Der Mittelpegel der lauten Stellen wird an den ersetzten
   Klang angeglichen, Spitzen über −1 dB werden weich begrenzt. In `SoundMix` gelten die
-  Faktoren der ersetzten Klänge (Schuss 0,3, Hufe 3, Plopp 3, Glöckchen 3).
+  Faktoren der ersetzten Klänge (Hufe 3, Glöckchen 3). Nach der ersten Abhörrunde
+  spielt der Feenstaub mit 0,21 (rund 3 dB unter den Schüssen), der Plopp mit 4,8 (rund
+  4 dB über dem Körpertreffer).
 - Zuordnung und Quellen (BigSoundBank von Joseph Sardin, https://bigsoundbank.com, alle
   CC0; OpenGameArt, CC0; Kenney „50 RPG Sound Effects“,
   https://opengameart.org/content/50-rpg-sound-effects, CC0):
@@ -486,14 +494,16 @@ Plan LF-020 (`docs/agents/plans/2026-12-24-stimmung-niedlich.md`).
     #1, #3, #4, #6 (Nr. 1212, 1214, 1215, 1217).
   - Zombie-Tod → `unicorn/snort.wav`: BigSoundBank „Breath Horse #4“ (1543), ab 0,45 s
     ein synthetischer Glitzer-Tusch (C–E–G–C, 1047 bis 2093 Hz, 60 ms Abstand) mit 35 %.
-  - Biss → `unicorn/kiss.wav`: BigSoundBank „Kiss #3“ (2201).
+  - Biss → `unicorn/kiss.wav`: BigSoundBank „Kisses #2“ (2197), 12 dB über dem Pegel von
+    `bite.wav`, weil der Kuss sonst nicht zu hören war.
   - Körpertreffer → `impacts/pop.wav`: synthetisiert, Sinus von 700 auf 180 Hz in 90 ms.
   - Wandeinschlag → `impacts/bell.wav`: synthetisiert, Glöckchen auf 2093 Hz mit
     Teiltönen 2,76, 5,4 und 8,93, 0,6 s, 3 dB unter `concrete.wav`.
   - Krit → `player/cheer.wav`: BigSoundBank „Shouts and Applauses of Teens #1“ (0236),
     erste 1,4 s.
-  - Spieler verletzt → `player/giggle.wav`: BigSoundBank „Boy 2-3 years old, tickling
-    #2“ (1419), erste 0,9 s.
+  - Spieler verletzt: kein Klang, nur der Kuss ist zu hören. Ein Kinderlachen
+    (BigSoundBank 1419) klang in der ersten Abhörrunde gruselig statt süß. Die Vibration
+    beim Biss bleibt.
   - Spielertod → `player/aww.wav`: „oooooooooo“ von AuraVoice (OpenGameArt,
     https://opengameart.org/content/oooooooooooooo), viermal um 4 bis 9 Halbtöne höher
     und bis 60 ms versetzt übereinandergelegt, damit es nach einer Kindergruppe klingt.

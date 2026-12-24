@@ -1,6 +1,7 @@
 package lurkingfear.game.application;
 
 import lurkingfear.game.domain.Milliseconds;
+import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
 
@@ -13,15 +14,15 @@ final class SpokenStatistics {
 
   private static final String NEW_HIGHSCORE = "Neuer Highscore! ";
 
-  static String of(RoundStatistics statistics, boolean newHighscore) {
-    return openingFor(statistics.ending())
+  static String of(RoundStatistics statistics, boolean newHighscore, Mood mood) {
+    return openingFor(statistics.ending(), mood)
         + (newHighscore ? NEW_HIGHSCORE : "")
-        + summaryOf(statistics)
+        + summaryOf(statistics, mood)
         + " Tippe, um das Hauptmenü zu öffnen.";
   }
 
-  static String summaryOf(RoundStatistics statistics) {
-    return counted(statistics.zombiesKilled(), "Zombie", "Zombies")
+  static String summaryOf(RoundStatistics statistics, Mood mood) {
+    return countedEnemies(statistics.zombiesKilled(), mood)
         + " in "
         + spokenDuration(statistics.duration())
         + ". "
@@ -29,14 +30,32 @@ final class SpokenStatistics {
         + ", "
         + counted(statistics.hits(), "Treffer", "Treffer")
         + ", davon "
-        + counted(statistics.headshots(), "Kopfschuss", "Kopfschüsse")
+        + countedHeadshots(statistics.headshots(), mood)
         + ".";
   }
 
-  private static String openingFor(RoundEnding ending) {
+  private static String openingFor(RoundEnding ending, Mood mood) {
     return switch (ending) {
       case CLEARED -> "Tutorial geschafft. ";
-      case PLAYER_KILLED -> "Du bist tot. ";
+      case PLAYER_KILLED ->
+          switch (mood) {
+            case SCARY -> "Du bist tot. ";
+            case CUTE -> "Du bist verknuddelt. ";
+          };
+    };
+  }
+
+  private static String countedEnemies(long count, Mood mood) {
+    return switch (mood) {
+      case SCARY -> counted(count, "Zombie", "Zombies");
+      case CUTE -> counted(count, "Einhorn", "Einhörner");
+    };
+  }
+
+  private static String countedHeadshots(long count, Mood mood) {
+    return switch (mood) {
+      case SCARY -> counted(count, "Kopfschuss", "Kopfschüsse");
+      case CUTE -> counted(count, "Herztreffer", "Herztreffer");
     };
   }
 

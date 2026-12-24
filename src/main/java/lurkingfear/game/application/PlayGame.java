@@ -19,6 +19,7 @@ import lurkingfear.game.domain.Level;
 import lurkingfear.game.domain.MainMenuItem;
 import lurkingfear.game.domain.MenuChange;
 import lurkingfear.game.domain.Moment;
+import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.Music;
 import lurkingfear.game.domain.MusicPlayer;
 import lurkingfear.game.domain.PauseMenuItem;
@@ -49,8 +50,6 @@ public final class PlayGame {
   private static final String GESTURES =
       "Nach unten wischen schießt, nach rechts wischen lädt nach, nach links wischen wechselt"
           + " die Waffe, nach oben wischen sagt den Status an, unten tippen pausiert.";
-  private static final Announcement ROUND_STARTED =
-      new Announcement("Vor dir steht ein Zombie. " + GESTURES);
   private static final Announcement ARCADE_STARTED = new Announcement("Arcade-Modus");
 
   private enum Phase {
@@ -305,7 +304,7 @@ public final class PlayGame {
   }
 
   private String roundStatus() {
-    return SpokenStatus.of(round.status(roundNow()));
+    return SpokenStatus.of(round.status(roundNow()), options.mood());
   }
 
   private void announce(MenuChange<MainMenuItem> change) {
@@ -346,7 +345,7 @@ public final class PlayGame {
 
   private void openHighscore() {
     leaveMainMenuFor(Phase.IN_HIGHSCORE);
-    highscoreScreen.open();
+    highscoreScreen.open(options.mood());
   }
 
   private void openOptions() {
@@ -398,7 +397,8 @@ public final class PlayGame {
     if (round.statisticsDue(roundNow())) {
       RoundStatistics statistics = round.statistics();
       awaitingInformation =
-          new Announcement(SpokenStatistics.of(statistics, isNewHighscore(statistics)));
+          new Announcement(
+              SpokenStatistics.of(statistics, isNewHighscore(statistics), options.mood()));
       speaker.say(awaitingInformation);
       phase = Phase.AWAITING_MENU;
     }
@@ -434,10 +434,17 @@ public final class PlayGame {
     };
   }
 
-  private static Announcement introductionTo(Level level) {
+  private Announcement introductionTo(Level level) {
     return switch (level) {
-      case TUTORIAL -> ROUND_STARTED;
+      case TUTORIAL -> new Announcement(firstEnemyFor(options.mood()) + " " + GESTURES);
       case ARCADE -> ARCADE_STARTED;
+    };
+  }
+
+  private static String firstEnemyFor(Mood mood) {
+    return switch (mood) {
+      case SCARY -> "Vor dir steht ein Zombie.";
+      case CUTE -> "Vor dir steht ein Einhorn.";
     };
   }
 

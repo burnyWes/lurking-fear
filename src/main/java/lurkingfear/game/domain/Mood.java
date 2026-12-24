@@ -10,12 +10,15 @@ public enum Mood {
     return this == SCARY ? CUTE : SCARY;
   }
 
-  public Sound voiceOf(Sound sound) {
-    return this == SCARY ? sound : cuteVoiceOf(sound);
+  public Optional<Sound> voiceOf(Sound sound) {
+    if (this == SCARY) {
+      return Optional.of(sound);
+    }
+    return sound == Sound.PLAYER_HURT ? Optional.empty() : Optional.of(cuteVoiceOf(sound));
   }
 
   public Sound sample() {
-    return voiceOf(Sound.ZOMBIE_MOAN_1);
+    return this == SCARY ? Sound.ZOMBIE_MOAN_1 : Sound.UNICORN_NEIGH_1;
   }
 
   public Optional<Music> musicFor(Music requested) {
@@ -38,7 +41,6 @@ public enum Mood {
       case BODY_IMPACT -> Sound.SOFT_POP;
       case WALL_IMPACT -> Sound.BELL_PLING;
       case HEADSHOT -> Sound.CHILDREN_CHEER;
-      case PLAYER_HURT -> Sound.PLAYER_GIGGLE;
       case PLAYER_DEATH -> Sound.CHILDREN_AWW;
       case PISTOL_SHOT -> Sound.FAIRY_DUST_SMALL;
       case SHOTGUN_SHOT -> Sound.FAIRY_DUST_BURST;
