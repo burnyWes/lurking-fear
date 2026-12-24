@@ -6,6 +6,7 @@ import java.util.Optional;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.ChannelSetting;
 import lurkingfear.game.domain.GameSettings;
+import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.Volume;
 
@@ -17,6 +18,9 @@ final class SettingsFormat {
   private static final String RATE = "rate";
   private static final String VIBRATION = "vibration";
   private static final String AIM_ASSIST = "aimassist";
+  private static final String MOOD = "mood";
+  private static final String SCARY = "scary";
+  private static final String CUTE = "cute";
   private static final String ON = "on";
   private static final String OFF = "off";
 
@@ -31,14 +35,19 @@ final class SettingsFormat {
         + ";"
         + AIM_ASSIST
         + "="
-        + onOrOff(settings.aimAssist());
+        + onOrOff(settings.aimAssist())
+        + ";"
+        + MOOD
+        + "="
+        + nameOf(settings.mood());
   }
 
   static Optional<GameSettings> read(String text) {
     try {
       Map<String, String> fields = fieldsOf(text);
       return Optional.of(
-          new GameSettings(audioOf(fields), vibrationOf(fields), aimAssistOf(fields)));
+          new GameSettings(
+              audioOf(fields), vibrationOf(fields), aimAssistOf(fields), moodOf(fields)));
     } catch (IllegalArgumentException invalid) {
       return Optional.empty();
     }
@@ -78,6 +87,25 @@ final class SettingsFormat {
   private static boolean aimAssistOf(Map<String, String> fields) {
     String state = fields.get(AIM_ASSIST);
     return state != null && isOn(state);
+  }
+
+  private static Mood moodOf(Map<String, String> fields) {
+    String name = fields.get(MOOD);
+    if (name == null) {
+      return Mood.SCARY;
+    }
+    return switch (name) {
+      case SCARY -> Mood.SCARY;
+      case CUTE -> Mood.CUTE;
+      default -> throw new IllegalArgumentException("neither scary nor cute: " + name);
+    };
+  }
+
+  private static String nameOf(Mood mood) {
+    return switch (mood) {
+      case SCARY -> SCARY;
+      case CUTE -> CUTE;
+    };
   }
 
   private static String switchable(ChannelSetting setting) {

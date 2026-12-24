@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.GameSettings;
+import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.SpeechRate;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +14,8 @@ class SettingsFormatTest {
   @Test
   void writes_the_defaults_as_readable_text() {
     assertThat(SettingsFormat.write(GameSettings.defaults()))
-        .isEqualTo("music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=off");
+        .isEqualTo(
+            "music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=off;mood=scary");
   }
 
   @Test
@@ -26,7 +28,8 @@ class SettingsFormatTest {
                 .quieter(AudioChannel.EFFECTS)
                 .faster(),
             false,
-            true);
+            true,
+            Mood.CUTE);
 
     assertThat(SettingsFormat.read(SettingsFormat.write(changed))).contains(changed);
   }
@@ -70,6 +73,27 @@ class SettingsFormatTest {
             .orElseThrow();
 
     assertThat(read.aimAssist()).isTrue();
+  }
+
+  @Test
+  void writes_the_cute_mood() {
+    assertThat(SettingsFormat.write(GameSettings.defaults().withMood(Mood.CUTE)))
+        .endsWith(";mood=cute");
+  }
+
+  @Test
+  void keeps_the_mood_scary_for_text_saved_before_it() {
+    GameSettings read =
+        SettingsFormat.read(
+                "music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=on")
+            .orElseThrow();
+
+    assertThat(read.mood()).isEqualTo(Mood.SCARY);
+  }
+
+  @Test
+  void rejects_an_invalid_mood() {
+    assertThat(SettingsFormat.read("music=on:50;speech=100;effects=on:100;mood=sweet")).isEmpty();
   }
 
   @Test

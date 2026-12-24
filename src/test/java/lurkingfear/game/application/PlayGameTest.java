@@ -10,6 +10,7 @@ import lurkingfear.game.domain.FixedRandomness;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Highscore;
 import lurkingfear.game.domain.Milliseconds;
+import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
@@ -54,6 +55,8 @@ class PlayGameTest {
   private static final String RECORD_READ =
       "23 Zombies in 4 Minuten 12. 80 Schüsse, 60 Treffer, davon 9 Kopfschüsse. Erzielt am 23."
           + " Dezember 2026.";
+  private static final String HOW_TO_CHANGE_MOOD =
+      "Tippe zum Umschalten. Wische nach links für niedlich, nach rechts für gruselig.";
   private static final String HOW_TO_RETURN = "Dreh dich nach links und tippe, um zurückzukehren.";
   private static final String HOW_TO_OPEN_MENU_ON_ANDROID =
       "TalkBack jetzt ausschalten, dazu beide Lautstärketasten drei Sekunden gedrückt halten."
@@ -1713,8 +1716,143 @@ class PlayGameTest {
 
     turnToOption(180);
 
+    assertThat(speaker.lastSpoken()).startsWith("Stimmung gruselig.");
+  }
+
+  @Test
+  void nothing_lies_right_of_the_mood_on_the_iphone() {
+    openOptions();
+    turnToOption(180);
+
+    turnToOption(210);
+
     assertThat(stage.takePlayed()).endsWith(SoundCue.atListener(Sound.MENU_UNSELECT));
-    assertThat(speaker.lastSpoken()).startsWith("Zielhilfe aus.");
+    assertThat(speaker.lastSpoken()).startsWith("Stimmung gruselig.");
+  }
+
+  @Test
+  void the_mood_lies_rightmost_on_the_iphone_and_is_explained_the_first_time() {
+    openOptions();
+
+    turnToOption(180);
+    assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig. " + HOW_TO_CHANGE_MOOD);
+
+    turnToOption(150);
+    turnToOption(180);
+    assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig.");
+  }
+
+  @Test
+  void the_mood_lies_right_of_the_vibration_on_android() {
+    PlayGame android = gameOn(DevicePlatform.ANDROID);
+    openOptionsOf(android);
+
+    turnToOptionOf(android, 150);
+    turnToOptionOf(android, 180);
+    turnToOptionOf(android, 210);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig. " + HOW_TO_CHANGE_MOOD);
+  }
+
+  @Test
+  void a_tap_switches_the_mood_to_cute_and_back_and_saves_it() {
+    openOptions();
+    turnToOption(180);
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Stimmung niedlich.");
+    assertThat(settings.stored().orElseThrow().mood()).isEqualTo(Mood.CUTE);
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig.");
+    assertThat(settings.stored().orElseThrow().mood()).isEqualTo(Mood.SCARY);
+  }
+
+  @Test
+  void swiping_left_makes_the_mood_cute_and_right_scary() {
+    openOptions();
+    turnToOption(180);
+
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Stimmung niedlich.");
+    assertThat(settings.stored().orElseThrow().mood()).isEqualTo(Mood.CUTE);
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig.");
+    assertThat(settings.stored().orElseThrow().mood()).isEqualTo(Mood.SCARY);
+  }
+
+  @Test
+  void swiping_to_the_mood_in_place_changes_nothing() {
+    openOptions();
+    turnToOption(180);
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig, gruseliger geht nicht.");
+    assertThat(settings.stored()).isEmpty();
+
+    game.onTouch(swipeLeft(), SCREEN);
+    stage.takePlayed();
+    int musicCallsBefore = music.calls().size();
+
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Stimmung niedlich, niedlicher geht nicht.");
+    assertThat(music.calls()).hasSize(musicCallsBefore);
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
+  void switching_the_mood_in_the_main_menu_plays_the_cute_music_at_once() {
+    openOptions();
+    turnToOption(180);
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(music.calls()).containsExactly("play MENU", "stop", "play CUTE");
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(music.calls())
+        .containsExactly("play MENU", "stop", "play CUTE", "stop", "play MENU");
+  }
+
+  @Test
+  void switching_the_mood_in_the_pause_changes_the_music_and_keeps_it_muffled() {
+    openOptionsFromPause();
+    turnToOptionFromPause(180);
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(music.calls())
+        .containsExactly("play MENU", "play TUTORIAL", "muffle", "stop", "play CUTE");
+  }
+
+  @Test
+  void the_saved_cute_mood_plays_the_cute_music_anew_for_each_round_and_falls_silent_at_death() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+
+    openMenu();
+    assertThat(music.calls()).containsExactly("stop", "play CUTE");
+
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
+    assertThat(music.calls()).containsExactly("stop", "play CUTE", "stop", "play CUTE");
+
+    biteToDeath();
+    clock.advance(3000);
+    game.onFrame();
+    assertThat(music.calls()).containsExactly("stop", "play CUTE", "stop", "play CUTE", "stop");
+  }
+
+  @Test
+  void swipe_up_on_the_mood_names_its_state_and_hint() {
+    openOptions();
+    turnToOption(180);
+    game.onTouch(tap(), SCREEN);
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Optionen. Stimmung niedlich. " + HOW_TO_CHANGE_MOOD);
   }
 
   @Test

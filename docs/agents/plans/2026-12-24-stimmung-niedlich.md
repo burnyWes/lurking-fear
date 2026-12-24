@@ -230,17 +230,17 @@ Der Punkt „Stimmung“ ist bedienbar, wird gespeichert und schaltet die Musik 
 Klangprobe beim Umschalten kommt erst in Phase 2, weil das Wiehern vorher fehlt.
 
 **Aufgaben**:
-- [ ] `MoodTest` (nur `toggled`) und `Mood` anlegen: `SCARY`, `CUTE`,
+- [x] `MoodTest` (nur `toggled`) und `Mood` anlegen: `SCARY`, `CUTE`,
   `toggled()`. `voiceOf` folgt in Phase 2.
-- [ ] `GameSettingsTest`: Standard `SCARY`, `withMood` ändert nur die Stimmung. Dann
+- [x] `GameSettingsTest`: Standard `SCARY`, `withMood` ändert nur die Stimmung. Dann
   `GameSettings` um `mood` erweitern, alle Konstruktoraufrufe anpassen.
-- [ ] `OptionsItemTest`: `MOOD` steht auf Android hinter `VIBRATION`, auf dem iPhone
+- [x] `OptionsItemTest`: `MOOD` steht auf Android hinter `VIBRATION`, auf dem iPhone
   hinter `AIM_ASSIST`. Dann `OptionsItem.MOOD` ergänzen.
-- [ ] `SettingsFormatTest`: `mood=cute` wird geschrieben und gelesen, ein fehlendes
+- [x] `SettingsFormatTest`: `mood=cute` wird geschrieben und gelesen, ein fehlendes
   Feld ergibt `SCARY`, ein ungültiger Wert ergibt `Optional.empty()`. Dann
   `SettingsFormat` ergänzen.
-- [ ] `Music.CUTE` ergänzen (`MusicTest`: läuft in Schleife).
-- [ ] `MoodMusicTest` mit `RecordingMusicPlayer`, je ein Test für:
+- [x] `Music.CUTE` ergänzen (`MusicTest`: läuft in Schleife).
+- [x] `MoodMusicTest` mit `RecordingMusicPlayer`, je ein Test für:
   - gruselig: `play(MENU)` wird durchgereicht, `play(GAME_OVER)` ebenso
   - niedlich: `play(MENU)` → `stop`, `play CUTE`
   - niedlich: zweimal `play(MENU)` → nur ein Start
@@ -250,7 +250,7 @@ Klangprobe beim Umschalten kommt erst in Phase 2, weil das Wiehern vorher fehlt.
     → `stop`, `play TUTORIAL`
   - `tune` mit gleicher Stimmung oder ohne angefordertes Stück → kein Aufruf
   - `muffle`, `unmuffle`, `adjust` werden durchgereicht
-- [ ] `MoodMusic` umsetzen:
+- [x] `MoodMusic` umsetzen:
   ```java
   final class MoodMusic implements MusicPlayer {
     private final MusicPlayer heard;
@@ -261,8 +261,8 @@ Klangprobe beim Umschalten kommt erst in Phase 2, weil das Wiehern vorher fehlt.
     @Override public void stop() { requested = Optional.empty(); heard.stop(); }
   }
   ```
-- [ ] `PlayGame`: `this.music = new MoodMusic(music)`, an `OptionsScreen` übergeben.
-- [ ] `PlayGameTest` für den Menüpunkt:
+- [x] `PlayGame`: `this.music = new MoodMusic(music)`, an `OptionsScreen` übergeben.
+- [x] `PlayGameTest` für den Menüpunkt:
   - Auswahl sagt „Stimmung gruselig.“ und beim ersten Mal den Hinweis an
   - Tippen schaltet auf niedlich, sagt „Stimmung niedlich.“, speichert `CUTE`
   - Wischen links stellt niedlich ein, Wischen rechts gruselig
@@ -273,29 +273,29 @@ Klangprobe beim Umschalten kommt erst in Phase 2, weil das Wiehern vorher fehlt.
   - gespeicherte Stimmung `CUTE`: Hauptmenü spielt `CUTE`, Rundenstart startet `CUTE`
     neu, Tod endet mit `stop`
   - Wisch nach oben auf „Stimmung“ nennt Zustand und Hinweis
-- [ ] `SpokenOptions`: Name „Stimmung“, `stateOf` („Stimmung gruselig.“), Hinweis,
+- [x] `SpokenOptions`: Name „Stimmung“, `stateOf` („Stimmung gruselig.“), Hinweis,
   `cuterLimit`/`scarierLimit`.
-- [ ] `OptionsScreen`: `tapOn(MOOD)` → `change(settings.withMood(mood.toggled()))`,
+- [x] `OptionsScreen`: `tapOn(MOOD)` → `change(settings.withMood(mood.toggled()))`,
   `raise(MOOD)` → gruselig, `lower(MOOD)` → niedlich; `applySettings` ruft
   `music.tune(settings.mood())`.
-- [ ] `MusicFiles`: `CUTE -> "cute/cute.m4a"`, nicht aus dem Puffer.
-- [ ] Niedliches Musikstück suchen (CC0, verspielt, ruhig, gut schleifbar), Original
+- [x] `MusicFiles`: `CUTE -> "cute/cute.m4a"`, nicht aus dem Puffer.
+- [x] Niedliches Musikstück suchen (CC0, verspielt, ruhig, gut schleifbar), Original
   in `audio-sources/cute/music/`, mit
   `ffmpeg -i <datei>.wav -c:a aac -b:a 128k src/main/webapp/music/cute/cute.m4a`
   umwandeln, Lautheit an `music/levels/tutorial.m4a` angleichen (mit `ffmpeg`
   `loudnorm` gemessen).
-- [ ] Neuer `MusicFilesTest`: für jeden `Music`-Wert existiert die Datei unter
+- [x] Neuer `MusicFilesTest`: für jeden `Music`-Wert existiert die Datei unter
   `src/main/webapp/music/`.
-- [ ] `docs/design.md`: Abschnitt „Stimmung“ (Menüpunkt, Bedienung, Speicherung, Musik
+- [x] `docs/design.md`: Abschnitt „Stimmung“ (Menüpunkt, Bedienung, Speicherung, Musik
   im niedlichen Modus, Quelle und Lizenz des Stücks), unter „Optionen > Bereiche“ den
   Winkel von „Stimmung“ nachtragen.
 
 **Automatisierte Verifikation**:
-- [ ] `MoodMusicTest`, `GameSettingsTest`, `OptionsItemTest`, `SettingsFormatTest`,
+- [x] `MoodMusicTest`, `GameSettingsTest`, `OptionsItemTest`, `SettingsFormatTest`,
   `MusicFilesTest` und die neuen Fälle in `PlayGameTest` laufen grün
-- [ ] `gradlew spotlessApply` und `gradlew check -x test` laufen durch
-- [ ] `gradlew test` läuft grün, auch `ArchitectureTest`
-- [ ] `gradlew build` läuft durch
+- [x] `gradlew spotlessApply` und `gradlew check -x test` laufen durch
+- [x] `gradlew test` läuft grün, auch `ArchitectureTest`
+- [x] `gradlew build` läuft durch
 
 **Manuelle Verifikation**:
 - [ ] Auf dem iPhone in den Optionen ganz rechts „Stimmung“ finden. Tippen und Wischen
@@ -371,6 +371,20 @@ spielt eine Klangprobe.
 
 Hier während der Umsetzung Rückmeldungen, Probleme und Entscheidungen festhalten,
 besonders die Ergebnisse der Abhörrunden.
+
+**Phase 1**
+- Die Zuordnung „angefordertes Stück → gespieltes Stück“ steckt als `Mood.musicFor` in
+  der Domäne (mit `MoodTest`), nicht als Regel in `MoodMusic`. `MoodMusic` merkt sich
+  nur das angeforderte Stück und orchestriert `stop`/`play`.
+- `MoodMusic` überspringt ein erneut angefordertes gleiches Stück auch in der Stimmung
+  „gruselig“. Das entspricht dem bisherigen Verhalten von `WebAudioMusicPlayer`.
+- Der bisherige Test „iPhone ohne Vibration“ erwartete bei 180° keine Auswahl mehr; dort
+  liegt jetzt „Stimmung“. Rechts davon (210°) ist auf dem iPhone nichts.
+- Musikstück: „musicbox2_cute_tune“ (Spieluhr, CC0, OpenGameArt). Alternative, falls es
+  nicht gefällt: „Flowerbed Fields“ von Zane Little Music (Chiptune-Schleife, CC0,
+  https://opengameart.org/content/flowerbed-fields-loop), Original liegt in
+  `audio-sources/cute/music/flowerbed/`. Freesound braucht für Downloads ein Konto,
+  deshalb kommen die Quellen bisher von OpenGameArt.
 
 ## Verweise
 

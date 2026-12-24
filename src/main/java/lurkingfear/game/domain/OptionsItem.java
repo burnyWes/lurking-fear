@@ -11,7 +11,8 @@ public enum OptionsItem {
   EFFECTS,
   MUSIC,
   AIM_ASSIST,
-  VIBRATION;
+  VIBRATION,
+  MOOD;
 
   public static List<OptionsItem> fromLeftToRightOn(DevicePlatform platform) {
     return Arrays.stream(values()).filter(item -> item.isOfferedOn(platform)).toList();
@@ -19,7 +20,7 @@ public enum OptionsItem {
 
   public Optional<AudioChannel> channel() {
     return switch (this) {
-      case BACK, SPEECH_RATE, AIM_ASSIST, VIBRATION -> Optional.empty();
+      case BACK, SPEECH_RATE, AIM_ASSIST, VIBRATION, MOOD -> Optional.empty();
       case MUSIC -> Optional.of(AudioChannel.MUSIC);
       case SPEECH -> Optional.of(AudioChannel.SPEECH);
       case EFFECTS -> Optional.of(AudioChannel.EFFECTS);

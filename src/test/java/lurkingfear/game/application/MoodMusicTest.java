@@ -1,0 +1,101 @@
+package lurkingfear.game.application;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import lurkingfear.game.domain.Mood;
+import lurkingfear.game.domain.Music;
+import lurkingfear.game.domain.Volume;
+import org.junit.jupiter.api.Test;
+
+class MoodMusicTest {
+
+  private final RecordingMusicPlayer heard = new RecordingMusicPlayer();
+  private final MoodMusic music = new MoodMusic(heard);
+
+  @Test
+  void the_scary_mood_plays_the_requested_music() {
+    music.play(Music.MENU);
+    music.play(Music.GAME_OVER);
+
+    assertThat(heard.calls()).containsExactly("play MENU", "play GAME_OVER");
+  }
+
+  @Test
+  void the_cute_mood_starts_the_cute_music_instead() {
+    music.tune(Mood.CUTE);
+
+    music.play(Music.MENU);
+
+    assertThat(heard.calls()).containsExactly("stop", "play CUTE");
+  }
+
+  @Test
+  void the_cute_mood_keeps_playing_when_the_same_music_is_requested_again() {
+    music.tune(Mood.CUTE);
+
+    music.play(Music.MENU);
+    music.play(Music.MENU);
+
+    assertThat(heard.calls()).containsExactly("stop", "play CUTE");
+  }
+
+  @Test
+  void the_cute_mood_starts_anew_for_other_requested_music() {
+    music.tune(Mood.CUTE);
+
+    music.play(Music.MENU);
+    music.play(Music.TUTORIAL);
+
+    assertThat(heard.calls()).containsExactly("stop", "play CUTE", "stop", "play CUTE");
+  }
+
+  @Test
+  void the_cute_mood_falls_silent_instead_of_the_game_over_music() {
+    music.tune(Mood.CUTE);
+
+    music.play(Music.GAME_OVER);
+
+    assertThat(heard.calls()).containsExactly("stop");
+  }
+
+  @Test
+  void changing_the_mood_restarts_the_requested_music_in_the_new_mood() {
+    music.play(Music.TUTORIAL);
+
+    music.tune(Mood.CUTE);
+    assertThat(heard.calls()).containsExactly("play TUTORIAL", "stop", "play CUTE");
+
+    music.tune(Mood.SCARY);
+    assertThat(heard.calls())
+        .containsExactly("play TUTORIAL", "stop", "play CUTE", "stop", "play TUTORIAL");
+  }
+
+  @Test
+  void tuning_to_the_same_mood_changes_nothing() {
+    music.play(Music.MENU);
+
+    music.tune(Mood.SCARY);
+
+    assertThat(heard.calls()).containsExactly("play MENU");
+  }
+
+  @Test
+  void tuning_without_requested_music_plays_nothing() {
+    music.tune(Mood.CUTE);
+    music.play(Music.MENU);
+    music.stop();
+    music.tune(Mood.SCARY);
+
+    assertThat(heard.calls()).containsExactly("stop", "play CUTE", "stop");
+  }
+
+  @Test
+  void muffling_and_volume_pass_through() {
+    music.muffle();
+    music.unmuffle();
+    music.adjust(new Volume(40));
+
+    assertThat(heard.calls()).containsExactly("muffle", "unmuffle");
+    assertThat(heard.volume()).isEqualTo(new Volume(40));
+  }
+}

@@ -345,6 +345,9 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
   - Sprachlautstärke: +45° bis +75°
   - Effektlautstärke: +75° bis +105°
   - Musiklautstärke: +105° bis +135°
+  - Zielhilfe: +135° bis +165°
+  - Vibration (nur Android): +165° bis +195°
+  - Stimmung (seit LF-020): auf Android +195° bis +225°, auf dem iPhone +165° bis +195°
 - Seit LF-015 heißen die Punkte „…lautstärke“ statt „Musik“, „Sprache“, „Effekte“, weil
   „Sprache“ neben dem Tempo mehrdeutig wäre.
 - Die Menümusik läuft beim Wechsel zwischen Hauptmenü und Optionen ohne Neustart weiter.
@@ -411,6 +414,48 @@ Plan LF-019 (`docs/agents/plans/2026-12-24-optionen-in-der-pause.md`).
 - Auf iOS kann Safari andere Töne während der Sprachausgabe absenken
   (https://bugs.webkit.org/show_bug.cgi?id=278598). Das betrifft Musik und Effekte
   gleichermaßen und lässt sich aus der Seite nicht abstellen.
+
+## Stimmung
+
+Plan LF-020 (`docs/agents/plans/2026-12-24-stimmung-niedlich.md`).
+
+### Menüpunkt und Bedienung
+
+- „Stimmung“ liegt ganz rechts in den Optionen (Winkel siehe „Optionen > Bereiche und
+  Ablauf“) und kennt die Zustände „gruselig“ und „niedlich“.
+- Die Auswahl sagt „Stimmung gruselig.“ bzw. „Stimmung niedlich.“ an, beim ersten Mal je
+  Besuch und auf Wisch nach oben mit dem Hinweis „Tippe zum Umschalten. Wische nach links
+  für niedlich, nach rechts für gruselig.“
+- Tippen schaltet um, nach links wischen stellt „niedlich“ ein, nach rechts „gruselig“.
+  Wischen zum geltenden Zustand sagt „Stimmung niedlich, niedlicher geht nicht.“ bzw.
+  „Stimmung gruselig, gruseliger geht nicht.“ und ändert nichts.
+- Die Stimmung ändert nur Klänge und Musik. Ansagen, Vibration und Spielregeln bleiben
+  gleich, die Sprache sagt weiter „Zombie“.
+
+### Speicherung
+
+- Gespeichert als Feld `mood=scary|cute` hinter `aimassist`. Fehlt es (gespeichert vor
+  LF-020), gilt „gruselig“, ebenso beim ersten Start. Ein ungültiger Wert verwirft alles.
+
+### Musik im niedlichen Modus
+
+- Menü, Optionen, Highscore, Tutorial und Arcade spielen dasselbe Stück
+  `music/cute/cute.m4a` in Schleife.
+- Zwischen Hauptmenü, Optionen und Highscore läuft es ohne Neustart weiter. Bei jedem
+  Wechsel zwischen Menü, Tutorial und Arcade beginnt es von vorn.
+- Beim Tod verstummt die Musik, es gibt kein Game-over-Stück. Nach dem geschafften
+  Tutorial verstummt sie wie bisher.
+- Nach jedem Umschalten wechselt die laufende Musik sofort in die neue Stimmung und
+  beginnt von vorn. Aus der Pause bleibt sie gedämpft.
+- Umsetzung: `MoodMusic` umhüllt den `MusicPlayer`, merkt sich das angeforderte Stück
+  und fragt `Mood.musicFor`, was erklingt. `PlayGame` fordert weiter `MENU`, `TUTORIAL`
+  usw. an.
+- Quelle: „musicbox2_cute_tune“ aus „4 Music Box Tracks“ von Aureolus_Omicron,
+  https://opengameart.org/content/4-music-box-tracks, Lizenz CC0. Das Original (OGG,
+  137 s, als Schleife angelegt) liegt in `audio-sources/cute/music/musicbox/`.
+  Bearbeitung: um 2,66 dB abgesenkt auf −17,7 LUFS wie `music/levels/tutorial.m4a`
+  (gemessen mit `ffmpeg` `loudnorm`), dann `ffmpeg -c:a aac -b:a 128k`. Wie bei den
+  Level-Stücken ist am Schleifenpunkt eine minimale Lücke möglich.
 
 ## Highscore
 

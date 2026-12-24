@@ -4,6 +4,7 @@ import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.ChannelSetting;
 import lurkingfear.game.domain.GameSettings;
+import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.OptionsItem;
 import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.Volume;
@@ -28,6 +29,7 @@ final class SpokenOptions {
       case MUSIC -> "Musiklautstärke";
       case AIM_ASSIST -> "Zielhilfe";
       case VIBRATION -> "Vibration";
+      case MOOD -> "Stimmung";
     };
   }
 
@@ -37,6 +39,7 @@ final class SpokenOptions {
           nameOf(item) + " " + percent(settings.audio().speechRate().percent()) + ".";
       case VIBRATION -> nameOf(item) + switchedOnOrOff(settings.vibration());
       case AIM_ASSIST -> nameOf(item) + switchedOnOrOff(settings.aimAssist());
+      case MOOD -> nameOf(item) + " " + adjectiveOf(settings.mood()) + ".";
       case BACK, SPEECH, EFFECTS, MUSIC ->
           item.channel()
               .map(channel -> nameOf(item) + stateOf(channel, settings.audio()))
@@ -57,6 +60,8 @@ final class SpokenOptions {
               + " Ist sie an, hörst du einen Ton, sobald dein nächster Schuss kritisch treffen"
               + " würde, und einen zweiten, wenn du dieses Fenster wieder verlässt.";
       case SPEECH -> HOW_TO_CHANGE_VOLUME;
+      case MOOD ->
+          "Tippe zum Umschalten. Wische nach links für niedlich, nach rechts für gruselig.";
     };
   }
 
@@ -65,6 +70,18 @@ final class SpokenOptions {
       case MAIN_MENU -> "Tippe, um zum Hauptmenü zurückzukehren.";
       case PAUSE -> "Tippe, um zur Pause zurückzukehren.";
     };
+  }
+
+  static String moodLimit(Mood mood) {
+    return nameOf(OptionsItem.MOOD)
+        + " "
+        + adjectiveOf(mood)
+        + ", "
+        + switch (mood) {
+          case SCARY -> "gruseliger";
+          case CUTE -> "niedlicher";
+        }
+        + " geht nicht.";
   }
 
   static String louderLimit(Volume volume) {
@@ -87,6 +104,13 @@ final class SpokenOptions {
     ChannelSetting setting = settings.settingOf(channel);
     String switched = settings.canSwitchOff(channel) ? (setting.on() ? " an," : " aus,") : "";
     return switched + " " + percent(setting.level().percent()) + ".";
+  }
+
+  private static String adjectiveOf(Mood mood) {
+    return switch (mood) {
+      case SCARY -> "gruselig";
+      case CUTE -> "niedlich";
+    };
   }
 
   private static String switchedOnOrOff(boolean on) {

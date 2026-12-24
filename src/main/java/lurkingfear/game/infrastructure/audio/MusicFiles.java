@@ -14,6 +14,7 @@ final class MusicFiles {
       case TUTORIAL -> "levels/tutorial.m4a";
       case ARCADE -> "levels/arcade.m4a";
       case GAME_OVER -> "menus/gameover.m4a";
+      case CUTE -> "cute/cute.m4a";
     };
   }
 

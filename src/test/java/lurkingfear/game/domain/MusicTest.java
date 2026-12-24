@@ -11,6 +11,7 @@ class MusicTest {
     assertThat(Music.MENU.loops()).isTrue();
     assertThat(Music.TUTORIAL.loops()).isTrue();
     assertThat(Music.ARCADE.loops()).isTrue();
+    assertThat(Music.CUTE.loops()).isTrue();
     assertThat(Music.GAME_OVER.loops()).isFalse();
   }
 }

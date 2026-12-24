@@ -27,7 +27,7 @@ class GameSettingsTest {
 
     GameSettings changed = GameSettings.defaults().withVibrationToggled().withAudio(slower);
 
-    assertThat(changed).isEqualTo(new GameSettings(slower, false, false));
+    assertThat(changed).isEqualTo(new GameSettings(slower, false, false, Mood.SCARY));
   }
 
   @Test
@@ -51,5 +51,28 @@ class GameSettingsTest {
 
     assertThat(aiming.withVibrationToggled().aimAssist()).isTrue();
     assertThat(aiming.withAudio(AudioSettings.defaults().slower()).aimAssist()).isTrue();
+  }
+
+  @Test
+  void the_mood_is_scary_by_default() {
+    assertThat(GameSettings.defaults().mood()).isEqualTo(Mood.SCARY);
+  }
+
+  @Test
+  void changing_the_mood_keeps_everything_else() {
+    GameSettings changed =
+        GameSettings.defaults().withVibrationToggled().withAimAssistToggled().withMood(Mood.CUTE);
+
+    assertThat(changed)
+        .isEqualTo(new GameSettings(AudioSettings.defaults(), false, true, Mood.CUTE));
+  }
+
+  @Test
+  void changing_audio_vibration_or_aim_assist_keeps_the_mood() {
+    GameSettings cute = GameSettings.defaults().withMood(Mood.CUTE);
+
+    assertThat(cute.withVibrationToggled().mood()).isEqualTo(Mood.CUTE);
+    assertThat(cute.withAimAssistToggled().mood()).isEqualTo(Mood.CUTE);
+    assertThat(cute.withAudio(AudioSettings.defaults().slower()).mood()).isEqualTo(Mood.CUTE);
   }
 }

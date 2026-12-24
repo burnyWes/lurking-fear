@@ -101,7 +101,8 @@ public final class PlayGame {
       DevicePlatform platform) {
     this.speaker = speaker;
     this.stage = new FeltSoundStage(stage, haptics, clock);
-    this.music = music;
+    MoodMusic moodMusic = new MoodMusic(music);
+    this.music = moodMusic;
     this.headingSource = headingSource;
     this.clock = clock;
     this.calendar = calendar;
@@ -109,7 +110,7 @@ public final class PlayGame {
     this.randomness = randomness;
     this.howToOpenMenu = howToOpenMenuOn(platform);
     this.awaitingInformation = howToOpenMenu;
-    this.options = new OptionsScreen(speaker, this.stage, music, settingsStore, platform);
+    this.options = new OptionsScreen(speaker, this.stage, moodMusic, settingsStore, platform);
     this.highscoreScreen = new HighscoreScreen(speaker, this.stage, highscores);
     this.pauseScreen = new PauseScreen(speaker, this.stage);
   }

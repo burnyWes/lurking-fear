@@ -13,7 +13,7 @@ import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.MenuChange;
-import lurkingfear.game.domain.MusicPlayer;
+import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.OptionsItem;
 import lurkingfear.game.domain.SettingsStore;
 import lurkingfear.game.domain.Sound;
@@ -26,7 +26,7 @@ final class OptionsScreen {
 
   private final Speaker speaker;
   private final FeltSoundStage stage;
-  private final MusicPlayer music;
+  private final MoodMusic music;
   private final SettingsStore store;
   private final DialMenu<OptionsItem> menu;
   private final Set<OptionsItem> explained = EnumSet.noneOf(OptionsItem.class);
@@ -36,7 +36,7 @@ final class OptionsScreen {
   OptionsScreen(
       Speaker speaker,
       FeltSoundStage stage,
-      MusicPlayer music,
+      MoodMusic music,
       SettingsStore store,
       DevicePlatform platform) {
     this.speaker = speaker;
@@ -101,7 +101,9 @@ final class OptionsScreen {
   }
 
   private void raise(OptionsItem item) {
-    if (item == OptionsItem.SPEECH_RATE) {
+    if (item == OptionsItem.MOOD) {
+      changeMood(Mood.SCARY);
+    } else if (item == OptionsItem.SPEECH_RATE) {
       changeSpeechRate(audio().faster(), SpokenOptions::fasterLimit);
     } else {
       item.channel()
@@ -111,7 +113,9 @@ final class OptionsScreen {
   }
 
   private void lower(OptionsItem item) {
-    if (item == OptionsItem.SPEECH_RATE) {
+    if (item == OptionsItem.MOOD) {
+      changeMood(Mood.CUTE);
+    } else if (item == OptionsItem.SPEECH_RATE) {
       changeSpeechRate(audio().slower(), SpokenOptions::slowerLimit);
     } else {
       item.channel()
@@ -143,6 +147,7 @@ final class OptionsScreen {
       }
       case VIBRATION -> switchVibrationOnOrOff();
       case AIM_ASSIST -> switchAimAssistOnOrOff();
+      case MOOD -> changeMood(settings.mood().toggled());
       case BACK, SPEECH, EFFECTS, MUSIC -> switchOnOrOff(item);
     }
   }
@@ -160,6 +165,15 @@ final class OptionsScreen {
     Sound sample = settings.aimAssist() ? Sound.AIM_ASSIST_ON : Sound.AIM_ASSIST_OFF;
     stage.play(SoundCue.atListener(sample));
     say(SpokenOptions.stateOf(OptionsItem.AIM_ASSIST, settings));
+  }
+
+  private void changeMood(Mood changed) {
+    if (changed == settings.mood()) {
+      say(SpokenOptions.moodLimit(changed));
+      return;
+    }
+    change(settings.withMood(changed));
+    say(SpokenOptions.stateOf(OptionsItem.MOOD, settings));
   }
 
   private void switchOnOrOff(OptionsItem item) {
@@ -220,6 +234,7 @@ final class OptionsScreen {
     stage.adjust(audio().effects().effective());
     music.adjust(audio().music().effective());
     stage.feelVibrations(settings.vibration());
+    music.tune(settings.mood());
   }
 
   private void say(String text) {

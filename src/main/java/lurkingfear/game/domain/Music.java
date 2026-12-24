@@ -4,7 +4,8 @@ public enum Music {
   MENU,
   TUTORIAL,
   ARCADE,
-  GAME_OVER;
+  GAME_OVER,
+  CUTE;
 
   public boolean loops() {
     return this != GAME_OVER;
