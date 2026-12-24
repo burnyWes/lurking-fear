@@ -47,6 +47,8 @@ x Gesundheit des Spielers akustisch darstellen (später): z. B. schwere Atmung o
 x Shotgun-Schuss stößt den Zombie um 1,5 m zurück.
 x Vibration auf Android für Treffer und Bisse.
 x Tutorial: ansagen, wie man das Spiel pausiert (Tippen unten).
+x Tutoriallevel vergrößern.
+x Aim Assist einbauen.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -123,5 +125,3 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   gerade auf den Spieler zu; mit Wänden braucht es z. B. Wegfindung um Hindernisse).
 - Highscore global machen, etwa mit Firestore wie im Mahlzeitenplaner.
 - Highscore zurücksetzen.
-- Tutoriallevel vergrößern.
-- Aim Assist einbauen.
