@@ -244,6 +244,7 @@ public final class PlayGame {
     roundTime.resume(clock.now());
     music.unmuffle();
     front = roundFront;
+    round.settleAim();
     phase = Phase.IN_ROUND;
     speaker.say(new Announcement(SpokenPause.CONTINUED));
   }
@@ -359,13 +360,13 @@ public final class PlayGame {
     stage.placeListener(round.playerPosition());
     stage.face(currentHeading());
     speaker.say(introductionTo(chosen));
-    play(round.advance(roundNow()));
+    play(round.advance(roundNow(), currentHeading().direction()));
   }
 
   private void advanceRound() {
     stage.face(currentHeading());
     boolean wasRunning = !round.isOver();
-    play(round.advance(roundNow()));
+    play(round.advance(roundNow(), currentHeading().direction()));
     if (wasRunning) {
       round.ending().ifPresent(this::playMusicFor);
     }
@@ -437,6 +438,10 @@ public final class PlayGame {
   }
 
   private void play(List<SoundCue> cues) {
-    cues.forEach(stage::play);
+    cues.stream().filter(this::isWanted).forEach(stage::play);
+  }
+
+  private boolean isWanted(SoundCue cue) {
+    return options.aimAssist() || !cue.sound().isAimAssist();
   }
 }

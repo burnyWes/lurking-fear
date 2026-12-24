@@ -36,4 +36,16 @@ class AngleTest {
   void measures_magnitude_without_sign() {
     assertThat(new Angle(-30).magnitude()).isEqualTo(30);
   }
+
+  @Test
+  void reduced_by_some_degrees_comes_closer_to_zero_from_either_side() {
+    assertThat(new Angle(2.5).reducedBy(0.3).degrees()).isCloseTo(2.2, within(1e-9));
+    assertThat(new Angle(-2.5).reducedBy(0.3).degrees()).isCloseTo(-2.2, within(1e-9));
+  }
+
+  @Test
+  void reduced_by_more_than_its_size_stops_at_zero() {
+    assertThat(new Angle(0.2).reducedBy(0.3).degrees()).isZero();
+    assertThat(new Angle(-0.2).reducedBy(0.3).magnitude()).isZero();
+  }
 }

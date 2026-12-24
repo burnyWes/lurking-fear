@@ -15,6 +15,7 @@ class OptionsItemTest {
             OptionsItem.SPEECH,
             OptionsItem.EFFECTS,
             OptionsItem.MUSIC,
+            OptionsItem.AIM_ASSIST,
             OptionsItem.VIBRATION);
   }
 
@@ -22,11 +23,17 @@ class OptionsItemTest {
   void the_iphone_cannot_vibrate_and_offers_no_vibration() {
     assertThat(OptionsItem.fromLeftToRightOn(DevicePlatform.IPHONE))
         .doesNotContain(OptionsItem.VIBRATION)
-        .hasSize(5);
+        .endsWith(OptionsItem.MUSIC, OptionsItem.AIM_ASSIST)
+        .hasSize(6);
   }
 
   @Test
   void the_vibration_is_no_audio_channel() {
     assertThat(OptionsItem.VIBRATION.channel()).isEmpty();
+  }
+
+  @Test
+  void the_aim_assist_is_no_audio_channel() {
+    assertThat(OptionsItem.AIM_ASSIST.channel()).isEmpty();
   }
 }

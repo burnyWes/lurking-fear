@@ -1,5 +1,6 @@
 package lurkingfear.game.domain;
 
+import java.util.List;
 import java.util.Optional;
 
 public record RoundRules(
@@ -15,6 +16,7 @@ public record RoundRules(
   private static final int TUTORIAL_MOST_ZOMBIES = 1;
   private static final Milliseconds TUTORIAL_SPAWN_PAUSE = new Milliseconds(5000);
   private static final int TUTORIAL_KILLS_TO_CLEAR = 5;
+  private static final List<Integer> TUTORIAL_SPAWN_ROWS = List.of(2, 5, 10, 15, 19);
   private static final int ARCADE_MOST_ZOMBIES = 8;
   private static final Milliseconds ARCADE_SHORTEST_SPAWN_PAUSE = new Milliseconds(3000);
   private static final Milliseconds ARCADE_LONGEST_SPAWN_PAUSE = new Milliseconds(10_000);
@@ -33,10 +35,15 @@ public record RoundRules(
 
   public static RoundRules tutorial() {
     Arena arena = Arena.tutorial();
+    Tile playerTile = arena.bottomMiddle();
+    List<Position> spawnSpots =
+        TUTORIAL_SPAWN_ROWS.stream()
+            .map(row -> arena.centerOf(new Tile(playerTile.column(), row)))
+            .toList();
     return new RoundRules(
         arena,
-        arena.centerOf(arena.bottomMiddle()),
-        new SpawnPoint.FixedSpot(arena.centerOf(arena.topMiddle())),
+        arena.centerOf(playerTile),
+        new SpawnPoint.InSequence(spawnSpots),
         ZombieKind.tutorial(),
         TUTORIAL_MOST_ZOMBIES,
         TUTORIAL_SPAWN_PAUSE,

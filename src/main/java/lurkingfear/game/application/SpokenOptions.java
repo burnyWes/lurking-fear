@@ -26,6 +26,7 @@ final class SpokenOptions {
       case SPEECH -> "Sprachlautstärke";
       case EFFECTS -> "Effektlautstärke";
       case MUSIC -> "Musiklautstärke";
+      case AIM_ASSIST -> "Zielhilfe";
       case VIBRATION -> "Vibration";
     };
   }
@@ -34,7 +35,8 @@ final class SpokenOptions {
     return switch (item) {
       case SPEECH_RATE ->
           nameOf(item) + " " + percent(settings.audio().speechRate().percent()) + ".";
-      case VIBRATION -> nameOf(item) + (settings.vibration() ? " an." : " aus.");
+      case VIBRATION -> nameOf(item) + switchedOnOrOff(settings.vibration());
+      case AIM_ASSIST -> nameOf(item) + switchedOnOrOff(settings.aimAssist());
       case BACK, SPEECH, EFFECTS, MUSIC ->
           item.channel()
               .map(channel -> nameOf(item) + stateOf(channel, settings.audio()))
@@ -50,6 +52,10 @@ final class SpokenOptions {
               + " links für langsamer.";
       case MUSIC, EFFECTS -> HOW_TO_SWITCH + " " + HOW_TO_CHANGE_VOLUME;
       case VIBRATION -> HOW_TO_SWITCH;
+      case AIM_ASSIST ->
+          HOW_TO_SWITCH
+              + " Ist sie an, hörst du einen Ton, sobald dein nächster Schuss kritisch treffen"
+              + " würde, und einen zweiten, wenn du dieses Fenster wieder verlässt.";
       case SPEECH -> HOW_TO_CHANGE_VOLUME;
     };
   }
@@ -74,6 +80,10 @@ final class SpokenOptions {
     ChannelSetting setting = settings.settingOf(channel);
     String switched = settings.canSwitchOff(channel) ? (setting.on() ? " an," : " aus,") : "";
     return switched + " " + percent(setting.level().percent()) + ".";
+  }
+
+  private static String switchedOnOrOff(boolean on) {
+    return on ? " an." : " aus.";
   }
 
   private static String percent(int percent) {

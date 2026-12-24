@@ -61,6 +61,10 @@ final class OptionsScreen {
             + SpokenOptions.stateOf(OptionsItem.BACK, settings));
   }
 
+  boolean aimAssist() {
+    return settings.aimAssist();
+  }
+
   boolean isBackSelected() {
     return menu.selected().equals(Optional.of(OptionsItem.BACK));
   }
@@ -130,6 +134,7 @@ final class OptionsScreen {
         say(SpokenOptions.stateOf(item, settings));
       }
       case VIBRATION -> switchVibrationOnOrOff();
+      case AIM_ASSIST -> switchAimAssistOnOrOff();
       case BACK, SPEECH, EFFECTS, MUSIC -> switchOnOrOff(item);
     }
   }
@@ -140,6 +145,14 @@ final class OptionsScreen {
       stage.sampleVibration();
     }
     say(SpokenOptions.stateOf(OptionsItem.VIBRATION, settings));
+  }
+
+  private void switchAimAssistOnOrOff() {
+    change(settings.withAimAssistToggled());
+    if (settings.aimAssist()) {
+      stage.play(SoundCue.atListener(Sound.AIM_ASSIST_ON));
+    }
+    say(SpokenOptions.stateOf(OptionsItem.AIM_ASSIST, settings));
   }
 
   private void switchOnOrOff(OptionsItem item) {

@@ -13,7 +13,7 @@ public record Arena(int columns, int rows) {
   }
 
   public static Arena tutorial() {
-    return new Arena(3, 3);
+    return new Arena(3, 20);
   }
 
   public static Arena arcade() {

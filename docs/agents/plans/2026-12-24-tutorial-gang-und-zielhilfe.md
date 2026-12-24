@@ -200,25 +200,25 @@ Das Tutorial wird zum 3 × 20-Gang mit fünf Zombies in steigendem Abstand. Steh
 lassen sich nicht mehr verschieben.
 
 **Aufgaben**:
-- [ ] TDD `SpawnPointTest`: `InSequence` liefert für die Spawnnummern 0, 1 und 2 die erste,
+- [x] TDD `SpawnPointTest`: `InSequence` liefert für die Spawnnummern 0, 1 und 2 die erste,
       zweite und dritte Stelle, über das Listenende hinaus die letzte.
-- [ ] `SpawnPoint.spotFor(int spawnedSoFar, Randomness)` einführen, `FixedSpot` und
+- [x] `SpawnPoint.spotFor(int spawnedSoFar, Randomness)` einführen, `FixedSpot` und
       `RandomEdge` ignorieren die Nummer.
-- [ ] TDD `ArenaTest`: `Arena.tutorial()` hat 3 Spalten und 20 Reihen.
-- [ ] TDD `RoundRulesTest`: Die Tutorial-Stellen liegen 2, 5, 10, 15 und 19 m vom Spieler
+- [x] TDD `ArenaTest`: `Arena.tutorial()` hat 3 Spalten und 20 Reihen.
+- [x] TDD `RoundRulesTest`: Die Tutorial-Stellen liegen 2, 5, 10, 15 und 19 m vom Spieler
       entfernt, alle in der mittleren Spalte.
-- [ ] `Round` zählt `zombiesSpawned` und übergibt die Zahl an `spotFor`.
-- [ ] TDD `RoundTest`: Im Tutorial erscheint nach jedem Kill der nächste Zombie weiter hinten,
+- [x] `Round` zählt `zombiesSpawned` und übergibt die Zahl an `spotFor`.
+- [x] TDD `RoundTest`: Im Tutorial erscheint nach jedem Kill der nächste Zombie weiter hinten,
       bis der fünfte Kill die Runde beendet.
-- [ ] TDD `ZombieTest`: Ein stehender Zombie bleibt nach `stagger` und nach `recoilFrom` an
+- [x] TDD `ZombieTest`: Ein stehender Zombie bleibt nach `stagger` und nach `recoilFrom` an
       seiner Stelle. Ein laufender wird weiterhin verschoben.
-- [ ] `Zombie.stagger` und `Zombie.recoilFrom` anpassen.
-- [ ] TDD `RoundTest`: Ein Schrotflintentreffer im Tutorial lässt den Zombie am selben Fleck
+- [x] `Zombie.stagger` und `Zombie.recoilFrom` anpassen.
+- [x] TDD `RoundTest`: Ein Schrotflintentreffer im Tutorial lässt den Zombie am selben Fleck
       stehen. Der vorhandene Arcade-Rückstoßtest bleibt grün.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün.
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün.
 
 **Manuelle Verifikation**:
 - [ ] Im Tutorial klingen die Zombies hörbar immer weiter entfernt. Der letzte steht hinten an
@@ -234,11 +234,11 @@ Die Runde erkennt das kritische Fenster mit Puffer und liefert die beiden Töne.
 spielt `PlayGame` sie immer, die Option kommt in Phase 3.
 
 **Aufgaben**:
-- [ ] `sounds/focus.wav` nach `sounds/player/aim-assist-on.wav` und `sounds/unfocus.wav` nach
+- [x] `sounds/focus.wav` nach `sounds/player/aim-assist-on.wav` und `sounds/unfocus.wav` nach
       `sounds/player/aim-assist-off.wav` verschieben.
-- [ ] `Sound.AIM_ASSIST_ON` und `Sound.AIM_ASSIST_OFF` anlegen und in `SoundFiles` eintragen.
-- [ ] TDD `AngleTest`: `reducedBy` verkleinert den Betrag und fällt nicht unter 0.
-- [ ] TDD `AimAssistTest` mit diesen Fällen:
+- [x] `Sound.AIM_ASSIST_ON` und `Sound.AIM_ASSIST_OFF` anlegen und in `SoundFiles` eintragen.
+- [x] TDD `AngleTest`: `reducedBy` verkleinert den Betrag und fällt nicht unter 0.
+- [x] TDD `AimAssistTest` mit diesen Fällen:
   - Der Blick auf den Kopf eines Zombies 2 m vor dem Spieler mit der Pistole ergibt `AIM_ASSIST_ON`.
   - Bleibt der Blick dort, kommt kein weiterer Ton.
   - Eine Drehung über die kritische Grenze, aber weniger als 0,3 Grad darüber hinaus, ergibt
@@ -248,25 +248,25 @@ spielt `PlayGame` sie immer, die Option kommt in Phase 3.
     `AIM_ASSIST_ON`.
   - Gibt es mehrere Zombies, genügt einer im Fenster.
   - `settle` setzt den Zustand, ohne einen Ton zu liefern.
-- [ ] `AimAssist` umsetzen, Konstante `EXIT_ALLOWANCE_DEGREES = 0.3`.
-- [ ] `Round.advance(Moment, Angle aim)` ruft am Ende `AimAssist` mit den lebenden Zombies und
+- [x] `AimAssist` umsetzen, Konstante `EXIT_ALLOWANCE_DEGREES = 0.3`.
+- [x] `Round.advance(Moment, Angle aim)` ruft am Ende `AimAssist` mit den lebenden Zombies und
       `arsenal.drawn()` auf. Alle Aufrufer und Tests werden angepasst.
-- [ ] `aimNeedsSettling` ist beim Rundenstart gesetzt und nach jedem Kill in `bury`.
+- [x] `aimNeedsSettling` ist beim Rundenstart gesetzt und nach jedem Kill in `bury`.
       `settleAim()` setzt ihn von außen.
-- [ ] TDD `RoundTest` mit diesen Fällen:
+- [x] TDD `RoundTest` mit diesen Fällen:
   - Die erste `advance` einer Runde mit Blick auf den Zombie liefert keinen Zielhilfe-Ton.
   - Nach einem kritischen Kill kommt kein `AIM_ASSIST_OFF`.
   - Nach `settleAim()` kommt kein Ton.
   - Dreht sich der Spieler danach auf den Zombie, kommt `AIM_ASSIST_ON`.
-- [ ] `PlayGame.advanceRound` und `startRound` übergeben `currentHeading().direction()`.
+- [x] `PlayGame.advanceRound` und `startRound` übergeben `currentHeading().direction()`.
       `resumeRound` ruft `round.settleAim()`.
-- [ ] TDD `PlayGameTest`: Ein Schwenk auf den Tutorial-Zombie spielt `AIM_ASSIST_ON` über die
+- [x] TDD `PlayGameTest`: Ein Schwenk auf den Tutorial-Zombie spielt `AIM_ASSIST_ON` über die
       `RecordingSoundStage`.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün.
-- [ ] `gradlew build` läuft grün, die Precache-Prüfung findet die verschobenen Dateien.
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün.
+- [x] `gradlew build` läuft grün, die Precache-Prüfung findet die verschobenen Dateien.
 
 ### Phase 3: Optionseintrag „Zielhilfe“
 
@@ -275,35 +275,35 @@ Abhängigkeiten: Phase 2
 Die Zielhilfe wird abschaltbar, ist standardmäßig aus und bleibt gespeichert.
 
 **Aufgaben**:
-- [ ] TDD `OptionsItemTest`: `AIM_ASSIST` steht zwischen `MUSIC` und `VIBRATION`, auf jeder
+- [x] TDD `OptionsItemTest`: `AIM_ASSIST` steht zwischen `MUSIC` und `VIBRATION`, auf jeder
       Plattform.
-- [ ] TDD `GameSettingsTest`: Der Standard ist `aimAssist == false`, `withAimAssistToggled()`
+- [x] TDD `GameSettingsTest`: Der Standard ist `aimAssist == false`, `withAimAssistToggled()`
       schaltet um und lässt die übrigen Felder unverändert.
-- [ ] `GameSettings` um `aimAssist` erweitern und alle Konstruktoraufrufe anpassen.
-- [ ] `SpokenOptions` ergänzen:
+- [x] `GameSettings` um `aimAssist` erweitern und alle Konstruktoraufrufe anpassen.
+- [x] `SpokenOptions` ergänzen:
   - Name „Zielhilfe“.
   - Zustand „Zielhilfe an.“ oder „Zielhilfe aus.“.
   - Hinweis „Tippe zum Ein- und Ausschalten. Ist sie an, hörst du einen Ton, sobald dein
     nächster Schuss kritisch treffen würde, und einen zweiten, wenn du dieses Fenster wieder
     verlässt.“
-- [ ] `OptionsScreen.tapOn` schaltet `AIM_ASSIST` um. Beim Einschalten spielt
+- [x] `OptionsScreen.tapOn` schaltet `AIM_ASSIST` um. Beim Einschalten spielt
       `SoundCue.atListener(Sound.AIM_ASSIST_ON)` als Hörprobe. Wischen nach links oder rechts
       bewirkt nichts.
-- [ ] `OptionsScreen` stellt `aimAssist()` bereit. `PlayGame.play` lässt im Spiel
+- [x] `OptionsScreen` stellt `aimAssist()` bereit. `PlayGame.play` lässt im Spiel
       `AIM_ASSIST_ON` und `AIM_ASSIST_OFF` weg, wenn sie aus ist.
-- [ ] TDD `PlayGameTest` mit diesen Fällen:
+- [x] TDD `PlayGameTest` mit diesen Fällen:
   - Mit dem Standard kommt beim Schwenk auf den Zombie kein Zielhilfe-Ton.
   - Nach dem Einschalten in den Optionen kommt er.
   - Die Hörprobe kommt beim Einschalten, beim Ausschalten nicht.
   - Ausgewählt wird „Zielhilfe“ angesagt, beim ersten Mal mit Hinweis.
-- [ ] Integrationstest `SettingsFormatTest`: `aimassist=on|off` wird geschrieben und gelesen,
+- [x] Integrationstest `SettingsFormatTest`: `aimassist=on|off` wird geschrieben und gelesen,
       ohne das Feld gilt aus.
-- [ ] `SettingsFormat` um das Feld erweitern.
+- [x] `SettingsFormat` um das Feld erweitern.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün.
-- [ ] `gradlew build` läuft grün.
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün.
+- [x] `gradlew build` läuft grün.
 
 **Manuelle Verifikation**:
 - [ ] Rechts von „Musiklautstärke“ steht „Zielhilfe aus“. Tippen schaltet ein, mit Hörprobe.
@@ -316,6 +316,18 @@ Die Zielhilfe wird abschaltbar, ist standardmäßig aus und bleibt gespeichert.
 - [ ] Ist die Zielhilfe aus, kommen im Tutorial und in Arcade keine Zielhilfe-Töne.
 
 ## Notizen zur Umsetzung
+
+- Phase 1: Ein Tutorial-Zombie hat 3 Lebenspunkte, die Schrotflinte macht 3 Schaden. Ein
+  Schrotflintentreffer tötet ihn also immer, und ein Rückstoß lässt sich im echten Tutorial nicht
+  beobachten. Der `RoundTest` prüft das Stehenbleiben deshalb mit einem stehenden Zombie mit 8
+  Lebenspunkten in der Arcade-Arena. `ZombieTest` deckt `stagger` und `recoilFrom` direkt ab.
+- Phase 1: Im Gang trifft ein Schuss 30 Grad rechts jetzt die rechte Seitenwand nach 3 m statt die
+  Stirnwand. Die Zeiten in `RoundTest` und `PlayGameTest` sind entsprechend angepasst, die
+  Tutorial-Statistik dauert 23 statt 21 Sekunden.
+- Phase 2: `RoundTest` blickt in allen bisherigen Fällen nach links (`LOOKING_AWAY`), wo nie ein
+  Zombie steht, damit dort keine Zielhilfe-Töne auftauchen.
+- Phase 2: Beim Wechsel auf die Schrotflinte kommt `AIM_ASSIST_OFF`, wenn vorher die Pistole im
+  Fenster war, weil das Fenster immer zur gezogenen Waffe gehört.
 
 ## Verweise
 

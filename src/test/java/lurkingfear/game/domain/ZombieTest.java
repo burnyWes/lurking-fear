@@ -370,6 +370,31 @@ class ZombieTest {
     assertThat(walker.position()).isEqualTo(new Position(10, 14.5));
   }
 
+  @Test
+  void a_zombie_without_pace_is_not_knocked_back() {
+    zombie.stagger(new Position(1.5, 4), after(1000));
+
+    assertThat(zombie.position()).isEqualTo(SPOT);
+  }
+
+  @Test
+  void a_zombie_without_pace_does_not_recoil() {
+    zombie.recoilFrom(new Position(1.5, 0.5), after(1000));
+
+    assertThat(zombie.position()).isEqualTo(SPOT);
+  }
+
+  @Test
+  void a_zombie_without_pace_still_stops_shuffling_while_staggering() {
+    zombie.soundsDue(APPEARED, randomness);
+
+    zombie.stagger(new Position(1.5, 4), after(0));
+
+    assertThat(zombie.soundsDue(after(999), randomness)).isEmpty();
+    assertThat(zombie.soundsDue(after(1000), randomness))
+        .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_2, SPOT));
+  }
+
   private Zombie bitingZombie() {
     Zombie walker = arcadeZombie();
     Optional<Bite> bite = walker.closeInOn(PLAYER, after(18_000));

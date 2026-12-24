@@ -18,6 +18,7 @@ public final class Round {
   private final Moment started;
   private final Position player;
   private final Arsenal arsenal = new Arsenal();
+  private final AimAssist aimAssist = new AimAssist();
   private final List<Bullet> bulletsInFlight = new ArrayList<>();
   private final List<Zombie> zombies = new ArrayList<>();
   private final List<ScheduledCue> scheduled = new ArrayList<>();
@@ -27,6 +28,8 @@ public final class Round {
   private PlayerHealth health = PlayerHealth.full();
   private Optional<Moment> finished = Optional.empty();
   private RoundEnding ending = RoundEnding.CLEARED;
+  private boolean aimNeedsSettling = true;
+  private int zombiesSpawned;
   private int zombiesKilled;
   private int shotsFired;
   private int hits;
@@ -56,7 +59,7 @@ public final class Round {
     return player;
   }
 
-  public List<SoundCue> advance(Moment now) {
+  public List<SoundCue> advance(Moment now, Angle aim) {
     List<SoundCue> cues = new ArrayList<>(releaseScheduledBy(now));
     if (isOver()) {
       return cues;
@@ -81,7 +84,12 @@ public final class Round {
       cues.addAll(zombie.soundsDue(now, randomness));
     }
     cues.addAll(heartbeatDue(now));
+    cues.addAll(followAim(aim));
     return cues;
+  }
+
+  public void settleAim() {
+    aimNeedsSettling = true;
   }
 
   public List<SoundCue> shoot(Angle aim, Moment now) {
@@ -154,6 +162,18 @@ public final class Round {
     shoveAwayAround(bite, now);
     return List.of(
         SoundCue.at(Sound.ZOMBIE_BITE, bite.spot()), SoundCue.atListener(Sound.PLAYER_HURT));
+  }
+
+  private List<SoundCue> followAim(Angle aim) {
+    List<Position> livingZombies = zombies.stream().map(Zombie::position).toList();
+    if (aimNeedsSettling) {
+      aimAssist.settle(aim, player, arsenal.drawn(), livingZombies);
+      aimNeedsSettling = false;
+      return List.of();
+    }
+    return aimAssist.follow(aim, player, arsenal.drawn(), livingZombies).stream()
+        .map(SoundCue::atListener)
+        .toList();
   }
 
   private List<SoundCue> heartbeatDue(Moment now) {
@@ -294,6 +314,7 @@ public final class Round {
     boolean wasFull = !rules.hasRoomBeside(zombies.size());
     zombies.remove(dead);
     zombiesKilled++;
+    aimNeedsSettling = true;
     if (rules.isClearedAfter(zombiesKilled)) {
       finish(now, RoundEnding.CLEARED);
     } else if (wasFull) {
@@ -302,8 +323,9 @@ public final class Round {
   }
 
   private void spawn(Moment now) {
-    Position spot = rules.zombieSpawn().spotFor(randomness);
+    Position spot = rules.zombieSpawn().spotFor(zombiesSpawned, randomness);
     zombies.add(Zombie.appear(spot, rules.zombieKind(), now, randomness));
+    zombiesSpawned++;
     nextSpawn =
         rules.hasRoomBeside(zombies.size())
             ? Optional.of(now.plus(rules.spawnPauseFrom(randomness)))

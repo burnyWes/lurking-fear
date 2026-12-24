@@ -13,7 +13,7 @@ class SettingsFormatTest {
   @Test
   void writes_the_defaults_as_readable_text() {
     assertThat(SettingsFormat.write(GameSettings.defaults()))
-        .isEqualTo("music=on:50;speech=100;effects=on:100;rate=100;vibration=on");
+        .isEqualTo("music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=off");
   }
 
   @Test
@@ -25,7 +25,8 @@ class SettingsFormatTest {
                 .quieter(AudioChannel.SPEECH)
                 .quieter(AudioChannel.EFFECTS)
                 .faster(),
-            false);
+            false,
+            true);
 
     assertThat(SettingsFormat.read(SettingsFormat.write(changed))).contains(changed);
   }
@@ -49,6 +50,32 @@ class SettingsFormatTest {
 
     assertThat(read.vibration()).isTrue();
     assertThat(read.audio().speechRate()).isEqualTo(new SpeechRate(120));
+  }
+
+  @Test
+  void switches_the_aim_assist_off_for_text_saved_before_it() {
+    GameSettings read =
+        SettingsFormat.read("music=on:50;speech=100;effects=on:100;rate=100;vibration=off")
+            .orElseThrow();
+
+    assertThat(read.aimAssist()).isFalse();
+    assertThat(read.vibration()).isFalse();
+  }
+
+  @Test
+  void reads_the_aim_assist_switched_on() {
+    GameSettings read =
+        SettingsFormat.read(
+                "music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=on")
+            .orElseThrow();
+
+    assertThat(read.aimAssist()).isTrue();
+  }
+
+  @Test
+  void rejects_an_invalid_aim_assist() {
+    assertThat(SettingsFormat.read("music=on:50;speech=100;effects=on:100;aimassist=maybe"))
+        .isEmpty();
   }
 
   @Test

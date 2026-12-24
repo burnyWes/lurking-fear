@@ -13,17 +13,17 @@ class ArenaTest {
   private final Arena tutorial = Arena.tutorial();
 
   @Test
-  void tutorial_arena_has_three_by_three_tiles() {
+  void tutorial_arena_is_a_corridor_three_tiles_wide_and_twenty_deep() {
     assertThat(tutorial.contains(new Tile(0, 0))).isTrue();
-    assertThat(tutorial.contains(new Tile(2, 2))).isTrue();
+    assertThat(tutorial.contains(new Tile(2, 19))).isTrue();
     assertThat(tutorial.contains(new Tile(3, 1))).isFalse();
-    assertThat(tutorial.contains(new Tile(1, 3))).isFalse();
+    assertThat(tutorial.contains(new Tile(1, 20))).isFalse();
   }
 
   @Test
   void bottom_and_top_middle_tiles_lie_in_the_middle_column() {
     assertThat(tutorial.bottomMiddle()).isEqualTo(new Tile(1, 0));
-    assertThat(tutorial.topMiddle()).isEqualTo(new Tile(1, 2));
+    assertThat(tutorial.topMiddle()).isEqualTo(new Tile(1, 19));
   }
 
   @Test
@@ -34,7 +34,7 @@ class ArenaTest {
 
   @Test
   void a_shot_straight_ahead_hits_the_front_wall() {
-    assertWallHit(new Angle(0), new Position(1.5, 3.0));
+    assertWallHit(new Angle(0), new Position(1.5, 20.0));
   }
 
   @Test
@@ -53,15 +53,15 @@ class ArenaTest {
   }
 
   @Test
-  void a_shot_thirty_degrees_right_hits_the_front_wall_right_of_center() {
-    assertWallHit(new Angle(30), new Position(2.943, 3.0));
+  void a_shot_thirty_degrees_right_hits_the_right_wall_three_meters_away() {
+    assertWallHit(new Angle(30), new Position(3.0, 3.098));
   }
 
   @Test
   void a_shot_into_the_corner_hits_the_corner() {
-    Angle intoFrontRightCorner = new Angle(Math.toDegrees(Math.atan2(1.5, 2.5)));
+    Angle intoFrontRightCorner = new Angle(Math.toDegrees(Math.atan2(1.5, 19.5)));
 
-    assertWallHit(intoFrontRightCorner, new Position(3.0, 3.0));
+    assertWallHit(intoFrontRightCorner, new Position(3.0, 20.0));
   }
 
   @Test

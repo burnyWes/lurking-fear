@@ -18,6 +18,8 @@ public enum Sound {
   PLAYER_HURT,
   PLAYER_DEATH,
   HEARTBEAT,
+  AIM_ASSIST_ON,
+  AIM_ASSIST_OFF,
   WALL_IMPACT,
   PISTOL_SHOT,
   PISTOL_EMPTY,
@@ -35,4 +37,8 @@ public enum Sound {
 
   public static final List<Sound> ZOMBIE_MOANS =
       List.of(ZOMBIE_MOAN_1, ZOMBIE_MOAN_2, ZOMBIE_MOAN_3, ZOMBIE_MOAN_4);
+
+  public boolean isAimAssist() {
+    return this == AIM_ASSIST_ON || this == AIM_ASSIST_OFF;
+  }
 }

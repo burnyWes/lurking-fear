@@ -27,6 +27,29 @@ class GameSettingsTest {
 
     GameSettings changed = GameSettings.defaults().withVibrationToggled().withAudio(slower);
 
-    assertThat(changed).isEqualTo(new GameSettings(slower, false));
+    assertThat(changed).isEqualTo(new GameSettings(slower, false, false));
+  }
+
+  @Test
+  void the_aim_assist_is_off_by_default() {
+    assertThat(GameSettings.defaults().aimAssist()).isFalse();
+  }
+
+  @Test
+  void toggling_the_aim_assist_keeps_audio_and_vibration() {
+    GameSettings toggled = GameSettings.defaults().withAimAssistToggled();
+
+    assertThat(toggled.aimAssist()).isTrue();
+    assertThat(toggled.audio()).isEqualTo(AudioSettings.defaults());
+    assertThat(toggled.vibration()).isTrue();
+    assertThat(toggled.withAimAssistToggled()).isEqualTo(GameSettings.defaults());
+  }
+
+  @Test
+  void changing_audio_or_vibration_keeps_the_aim_assist() {
+    GameSettings aiming = GameSettings.defaults().withAimAssistToggled();
+
+    assertThat(aiming.withVibrationToggled().aimAssist()).isTrue();
+    assertThat(aiming.withAudio(AudioSettings.defaults().slower()).aimAssist()).isTrue();
   }
 }

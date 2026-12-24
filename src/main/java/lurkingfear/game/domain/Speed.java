@@ -10,6 +10,10 @@ public record Speed(double metersPerSecond) {
     }
   }
 
+  public boolean isStationary() {
+    return metersPerSecond == 0;
+  }
+
   public Distance over(Milliseconds duration) {
     return new Distance(metersPerSecond * duration.value() / MILLIS_PER_SECOND);
   }

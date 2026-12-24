@@ -59,7 +59,7 @@ public final class Zombie {
   }
 
   public void recoilFrom(Position prey, Moment now) {
-    position = position.awayFrom(prey, RECOIL);
+    moveUnlessStationary(position.awayFrom(prey, RECOIL));
     restUntilAtLeast(now.plus(REST_AFTER_RECOIL));
   }
 
@@ -75,7 +75,7 @@ public final class Zombie {
   }
 
   public void stagger(Position landing, Moment now) {
-    position = landing;
+    moveUnlessStationary(landing);
     restUntilAtLeast(now.plus(STAGGER));
   }
 
@@ -99,6 +99,12 @@ public final class Zombie {
       nextStep = now.plus(randomness.durationBetween(SHORTEST_STEP, LONGEST_STEP));
     }
     return due;
+  }
+
+  private void moveUnlessStationary(Position destination) {
+    if (!pace.isStationary()) {
+      position = destination;
+    }
   }
 
   private Distance distanceLeftToBite(Position prey) {

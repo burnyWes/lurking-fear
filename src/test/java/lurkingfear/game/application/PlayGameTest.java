@@ -29,6 +29,7 @@ class PlayGameTest {
   private static final Position ZOMBIE_SPOT = new Position(1.5, 2.5);
   private static final double FRONT = 40;
   private static final long FLIGHT_TIME = 100;
+  private static final long[] TUTORIAL_FLIGHT_TIMES = {100, 250, 500, 750, 950};
   private static final Position ARCADE_SPAWN = new Position(10, 19.5);
   private static final long ARCADE_FLIGHT_TIME = 475;
   private static final String MENU_OPENED =
@@ -299,9 +300,76 @@ class PlayGameTest {
     game.onFrame();
     assertThat(stage.takePlayed()).isEmpty();
 
-    clock.advance(45);
+    clock.advance(51);
     game.onFrame();
     assertThat(stage.takePlayed()).extracting(SoundCue::sound).containsExactly(Sound.WALL_IMPACT);
+  }
+
+  @Test
+  void turning_onto_the_tutorial_zombie_sounds_the_aim_assist() {
+    settings.save(GameSettings.defaults().withAimAssistToggled());
+    startRound();
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    stage.takePlayed();
+
+    heading.turnTo(FRONT);
+    game.onFrame();
+
+    assertThat(stage.takePlayed()).contains(SoundCue.atListener(Sound.AIM_ASSIST_ON));
+  }
+
+  @Test
+  void continuing_from_the_pause_sounds_no_aim_assist() {
+    settings.save(GameSettings.defaults().withAimAssistToggled());
+    startRound();
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT + 30);
+    game.onTouch(tapTop(), SCREEN);
+    stage.takePlayed();
+
+    heading.turnTo(FRONT);
+    game.onFrame();
+    game.onFrame();
+
+    assertThat(stage.takePlayed())
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.AIM_ASSIST_ON, Sound.AIM_ASSIST_OFF);
+  }
+
+  @Test
+  void the_aim_assist_stays_unheard_by_default() {
+    startRound();
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    heading.turnTo(FRONT);
+    game.onFrame();
+
+    assertThat(stage.takePlayed())
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.AIM_ASSIST_ON, Sound.AIM_ASSIST_OFF);
+  }
+
+  @Test
+  void the_aim_assist_switched_on_in_the_options_is_heard_in_the_round() {
+    openOptions();
+    turnToOption(150);
+    game.onTouch(tap(), SCREEN);
+    turnToOption(0);
+    game.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    stage.takePlayed();
+
+    heading.turnTo(FRONT);
+    game.onFrame();
+
+    assertThat(stage.takePlayed()).contains(SoundCue.atListener(Sound.AIM_ASSIST_ON));
   }
 
   @Test
@@ -391,7 +459,7 @@ class PlayGameTest {
     startRound();
     killFiveZombies();
 
-    assertThat(speaker.lastSpoken()).startsWith("Tutorial geschafft. 5 Zombies in 21 Sekunden.");
+    assertThat(speaker.lastSpoken()).startsWith("Tutorial geschafft. 5 Zombies in 23 Sekunden.");
   }
 
   @Test
@@ -405,7 +473,7 @@ class PlayGameTest {
     game.onTouch(swipeDown(), SCREEN);
     assertThat(speaker.spoken()).hasSize(spokenBefore);
 
-    clock.advance(FLIGHT_TIME);
+    clock.advance(TUTORIAL_FLIGHT_TIMES[4]);
     game.onFrame();
     game.onFrame();
     assertThat(speaker.spoken()).hasSize(spokenBefore + 1);
@@ -1170,7 +1238,7 @@ class PlayGameTest {
 
     killFiveZombies();
 
-    assertThat(speaker.lastSpoken()).startsWith("Tutorial geschafft. 5 Zombies in 21 Sekunden.");
+    assertThat(speaker.lastSpoken()).startsWith("Tutorial geschafft. 5 Zombies in 23 Sekunden.");
   }
 
   @Test
@@ -1489,12 +1557,59 @@ class PlayGameTest {
   @Test
   void the_options_on_the_iphone_offer_no_vibration() {
     openOptions();
+    turnToOption(150);
+
+    turnToOption(180);
+
+    assertThat(stage.takePlayed()).endsWith(SoundCue.atListener(Sound.MENU_UNSELECT));
+    assertThat(speaker.lastSpoken()).startsWith("Zielhilfe aus.");
+  }
+
+  @Test
+  void the_aim_assist_lies_right_of_the_music_and_is_explained_the_first_time() {
+    openOptions();
     turnToOption(120);
 
     turnToOption(150);
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Zielhilfe aus. Tippe zum Ein- und Ausschalten. Ist sie an, hörst du einen Ton,"
+                + " sobald dein nächster Schuss kritisch treffen würde, und einen zweiten, wenn du"
+                + " dieses Fenster wieder verlässt.");
 
-    assertThat(stage.takePlayed()).endsWith(SoundCue.atListener(Sound.MENU_UNSELECT));
-    assertThat(speaker.lastSpoken()).startsWith("Musiklautstärke an, 50 Prozent.");
+    turnToOption(120);
+    turnToOption(150);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe aus.");
+  }
+
+  @Test
+  void a_tap_switches_the_aim_assist_on_with_a_sample_and_off_without() {
+    openOptions();
+    turnToOption(150);
+    stage.takePlayed();
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe an.");
+    assertThat(settings.stored().orElseThrow().aimAssist()).isTrue();
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_ON));
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe aus.");
+    assertThat(settings.stored().orElseThrow().aimAssist()).isFalse();
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
+  void swipes_on_the_aim_assist_do_nothing() {
+    openOptions();
+    turnToOption(150);
+    int spokenBefore = speaker.spoken().size();
+
+    game.onTouch(swipeRight(), SCREEN);
+    game.onTouch(swipeLeft(), SCREEN);
+
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+    assertThat(settings.stored()).isEmpty();
   }
 
   @Test
@@ -1503,6 +1618,7 @@ class PlayGameTest {
     openOptionsOf(android);
 
     turnToOptionOf(android, 150);
+    turnToOptionOf(android, 180);
 
     assertThat(speaker.lastSpoken()).isEqualTo("Vibration an. Tippe zum Ein- und Ausschalten.");
     assertThat(haptics.takeFelt()).endsWith(Vibration.MENU_SELECT);
@@ -1513,6 +1629,7 @@ class PlayGameTest {
     PlayGame android = gameOn(DevicePlatform.ANDROID);
     openOptionsOf(android);
     turnToOptionOf(android, 150);
+    turnToOptionOf(android, 180);
     haptics.takeFelt();
 
     android.onTouch(tap(), SCREEN);
@@ -1520,9 +1637,9 @@ class PlayGameTest {
     assertThat(settings.stored().orElseThrow().vibration()).isFalse();
     assertThat(haptics.takeFelt()).isEmpty();
 
-    turnToOptionOf(android, 120);
-    assertThat(haptics.takeFelt()).isEmpty();
     turnToOptionOf(android, 150);
+    assertThat(haptics.takeFelt()).isEmpty();
+    turnToOptionOf(android, 180);
 
     android.onTouch(tap(), SCREEN);
     assertThat(speaker.lastSpoken()).isEqualTo("Vibration an.");
@@ -1611,7 +1728,7 @@ class PlayGameTest {
     killFourZombies();
     clock.advance(5000);
     game.onFrame();
-    shootAndLetTheBulletLand();
+    shootAndLetTheBulletLand(TUTORIAL_FLIGHT_TIMES[4]);
   }
 
   private void killFourZombies() {
@@ -1619,13 +1736,17 @@ class PlayGameTest {
     for (int kill = 1; kill < 4; kill++) {
       clock.advance(5000);
       game.onFrame();
-      shootAndLetTheBulletLand();
+      shootAndLetTheBulletLand(TUTORIAL_FLIGHT_TIMES[kill]);
     }
   }
 
   private void shootAndLetTheBulletLand() {
+    shootAndLetTheBulletLand(FLIGHT_TIME);
+  }
+
+  private void shootAndLetTheBulletLand(long flightTime) {
     game.onTouch(swipeDown(), SCREEN);
-    clock.advance(FLIGHT_TIME);
+    clock.advance(flightTime);
     game.onFrame();
   }
 

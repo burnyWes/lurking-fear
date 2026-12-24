@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Optional;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class RoundRulesTest {
@@ -22,14 +23,29 @@ class RoundRulesTest {
   }
 
   @Test
-  void the_tutorial_brings_one_zombie_at_a_time_onto_the_top_middle_tile_every_five_seconds() {
+  void the_tutorial_brings_one_zombie_at_a_time_every_five_seconds() {
     RoundRules tutorial = RoundRules.tutorial();
 
-    assertThat(tutorial.zombieSpawn()).isEqualTo(new SpawnPoint.FixedSpot(new Position(1.5, 2.5)));
     assertThat(tutorial.mostZombiesAtOnce()).isEqualTo(1);
     assertThat(tutorial.shortestSpawnPause()).isEqualTo(new Milliseconds(5000));
     assertThat(tutorial.longestSpawnPause()).isEqualTo(new Milliseconds(5000));
     assertThat(tutorial.killsToClear()).contains(5);
+  }
+
+  @Test
+  void the_tutorial_zombies_stand_farther_and_farther_ahead_of_the_player_in_the_middle_column() {
+    RoundRules tutorial = RoundRules.tutorial();
+    Position player = tutorial.player();
+
+    assertThat(player).isEqualTo(new Position(1.5, 0.5));
+    assertThat(IntStream.range(0, 5).mapToObj(spawned -> spotOf(tutorial, spawned)))
+        .allSatisfy(spot -> assertThat(spot.rightMeters()).isEqualTo(player.rightMeters()))
+        .extracting(spot -> player.distanceTo(spot).meters())
+        .containsExactly(2.0, 5.0, 10.0, 15.0, 19.0);
+  }
+
+  private static Position spotOf(RoundRules rules, int spawnedSoFar) {
+    return rules.zombieSpawn().spotFor(spawnedSoFar, new FixedRandomness(0));
   }
 
   @Test

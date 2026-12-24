@@ -17,8 +17,25 @@ class RoundTest {
   private static final Angle BODY_ONLY = new Angle(5);
   private static final Angle FAR_OFF = new Angle(30);
   private static final Angle BACKWARDS = new Angle(180);
-  private static final Position FRONT_WALL_CENTER = new Position(1.5, 3.0);
-  private static final Position FRONT_WALL_RIGHT_OF_ZOMBIE = new Position(2.943, 3.0);
+  private static final Angle LOOKING_AWAY = new Angle(-90);
+  private static final Position FRONT_WALL_CENTER = new Position(1.5, 20.0);
+  private static final Position RIGHT_WALL_BESIDE_ZOMBIE = new Position(3.0, 3.098);
+  private static final Moment RIGHT_WALL_REACHED = new Moment(151);
+  private static final List<Position> TUTORIAL_SPOTS =
+      List.of(
+          ZOMBIE_SPOT,
+          new Position(1.5, 5.5),
+          new Position(1.5, 10.5),
+          new Position(1.5, 15.5),
+          new Position(1.5, 19.5));
+  private static final List<Milliseconds> TUTORIAL_FLIGHT_TIMES =
+      List.of(
+          new Milliseconds(100),
+          new Milliseconds(250),
+          new Milliseconds(500),
+          new Milliseconds(750),
+          new Milliseconds(950));
+  private static final Angle JUST_WIDE = new Angle(3);
   private static final Position BACK_WALL_BEHIND_PLAYER = new Position(1.5, 0.0);
   private static final Milliseconds RESPAWN_DELAY = new Milliseconds(5000);
   private static final Milliseconds FLIGHT_TIME = new Milliseconds(100);
@@ -46,6 +63,7 @@ class RoundTest {
 
   private final Round round = Round.tutorial(START, new FixedRandomness(0));
   private Moment latest = new Moment(1500);
+  private int killsSoFar;
 
   @Test
   void player_stands_on_the_bottom_middle_tile() {
@@ -54,7 +72,7 @@ class RoundTest {
 
   @Test
   void zombie_makes_itself_heard_from_the_top_middle_tile() {
-    assertThat(round.advance(START))
+    assertThat(round.advance(START, LOOKING_AWAY))
         .containsExactly(
             SoundCue.at(Sound.ZOMBIE_MOAN_1, ZOMBIE_SPOT),
             SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ZOMBIE_SPOT));
@@ -68,22 +86,23 @@ class RoundTest {
 
   @Test
   void a_well_aimed_shot_is_a_lethal_headshot() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     round.shoot(STRAIGHT_AHEAD, START);
 
-    assertThat(round.advance(START.plus(FLIGHT_TIME)))
+    assertThat(round.advance(START.plus(FLIGHT_TIME), LOOKING_AWAY))
         .containsExactly(impact(Sound.HEADSHOT), impact(Sound.ZOMBIE_DEATH));
   }
 
   @Test
   void the_dead_zombie_falls_to_the_ground_one_second_after_the_fatal_hit() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     round.shoot(STRAIGHT_AHEAD, START);
-    round.advance(START.plus(FLIGHT_TIME));
+    round.advance(START.plus(FLIGHT_TIME), LOOKING_AWAY);
 
-    assertThat(round.advance(new Moment(1099))).isEmpty();
-    assertThat(round.advance(new Moment(1100))).containsExactly(impact(Sound.ZOMBIE_FALL));
-    assertThat(round.advance(new Moment(1200))).isEmpty();
+    assertThat(round.advance(new Moment(1099), LOOKING_AWAY)).isEmpty();
+    assertThat(round.advance(new Moment(1100), LOOKING_AWAY))
+        .containsExactly(impact(Sound.ZOMBIE_FALL));
+    assertThat(round.advance(new Moment(1200), LOOKING_AWAY)).isEmpty();
   }
 
   @Test
@@ -91,166 +110,174 @@ class RoundTest {
     killZombies(5);
 
     assertThat(round.isOver()).isTrue();
-    assertThat(round.advance(latest.plus(new Milliseconds(1000))))
-        .containsExactly(impact(Sound.ZOMBIE_FALL));
+    assertThat(round.advance(latest.plus(new Milliseconds(1000)), LOOKING_AWAY))
+        .containsExactly(SoundCue.at(Sound.ZOMBIE_FALL, TUTORIAL_SPOTS.get(4)));
   }
 
   @Test
   void a_zombie_killed_as_the_player_dies_never_falls_audibly() {
     Round arcade = zombiesArrivingApart(2, new Milliseconds(1000), TO_THE_RIGHT);
-    arcade.advance(START);
-    arcade.advance(new Moment(1000));
-    arcade.advance(FIRST_BITE);
-    arcade.advance(new Moment(19_000));
-    arcade.advance(new Moment(20_000));
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.advance(new Moment(1000), LOOKING_AWAY);
+    arcade.advance(FIRST_BITE, LOOKING_AWAY);
+    arcade.advance(new Moment(19_000), LOOKING_AWAY);
+    arcade.advance(new Moment(20_000), LOOKING_AWAY);
     Moment aimedRight = new Moment(25_900);
-    arcade.advance(aimedRight);
+    arcade.advance(aimedRight, LOOKING_AWAY);
     arcade.shoot(new Angle(90), aimedRight);
     Moment killedAndDead = SECOND_BITE;
 
-    assertThat(arcade.advance(killedAndDead))
+    assertThat(arcade.advance(killedAndDead, LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .contains(Sound.ZOMBIE_DEATH, Sound.PLAYER_DEATH);
-    assertThat(arcade.advance(killedAndDead.plus(new Milliseconds(2000)))).isEmpty();
+    assertThat(arcade.advance(killedAndDead.plus(new Milliseconds(2000)), LOOKING_AWAY)).isEmpty();
   }
 
   @Test
   void the_impact_is_heard_once_the_bullet_has_flown_two_meters() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     round.shoot(STRAIGHT_AHEAD, START);
 
-    assertThat(round.advance(START.plus(new Milliseconds(99)))).isEmpty();
-    assertThat(round.advance(START.plus(FLIGHT_TIME))).contains(impact(Sound.HEADSHOT));
+    assertThat(round.advance(START.plus(new Milliseconds(99)), LOOKING_AWAY)).isEmpty();
+    assertThat(round.advance(START.plus(FLIGHT_TIME), LOOKING_AWAY))
+        .contains(impact(Sound.HEADSHOT));
   }
 
   @Test
   void the_third_body_impact_kills() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     round.shoot(BODY_ONLY, new Moment(0));
     round.shoot(BODY_ONLY, new Moment(50));
-    assertThat(round.advance(new Moment(100))).containsExactly(impact(Sound.BODY_IMPACT));
+    assertThat(round.advance(new Moment(100), LOOKING_AWAY))
+        .containsExactly(impact(Sound.BODY_IMPACT));
 
     round.shoot(BODY_ONLY, new Moment(100));
-    assertThat(round.advance(new Moment(150))).containsExactly(impact(Sound.BODY_IMPACT));
-    assertThat(round.advance(new Moment(200)))
+    assertThat(round.advance(new Moment(150), LOOKING_AWAY))
+        .containsExactly(impact(Sound.BODY_IMPACT));
+    assertThat(round.advance(new Moment(200), LOOKING_AWAY))
         .containsExactly(impact(Sound.BODY_IMPACT), impact(Sound.ZOMBIE_DEATH));
   }
 
   @Test
   void a_miss_flies_on_and_hits_the_wall_behind_the_zombie() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
 
     assertThat(round.shoot(FAR_OFF, START)).containsExactly(SoundCue.atListener(Sound.PISTOL_SHOT));
-    assertThat(round.advance(START.plus(FLIGHT_TIME))).isEmpty();
-    assertWallImpactAt(round.advance(new Moment(145)), FRONT_WALL_RIGHT_OF_ZOMBIE);
+    assertThat(round.advance(START.plus(FLIGHT_TIME), LOOKING_AWAY)).isEmpty();
+    assertWallImpactAt(round.advance(RIGHT_WALL_REACHED, LOOKING_AWAY), RIGHT_WALL_BESIDE_ZOMBIE);
   }
 
   @Test
   void a_shot_backwards_hits_the_wall_right_behind_the_player() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     round.shoot(BACKWARDS, START);
 
-    assertThat(round.advance(new Moment(24))).isEmpty();
-    assertWallImpactAt(round.advance(new Moment(25)), BACK_WALL_BEHIND_PLAYER);
+    assertThat(round.advance(new Moment(24), LOOKING_AWAY)).isEmpty();
+    assertWallImpactAt(round.advance(new Moment(25), LOOKING_AWAY), BACK_WALL_BEHIND_PLAYER);
   }
 
   @Test
   void a_miss_is_judged_only_once() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     round.shoot(FAR_OFF, START);
 
-    assertThat(round.advance(new Moment(100))).isEmpty();
-    assertThat(round.advance(new Moment(110))).isEmpty();
-    assertThat(round.advance(new Moment(130))).isEmpty();
-    assertThat(round.advance(new Moment(144))).isEmpty();
-    assertWallImpactAt(round.advance(new Moment(145)), FRONT_WALL_RIGHT_OF_ZOMBIE);
-    assertThat(round.advance(new Moment(200))).isEmpty();
+    assertThat(round.advance(new Moment(100), LOOKING_AWAY)).isEmpty();
+    assertThat(round.advance(new Moment(110), LOOKING_AWAY)).isEmpty();
+    assertThat(round.advance(new Moment(130), LOOKING_AWAY)).isEmpty();
+    assertThat(round.advance(new Moment(150), LOOKING_AWAY)).isEmpty();
+    assertWallImpactAt(round.advance(RIGHT_WALL_REACHED, LOOKING_AWAY), RIGHT_WALL_BESIDE_ZOMBIE);
+    assertThat(round.advance(new Moment(200), LOOKING_AWAY)).isEmpty();
   }
 
   @Test
   void a_miss_reaching_zombie_and_wall_in_one_frame_hits_the_wall_once() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     round.shoot(FAR_OFF, START);
 
-    assertWallImpactAt(round.advance(new Moment(200)), FRONT_WALL_RIGHT_OF_ZOMBIE);
+    assertWallImpactAt(round.advance(new Moment(200), LOOKING_AWAY), RIGHT_WALL_BESIDE_ZOMBIE);
   }
 
   @Test
   void a_hit_does_not_reach_the_wall() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     round.shoot(BODY_ONLY, START);
 
-    assertThat(round.advance(START.plus(FLIGHT_TIME))).containsExactly(impact(Sound.BODY_IMPACT));
-    assertThat(round.advance(new Moment(400))).isEmpty();
+    assertThat(round.advance(START.plus(FLIGHT_TIME), LOOKING_AWAY))
+        .containsExactly(impact(Sound.BODY_IMPACT));
+    assertThat(round.advance(new Moment(400), LOOKING_AWAY)).isEmpty();
   }
 
   @Test
   void bullets_still_flying_when_the_round_ends_never_hit_the_wall() {
     killZombies(4);
     Moment lastShot = latest.plus(RESPAWN_DELAY);
-    round.advance(lastShot);
-    round.shoot(FAR_OFF, lastShot);
+    Position farthest = TUTORIAL_SPOTS.get(4);
+    round.advance(lastShot, LOOKING_AWAY);
+    round.shoot(JUST_WIDE, lastShot);
     round.shoot(STRAIGHT_AHEAD, lastShot);
 
-    assertThat(round.advance(lastShot.plus(FLIGHT_TIME)))
-        .containsExactly(impact(Sound.HEADSHOT), impact(Sound.ZOMBIE_DEATH));
+    assertThat(round.advance(lastShot.plus(TUTORIAL_FLIGHT_TIMES.get(4)), LOOKING_AWAY))
+        .containsExactly(
+            SoundCue.at(Sound.HEADSHOT, farthest), SoundCue.at(Sound.ZOMBIE_DEATH, farthest));
     assertThat(round.isOver()).isTrue();
-    assertThat(round.advance(lastShot.plus(new Milliseconds(145)))).isEmpty();
+    assertThat(round.advance(lastShot.plus(new Milliseconds(1000)), LOOKING_AWAY)).isEmpty();
   }
 
   @Test
   void a_wall_impact_does_not_count_as_a_hit() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     round.shoot(FAR_OFF, START);
-    assertWallImpactAt(round.advance(new Moment(145)), FRONT_WALL_RIGHT_OF_ZOMBIE);
-    latest = new Moment(145);
+    assertWallImpactAt(round.advance(RIGHT_WALL_REACHED, LOOKING_AWAY), RIGHT_WALL_BESIDE_ZOMBIE);
+    latest = RIGHT_WALL_REACHED;
     killZombies(5);
 
     assertThat(round.statistics())
-        .isEqualTo(new RoundStatistics(RoundEnding.CLEARED, 5, new Milliseconds(25_645), 6, 5, 5));
+        .isEqualTo(new RoundStatistics(RoundEnding.CLEARED, 5, new Milliseconds(27_701), 6, 5, 5));
   }
 
   @Test
   void a_bullet_arriving_after_the_lethal_impact_hits_nothing() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     round.shoot(STRAIGHT_AHEAD, new Moment(0));
     round.shoot(STRAIGHT_AHEAD, new Moment(50));
 
-    assertThat(round.advance(new Moment(100)))
+    assertThat(round.advance(new Moment(100), LOOKING_AWAY))
         .containsExactly(impact(Sound.HEADSHOT), impact(Sound.ZOMBIE_DEATH));
-    assertThat(round.advance(new Moment(150))).isEmpty();
-    assertWallImpactAt(round.advance(new Moment(175)), FRONT_WALL_CENTER);
+    assertThat(round.advance(new Moment(1024), LOOKING_AWAY)).isEmpty();
+    assertWallImpactAt(round.advance(new Moment(1025), LOOKING_AWAY), FRONT_WALL_CENTER);
   }
 
   @Test
   void a_new_zombie_appears_five_seconds_after_the_lethal_impact() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     Moment shot = new Moment(1000);
     round.shoot(STRAIGHT_AHEAD, shot);
     Moment death = shot.plus(FLIGHT_TIME);
-    round.advance(death);
-    round.advance(death.plus(new Milliseconds(1000)));
+    round.advance(death, LOOKING_AWAY);
+    round.advance(death.plus(new Milliseconds(1000)), LOOKING_AWAY);
 
-    assertThat(round.advance(death.plus(new Milliseconds(4999)))).isEmpty();
-    assertThat(round.advance(death.plus(RESPAWN_DELAY)))
+    assertThat(round.advance(death.plus(new Milliseconds(4999)), LOOKING_AWAY)).isEmpty();
+    assertThat(round.advance(death.plus(RESPAWN_DELAY), LOOKING_AWAY))
         .containsExactly(
-            SoundCue.at(Sound.ZOMBIE_MOAN_1, ZOMBIE_SPOT),
-            SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ZOMBIE_SPOT));
+            SoundCue.at(Sound.ZOMBIE_MOAN_1, TUTORIAL_SPOTS.get(1)),
+            SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, TUTORIAL_SPOTS.get(1)));
   }
 
   @Test
   void a_bullet_without_a_target_hits_the_wall() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     round.shoot(STRAIGHT_AHEAD, START);
     Moment death = START.plus(FLIGHT_TIME);
-    round.advance(death);
+    round.advance(death, LOOKING_AWAY);
 
     assertThat(round.shoot(STRAIGHT_AHEAD, new Moment(200)))
         .containsExactly(SoundCue.atListener(Sound.PISTOL_SHOT));
-    assertThat(round.advance(new Moment(324))).isEmpty();
-    assertWallImpactAt(round.advance(new Moment(325)), FRONT_WALL_CENTER);
-    round.advance(death.plus(RESPAWN_DELAY));
-    assertThat(round.advance(death.plus(RESPAWN_DELAY).plus(FLIGHT_TIME))).isEmpty();
+    assertThat(round.advance(new Moment(1174), LOOKING_AWAY))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.WALL_IMPACT);
+    assertWallImpactAt(round.advance(new Moment(1175), LOOKING_AWAY), FRONT_WALL_CENTER);
+    round.advance(death.plus(RESPAWN_DELAY), LOOKING_AWAY);
+    assertThat(round.advance(death.plus(RESPAWN_DELAY).plus(FLIGHT_TIME), LOOKING_AWAY)).isEmpty();
   }
 
   @Test
@@ -277,9 +304,9 @@ class RoundTest {
     round.shoot(FAR_OFF, START);
     round.reload(START);
 
-    assertThat(round.advance(new Moment(1899)))
+    assertThat(round.advance(new Moment(1899), LOOKING_AWAY))
         .doesNotContain(SoundCue.atListener(Sound.PISTOL_MAGAZINE_IN));
-    assertThat(round.advance(new Moment(1900)))
+    assertThat(round.advance(new Moment(1900), LOOKING_AWAY))
         .contains(SoundCue.atListener(Sound.PISTOL_MAGAZINE_IN));
   }
 
@@ -289,7 +316,7 @@ class RoundTest {
     round.reload(START);
     round.switchWeapon(new Moment(1000));
 
-    assertThat(round.advance(new Moment(4000)))
+    assertThat(round.advance(new Moment(4000), LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .doesNotContain(Sound.PISTOL_MAGAZINE_IN, Sound.SHOTGUN_MAGAZINE_IN);
   }
@@ -312,25 +339,25 @@ class RoundTest {
   void is_over_only_with_the_fifth_lethal_impact() {
     killZombies(4);
     Moment lastShot = latest.plus(RESPAWN_DELAY);
-    round.advance(lastShot);
+    round.advance(lastShot, LOOKING_AWAY);
     round.shoot(STRAIGHT_AHEAD, lastShot);
 
     assertThat(round.isOver()).isFalse();
     assertThatThrownBy(round::statistics).isInstanceOf(IllegalStateException.class);
 
-    round.advance(lastShot.plus(new Milliseconds(99)));
+    round.advance(lastShot.plus(new Milliseconds(949)), LOOKING_AWAY);
     assertThat(round.isOver()).isFalse();
 
-    round.advance(lastShot.plus(FLIGHT_TIME));
+    round.advance(lastShot.plus(TUTORIAL_FLIGHT_TIMES.get(4)), LOOKING_AWAY);
     assertThat(round.isOver()).isTrue();
   }
 
   @Test
   void falls_silent_when_over() {
     killZombies(5);
-    round.advance(latest.plus(new Milliseconds(1000)));
+    round.advance(latest.plus(new Milliseconds(1000)), LOOKING_AWAY);
 
-    assertThat(round.advance(new Moment(60_000))).isEmpty();
+    assertThat(round.advance(new Moment(60_000), LOOKING_AWAY)).isEmpty();
     assertThatThrownBy(() -> round.shoot(STRAIGHT_AHEAD, new Moment(60_000)))
         .isInstanceOf(IllegalStateException.class);
     assertThatThrownBy(() -> round.reload(new Moment(60_000)))
@@ -341,16 +368,17 @@ class RoundTest {
   void counts_shots_when_fired_and_hits_when_they_land() {
     round.shoot(FAR_OFF, new Moment(500));
     round.shoot(BODY_ONLY, new Moment(1000));
-    round.advance(new Moment(1100));
+    round.advance(new Moment(1100), LOOKING_AWAY);
     round.shoot(STRAIGHT_AHEAD, new Moment(1500));
     round.shoot(STRAIGHT_AHEAD, new Moment(1550));
     latest = new Moment(1650);
-    round.advance(latest);
+    round.advance(latest, LOOKING_AWAY);
+    killsSoFar = 1;
     round.reload(new Moment(2000));
     killZombies(4);
 
     assertThat(round.statistics())
-        .isEqualTo(new RoundStatistics(RoundEnding.CLEARED, 5, new Milliseconds(22_050), 8, 6, 5));
+        .isEqualTo(new RoundStatistics(RoundEnding.CLEARED, 5, new Milliseconds(24_100), 8, 6, 5));
   }
 
   @Test
@@ -365,7 +393,7 @@ class RoundTest {
 
   @Test
   void arcade_zombie_makes_itself_heard_from_the_front_edge() {
-    assertThat(soloArcade().advance(START))
+    assertThat(soloArcade().advance(START, LOOKING_AWAY))
         .containsExactly(
             SoundCue.at(Sound.ZOMBIE_MOAN_1, ARCADE_SPAWN),
             SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ARCADE_SPAWN));
@@ -374,10 +402,10 @@ class RoundTest {
   @Test
   void arcade_headshot_lands_once_the_bullet_has_flown_nine_and_a_half_meters() {
     Round arcade = soloArcade();
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, START);
 
-    assertThat(arcade.advance(ARCADE_FLIGHT_END))
+    assertThat(arcade.advance(ARCADE_FLIGHT_END, LOOKING_AWAY))
         .containsExactly(
             SoundCue.at(Sound.HEADSHOT, ARCADE_SPAWN),
             SoundCue.at(Sound.ZOMBIE_DEATH, ARCADE_SPAWN));
@@ -387,10 +415,11 @@ class RoundTest {
   void arcade_zombie_returns_three_seconds_after_death_at_the_earliest() {
     Round arcade = soloArcade();
     killArcadeZombie(arcade);
-    arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(1000)));
+    arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(1000)), LOOKING_AWAY);
 
-    assertThat(arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(2999)))).isEmpty();
-    assertThat(arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(3000))))
+    assertThat(arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(2999)), LOOKING_AWAY))
+        .isEmpty();
+    assertThat(arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(3000)), LOOKING_AWAY))
         .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ARCADE_SPAWN));
   }
 
@@ -398,14 +427,15 @@ class RoundTest {
   void arcade_zombie_returns_up_to_ten_seconds_after_death() {
     FixedRandomness randomness = new FixedRandomness(0);
     Round arcade = soloArcade(randomness);
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, START);
     randomness.settleOn(0.99);
-    arcade.advance(ARCADE_FLIGHT_END);
-    arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(1000)));
+    arcade.advance(ARCADE_FLIGHT_END, LOOKING_AWAY);
+    arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(1000)), LOOKING_AWAY);
 
-    assertThat(arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(9929)))).isEmpty();
-    assertThat(arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(9930))))
+    assertThat(arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(9929)), LOOKING_AWAY))
+        .isEmpty();
+    assertThat(arcade.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(9930)), LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .contains(Sound.ZOMBIE_SHUFFLE_1);
   }
@@ -415,10 +445,10 @@ class RoundTest {
     Round arcade = soloArcade();
     Moment shot = START;
     for (int kill = 0; kill < 20; kill++) {
-      arcade.advance(shot);
+      arcade.advance(shot, LOOKING_AWAY);
       arcade.shoot(STRAIGHT_AHEAD, shot);
       arcade.reload(shot);
-      arcade.advance(shot.plus(new Milliseconds(475)));
+      arcade.advance(shot.plus(new Milliseconds(475)), LOOKING_AWAY);
       shot = shot.plus(new Milliseconds(10_000));
     }
 
@@ -428,42 +458,148 @@ class RoundTest {
   @Test
   void arcade_zombie_shuffles_closer_step_by_step() {
     Round arcade = soloArcade();
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
 
-    assertThat(arcade.advance(new Moment(2000)))
+    assertThat(arcade.advance(new Moment(2000), LOOKING_AWAY))
         .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_2, new Position(10, 18.5)));
   }
 
   @Test
   void a_bullet_reaches_the_approaching_zombie_sooner() {
     Round arcade = soloArcade();
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     Moment shot = new Moment(4000);
-    arcade.advance(shot);
+    arcade.advance(shot, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, shot);
 
-    assertThat(arcade.advance(shot.plus(new Milliseconds(374))))
+    assertThat(arcade.advance(shot.plus(new Milliseconds(374)), LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .doesNotContain(Sound.HEADSHOT);
-    assertThat(arcade.advance(shot.plus(new Milliseconds(375))))
+    assertThat(arcade.advance(shot.plus(new Milliseconds(375)), LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .containsExactly(Sound.HEADSHOT, Sound.ZOMBIE_DEATH);
   }
 
   @Test
-  void the_tutorial_zombie_stays_on_its_tile() {
-    round.advance(START);
+  void each_tutorial_zombie_appears_farther_ahead_until_the_fifth_kill_clears_the_round() {
+    List<Position> heardFrom = new ArrayList<>();
+    for (int kill = 0; kill < 5; kill++) {
+      Moment shot = latest.plus(RESPAWN_DELAY);
+      round.advance(shot, LOOKING_AWAY).stream()
+          .filter(cue -> cue.sound() == Sound.ZOMBIE_SHUFFLE_1)
+          .forEach(cue -> heardFrom.add(cue.source().orElseThrow()));
+      assertThat(round.isOver()).isFalse();
+      round.shoot(STRAIGHT_AHEAD, shot);
+      latest = shot.plus(TUTORIAL_FLIGHT_TIMES.get(kill));
+      round.advance(latest, LOOKING_AWAY);
+    }
 
-    assertThat(round.advance(new Moment(10_000)))
+    assertThat(heardFrom).containsExactlyElementsOf(TUTORIAL_SPOTS);
+    assertThat(round.isOver()).isTrue();
+  }
+
+  @Test
+  void a_standing_zombie_surviving_the_shotgun_is_not_knocked_back() {
+    RoundRules arcade = RoundRules.arcade();
+    Round round =
+        Round.under(
+            new RoundRules(
+                arcade.arena(),
+                arcade.player(),
+                arcade.zombieSpawn(),
+                new ZombieKind(new Speed(0), 8, 8),
+                1,
+                arcade.shortestSpawnPause(),
+                arcade.longestSpawnPause(),
+                arcade.killsToClear()),
+            START,
+            new FixedRandomness(0));
+    round.advance(START, LOOKING_AWAY);
+    round.switchWeapon(START);
+    round.shoot(STRAIGHT_AHEAD, SHOTGUN_READY);
+
+    assertThat(round.advance(new Moment(975), LOOKING_AWAY))
+        .containsExactly(SoundCue.at(Sound.BODY_IMPACT, ARCADE_SPAWN));
+    assertThat(round.advance(new Moment(5000), LOOKING_AWAY))
+        .contains(SoundCue.at(Sound.ZOMBIE_MOAN_1, ARCADE_SPAWN));
+  }
+
+  @Test
+  void the_first_frame_takes_over_an_aim_already_on_the_zombie_without_a_sound() {
+    assertThat(round.advance(START, STRAIGHT_AHEAD))
+        .extracting(SoundCue::sound)
+        .isNotEmpty()
+        .doesNotContain(Sound.AIM_ASSIST_ON, Sound.AIM_ASSIST_OFF);
+    assertThat(round.advance(new Moment(100), STRAIGHT_AHEAD)).isEmpty();
+  }
+
+  @Test
+  void turning_onto_the_head_sounds_on_and_turning_away_sounds_off() {
+    round.advance(START, LOOKING_AWAY);
+
+    assertThat(round.advance(new Moment(100), STRAIGHT_AHEAD))
+        .containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_ON));
+    assertThat(round.advance(new Moment(200), LOOKING_AWAY))
+        .containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_OFF));
+  }
+
+  @Test
+  void a_critical_kill_is_followed_by_no_off_sound() {
+    round.advance(START, STRAIGHT_AHEAD);
+    round.shoot(STRAIGHT_AHEAD, START);
+
+    assertThat(round.advance(START.plus(FLIGHT_TIME), STRAIGHT_AHEAD))
+        .containsExactly(impact(Sound.HEADSHOT), impact(Sound.ZOMBIE_DEATH));
+    assertThat(round.advance(new Moment(200), STRAIGHT_AHEAD)).isEmpty();
+  }
+
+  @Test
+  void the_next_zombie_appearing_in_the_window_sounds_on() {
+    round.advance(START, STRAIGHT_AHEAD);
+    round.shoot(STRAIGHT_AHEAD, START);
+    Moment death = START.plus(FLIGHT_TIME);
+    round.advance(death, STRAIGHT_AHEAD);
+    round.advance(death.plus(new Milliseconds(1000)), STRAIGHT_AHEAD);
+
+    assertThat(round.advance(death.plus(RESPAWN_DELAY), STRAIGHT_AHEAD))
+        .contains(SoundCue.atListener(Sound.AIM_ASSIST_ON));
+  }
+
+  @Test
+  void settling_the_aim_takes_over_the_window_without_a_sound() {
+    round.advance(START, LOOKING_AWAY);
+    round.settleAim();
+
+    assertThat(round.advance(new Moment(100), STRAIGHT_AHEAD)).isEmpty();
+    assertThat(round.advance(new Moment(200), LOOKING_AWAY))
+        .containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_OFF));
+    assertThat(round.advance(new Moment(300), STRAIGHT_AHEAD))
+        .containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_ON));
+  }
+
+  @Test
+  void drawing_the_shotgun_closes_the_window_at_two_meters() {
+    round.advance(START, STRAIGHT_AHEAD);
+    round.switchWeapon(START);
+
+    assertThat(round.advance(new Moment(100), STRAIGHT_AHEAD))
+        .containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_OFF));
+  }
+
+  @Test
+  void the_tutorial_zombie_stays_on_its_tile() {
+    round.advance(START, LOOKING_AWAY);
+
+    assertThat(round.advance(new Moment(10_000), LOOKING_AWAY))
         .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_2, ZOMBIE_SPOT));
   }
 
   @Test
   void a_bite_is_heard_at_the_zombie_and_the_pain_in_the_head() {
     Round arcade = soloArcade();
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
 
-    assertThat(arcade.advance(FIRST_BITE))
+    assertThat(arcade.advance(FIRST_BITE, LOOKING_AWAY))
         .startsWith(
             SoundCue.at(Sound.ZOMBIE_BITE, BITE_SPOT), SoundCue.atListener(Sound.PLAYER_HURT));
     assertThat(arcade.isOver()).isFalse();
@@ -472,11 +608,11 @@ class RoundTest {
   @Test
   void the_second_bite_still_hurts() {
     Round arcade = soloArcade();
-    arcade.advance(START);
-    arcade.advance(FIRST_BITE);
-    arcade.advance(FIRST_BITE.plus(SHOVE_DELAY));
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.advance(FIRST_BITE, LOOKING_AWAY);
+    arcade.advance(FIRST_BITE.plus(SHOVE_DELAY), LOOKING_AWAY);
 
-    assertThat(arcade.advance(SECOND_BITE))
+    assertThat(arcade.advance(SECOND_BITE, LOOKING_AWAY))
         .startsWith(
             SoundCue.at(Sound.ZOMBIE_BITE, BITE_SPOT), SoundCue.atListener(Sound.PLAYER_HURT));
     assertThat(arcade.isOver()).isFalse();
@@ -485,35 +621,39 @@ class RoundTest {
   @Test
   void the_heart_starts_beating_shortly_after_the_second_bite() {
     Round arcade = soloArcade();
-    arcade.advance(START);
-    arcade.advance(FIRST_BITE);
-    arcade.advance(SECOND_BITE);
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.advance(FIRST_BITE, LOOKING_AWAY);
+    arcade.advance(SECOND_BITE, LOOKING_AWAY);
 
-    assertThat(arcade.advance(SECOND_BITE.plus(new Milliseconds(799)))).doesNotContain(HEARTBEAT);
-    assertThat(arcade.advance(SECOND_BITE.plus(new Milliseconds(800)))).contains(HEARTBEAT);
+    assertThat(arcade.advance(SECOND_BITE.plus(new Milliseconds(799)), LOOKING_AWAY))
+        .doesNotContain(HEARTBEAT);
+    assertThat(arcade.advance(SECOND_BITE.plus(new Milliseconds(800)), LOOKING_AWAY))
+        .contains(HEARTBEAT);
   }
 
   @Test
   void the_heart_beats_every_eight_hundred_milliseconds() {
     Round arcade = soloArcade();
-    arcade.advance(START);
-    arcade.advance(FIRST_BITE);
-    arcade.advance(SECOND_BITE);
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.advance(FIRST_BITE, LOOKING_AWAY);
+    arcade.advance(SECOND_BITE, LOOKING_AWAY);
     Moment firstBeat = SECOND_BITE.plus(new Milliseconds(800));
-    arcade.advance(firstBeat);
+    arcade.advance(firstBeat, LOOKING_AWAY);
 
-    assertThat(arcade.advance(firstBeat.plus(new Milliseconds(799)))).doesNotContain(HEARTBEAT);
-    assertThat(arcade.advance(firstBeat.plus(new Milliseconds(800)))).contains(HEARTBEAT);
+    assertThat(arcade.advance(firstBeat.plus(new Milliseconds(799)), LOOKING_AWAY))
+        .doesNotContain(HEARTBEAT);
+    assertThat(arcade.advance(firstBeat.plus(new Milliseconds(800)), LOOKING_AWAY))
+        .contains(HEARTBEAT);
   }
 
   @Test
   void the_heart_stays_unheard_after_the_first_bite() {
     Round arcade = soloArcade();
-    arcade.advance(START);
-    arcade.advance(FIRST_BITE);
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.advance(FIRST_BITE, LOOKING_AWAY);
 
     for (Moment now = FIRST_BITE; !now.hasReached(SECOND_BITE); now = now.plus(FRAME)) {
-      assertThat(arcade.advance(now)).doesNotContain(HEARTBEAT);
+      assertThat(arcade.advance(now, LOOKING_AWAY)).doesNotContain(HEARTBEAT);
     }
   }
 
@@ -544,32 +684,33 @@ class RoundTest {
   @Test
   void falls_silent_once_the_player_is_dead() {
     Round arcade = soloArcade();
-    arcade.advance(START);
-    arcade.advance(FIRST_BITE);
-    arcade.advance(SECOND_BITE);
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.advance(FIRST_BITE, LOOKING_AWAY);
+    arcade.advance(SECOND_BITE, LOOKING_AWAY);
     Moment lastShot = new Moment(33_990);
-    arcade.advance(lastShot);
+    arcade.advance(lastShot, LOOKING_AWAY);
     arcade.shoot(FAR_OFF, lastShot);
 
-    assertThat(arcade.advance(THIRD_BITE)).containsExactly(SoundCue.atListener(Sound.PLAYER_DEATH));
-    assertThat(arcade.advance(new Moment(40_000))).isEmpty();
+    assertThat(arcade.advance(THIRD_BITE, LOOKING_AWAY))
+        .containsExactly(SoundCue.atListener(Sound.PLAYER_DEATH));
+    assertThat(arcade.advance(new Moment(40_000), LOOKING_AWAY)).isEmpty();
   }
 
   @Test
   void a_zombie_shot_while_resting_counts_and_returns_later() {
     Round arcade = soloArcade();
-    arcade.advance(START);
-    arcade.advance(FIRST_BITE);
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.advance(FIRST_BITE, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, FIRST_BITE);
     Moment death = FIRST_BITE.plus(new Milliseconds(175));
 
-    assertThat(arcade.advance(death))
+    assertThat(arcade.advance(death, LOOKING_AWAY))
         .containsExactly(
             SoundCue.at(Sound.HEADSHOT, RECOILED), SoundCue.at(Sound.ZOMBIE_DEATH, RECOILED));
-    arcade.advance(FIRST_BITE.plus(SHOVE_DELAY));
-    assertThat(arcade.advance(death.plus(new Milliseconds(2999))))
+    arcade.advance(FIRST_BITE.plus(SHOVE_DELAY), LOOKING_AWAY);
+    assertThat(arcade.advance(death.plus(new Milliseconds(2999)), LOOKING_AWAY))
         .containsExactly(SoundCue.at(Sound.ZOMBIE_FALL, RECOILED));
-    assertThat(arcade.advance(death.plus(new Milliseconds(3000))))
+    assertThat(arcade.advance(death.plus(new Milliseconds(3000)), LOOKING_AWAY))
         .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ARCADE_SPAWN));
   }
 
@@ -584,8 +725,8 @@ class RoundTest {
   @Test
   void reports_the_health_after_a_bite() {
     Round arcade = soloArcade();
-    arcade.advance(START);
-    arcade.advance(FIRST_BITE);
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.advance(FIRST_BITE, LOOKING_AWAY);
 
     assertThat(arcade.status(FIRST_BITE))
         .isEqualTo(
@@ -661,32 +802,32 @@ class RoundTest {
 
   @Test
   void one_shotgun_hit_kills_the_tutorial_zombie() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     round.switchWeapon(START);
     round.shoot(STRAIGHT_AHEAD, SHOTGUN_READY);
 
-    assertThat(round.advance(SHOTGUN_READY.plus(FLIGHT_TIME)))
+    assertThat(round.advance(SHOTGUN_READY.plus(FLIGHT_TIME), LOOKING_AWAY))
         .containsExactly(impact(Sound.BODY_IMPACT), impact(Sound.ZOMBIE_DEATH));
   }
 
   @Test
   void the_toughest_arcade_zombie_takes_two_shotgun_hits_and_shots_out_of_time_do_not_count() {
     Round arcade = soloArcade();
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     arcade.switchWeapon(START);
     arcade.shoot(STRAIGHT_AHEAD, new Moment(100));
     arcade.shoot(STRAIGHT_AHEAD, SHOTGUN_READY);
-    assertThat(arcade.advance(new Moment(975)))
+    assertThat(arcade.advance(new Moment(975), LOOKING_AWAY))
         .contains(SoundCue.at(Sound.BODY_IMPACT, ARCADE_SPAWN))
         .extracting(SoundCue::sound)
         .doesNotContain(Sound.ZOMBIE_DEATH);
 
     arcade.shoot(STRAIGHT_AHEAD, new Moment(3000));
     Moment secondShot = SHOTGUN_READY.plus(SHOTGUN_PUMP);
-    arcade.advance(secondShot);
+    arcade.advance(secondShot, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, secondShot);
     Moment death = secondShot.plus(new Milliseconds(430));
-    assertThat(arcade.advance(death))
+    assertThat(arcade.advance(death, LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .containsExactly(Sound.BODY_IMPACT, Sound.ZOMBIE_DEATH);
 
@@ -708,9 +849,9 @@ class RoundTest {
     assertThat(round.shoot(FAR_OFF, shot))
         .containsExactly(SoundCue.atListener(Sound.SHOTGUN_EMPTY));
     assertThat(round.reload(shot)).containsExactly(SoundCue.atListener(Sound.SHOTGUN_MAGAZINE_OUT));
-    assertThat(round.advance(shot.plus(new Milliseconds(4999))))
+    assertThat(round.advance(shot.plus(new Milliseconds(4999)), LOOKING_AWAY))
         .doesNotContain(SoundCue.atListener(Sound.SHOTGUN_MAGAZINE_IN));
-    assertThat(round.advance(shot.plus(new Milliseconds(5000))))
+    assertThat(round.advance(shot.plus(new Milliseconds(5000)), LOOKING_AWAY))
         .contains(SoundCue.atListener(Sound.SHOTGUN_MAGAZINE_IN));
   }
 
@@ -746,16 +887,16 @@ class RoundTest {
   @Test
   void a_shotgun_hit_closer_than_one_meter_kills_at_once_as_a_headshot() {
     Round arcade = soloArcade();
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     arcade.switchWeapon(START);
-    arcade.advance(POINT_BLANK_APPROACH);
+    arcade.advance(POINT_BLANK_APPROACH, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, POINT_BLANK_APPROACH);
     Moment death = POINT_BLANK_APPROACH.plus(new Milliseconds(50));
 
-    assertThat(arcade.advance(death))
+    assertThat(arcade.advance(death, LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .containsExactly(Sound.HEADSHOT, Sound.ZOMBIE_DEATH);
-    assertThat(arcade.advance(death.plus(new Milliseconds(1000))))
+    assertThat(arcade.advance(death.plus(new Milliseconds(1000)), LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .containsExactly(Sound.ZOMBIE_FALL);
 
@@ -766,16 +907,16 @@ class RoundTest {
   @Test
   void a_shotgun_hit_that_does_not_kill_never_reaches_the_wall() {
     Round arcade = soloArcade();
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     arcade.switchWeapon(START);
     arcade.shoot(STRAIGHT_AHEAD, SHOTGUN_READY);
 
-    assertThat(arcade.advance(new Moment(975)))
+    assertThat(arcade.advance(new Moment(975), LOOKING_AWAY))
         .contains(SoundCue.at(Sound.BODY_IMPACT, ARCADE_SPAWN));
-    assertThat(arcade.advance(new Moment(1100)))
+    assertThat(arcade.advance(new Moment(1100), LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .doesNotContain(Sound.WALL_IMPACT);
-    assertThat(arcade.advance(new Moment(2000)))
+    assertThat(arcade.advance(new Moment(2000), LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .doesNotContain(Sound.WALL_IMPACT);
   }
@@ -783,26 +924,27 @@ class RoundTest {
   @Test
   void a_surviving_zombie_is_knocked_back_by_the_shotgun_and_heard_from_farther_away() {
     Round arcade = soloArcade();
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     arcade.switchWeapon(START);
-    arcade.advance(MIDWAY);
+    arcade.advance(MIDWAY, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, MIDWAY);
     Moment struck = MIDWAY.plus(new Milliseconds(375));
 
-    assertThat(arcade.advance(struck)).containsExactly(SoundCue.at(Sound.BODY_IMPACT, MIDWAY_SPOT));
-    assertThat(arcade.advance(struck.plus(new Milliseconds(999))))
+    assertThat(arcade.advance(struck, LOOKING_AWAY))
+        .containsExactly(SoundCue.at(Sound.BODY_IMPACT, MIDWAY_SPOT));
+    assertThat(arcade.advance(struck.plus(new Milliseconds(999)), LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .doesNotContain(Sound.ZOMBIE_SHUFFLE_1, Sound.ZOMBIE_SHUFFLE_2);
-    assertThat(arcade.advance(new Moment(6000)))
+    assertThat(arcade.advance(new Moment(6000), LOOKING_AWAY))
         .contains(SoundCue.at(Sound.ZOMBIE_MOAN_1, new Position(10, 18.6875)));
   }
 
   @Test
   void a_shotgun_charge_strikes_a_knocked_back_zombie_only_once() {
     Round arcade = soloArcade();
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     arcade.switchWeapon(START);
-    arcade.advance(MIDWAY);
+    arcade.advance(MIDWAY, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, MIDWAY);
     Moment struck = MIDWAY.plus(new Milliseconds(375));
 
@@ -815,48 +957,49 @@ class RoundTest {
   @Test
   void a_pistol_hit_does_not_knock_the_zombie_back() {
     Round arcade = soloArcade();
-    arcade.advance(START);
-    arcade.advance(MIDWAY);
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.advance(MIDWAY, LOOKING_AWAY);
     arcade.shoot(new Angle(1), MIDWAY);
 
-    assertThat(arcade.advance(MIDWAY.plus(new Milliseconds(375))))
+    assertThat(arcade.advance(MIDWAY.plus(new Milliseconds(375)), LOOKING_AWAY))
         .containsExactly(SoundCue.at(Sound.BODY_IMPACT, MIDWAY_SPOT));
-    assertThat(arcade.advance(new Moment(5000)))
+    assertThat(arcade.advance(new Moment(5000), LOOKING_AWAY))
         .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, new Position(10, 17)));
   }
 
   @Test
   void a_shotgun_miss_hits_the_wall() {
-    round.advance(START);
+    round.advance(START, LOOKING_AWAY);
     round.switchWeapon(START);
     round.shoot(FAR_OFF, SHOTGUN_READY);
 
-    assertThat(round.advance(SHOTGUN_READY.plus(FLIGHT_TIME))).isEmpty();
+    assertThat(round.advance(SHOTGUN_READY.plus(FLIGHT_TIME), LOOKING_AWAY)).isEmpty();
     assertWallImpactAt(
-        round.advance(SHOTGUN_READY.plus(new Milliseconds(145))), FRONT_WALL_RIGHT_OF_ZOMBIE);
+        round.advance(SHOTGUN_READY.plus(new Milliseconds(151)), LOOKING_AWAY),
+        RIGHT_WALL_BESIDE_ZOMBIE);
   }
 
   @Test
   void the_next_arcade_zombie_appears_three_seconds_later_while_the_first_lives_on() {
     Round arcade = Round.arcade(START, new FixedRandomness(0));
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
 
-    assertThat(arcade.advance(new Moment(2999)))
+    assertThat(arcade.advance(new Moment(2999), LOOKING_AWAY))
         .doesNotContain(SoundCue.at(Sound.ZOMBIE_MOAN_1, ARCADE_SPAWN));
-    assertThat(arcade.advance(SECOND_SPAWN))
+    assertThat(arcade.advance(SECOND_SPAWN, LOOKING_AWAY))
         .contains(SoundCue.at(Sound.ZOMBIE_MOAN_1, ARCADE_SPAWN));
   }
 
   @Test
   void the_next_arcade_zombie_may_take_almost_ten_seconds() {
     Round arcade = Round.arcade(START, new FixedRandomness(0.99));
-    Position edgeSpot = RoundRules.arcade().zombieSpawn().spotFor(new FixedRandomness(0.99));
-    arcade.advance(START);
+    Position edgeSpot = RoundRules.arcade().zombieSpawn().spotFor(1, new FixedRandomness(0.99));
+    arcade.advance(START, LOOKING_AWAY);
 
-    assertThat(arcade.advance(new Moment(9929)))
+    assertThat(arcade.advance(new Moment(9929), LOOKING_AWAY))
         .extracting(SoundCue::source)
         .doesNotContain(Optional.of(edgeSpot));
-    assertThat(arcade.advance(new Moment(9930)))
+    assertThat(arcade.advance(new Moment(9930), LOOKING_AWAY))
         .extracting(SoundCue::source)
         .contains(Optional.of(edgeSpot));
   }
@@ -865,10 +1008,10 @@ class RoundTest {
   void an_arcade_zombie_appears_in_whichever_direction_chance_points() {
     FixedRandomness randomness = new FixedRandomness(0);
     Round arcade = Round.arcade(START, randomness);
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     randomness.settleOn(0.25);
 
-    assertThat(arcade.advance(SECOND_SPAWN))
+    assertThat(arcade.advance(SECOND_SPAWN, LOOKING_AWAY))
         .contains(SoundCue.at(Sound.ZOMBIE_MOAN_2, new Position(19.5, 10)));
   }
 
@@ -877,10 +1020,11 @@ class RoundTest {
     Round horde = standingHorde();
 
     for (long second = 0; second <= 21; second += 3) {
-      assertThat(moansIn(horde.advance(new Moment(second * 1000)))).isEqualTo(second / 3 + 1);
+      assertThat(moansIn(horde.advance(new Moment(second * 1000), LOOKING_AWAY)))
+          .isEqualTo(second / 3 + 1);
     }
     for (long second = 24; second <= 120; second += 3) {
-      assertThat(moansIn(horde.advance(new Moment(second * 1000)))).isEqualTo(8);
+      assertThat(moansIn(horde.advance(new Moment(second * 1000), LOOKING_AWAY))).isEqualTo(8);
     }
   }
 
@@ -888,36 +1032,38 @@ class RoundTest {
   void a_zombie_falling_from_a_full_horde_starts_a_new_spawn_pause() {
     Round horde = standingHorde();
     for (long second = 0; second <= 21; second += 3) {
-      horde.advance(new Moment(second * 1000));
+      horde.advance(new Moment(second * 1000), LOOKING_AWAY);
     }
     Moment shot = new Moment(22_000);
     horde.shoot(STRAIGHT_AHEAD, shot);
     Moment death = shot.plus(new Milliseconds(475));
-    assertThat(horde.advance(death))
+    assertThat(horde.advance(death, LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .containsOnlyOnce(Sound.ZOMBIE_DEATH);
 
-    assertThat(moansIn(horde.advance(death.plus(new Milliseconds(2999))))).isEqualTo(7);
-    assertThat(moansIn(horde.advance(death.plus(new Milliseconds(3000))))).isEqualTo(1);
+    assertThat(moansIn(horde.advance(death.plus(new Milliseconds(2999)), LOOKING_AWAY)))
+        .isEqualTo(7);
+    assertThat(moansIn(horde.advance(death.plus(new Milliseconds(3000)), LOOKING_AWAY)))
+        .isEqualTo(1);
   }
 
   @Test
   void a_zombie_falling_from_a_horde_with_room_keeps_the_running_spawn_pause() {
     Round horde = standingHorde();
-    horde.advance(START);
+    horde.advance(START, LOOKING_AWAY);
     horde.shoot(STRAIGHT_AHEAD, START);
-    horde.advance(ARCADE_FLIGHT_END);
-    horde.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(1000)));
+    horde.advance(ARCADE_FLIGHT_END, LOOKING_AWAY);
+    horde.advance(ARCADE_FLIGHT_END.plus(new Milliseconds(1000)), LOOKING_AWAY);
 
-    assertThat(horde.advance(new Moment(2999))).isEmpty();
-    assertThat(moansIn(horde.advance(SECOND_SPAWN))).isEqualTo(1);
+    assertThat(horde.advance(new Moment(2999), LOOKING_AWAY)).isEmpty();
+    assertThat(moansIn(horde.advance(SECOND_SPAWN, LOOKING_AWAY))).isEqualTo(1);
   }
 
   @Test
   void a_pistol_bullet_gets_stuck_in_the_front_one_of_two_zombies_in_a_row() {
     Round arcade = Round.arcade(START, new FixedRandomness(0));
-    arcade.advance(START);
-    arcade.advance(SECOND_SPAWN);
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.advance(SECOND_SPAWN, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, SECOND_SPAWN);
 
     List<SoundCue> cues = advanceInSteps(arcade, SECOND_SPAWN, new Moment(4000));
@@ -936,10 +1082,10 @@ class RoundTest {
   void a_pistol_bullet_flies_past_a_nearer_zombie_off_its_line_into_a_farther_one() {
     FixedRandomness randomness = new FixedRandomness(20.0 / 360);
     Round arcade = Round.arcade(START, randomness);
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     randomness.settleOn(0);
     Moment secondSpawn = new Moment(3388);
-    arcade.advance(secondSpawn);
+    arcade.advance(secondSpawn, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, secondSpawn);
 
     List<SoundCue> cues = advanceInSteps(arcade, secondSpawn, new Moment(4500));
@@ -958,9 +1104,9 @@ class RoundTest {
   @Test
   void a_shotgun_charge_strikes_every_zombie_in_its_cone_and_not_the_wall() {
     Round arcade = Round.arcade(START, new FixedRandomness(0));
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     arcade.switchWeapon(START);
-    arcade.advance(SECOND_SPAWN);
+    arcade.advance(SECOND_SPAWN, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, SECOND_SPAWN);
 
     List<SoundCue> cues = advanceInSteps(arcade, SECOND_SPAWN, new Moment(4500));
@@ -977,20 +1123,20 @@ class RoundTest {
   void a_second_zombie_reaching_the_player_in_the_same_frame_bites_two_seconds_later() {
     FixedRandomness randomness = new FixedRandomness(0);
     Round arcade = Round.arcade(START, randomness);
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     randomness.settleOn(BEHIND);
-    arcade.advance(SECOND_SPAWN);
+    arcade.advance(SECOND_SPAWN, LOOKING_AWAY);
     Moment firstBite = new Moment(21_000);
     Moment secondBite = firstBite.plus(BITE_PROTECTION);
 
-    assertThat(arcade.advance(firstBite))
+    assertThat(arcade.advance(firstBite, LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .containsOnlyOnce(Sound.ZOMBIE_BITE, Sound.PLAYER_HURT);
     assertThat(arcade.status(firstBite).health()).isEqualTo(new PlayerHealth(2));
     assertThat(advanceInSteps(arcade, firstBite.plus(FRAME), new Moment(22_975)))
         .extracting(SoundCue::sound)
         .doesNotContain(Sound.ZOMBIE_BITE);
-    assertThat(arcade.advance(secondBite))
+    assertThat(arcade.advance(secondBite, LOOKING_AWAY))
         .contains(SoundCue.at(Sound.ZOMBIE_BITE, new Position(10, 9.5)));
     assertThat(arcade.status(secondBite).health()).isEqualTo(new PlayerHealth(1));
   }
@@ -998,16 +1144,17 @@ class RoundTest {
   @Test
   void a_bite_shoves_the_biter_away_and_the_shove_is_heard_half_a_second_later() {
     Round arcade = soloArcade();
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     Moment shoveHeard = FIRST_BITE.plus(SHOVE_DELAY);
 
-    assertThat(arcade.advance(FIRST_BITE))
+    assertThat(arcade.advance(FIRST_BITE, LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .doesNotContain(Sound.ZOMBIE_SHOVE);
-    assertThat(arcade.advance(new Moment(18_499)))
+    assertThat(arcade.advance(new Moment(18_499), LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .doesNotContain(Sound.ZOMBIE_SHOVE);
-    assertThat(arcade.advance(shoveHeard)).contains(SoundCue.at(Sound.ZOMBIE_SHOVE, BITE_SPOT));
+    assertThat(arcade.advance(shoveHeard, LOOKING_AWAY))
+        .contains(SoundCue.at(Sound.ZOMBIE_SHOVE, BITE_SPOT));
     assertThat(advanceInSteps(arcade, shoveHeard.plus(FRAME), new Moment(19_975)))
         .allSatisfy(cue -> assertThat(cue.source()).contains(RECOILED))
         .extracting(SoundCue::sound)
@@ -1036,7 +1183,8 @@ class RoundTest {
     assertThat(advanceInSteps(arcade, FIRST_BITE.plus(FRAME), new Moment(20_975)))
         .extracting(SoundCue::sound)
         .doesNotContain(Sound.ZOMBIE_BITE);
-    assertThat(arcade.advance(secondBite)).contains(SoundCue.at(Sound.ZOMBIE_BITE, BITE_SPOT));
+    assertThat(arcade.advance(secondBite, LOOKING_AWAY))
+        .contains(SoundCue.at(Sound.ZOMBIE_BITE, BITE_SPOT));
     assertThat(arcade.status(secondBite).health()).isEqualTo(new PlayerHealth(1));
   }
 
@@ -1050,7 +1198,7 @@ class RoundTest {
         .extracting(SoundCue::sound)
         .doesNotContain(Sound.ZOMBIE_BITE, Sound.PLAYER_HURT);
     assertThat(arcade.status(new Moment(19_975)).health()).isEqualTo(new PlayerHealth(2));
-    assertThat(arcade.advance(sideBite))
+    assertThat(arcade.advance(sideBite, LOOKING_AWAY))
         .containsSubsequence(
             SoundCue.at(Sound.ZOMBIE_BITE, new Position(10.5, 10)),
             SoundCue.atListener(Sound.PLAYER_HURT));
@@ -1086,7 +1234,9 @@ class RoundTest {
     assertThat(advanceInSteps(arcade, bite.plus(FRAME), new Moment(20_975)))
         .extracting(SoundCue::sound)
         .doesNotContain(Sound.ZOMBIE_BITE);
-    assertThat(arcade.advance(sideBite)).extracting(SoundCue::sound).contains(Sound.ZOMBIE_BITE);
+    assertThat(arcade.advance(sideBite, LOOKING_AWAY))
+        .extracting(SoundCue::sound)
+        .contains(Sound.ZOMBIE_BITE);
     assertThat(arcade.status(sideBite).health()).isEqualTo(new PlayerHealth(1));
   }
 
@@ -1094,38 +1244,39 @@ class RoundTest {
   void the_fatal_bite_is_followed_by_no_shove() {
     Round arcade = bittenToDeath();
 
-    assertThat(arcade.advance(THIRD_BITE.plus(SHOVE_DELAY))).isEmpty();
+    assertThat(arcade.advance(THIRD_BITE.plus(SHOVE_DELAY), LOOKING_AWAY)).isEmpty();
   }
 
   @Test
   void of_two_zombies_from_the_same_direction_in_one_frame_only_the_first_bites() {
     Round arcade = zombiesArrivingApart(2, new Milliseconds(0), AHEAD);
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
 
-    assertThat(arcade.advance(FIRST_BITE))
+    assertThat(arcade.advance(FIRST_BITE, LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .containsOnlyOnce(Sound.ZOMBIE_BITE, Sound.PLAYER_HURT);
     assertThat(arcade.status(FIRST_BITE).health()).isEqualTo(new PlayerHealth(2));
   }
 
   private static void biteToDeath(Round arcade, Moment appeared) {
-    arcade.advance(appeared);
-    arcade.advance(appeared.plus(new Milliseconds(18_000)));
-    arcade.advance(appeared.plus(new Milliseconds(18_500)));
-    arcade.advance(appeared.plus(new Milliseconds(26_000)));
-    arcade.advance(appeared.plus(new Milliseconds(26_500)));
-    assertThat(arcade.advance(appeared.plus(new Milliseconds(34_000))))
+    arcade.advance(appeared, LOOKING_AWAY);
+    arcade.advance(appeared.plus(new Milliseconds(18_000)), LOOKING_AWAY);
+    arcade.advance(appeared.plus(new Milliseconds(18_500)), LOOKING_AWAY);
+    arcade.advance(appeared.plus(new Milliseconds(26_000)), LOOKING_AWAY);
+    arcade.advance(appeared.plus(new Milliseconds(26_500)), LOOKING_AWAY);
+    assertThat(arcade.advance(appeared.plus(new Milliseconds(34_000)), LOOKING_AWAY))
         .containsExactly(SoundCue.atListener(Sound.PLAYER_DEATH));
   }
 
   private static Round bittenToDeath() {
     Round arcade = soloArcade();
-    arcade.advance(START);
-    arcade.advance(FIRST_BITE);
-    arcade.advance(FIRST_BITE.plus(SHOVE_DELAY));
-    arcade.advance(SECOND_BITE);
-    arcade.advance(SECOND_BITE.plus(SHOVE_DELAY));
-    assertThat(arcade.advance(THIRD_BITE)).containsExactly(SoundCue.atListener(Sound.PLAYER_DEATH));
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.advance(FIRST_BITE, LOOKING_AWAY);
+    arcade.advance(FIRST_BITE.plus(SHOVE_DELAY), LOOKING_AWAY);
+    arcade.advance(SECOND_BITE, LOOKING_AWAY);
+    arcade.advance(SECOND_BITE.plus(SHOVE_DELAY), LOOKING_AWAY);
+    assertThat(arcade.advance(THIRD_BITE, LOOKING_AWAY))
+        .containsExactly(SoundCue.atListener(Sound.PLAYER_DEATH));
     return arcade;
   }
 
@@ -1194,16 +1345,16 @@ class RoundTest {
   private static List<SoundCue> advanceInSteps(Round round, Moment from, Moment until) {
     List<SoundCue> cues = new ArrayList<>();
     for (Moment frame = from; !frame.hasReached(until); frame = frame.plus(FRAME)) {
-      cues.addAll(round.advance(frame));
+      cues.addAll(round.advance(frame, LOOKING_AWAY));
     }
-    cues.addAll(round.advance(until));
+    cues.addAll(round.advance(until, LOOKING_AWAY));
     return cues;
   }
 
   private static void killArcadeZombie(Round arcade) {
-    arcade.advance(START);
+    arcade.advance(START, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, START);
-    arcade.advance(ARCADE_FLIGHT_END);
+    arcade.advance(ARCADE_FLIGHT_END, LOOKING_AWAY);
   }
 
   private static void assertWallImpactAt(List<SoundCue> cues, Position wallHit) {
@@ -1224,10 +1375,11 @@ class RoundTest {
   private void killZombies(int count) {
     for (int kill = 0; kill < count; kill++) {
       Moment shot = latest.plus(RESPAWN_DELAY);
-      round.advance(shot);
+      round.advance(shot, LOOKING_AWAY);
       round.shoot(STRAIGHT_AHEAD, shot);
-      latest = shot.plus(FLIGHT_TIME);
-      round.advance(latest);
+      latest = shot.plus(TUTORIAL_FLIGHT_TIMES.get(killsSoFar));
+      killsSoFar++;
+      round.advance(latest, LOOKING_AWAY);
     }
   }
 }

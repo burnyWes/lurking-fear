@@ -16,19 +16,29 @@ final class SettingsFormat {
   private static final String EFFECTS = "effects";
   private static final String RATE = "rate";
   private static final String VIBRATION = "vibration";
+  private static final String AIM_ASSIST = "aimassist";
   private static final String ON = "on";
   private static final String OFF = "off";
 
   private SettingsFormat() {}
 
   static String write(GameSettings settings) {
-    return write(settings.audio()) + ";" + VIBRATION + "=" + onOrOff(settings.vibration());
+    return write(settings.audio())
+        + ";"
+        + VIBRATION
+        + "="
+        + onOrOff(settings.vibration())
+        + ";"
+        + AIM_ASSIST
+        + "="
+        + onOrOff(settings.aimAssist());
   }
 
   static Optional<GameSettings> read(String text) {
     try {
       Map<String, String> fields = fieldsOf(text);
-      return Optional.of(new GameSettings(audioOf(fields), vibrationOf(fields)));
+      return Optional.of(
+          new GameSettings(audioOf(fields), vibrationOf(fields), aimAssistOf(fields)));
     } catch (IllegalArgumentException invalid) {
       return Optional.empty();
     }
@@ -63,6 +73,11 @@ final class SettingsFormat {
   private static boolean vibrationOf(Map<String, String> fields) {
     String state = fields.get(VIBRATION);
     return state == null || isOn(state);
+  }
+
+  private static boolean aimAssistOf(Map<String, String> fields) {
+    String state = fields.get(AIM_ASSIST);
+    return state != null && isOn(state);
   }
 
   private static String switchable(ChannelSetting setting) {
