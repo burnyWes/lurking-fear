@@ -49,6 +49,7 @@ x Vibration auf Android für Treffer und Bisse.
 x Tutorial: ansagen, wie man das Spiel pausiert (Tippen unten).
 x Tutoriallevel vergrößern.
 x Aim Assist einbauen.
+x Niedlichkeitsmodus: Ein Modus, der alle gruseligen Sounds durch etwas Süßes ersetzt.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -119,7 +120,6 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   nicht an Kachelmitten gebunden.
   - Das Spiel soll auch auf Android spielbar werden.
 - Android (LF-011): Richtungshören (M1) und Zielgenauigkeit (M4) auf einem echten Android-Gerät prüfen.
-- Niedlichkeitsmodus: Ein Modus, der alle gruseligen Sounds durch etwas Süßes ersetzt.
 - Highscore-Board, vielleicht sogar global.
 - Gegnerbewegung grundsätzlich überdenken, sobald Spielerbewegung und Wände dazukommen (bisher laufen Gegner
   gerade auf den Spieler zu; mit Wänden braucht es z. B. Wegfindung um Hindernisse).

@@ -5,7 +5,7 @@ branch: main
 story: LF-020
 topic: "Stimmung: niedlicher Klangmodus"
 tags: [plan, options, settings, sound, music]
-status: ready
+status: done
 ---
 
 # PLAN: LF-020 — Stimmung: niedlicher Klangmodus
@@ -348,7 +348,7 @@ spielt eine Klangprobe.
   `SoundMix`.
 - [x] `docs/design.md`: Unterabschnitt „Klänge der Stimmung niedlich“ mit Zuordnung,
   Quelle, Lizenz und Bearbeitung je Datei.
-- [ ] `docs/notes.txt`: „Niedlichkeitsmodus“ auf `x` setzen und nach DONE verschieben.
+- [x] `docs/notes.txt`: „Niedlichkeitsmodus“ auf `x` setzen und nach DONE verschieben.
 
 **Automatisierte Verifikation**:
 - [x] `MoodTest`, `SoundCueTest`, `SoundFilesTest` und die neuen Fälle in
@@ -358,13 +358,13 @@ spielt eine Klangprobe.
 - [x] `gradlew build` läuft durch
 
 **Manuelle Verifikation**:
-- [ ] Mit Kopfhörern eine Arcade-Runde im niedlichen Modus spielen: Hufe und Wiehern
+- [x] Mit Kopfhörern eine Arcade-Runde im niedlichen Modus spielen: Hufe und Wiehern
   sind so gut ortbar wie vorher Schlurfen und Stöhnen.
-- [ ] Jeder Ersatzklang passt zur Vorgabe und ist im Spiel ähnlich laut wie der
+- [x] Jeder Ersatzklang passt zur Vorgabe und ist im Spiel ähnlich laut wie der
   ersetzte. Körpertreffer und Wandeinschlag lassen sich klar unterscheiden.
-- [ ] Ein Krit ist hörbar jubelnd, auch direkt nach dem Feenstaub-Schuss.
-- [ ] Umschalten in den Optionen spielt Wiehern bzw. Stöhnen vor der Ansage.
-- [ ] Menüklänge, Aufschlag, Schubsen, Herzschlag und Zielhilfe klingen in beiden
+- [x] Ein Krit ist hörbar jubelnd, auch direkt nach dem Feenstaub-Schuss.
+- [x] Umschalten in den Optionen spielt Wiehern bzw. Stöhnen vor der Ansage.
+- [x] Menüklänge, Aufschlag, Schubsen, Herzschlag und Zielhilfe klingen in beiden
   Stimmungen gleich.
 
 ## Notizen zur Umsetzung
