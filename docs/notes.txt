@@ -50,6 +50,36 @@ x Tutorial: ansagen, wie man das Spiel pausiert (Tippen unten).
 x Tutoriallevel vergrößern.
 x Aim Assist einbauen.
 x Niedlichkeitsmodus: Ein Modus, der alle gruseligen Sounds durch etwas Süßes ersetzt.
+x Technologie klären
+x Wo das Repo anlegen, GitHub?
+x Special Audio:
+  - Man soll hören, aus welcher Richtung (vorne, links, inten, etc.) der Gegner kommt (Richtung UND Entfernung)
+x Tutorial:
+  - Soll auch dads erste Demo-Level werden, um zu testen.
+  - Spielfeld ist nach quadratischen Kacheln gegliedert.
+  - Tutoriallevelstruktur von oben gesehen:
+
+    0Z0
+    000
+    0P0
+
+    - 0 = Kachel, Z = Zombie, P = Player
+    - Das Tutoriallevel ist also quadratisch mit 3x3 Kacheln. Der Spieler steht unten in der Mitte und ein einzelner
+    Zombie steht oben in der Mitte. Im Tutoriallevel soll sich der Zombie nicht bewegen und wenn man ihn gekillt hat,
+    soll 5 Sekunden später ein neuer spownen.
+x Critical Hit:
+  - soll möglich sein, vlt, wenn man sehr gut zielt, d.h. im radius von 1-2°? Was ist hier sinnvoll?
+x Zombie:
+  - Standard-Gegner, und erstmal der einzige, den wir bauen und testen
+  - bewegt sich, wenn möglich gerade auf den Spieler zu.
+x Trefferpunkte:
+  - Zombies sollen leicht randomisierte Trefferpunkte bekommen: mit der Pistole verträgt ein Zombie zwischen 4 und
+  8 Treffern. Mit der Shotgun gelten eigene Werte. Im Tutorial (LF-002) erstmal fest 3 Treffer, Krit tötet sofort.
+x Nachladen-Sound:
+  - Statt einem reload.wav zwei getrennte Sounds: Magazin raus und Magazin rein (mit Schlitten).
+x Das Spiel soll auch auf Android spielbar werden.
+x Highscore-Board, vielleicht sogar global.
+n Highscore zurücksetzen.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -62,13 +92,9 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
     - Proof of Concept: Man steht im Raum und wird aus unterschiedlichen Richtungen von Zombies und anderen Monstern
     angegriffen. Mit swipen kann man schießen und nachladen. Später vielleicht auch laufen. Möglichst alles muss
     akustisch verständlich sein. Haptisch wäre auch super, aber soweit ich weiß nicht möglich, da nicht nativ.
-    - Technologie klären
     - Da das Spiel für Blinde ist, überlegen, ob Steuerung mit VoiceOver sinnvoll oder lieber VoiceOver ausschalten,
     wenn Spiel gestartet ist.
 
-    - Wo das Repo anlegen, GitHub?
-  - Special Audio:
-    - Man soll hören, aus welcher Richtung (vorne, links, inten, etc.) der Gegner kommt (Richtung UND Entfernung)
   - Steuerung:
     - Tab in Menüs: Action
     - Swipe Down: Shoot
@@ -79,26 +105,8 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   - Main Menu:
     - Select durch drehen, erstmal mit 45° testen
     - Von links nach rechts: Tutorial, Story, Arcade, Options
-  - Tutorial:
-    - Soll auch dads erste Demo-Level werden, um zu testen.
-    - Spielfeld ist nach quadratischen Kacheln gegliedert.
-    - Tutoriallevelstruktur von oben gesehen:
 
-      0Z0
-      000
-      0P0
-
-      - 0 = Kachel, Z = Zombie, P = Player
-      - Das Tutoriallevel ist also quadratisch mit 3x3 Kacheln. Der Spieler steht unten in der Mitte und ein einzelner
-      Zombie steht oben in der Mitte. Im Tutoriallevel soll sich der Zombie nicht bewegen und wenn man ihn gekillt hat,
-      soll 5 Sekunden später ein neuer spownen.
-
-  - Critical Hit:
-    - soll möglich sein, vlt, wenn man sehr gut zielt, d.h. im radius von 1-2°? Was ist hier sinnvoll?
   - Gegner:
-    -Zombie:
-      - Standard-Gegner, und erstmal der einzige, den wir bauen und testen
-      - bewegt sich, wenn möglich gerade auf den Spieler zu.
     -Dog
       - schneller, als ein Zombie
       - kommt erst gerade auf einen zu aber läuft dann random nach links oder rechts, beliebige grad weit, bevor er dann
@@ -111,17 +119,9 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
     befinden.
     - ein stetiger ambienter Sound von der Wand
     - wird lauter, wenn man näher kommt und kommt natürlich aus der Richtung der Wand.
-  - Trefferpunkte:
-    - Zombies sollen leicht randomisierte Trefferpunkte bekommen: mit der Pistole verträgt ein Zombie zwischen 4 und
-    8 Treffern. Mit der Shotgun gelten eigene Werte. Im Tutorial (LF-002) erstmal fest 3 Treffer, Krit tötet sofort.
-  - Nachladen-Sound:
-    - Statt einem reload.wav zwei getrennte Sounds: Magazin raus und Magazin rein (mit Schlitten).
   - Bewegung des Spielers (später): flüssig, nicht springend von Kachel zu Kachel. Positionen sind deshalb
   nicht an Kachelmitten gebunden.
-  - Das Spiel soll auch auf Android spielbar werden.
 - Android (LF-011): Richtungshören (M1) und Zielgenauigkeit (M4) auf einem echten Android-Gerät prüfen.
-- Highscore-Board, vielleicht sogar global.
 - Gegnerbewegung grundsätzlich überdenken, sobald Spielerbewegung und Wände dazukommen (bisher laufen Gegner
   gerade auf den Spieler zu; mit Wänden braucht es z. B. Wegfindung um Hindernisse).
 - Highscore global machen, etwa mit Firestore wie im Mahlzeitenplaner.
-- Highscore zurücksetzen.
