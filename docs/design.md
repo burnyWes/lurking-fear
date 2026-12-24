@@ -291,6 +291,9 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
   (`MusicPlayer.muffle()`, Gain mal 0,25 in `WebAudioMusicPlayer`), nach „Weiter“ wieder
   voll. Ist die Musik aus, bleibt sie aus. „Hauptmenü“ hebt die Absenkung vor der
   Menümusik auf.
+- Optionen aus der Pause (seit LF-019): Die Level-Musik bleibt gedämpft, es gibt weder
+  Menümusik noch volle Lautstärke. Eine geänderte Musiklautstärke gilt sofort, weiter
+  mit einem Viertel davon.
 
 ### Format und Wiedergabe
 
@@ -349,6 +352,21 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
   Blickrichtung, meist „Optionen“. Angesagt wird nur „Hauptmenü.“ und der Punkt.
 - Eine Auswahl nennt Punkt und Zustand („Musiklautstärke an, 50 Prozent.“). Der Bedienhinweis
   folgt bei der ersten Auswahl eines Punkts je Besuch und bei jedem Wisch nach oben.
+
+### Aus der Pause
+
+Plan LF-019 (`docs/agents/plans/2026-12-24-optionen-in-der-pause.md`).
+
+- Die Optionen öffnen auch aus der Pause, mit derselben Eingangsansage und neuem „vorne“.
+  Sie merken sich ihre Herkunft (`OptionsOrigin`).
+- Der Hinweis zu „Zurück“ lautet dann „Tippe, um zur Pause zurückzukehren.“ statt „Tippe,
+  um zum Hauptmenü zurückzukehren.“ Ein Wisch nach oben nennt keinen Rundenstatus.
+- „Zurück“ spielt den Bestätigungsklang, stellt das „vorne“ der Pause wieder her und wählt
+  den Punkt in Blickrichtung, meist „Optionen“. Angesagt wird nur „Pause.“ und der Punkt,
+  ohne Auswahl „Pause. Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.“
+- Rundenzeit und Zombie stehen weiter still, die Level-Musik bleibt gedämpft. Ein
+  Wechsel in den Hintergrund bewirkt nichts.
+- Geänderte Einstellungen gelten nach „Weiter“ sofort in der Runde, etwa die Zielhilfe.
 
 ### Bedienung
 
@@ -431,7 +449,8 @@ Plan LF-017 (`docs/agents/plans/2026-12-23-highscore.md`).
 
 ## Pause
 
-Plan LF-009 (`docs/agents/plans/2026-12-23-pause-menue.md`).
+Plan LF-009 (`docs/agents/plans/2026-12-23-pause-menue.md`), „Optionen“ seit LF-019
+(`docs/agents/plans/2026-12-24-optionen-in-der-pause.md`).
 
 ### Öffnen und Bereiche
 
@@ -441,7 +460,8 @@ Plan LF-009 (`docs/agents/plans/2026-12-23-pause-menue.md`).
 - Die Pause legt ein eigenes „vorne“ in der aktuellen Blickrichtung fest. „Weiter“ ist
   ausgewählt.
   - Weiter: −15° bis +15°
-  - Hauptmenü: +15° bis +45°
+  - Optionen: +15° bis +45°
+  - Hauptmenü: +45° bis +75°
 - Beim Pausieren: Bestätigungsklang mittig, Ansage „Pause. Dreh dich, um zu wählen,
   tippe zum Bestätigen, nach oben wischen wiederholt. Weiter.“
 - Drehen: Auswahlklang und Name, Verlassen: Abwahlklang ohne Ansage.
@@ -454,6 +474,9 @@ Plan LF-009 (`docs/agents/plans/2026-12-23-pause-menue.md`).
   der Status der Runde wie im Arcade-Modus, auch im Tutorial ohne Gestenerklärung.
 - Weiter: Bestätigungsklang, „Weiter.“ Die Runde läuft mit ihrem alten „vorne“ weiter,
   der Zombie kommt aus derselben Richtung.
+- Optionen: Bestätigungsklang, die Optionen öffnen mit neuem „vorne“ (siehe Abschnitt
+  „Optionen“, „Aus der Pause“). „Zurück“ führt in die Pause mit ihrem alten „vorne“,
+  „Weiter“ danach in die Runde mit deren altem „vorne“.
 - Hauptmenü: Bestätigungsklang, die Runde wird ohne Statistik verworfen. Das Hauptmenü
   öffnet wie nach dem Start mit neuem „vorne“, Tutorial ausgewählt und Menümusik.
 

@@ -44,9 +44,9 @@ final class SpokenOptions {
     };
   }
 
-  static String hintFor(OptionsItem item) {
+  static String hintFor(OptionsItem item, OptionsOrigin origin) {
     return switch (item) {
-      case BACK -> "Tippe, um zum Hauptmenü zurückzukehren.";
+      case BACK -> howToReturnTo(origin);
       case SPEECH_RATE ->
           "Tippe, um auf 100 Prozent zurückzusetzen. Wische nach rechts für schneller, nach"
               + " links für langsamer.";
@@ -57,6 +57,13 @@ final class SpokenOptions {
               + " Ist sie an, hörst du einen Ton, sobald dein nächster Schuss kritisch treffen"
               + " würde, und einen zweiten, wenn du dieses Fenster wieder verlässt.";
       case SPEECH -> HOW_TO_CHANGE_VOLUME;
+    };
+  }
+
+  private static String howToReturnTo(OptionsOrigin origin) {
+    return switch (origin) {
+      case MAIN_MENU -> "Tippe, um zum Hauptmenü zurückzukehren.";
+      case PAUSE -> "Tippe, um zur Pause zurückzukehren.";
     };
   }
 

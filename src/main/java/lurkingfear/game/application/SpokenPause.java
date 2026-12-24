@@ -12,6 +12,7 @@ final class SpokenPause {
   static String nameOf(PauseMenuItem item) {
     return switch (item) {
       case CONTINUE -> "Weiter";
+      case OPTIONS -> "Optionen";
       case MAIN_MENU -> "Hauptmenü";
     };
   }

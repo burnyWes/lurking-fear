@@ -34,6 +34,14 @@ final class PauseScreen {
             + ".");
   }
 
+  void resumeAt(Heading heading) {
+    menu.resumeAt(heading);
+    say(
+        SpokenPause.TITLE
+            + " "
+            + menu.selected().map(SpokenPause::nameOf).orElse(SpokenMenu.NOTHING_SELECTED));
+  }
+
   Optional<PauseMenuItem> selected() {
     return menu.selected();
   }

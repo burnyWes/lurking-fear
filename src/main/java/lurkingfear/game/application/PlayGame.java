@@ -84,6 +84,7 @@ public final class PlayGame {
   private Level level;
   private HeadingReference front;
   private HeadingReference mainMenuFront;
+  private HeadingReference pauseFront;
   private Announcement awaitingInformation;
 
   public PlayGame(
@@ -173,9 +174,16 @@ public final class PlayGame {
 
   private void respondInOptions(Gesture gesture) {
     if (gesture.isTap() && options.isBackSelected()) {
-      returnToMainMenu();
+      returnFromOptions();
     } else {
       options.respondTo(gesture);
+    }
+  }
+
+  private void returnFromOptions() {
+    switch (options.origin()) {
+      case MAIN_MENU -> returnToMainMenu();
+      case PAUSE -> returnToPause();
     }
   }
 
@@ -231,12 +239,28 @@ public final class PlayGame {
   private void confirmInPause(PauseMenuItem item) {
     switch (item) {
       case CONTINUE -> resumeRound();
+      case OPTIONS -> openOptionsFromPause();
       case MAIN_MENU -> {
         stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
         music.unmuffle();
         openMainMenu();
       }
     }
+  }
+
+  private void openOptionsFromPause() {
+    stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+    pauseFront = front;
+    fixFront();
+    phase = Phase.IN_OPTIONS;
+    options.open(OptionsOrigin.PAUSE);
+  }
+
+  private void returnToPause() {
+    stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+    front = pauseFront;
+    phase = Phase.PAUSED;
+    pauseScreen.resumeAt(currentHeading());
   }
 
   private void resumeRound() {
@@ -326,7 +350,7 @@ public final class PlayGame {
 
   private void openOptions() {
     leaveMainMenuFor(Phase.IN_OPTIONS);
-    options.open();
+    options.open(OptionsOrigin.MAIN_MENU);
   }
 
   private void leaveMainMenuFor(Phase submenu) {

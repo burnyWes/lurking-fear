@@ -31,6 +31,7 @@ final class OptionsScreen {
   private final DialMenu<OptionsItem> menu;
   private final Set<OptionsItem> explained = EnumSet.noneOf(OptionsItem.class);
   private GameSettings settings = GameSettings.defaults();
+  private OptionsOrigin origin = OptionsOrigin.MAIN_MENU;
 
   OptionsScreen(
       Speaker speaker,
@@ -50,7 +51,8 @@ final class OptionsScreen {
     applySettings();
   }
 
-  void open() {
+  void open(OptionsOrigin from) {
+    origin = from;
     menu.open();
     explained.clear();
     say(
@@ -63,6 +65,10 @@ final class OptionsScreen {
 
   boolean aimAssist() {
     return settings.aimAssist();
+  }
+
+  OptionsOrigin origin() {
+    return origin;
   }
 
   boolean isBackSelected() {
@@ -79,7 +85,9 @@ final class OptionsScreen {
             + " "
             + menu.selected()
                 .map(item ->
-                    SpokenOptions.stateOf(item, settings) + " " + SpokenOptions.hintFor(item))
+                    SpokenOptions.stateOf(item, settings)
+                        + " "
+                        + SpokenOptions.hintFor(item, origin))
                 .orElse(SpokenMenu.NOTHING_SELECTED));
   }
 
@@ -117,7 +125,7 @@ final class OptionsScreen {
       stage.play(SoundCue.atListener(Sound.MENU_SELECT));
       OptionsItem item = selected.item();
       String state = SpokenOptions.stateOf(item, settings);
-      say(explained.add(item) ? state + " " + SpokenOptions.hintFor(item) : state);
+      say(explained.add(item) ? state + " " + SpokenOptions.hintFor(item, origin) : state);
     } else {
       stage.play(SoundCue.atListener(Sound.MENU_UNSELECT));
     }

@@ -4,6 +4,7 @@ import java.util.List;
 
 public enum PauseMenuItem {
   CONTINUE,
+  OPTIONS,
   MAIN_MENU;
 
   public static List<PauseMenuItem> fromLeftToRight() {

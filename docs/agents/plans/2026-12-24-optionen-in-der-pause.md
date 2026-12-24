@@ -5,7 +5,7 @@ branch: main
 story: LF-019
 topic: "Optionen im Pausenmenü"
 tags: [plan, pause, options, menu]
-status: ready
+status: implemented
 ---
 
 # PLAN: LF-019 — Optionen im Pausenmenü
@@ -131,46 +131,46 @@ Hauptmenü   +45° bis +75°
 Test-getrieben in `PlayGameTest`: jeder Test zuerst rot, dann der Code.
 
 **Aufgaben**:
-- [ ] Test: In der Pause wählt +30° „Optionen“ mit Auswahlklang, +60° „Hauptmenü“.
+- [x] Test: In der Pause wählt +30° „Optionen“ mit Auswahlklang, +60° „Hauptmenü“.
   `PauseMenuItem.OPTIONS` und `SpokenPause.nameOf(OPTIONS)` ergänzen.
-- [ ] Bestehende Pausentests anpassen, die bei +30° „Hauptmenü“ erwarten, vor allem
+- [x] Bestehende Pausentests anpassen, die bei +30° „Hauptmenü“ erwarten, vor allem
   `the_main_menu_from_the_pause_drops_the_round` → +60°.
-- [ ] Test: Tippen auf „Optionen“ in der Pause spielt `MENU_CONFIRM` und sagt die
+- [x] Test: Tippen auf „Optionen“ in der Pause spielt `MENU_CONFIRM` und sagt die
   Eingangsansage der Optionen. `confirmInPause` um `OPTIONS` erweitern.
-- [ ] Test: Auswahl von „Zurück“ nach dem Wegdrehen sowie Wisch nach oben in den Optionen
+- [x] Test: Auswahl von „Zurück“ nach dem Wegdrehen sowie Wisch nach oben in den Optionen
   aus der Pause sagen „Zurück. Tippe, um zur Pause zurückzukehren.“, ohne Rundenstatus.
   Aus dem Hauptmenü bleibt der alte Hinweis (bestehender Test bei Zeile 928).
   `OptionsOrigin`, `OptionsScreen.open(OptionsOrigin)` und
   `SpokenOptions.hintFor(item, origin)` einführen.
-- [ ] Test: „Zurück“ aus den Optionen der Pause spielt `MENU_CONFIRM`, sagt „Pause.
+- [x] Test: „Zurück“ aus den Optionen der Pause spielt `MENU_CONFIRM`, sagt „Pause.
   Optionen“ und nach Drehen auf +0° „Weiter“ relativ zum alten „vorne“ der Pause, obwohl
   die Optionen mit anderer Blickrichtung geöffnet wurden. `pauseFront`,
   `returnToPause()` und `PauseScreen.resumeAt` umsetzen.
-- [ ] Test: „Zurück“ aus den Optionen der Pause in einer Blickrichtung ohne Punkt sagt
+- [x] Test: „Zurück“ aus den Optionen der Pause in einer Blickrichtung ohne Punkt sagt
   „Pause. Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.“
-- [ ] Test: In den Optionen aus der Pause stehen Rundenzeit und Zombie still (Uhr weit
+- [x] Test: In den Optionen aus der Pause stehen Rundenzeit und Zombie still (Uhr weit
   vorstellen, nach „Zurück“ und „Weiter“ kein Biss, Statistik ohne die Zeit). Die
   Musikaufrufe enthalten nach `muffle` weder `unmuffle` noch `play MENU`, bis „Weiter“
   kommt.
-- [ ] Test: Seite in den Optionen aus der Pause verbergen und wieder zeigen ändert weder
+- [x] Test: Seite in den Optionen aus der Pause verbergen und wieder zeigen ändert weder
   Ansage noch Phase. Danach führt „Zurück“ weiterhin in die Pause.
-- [ ] Test: Zielhilfe in den Optionen der Pause einschalten, „Zurück“, „Weiter“, danach
+- [x] Test: Zielhilfe in den Optionen der Pause einschalten, „Zurück“, „Weiter“, danach
   ertönt der Zielhilfe-Ton in der Runde. Gegenprobe zu
   `continuing_from_the_pause_sounds_no_aim_assist`.
-- [ ] Test: „Weiter“ nach dem Besuch der Optionen setzt die Runde mit `roundFront` fort,
+- [x] Test: „Weiter“ nach dem Besuch der Optionen setzt die Runde mit `roundFront` fort,
   der Zombie kommt aus derselben Richtung.
-- [ ] `docs/design.md`, Abschnitt „Pause“: Bereiche um „Optionen“ ergänzen, „Hauptmenü“
+- [x] `docs/design.md`, Abschnitt „Pause“: Bereiche um „Optionen“ ergänzen, „Hauptmenü“
   auf +45° bis +75°, Bedienung von „Optionen“ und Rückkehr beschreiben, mit Verweis auf
   LF-019.
-- [ ] `docs/design.md`, Abschnitt „Optionen“: Herkunft aus der Pause, abweichender Hinweis
+- [x] `docs/design.md`, Abschnitt „Optionen“: Herkunft aus der Pause, abweichender Hinweis
   zu „Zurück“, gedämpfte Level-Musik, Rückkehr in die Pause.
-- [ ] `docs/design.md`, Abschnitt „Musik“: die Dämpfung der Pause gilt auch in den
+- [x] `docs/design.md`, Abschnitt „Musik“: die Dämpfung der Pause gilt auch in den
   Optionen aus der Pause.
 
 **Automatisierte Verifikation**:
-- [ ] Die neuen und angepassten Tests in `PlayGameTest` laufen grün: `gradlew test`
-- [ ] Lint und Architekturtest laufen durch: `gradlew check -x test`
-- [ ] Build läuft durch: `gradlew build`
+- [x] Die neuen und angepassten Tests in `PlayGameTest` laufen grün: `gradlew test`
+- [x] Lint und Architekturtest laufen durch: `gradlew check -x test`
+- [x] Build läuft durch: `gradlew build`
 
 **Manuelle Verifikation**:
 - [ ] Am Handy eine Runde starten, unten tippen, nach rechts auf „Optionen“ drehen und
