@@ -5,7 +5,7 @@ branch: main
 story: LF-021
 topic: "Farben invertieren"
 tags: [plan, options, settings, page, css, accessibility]
-status: ready
+status: done
 ---
 
 # PLAN: LF-021 — Farben invertieren
@@ -466,7 +466,7 @@ Seite und Adapter:
 
 Notizen:
 
-- [ ] In `docs/notes.txt` den Punkt „Invertieren in den Optionen einbauen.“ auf `x`
+- [x] In `docs/notes.txt` den Punkt „Invertieren in den Optionen einbauen.“ auf `x`
       setzen und nach DONE verschieben, sobald die manuelle Verifikation bestanden ist.
 
 **Automatisierte Verifikation**:
@@ -480,21 +480,21 @@ Notizen:
 
 **Manuelle Verifikation** (iPhone und Android, installierte App und Browser):
 
-- [ ] In den Optionen ist „Farben“ zu hören, auf dem iPhone bei +180° hinter
+- [x] In den Optionen ist „Farben“ zu hören, auf dem iPhone bei +180° hinter
       „Zielhilfe“, auf Android bei +210° hinter „Vibration“. „Stimmung“ liegt jeweils
       30° weiter rechts.
-- [ ] Tippen auf „Farben“: Die Seite wird weiß mit schwarzer Schrift, die Ansage lautet
+- [x] Tippen auf „Farben“: Die Seite wird weiß mit schwarzer Schrift, die Ansage lautet
       „Farben invertiert.“ Erneutes Tippen stellt alles zurück.
-- [ ] Im invertierten Zustand reagieren Gesten auf der Spielfläche wie bisher, in
+- [x] Im invertierten Zustand reagieren Gesten auf der Spielfläche wie bisher, in
       Tutorial und Arcade.
-- [ ] Über den Rand hinaus wischen bzw. auf Geräte mit Notch achten: Keine schwarzen
+- [x] Über den Rand hinaus wischen bzw. auf Geräte mit Notch achten: Keine schwarzen
       Balken im invertierten Zustand.
-- [ ] Die Status- bzw. Browserleiste ist im invertierten Zustand hell und lesbar
+- [x] Die Status- bzw. Browserleiste ist im invertierten Zustand hell und lesbar
       (Android-Chrome über `theme-color`, iPhone über den Hintergrund).
-- [ ] App schließen und neu öffnen: Die Startseite erscheint sofort invertiert,
+- [x] App schließen und neu öffnen: Die Startseite erscheint sofort invertiert,
       einschließlich des Knopfs „Spiel starten“, ohne zwischendurch schwarz zu
       zeichnen. Ausgenommen ist der Startbildschirm des Systems.
-- [ ] Auf „normal“ zurückstellen, neu öffnen: Die Startseite ist wieder schwarz.
+- [x] Auf „normal“ zurückstellen, neu öffnen: Die Startseite ist wieder schwarz.
 
 ## Notizen zur Umsetzung
 
