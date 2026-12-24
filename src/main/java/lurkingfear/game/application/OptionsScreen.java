@@ -173,6 +173,7 @@ final class OptionsScreen {
       return;
     }
     change(settings.withMood(changed));
+    stage.play(SoundCue.atListener(changed.sample()));
     say(SpokenOptions.stateOf(OptionsItem.MOOD, settings));
   }
 
@@ -235,6 +236,7 @@ final class OptionsScreen {
     music.adjust(audio().music().effective());
     stage.feelVibrations(settings.vibration());
     music.tune(settings.mood());
+    stage.tune(settings.mood());
   }
 
   private void say(String text) {

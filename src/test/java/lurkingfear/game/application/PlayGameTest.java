@@ -1844,6 +1844,106 @@ class PlayGameTest {
   }
 
   @Test
+  void the_saved_cute_mood_voices_shots_hits_and_zombies_cutely() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+
+    startArcade();
+    assertThat(stage.takePlayed())
+        .extracting(SoundCue::sound)
+        .endsWith(Sound.MENU_CONFIRM, Sound.UNICORN_NEIGH_1, Sound.UNICORN_HOOVES_1);
+
+    game.onTouch(swipeDown(), SCREEN);
+    assertThat(stage.takePlayed())
+        .extracting(SoundCue::sound)
+        .containsExactly(Sound.FAIRY_DUST_SMALL);
+
+    clock.advance(ARCADE_FLIGHT_TIME);
+    game.onFrame();
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.CHILDREN_CHEER);
+  }
+
+  @Test
+  void the_cute_mood_keeps_the_sources_of_the_zombie_sounds() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+
+    startArcade();
+
+    assertThat(stage.takePlayed())
+        .contains(
+            SoundCue.at(Sound.UNICORN_NEIGH_1, ARCADE_SPAWN),
+            SoundCue.at(Sound.UNICORN_HOOVES_1, ARCADE_SPAWN));
+  }
+
+  @Test
+  void the_cute_shotgun_shoots_a_burst_of_fairy_dust() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    startArcade();
+    game.onTouch(swipeLeft(), SCREEN);
+    clock.advance(1000);
+    game.onFrame();
+    stage.takePlayed();
+
+    game.onTouch(swipeDown(), SCREEN);
+
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.FAIRY_DUST_BURST);
+  }
+
+  @Test
+  void the_cute_mood_keeps_the_menu_sounds() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    openMenu();
+
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_SELECT));
+  }
+
+  @Test
+  void a_cute_headshot_is_still_felt() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    startArcade();
+    haptics.takeFelt();
+
+    game.onTouch(swipeDown(), SCREEN);
+    clock.advance(ARCADE_FLIGHT_TIME);
+    game.onFrame();
+
+    assertThat(haptics.takeFelt()).containsExactly(Vibration.HEADSHOT);
+  }
+
+  @Test
+  void the_cute_effects_preview_the_fairy_dust() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    openOptions();
+    turnToOption(90);
+
+    game.onTouch(swipeLeft(), SCREEN);
+
+    assertThat(stage.previews())
+        .containsExactly(new RecordingSoundStage.Preview(Sound.FAIRY_DUST_SMALL, new Volume(90)));
+  }
+
+  @Test
+  void switching_the_mood_plays_its_sample_after_the_music_and_before_the_announcement() {
+    openOptions();
+    turnToOption(180);
+    stage.takePlayed();
+    int spokenBefore = speaker.spoken().size();
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.UNICORN_NEIGH_1));
+    assertThat(music.lastCall()).isEqualTo("play CUTE");
+    assertThat(speaker.spoken()).hasSize(spokenBefore + 1);
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.ZOMBIE_MOAN_1));
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
   void swipe_up_on_the_mood_names_its_state_and_hint() {
     openOptions();
     turnToOption(180);

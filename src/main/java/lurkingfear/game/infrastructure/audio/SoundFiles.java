@@ -41,6 +41,26 @@ final class SoundFiles {
       case MENU_SELECT -> "menu/select.wav";
       case MENU_UNSELECT -> "menu/unselect.wav";
       case MENU_CONFIRM -> "menu/confirm.wav";
+      case UNICORN_HOOVES_1 -> "cute/unicorn/hooves-01.wav";
+      case UNICORN_HOOVES_2 -> "cute/unicorn/hooves-02.wav";
+      case UNICORN_NEIGH_1 -> "cute/unicorn/neigh-01.wav";
+      case UNICORN_NEIGH_2 -> "cute/unicorn/neigh-02.wav";
+      case UNICORN_NEIGH_3 -> "cute/unicorn/neigh-03.wav";
+      case UNICORN_NEIGH_4 -> "cute/unicorn/neigh-04.wav";
+      case UNICORN_SNORT -> "cute/unicorn/snort.wav";
+      case UNICORN_KISS -> "cute/unicorn/kiss.wav";
+      case SOFT_POP -> "cute/impacts/pop.wav";
+      case BELL_PLING -> "cute/impacts/bell.wav";
+      case CHILDREN_CHEER -> "cute/player/cheer.wav";
+      case CHILDREN_AWW -> "cute/player/aww.wav";
+      case PLAYER_GIGGLE -> "cute/player/giggle.wav";
+      case FAIRY_DUST_SMALL -> "cute/weapons/fairy-dust-small.wav";
+      case FAIRY_DUST_BURST -> "cute/weapons/fairy-dust-burst.wav";
+      case SQUEAKY_TOY -> "cute/weapons/squeak.wav";
+      case CORK_OUT -> "cute/weapons/cork-out.wav";
+      case CORK_IN -> "cute/weapons/cork-in.wav";
+      case POUCH_RUSTLE_SHORT -> "cute/weapons/pouch-short.wav";
+      case POUCH_RUSTLE_LONG -> "cute/weapons/pouch-long.wav";
     };
   }
 

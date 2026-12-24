@@ -3,6 +3,7 @@ package lurkingfear.game.application;
 import lurkingfear.game.domain.Clock;
 import lurkingfear.game.domain.Haptics;
 import lurkingfear.game.domain.Heading;
+import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
@@ -17,6 +18,7 @@ final class FeltSoundStage implements SoundStage {
   private final Haptics haptics;
   private final Clock clock;
   private final VibrationMotor motor = new VibrationMotor();
+  private Mood mood = Mood.SCARY;
 
   FeltSoundStage(SoundStage heard, Haptics haptics, Clock clock) {
     this.heard = heard;
@@ -26,6 +28,10 @@ final class FeltSoundStage implements SoundStage {
 
   void feelVibrations(boolean on) {
     motor.switchTo(on);
+  }
+
+  void tune(Mood changed) {
+    mood = changed;
   }
 
   void sampleVibration() {
@@ -44,7 +50,7 @@ final class FeltSoundStage implements SoundStage {
 
   @Override
   public void play(SoundCue cue) {
-    heard.play(cue);
+    heard.play(cue.withSound(mood.voiceOf(cue.sound())));
     motor.accompany(cue.sound(), clock.now()).ifPresent(haptics::vibrate);
   }
 
@@ -55,6 +61,6 @@ final class FeltSoundStage implements SoundStage {
 
   @Override
   public void preview(Sound sound, Volume volume) {
-    heard.preview(sound, volume);
+    heard.preview(mood.voiceOf(sound), volume);
   }
 }

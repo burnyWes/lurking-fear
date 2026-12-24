@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class MoodTest {
@@ -12,6 +13,67 @@ class MoodTest {
   void toggling_switches_between_scary_and_cute() {
     assertThat(Mood.SCARY.toggled()).isEqualTo(Mood.CUTE);
     assertThat(Mood.CUTE.toggled()).isEqualTo(Mood.SCARY);
+  }
+
+  @ParameterizedTest
+  @EnumSource(Sound.class)
+  void the_scary_mood_voices_every_sound_as_it_is(Sound sound) {
+    assertThat(Mood.SCARY.voiceOf(sound)).isEqualTo(sound);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "ZOMBIE_SHUFFLE_1, UNICORN_HOOVES_1",
+    "ZOMBIE_SHUFFLE_2, UNICORN_HOOVES_2",
+    "ZOMBIE_MOAN_1, UNICORN_NEIGH_1",
+    "ZOMBIE_MOAN_2, UNICORN_NEIGH_2",
+    "ZOMBIE_MOAN_3, UNICORN_NEIGH_3",
+    "ZOMBIE_MOAN_4, UNICORN_NEIGH_4",
+    "ZOMBIE_DEATH, UNICORN_SNORT",
+    "ZOMBIE_BITE, UNICORN_KISS",
+    "BODY_IMPACT, SOFT_POP",
+    "WALL_IMPACT, BELL_PLING",
+    "HEADSHOT, CHILDREN_CHEER",
+    "PLAYER_HURT, PLAYER_GIGGLE",
+    "PLAYER_DEATH, CHILDREN_AWW",
+    "PISTOL_SHOT, FAIRY_DUST_SMALL",
+    "SHOTGUN_SHOT, FAIRY_DUST_BURST",
+    "PISTOL_EMPTY, SQUEAKY_TOY",
+    "SHOTGUN_EMPTY, SQUEAKY_TOY",
+    "PISTOL_MAGAZINE_OUT, CORK_OUT",
+    "SHOTGUN_MAGAZINE_OUT, CORK_OUT",
+    "PISTOL_MAGAZINE_IN, CORK_IN",
+    "SHOTGUN_MAGAZINE_IN, CORK_IN",
+    "PISTOL_SWITCH, POUCH_RUSTLE_SHORT",
+    "SHOTGUN_SWITCH, POUCH_RUSTLE_LONG"
+  })
+  void the_cute_mood_voices_the_zombie_world_cutely(Sound scary, Sound cute) {
+    assertThat(Mood.CUTE.voiceOf(scary)).isEqualTo(cute);
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = Sound.class,
+      names = {
+        "MENU_SELECT",
+        "MENU_UNSELECT",
+        "MENU_CONFIRM",
+        "ZOMBIE_FALL",
+        "ZOMBIE_SHOVE",
+        "HEARTBEAT",
+        "AIM_ASSIST_ON",
+        "AIM_ASSIST_OFF",
+        "UNICORN_NEIGH_1",
+        "FAIRY_DUST_SMALL"
+      })
+  void the_cute_mood_keeps_menu_landing_heartbeat_aim_assist_and_its_own_sounds(Sound sound) {
+    assertThat(Mood.CUTE.voiceOf(sound)).isEqualTo(sound);
+  }
+
+  @Test
+  void the_sample_is_a_neigh_when_cute_and_a_moan_when_scary() {
+    assertThat(Mood.CUTE.sample()).isEqualTo(Sound.UNICORN_NEIGH_1);
+    assertThat(Mood.SCARY.sample()).isEqualTo(Sound.ZOMBIE_MOAN_1);
   }
 
   @ParameterizedTest

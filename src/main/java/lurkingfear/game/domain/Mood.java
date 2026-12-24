@@ -10,10 +10,44 @@ public enum Mood {
     return this == SCARY ? CUTE : SCARY;
   }
 
+  public Sound voiceOf(Sound sound) {
+    return this == SCARY ? sound : cuteVoiceOf(sound);
+  }
+
+  public Sound sample() {
+    return voiceOf(Sound.ZOMBIE_MOAN_1);
+  }
+
   public Optional<Music> musicFor(Music requested) {
     if (this == SCARY) {
       return Optional.of(requested);
     }
     return requested == Music.GAME_OVER ? Optional.empty() : Optional.of(Music.CUTE);
+  }
+
+  private static Sound cuteVoiceOf(Sound sound) {
+    return switch (sound) {
+      case ZOMBIE_SHUFFLE_1 -> Sound.UNICORN_HOOVES_1;
+      case ZOMBIE_SHUFFLE_2 -> Sound.UNICORN_HOOVES_2;
+      case ZOMBIE_MOAN_1 -> Sound.UNICORN_NEIGH_1;
+      case ZOMBIE_MOAN_2 -> Sound.UNICORN_NEIGH_2;
+      case ZOMBIE_MOAN_3 -> Sound.UNICORN_NEIGH_3;
+      case ZOMBIE_MOAN_4 -> Sound.UNICORN_NEIGH_4;
+      case ZOMBIE_DEATH -> Sound.UNICORN_SNORT;
+      case ZOMBIE_BITE -> Sound.UNICORN_KISS;
+      case BODY_IMPACT -> Sound.SOFT_POP;
+      case WALL_IMPACT -> Sound.BELL_PLING;
+      case HEADSHOT -> Sound.CHILDREN_CHEER;
+      case PLAYER_HURT -> Sound.PLAYER_GIGGLE;
+      case PLAYER_DEATH -> Sound.CHILDREN_AWW;
+      case PISTOL_SHOT -> Sound.FAIRY_DUST_SMALL;
+      case SHOTGUN_SHOT -> Sound.FAIRY_DUST_BURST;
+      case PISTOL_EMPTY, SHOTGUN_EMPTY -> Sound.SQUEAKY_TOY;
+      case PISTOL_MAGAZINE_OUT, SHOTGUN_MAGAZINE_OUT -> Sound.CORK_OUT;
+      case PISTOL_MAGAZINE_IN, SHOTGUN_MAGAZINE_IN -> Sound.CORK_IN;
+      case PISTOL_SWITCH -> Sound.POUCH_RUSTLE_SHORT;
+      case SHOTGUN_SWITCH -> Sound.POUCH_RUSTLE_LONG;
+      default -> sound;
+    };
   }
 }

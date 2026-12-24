@@ -461,6 +461,52 @@ Plan LF-020 (`docs/agents/plans/2026-12-24-stimmung-niedlich.md`).
   `AudioContext` lässt sich dagegen nicht blockieren. Die Schleife läuft so lückenlos.
   Dekodiert belegt es rund 48 MB Speicher.
 
+### Klänge der Stimmung niedlich
+
+- `FeltSoundStage` übersetzt jeden Klang vor dem Abspielen mit `Mood.voiceOf`, auch die
+  Probe der Effektlautstärke (dann Feenstaub). Die Vibration richtet sich weiter nach dem
+  ursprünglichen Klang, ein Krit fühlt sich also gleich an.
+- Unverändert bleiben Menüklänge, Aufschlag, Schubsen, Herzschlag und Zielhilfe.
+- Nach jedem echten Umschalten der Stimmung erklingt mittig eine Probe (`Mood.sample`):
+  Wiehern bei „niedlich“, Stöhnen bei „gruselig“, nach dem Musikwechsel und vor der
+  Ansage.
+- Alle Dateien liegen unter `sounds/cute/`, mono, 44,1 kHz, 16 Bit. Erzeugt werden sie mit
+  `audio-sources/cute/build_cute_sounds.py` aus den Originalen in
+  `audio-sources/cute/sounds/`: Ausschnitt, Stille unter −45 dB abgeschnitten, 5 ms
+  Einblenden, 50 ms Ausblenden. Der Mittelpegel der lauten Stellen wird an den ersetzten
+  Klang angeglichen, Spitzen über −1 dB werden weich begrenzt. In `SoundMix` gelten die
+  Faktoren der ersetzten Klänge (Schuss 0,3, Hufe 3, Plopp 3, Glöckchen 3).
+- Zuordnung und Quellen (BigSoundBank von Joseph Sardin, https://bigsoundbank.com, alle
+  CC0; OpenGameArt, CC0; Kenney „50 RPG Sound Effects“,
+  https://opengameart.org/content/50-rpg-sound-effects, CC0):
+  - Schlurfen → `unicorn/hooves-01/02.wav`: „Horse Trotting“ (OpenGameArt,
+    https://opengameart.org/content/horse-trotting), Ausschnitte ab 0,05 s und 1,0 s,
+    je 0,55 s. Aufgenommen mit Jacke auf Wasserflasche, klingt nach weichem Boden.
+  - Stöhnen 1–4 → `unicorn/neigh-01` bis `04.wav`: BigSoundBank „Little neighing call“
+    #1, #3, #4, #6 (Nr. 1212, 1214, 1215, 1217).
+  - Zombie-Tod → `unicorn/snort.wav`: BigSoundBank „Breath Horse #4“ (1543), ab 0,45 s
+    ein synthetischer Glitzer-Tusch (C–E–G–C, 1047 bis 2093 Hz, 60 ms Abstand) mit 35 %.
+  - Biss → `unicorn/kiss.wav`: BigSoundBank „Kiss #3“ (2201).
+  - Körpertreffer → `impacts/pop.wav`: synthetisiert, Sinus von 700 auf 180 Hz in 90 ms.
+  - Wandeinschlag → `impacts/bell.wav`: synthetisiert, Glöckchen auf 2093 Hz mit
+    Teiltönen 2,76, 5,4 und 8,93, 0,6 s, 3 dB unter `concrete.wav`.
+  - Krit → `player/cheer.wav`: BigSoundBank „Shouts and Applauses of Teens #1“ (0236),
+    erste 1,4 s.
+  - Spieler verletzt → `player/giggle.wav`: BigSoundBank „Boy 2-3 years old, tickling
+    #2“ (1419), erste 0,9 s.
+  - Spielertod → `player/aww.wav`: „oooooooooo“ von AuraVoice (OpenGameArt,
+    https://opengameart.org/content/oooooooooooooo), viermal um 4 bis 9 Halbtöne höher
+    und bis 60 ms versetzt übereinandergelegt, damit es nach einer Kindergruppe klingt.
+  - Pistolenschuss → `weapons/fairy-dust-small.wav`, Schrotflinte →
+    `weapons/fairy-dust-burst.wav`: synthetisiert, viele kurze pentatonische Töne ab
+    1568 bzw. 1047 Hz mit leisem Rauschschimmer; der große Stoß mit 40 statt 18 Tönen,
+    länger und mit warmem Grundklang.
+  - Leeres Magazin → `weapons/squeak.wav`: BigSoundBank „Couinement jouet #2“ (3332).
+  - Magazin raus → `weapons/cork-out.wav`: BigSoundBank „Wine Stopper #3“ (1719).
+  - Magazin rein → `weapons/cork-in.wav`: BigSoundBank „Wine plastic cap“ (0878).
+  - Wechsel zur Pistole → `weapons/pouch-short.wav`: Kenney `cloth2`; zur Schrotflinte →
+    `weapons/pouch-long.wav`: Kenney `clothBelt2`.
+
 ## Highscore
 
 Plan LF-017 (`docs/agents/plans/2026-12-23-highscore.md`).

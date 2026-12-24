@@ -298,13 +298,13 @@ Klangprobe beim Umschalten kommt erst in Phase 2, weil das Wiehern vorher fehlt.
 - [x] `gradlew build` läuft durch
 
 **Manuelle Verifikation**:
-- [ ] Auf dem iPhone in den Optionen ganz rechts „Stimmung“ finden. Tippen und Wischen
+- [x] Auf dem iPhone in den Optionen ganz rechts „Stimmung“ finden. Tippen und Wischen
   schalten um, die Ansagen stimmen.
-- [ ] Im niedlichen Modus läuft das niedliche Stück im Menü, beginnt beim Start von
+- [x] Im niedlichen Modus läuft das niedliche Stück im Menü, beginnt beim Start von
   Tutorial bzw. Arcade von vorn und verstummt beim Tod.
-- [ ] Umschalten aus der Pause: Das Stück wechselt gedämpft und läuft nach „Weiter“ voll.
-- [ ] Nach einem Neuladen der Seite gilt die gewählte Stimmung weiter.
-- [ ] Das Musikstück gefällt und schleift ohne störenden Bruch.
+- [x] Umschalten aus der Pause: Das Stück wechselt gedämpft und läuft nach „Weiter“ voll.
+- [x] Nach einem Neuladen der Seite gilt die gewählte Stimmung weiter.
+- [x] Das Musikstück gefällt und schleift ohne störenden Bruch.
 
 ### Phase 2: Niedliche Klänge
 
@@ -314,17 +314,17 @@ Alle Ersatzklänge kommen hinzu, die Bühne übersetzt sie je Stimmung, und das 
 spielt eine Klangprobe.
 
 **Aufgaben**:
-- [ ] `MoodTest`: `SCARY.voiceOf` gibt für jeden `Sound` diesen selbst zurück; `CUTE`
+- [x] `MoodTest`: `SCARY.voiceOf` gibt für jeden `Sound` diesen selbst zurück; `CUTE`
   bildet jede Zeile der Zuordnungstabelle ab; Menüklänge, `ZOMBIE_FALL`,
   `ZOMBIE_SHOVE`, `HEARTBEAT`, `AIM_ASSIST_ON/OFF` bleiben; `sample()` ist bei `CUTE`
   `UNICORN_NEIGH_1`, bei `SCARY` `ZOMBIE_MOAN_1`.
-- [ ] Neue Werte in `Sound` ergänzen (siehe Liste unter *Abstraktionen*), dann
+- [x] Neue Werte in `Sound` ergänzen (siehe Liste unter *Abstraktionen*), dann
   `Mood.voiceOf` und `Mood.sample` umsetzen.
-- [ ] `FeltSoundStage`: `tune(Mood)`; `play` reicht `cue` mit `mood.voiceOf(cue.sound())`
+- [x] `FeltSoundStage`: `tune(Mood)`; `play` reicht `cue` mit `mood.voiceOf(cue.sound())`
   an die Bühne, die Vibration bekommt den ursprünglichen Klang; `preview` übersetzt
   ebenfalls. Dazu `SoundCue.withSound(Sound)` in `domain` (mit Test in `SoundCueTest`),
   damit die Position erhalten bleibt.
-- [ ] `PlayGameTest`:
+- [x] `PlayGameTest`:
   - gespeicherte Stimmung `CUTE`: ein Schuss spielt `FAIRY_DUST_SMALL`, ein
     Schrotflintenschuss `FAIRY_DUST_BURST`, ein Krit `CHILDREN_CHEER`, Schlurfen
     `UNICORN_HOOVES_*`, Stöhnen `UNICORN_NEIGH_*`, Menüauswahl weiter `MENU_SELECT`
@@ -332,30 +332,30 @@ spielt eine Klangprobe.
   - Probe der Effektlautstärke spielt im niedlichen Modus `FAIRY_DUST_SMALL`
   - Umschalten der Stimmung spielt mittig `UNICORN_NEIGH_1` bzw. `ZOMBIE_MOAN_1`, nach
     dem Musikwechsel und vor der Ansage; Wischen zum geltenden Zustand spielt nichts
-- [ ] `OptionsScreen`: `stage.tune(settings.mood())` in `applySettings`, nach jedem
+- [x] `OptionsScreen`: `stage.tune(settings.mood())` in `applySettings`, nach jedem
   echten Wechsel `stage.play(SoundCue.atListener(settings.mood().sample()))`.
-- [ ] `SoundFiles`: Dateien der neuen Werte unter `cute/…` eintragen.
-- [ ] Neuer `SoundFilesTest`: für jeden `Sound`-Wert existiert die Datei unter
+- [x] `SoundFiles`: Dateien der neuen Werte unter `cute/…` eintragen.
+- [x] Neuer `SoundFilesTest`: für jeden `Sound`-Wert existiert die Datei unter
   `src/main/webapp/sounds/`, und jede WAV-Datei unter `sounds/cute/` ist Mono.
-- [ ] Klänge besorgen: für jeden Eintrag eine CC0-Quelle (Kenney-Pakete, Freesound mit
+- [x] Klänge besorgen: für jeden Eintrag eine CC0-Quelle (Kenney-Pakete, Freesound mit
   Filter „Creative Commons 0“) suchen, Original in `audio-sources/cute/sounds/` ablegen.
   Was sich nicht findet, mit Python/numpy synthetisieren, etwa Glöckchen, Plopp und
   Feenstaub-Glitzern.
-- [ ] Klänge aufbereiten: mit `ffmpeg` in Mono, 44,1 kHz, 16 Bit wandeln, Stille an
+- [x] Klänge aufbereiten: mit `ffmpeg` in Mono, 44,1 kHz, 16 Bit wandeln, Stille an
   Anfang und Ende kürzen, Längen nahe an den Originalen halten (der Schuss höchstens so
   lang wie `pistol/shot.wav`, Hufe und Wiehern ähnlich `shuffle-*` und `moan-*`).
   Spitzen- und Mittelpegel an den ersetzten Klang angleichen, Feinabstimmung in
   `SoundMix`.
-- [ ] `docs/design.md`: Unterabschnitt „Klänge der Stimmung niedlich“ mit Zuordnung,
+- [x] `docs/design.md`: Unterabschnitt „Klänge der Stimmung niedlich“ mit Zuordnung,
   Quelle, Lizenz und Bearbeitung je Datei.
 - [ ] `docs/notes.txt`: „Niedlichkeitsmodus“ auf `x` setzen und nach DONE verschieben.
 
 **Automatisierte Verifikation**:
-- [ ] `MoodTest`, `SoundCueTest`, `SoundFilesTest` und die neuen Fälle in
+- [x] `MoodTest`, `SoundCueTest`, `SoundFilesTest` und die neuen Fälle in
   `PlayGameTest` laufen grün
-- [ ] `gradlew spotlessApply` und `gradlew check -x test` laufen durch
-- [ ] `gradlew test` läuft grün, auch `ArchitectureTest`
-- [ ] `gradlew build` läuft durch
+- [x] `gradlew spotlessApply` und `gradlew check -x test` laufen durch
+- [x] `gradlew test` läuft grün, auch `ArchitectureTest`
+- [x] `gradlew build` läuft durch
 
 **Manuelle Verifikation**:
 - [ ] Mit Kopfhörern eine Arcade-Runde im niedlichen Modus spielen: Hufe und Wiehern
@@ -389,6 +389,18 @@ besonders die Ergebnisse der Abhörrunden.
   `<audio>`-Element im niedlichen Modus schon beim Öffnen des Menüs und beim Umschalten
   benutzt, und dort lehnte der Browser `play()` ab. Seitdem spielt `CUTE` aus dem Puffer
   wie die Menüschleife (`MusicFiles.playsFromBuffer`), abweichend von Entscheidung 4.
+
+**Phase 2**
+- Freesound verlangt für Downloads ein Konto und Kenney liefert nur über ein Skript. Die
+  Quellen sind BigSoundBank (CC0, FLAC oder bei alten Nummern OGG), OpenGameArt (CC0)
+  und Kenneys „50 RPG Sound Effects“ auf OpenGameArt.
+- Für Hufe, Kinderjubel und „Ooooh“ gab es keine genau passende CC0-Aufnahme. Die Hufe
+  stammen aus einer weichen Trab-Imitation, der Jubel von Jugendlichen, das „Ooooh“ ist
+  eine Einzelstimme, höher gestimmt und vierfach geschichtet.
+- Feenstaub, Glöckchen, Plopp und Glitzer-Tusch sind mit numpy synthetisiert.
+- Erzeugt werden alle Dateien mit `audio-sources/cute/build_cute_sounds.py`. Nach einer
+  Abhörrunde lassen sich Ausschnitte und Pegel dort ändern und neu erzeugen.
+- Der Eintrag in `docs/notes.txt` wird erst nach der Abhörrunde auf erledigt gesetzt.
 
 ## Verweise
 
