@@ -123,3 +123,5 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   gerade auf den Spieler zu; mit Wänden braucht es z. B. Wegfindung um Hindernisse).
 - Highscore global machen, etwa mit Firestore wie im Mahlzeitenplaner.
 - Highscore zurücksetzen.
+- Tutoriallevel vergrößern.
+- Aim Assist einbauen.
