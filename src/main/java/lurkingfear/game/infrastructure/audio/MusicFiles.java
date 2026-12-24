@@ -19,7 +19,7 @@ final class MusicFiles {
   }
 
   static boolean playsFromBuffer(Music music) {
-    return music == Music.MENU;
+    return music == Music.MENU || music == Music.CUTE;
   }
 
   static String urlOf(Music music) {

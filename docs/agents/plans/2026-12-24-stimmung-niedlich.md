@@ -385,6 +385,10 @@ besonders die Ergebnisse der Abhörrunden.
   https://opengameart.org/content/flowerbed-fields-loop), Original liegt in
   `audio-sources/cute/music/flowerbed/`. Freesound braucht für Downloads ein Konto,
   deshalb kommen die Quellen bisher von OpenGameArt.
+- Erster Test auf dem iPhone: „Musik blockiert“, kein niedliches Stück. Gestreamt wird das
+  `<audio>`-Element im niedlichen Modus schon beim Öffnen des Menüs und beim Umschalten
+  benutzt, und dort lehnte der Browser `play()` ab. Seitdem spielt `CUTE` aus dem Puffer
+  wie die Menüschleife (`MusicFiles.playsFromBuffer`), abweichend von Entscheidung 4.
 
 ## Verweise
 

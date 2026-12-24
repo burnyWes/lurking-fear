@@ -454,8 +454,12 @@ Plan LF-020 (`docs/agents/plans/2026-12-24-stimmung-niedlich.md`).
   https://opengameart.org/content/4-music-box-tracks, Lizenz CC0. Das Original (OGG,
   137 s, als Schleife angelegt) liegt in `audio-sources/cute/music/musicbox/`.
   Bearbeitung: um 2,66 dB abgesenkt auf −17,7 LUFS wie `music/levels/tutorial.m4a`
-  (gemessen mit `ffmpeg` `loudnorm`), dann `ffmpeg -c:a aac -b:a 128k`. Wie bei den
-  Level-Stücken ist am Schleifenpunkt eine minimale Lücke möglich.
+  (gemessen mit `ffmpeg` `loudnorm`), dann `ffmpeg -c:a aac -b:a 128k`.
+- Das Stück wird beim Start geladen, dekodiert und wie die Menüschleife über
+  `AudioBufferSourceNode.loop` gespielt, nicht über das `<audio>`-Element. Warum: Gestreamt
+  meldete das iPhone beim ersten Test „Musik blockiert“ (2026-12-24), der freigegebene
+  `AudioContext` lässt sich dagegen nicht blockieren. Die Schleife läuft so lückenlos.
+  Dekodiert belegt es rund 48 MB Speicher.
 
 ## Highscore
 
