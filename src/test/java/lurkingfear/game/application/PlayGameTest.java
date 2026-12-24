@@ -1583,7 +1583,7 @@ class PlayGameTest {
   }
 
   @Test
-  void a_tap_switches_the_aim_assist_on_with_a_sample_and_off_without() {
+  void a_tap_switches_the_aim_assist_on_and_off_each_with_its_own_sample() {
     openOptions();
     turnToOption(150);
     stage.takePlayed();
@@ -1596,7 +1596,7 @@ class PlayGameTest {
     game.onTouch(tap(), SCREEN);
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe aus.");
     assertThat(settings.stored().orElseThrow().aimAssist()).isFalse();
-    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_OFF));
   }
 
   @Test

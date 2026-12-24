@@ -149,9 +149,8 @@ final class OptionsScreen {
 
   private void switchAimAssistOnOrOff() {
     change(settings.withAimAssistToggled());
-    if (settings.aimAssist()) {
-      stage.play(SoundCue.atListener(Sound.AIM_ASSIST_ON));
-    }
+    Sound sample = settings.aimAssist() ? Sound.AIM_ASSIST_ON : Sound.AIM_ASSIST_OFF;
+    stage.play(SoundCue.atListener(sample));
     say(SpokenOptions.stateOf(OptionsItem.AIM_ASSIST, settings));
   }
 
