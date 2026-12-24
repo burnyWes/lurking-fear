@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.CalendarDate;
+import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.FixedRandomness;
 import lurkingfear.game.domain.GameSettings;
@@ -57,6 +58,8 @@ class PlayGameTest {
           + " Dezember 2026.";
   private static final String HOW_TO_CHANGE_MOOD =
       "Tippe zum Umschalten. Wische nach links für niedlich, nach rechts für gruselig.";
+  private static final String HOW_TO_CHANGE_COLORS =
+      "Tippe zum Umschalten. Wische nach links für invertiert, nach rechts für normal.";
   private static final String HOW_TO_RETURN = "Dreh dich nach links und tippe, um zurückzukehren.";
   private static final String HOW_TO_OPEN_MENU_ON_ANDROID =
       "TalkBack jetzt ausschalten, dazu beide Lautstärketasten drei Sekunden gedrückt halten."
@@ -65,6 +68,7 @@ class PlayGameTest {
   private final RecordingSpeaker speaker = new RecordingSpeaker();
   private final RecordingSoundStage stage = new RecordingSoundStage();
   private final RecordingHaptics haptics = new RecordingHaptics();
+  private final RecordingDisplay display = new RecordingDisplay();
   private final RecordingMusicPlayer music = new RecordingMusicPlayer();
   private final InMemorySettingsStore settings = new InMemorySettingsStore();
   private final InMemoryHighscoreStore highscores = new InMemoryHighscoreStore();
@@ -95,6 +99,7 @@ class PlayGameTest {
         speaker,
         stage,
         haptics,
+        display,
         music,
         settings,
         highscores,
@@ -1716,40 +1721,41 @@ class PlayGameTest {
 
     turnToOption(180);
 
-    assertThat(speaker.lastSpoken()).startsWith("Stimmung gruselig.");
+    assertThat(speaker.lastSpoken()).startsWith("Farben normal.");
   }
 
   @Test
   void nothing_lies_right_of_the_mood_on_the_iphone() {
     openOptions();
-    turnToOption(180);
-
     turnToOption(210);
+
+    turnToOption(240);
 
     assertThat(stage.takePlayed()).endsWith(SoundCue.atListener(Sound.MENU_UNSELECT));
     assertThat(speaker.lastSpoken()).startsWith("Stimmung gruselig.");
   }
 
   @Test
-  void the_mood_lies_rightmost_on_the_iphone_and_is_explained_the_first_time() {
+  void the_mood_lies_right_of_the_colors_on_the_iphone_and_is_explained_the_first_time() {
     openOptions();
 
-    turnToOption(180);
+    turnToOption(210);
     assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig. " + HOW_TO_CHANGE_MOOD);
 
-    turnToOption(150);
     turnToOption(180);
+    turnToOption(210);
     assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig.");
   }
 
   @Test
-  void the_mood_lies_right_of_the_vibration_on_android() {
+  void the_mood_lies_right_of_the_colors_on_android() {
     PlayGame android = gameOn(DevicePlatform.ANDROID);
     openOptionsOf(android);
 
     turnToOptionOf(android, 150);
     turnToOptionOf(android, 180);
     turnToOptionOf(android, 210);
+    turnToOptionOf(android, 240);
 
     assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig. " + HOW_TO_CHANGE_MOOD);
   }
@@ -1757,7 +1763,7 @@ class PlayGameTest {
   @Test
   void a_tap_switches_the_mood_to_cute_and_back_and_saves_it() {
     openOptions();
-    turnToOption(180);
+    turnToOption(210);
 
     game.onTouch(tap(), SCREEN);
     assertThat(speaker.lastSpoken()).isEqualTo("Stimmung niedlich.");
@@ -1771,7 +1777,7 @@ class PlayGameTest {
   @Test
   void swiping_left_makes_the_mood_cute_and_right_scary() {
     openOptions();
-    turnToOption(180);
+    turnToOption(210);
 
     game.onTouch(swipeLeft(), SCREEN);
     assertThat(speaker.lastSpoken()).isEqualTo("Stimmung niedlich.");
@@ -1785,7 +1791,7 @@ class PlayGameTest {
   @Test
   void swiping_to_the_mood_in_place_changes_nothing() {
     openOptions();
-    turnToOption(180);
+    turnToOption(210);
 
     game.onTouch(swipeRight(), SCREEN);
     assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig, gruseliger geht nicht.");
@@ -1804,7 +1810,7 @@ class PlayGameTest {
   @Test
   void switching_the_mood_in_the_main_menu_plays_the_cute_music_at_once() {
     openOptions();
-    turnToOption(180);
+    turnToOption(210);
 
     game.onTouch(tap(), SCREEN);
     assertThat(music.calls()).containsExactly("play MENU", "stop", "play CUTE");
@@ -1817,7 +1823,7 @@ class PlayGameTest {
   @Test
   void switching_the_mood_in_the_pause_changes_the_music_and_keeps_it_muffled() {
     openOptionsFromPause();
-    turnToOptionFromPause(180);
+    turnToOptionFromPause(210);
 
     game.onTouch(tap(), SCREEN);
 
@@ -1927,7 +1933,7 @@ class PlayGameTest {
   @Test
   void switching_the_mood_plays_its_sample_after_the_music_and_before_the_announcement() {
     openOptions();
-    turnToOption(180);
+    turnToOption(210);
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
 
@@ -2006,13 +2012,123 @@ class PlayGameTest {
   @Test
   void swipe_up_on_the_mood_names_its_state_and_hint() {
     openOptions();
-    turnToOption(180);
+    turnToOption(210);
     game.onTouch(tap(), SCREEN);
 
     game.onTouch(swipeUp(), SCREEN);
 
     assertThat(speaker.lastSpoken())
         .isEqualTo("Optionen. Stimmung niedlich. " + HOW_TO_CHANGE_MOOD);
+  }
+
+  @Test
+  void the_colors_lie_left_of_the_mood_on_the_iphone_and_are_explained_the_first_time() {
+    openOptions();
+
+    turnToOption(180);
+    assertThat(speaker.lastSpoken()).isEqualTo("Farben normal. " + HOW_TO_CHANGE_COLORS);
+
+    turnToOption(150);
+    turnToOption(180);
+    assertThat(speaker.lastSpoken()).isEqualTo("Farben normal.");
+  }
+
+  @Test
+  void the_colors_lie_right_of_the_vibration_on_android() {
+    PlayGame android = gameOn(DevicePlatform.ANDROID);
+    openOptionsOf(android);
+
+    turnToOptionOf(android, 150);
+    turnToOptionOf(android, 180);
+    turnToOptionOf(android, 210);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Farben normal. " + HOW_TO_CHANGE_COLORS);
+  }
+
+  @Test
+  void a_tap_inverts_the_colors_and_back_and_saves_it() {
+    openOptions();
+    turnToOption(180);
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Farben invertiert.");
+    assertThat(settings.stored().orElseThrow().colors()).isEqualTo(ColorScheme.INVERTED);
+    assertThat(display.lastShown()).isEqualTo(ColorScheme.INVERTED);
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Farben normal.");
+    assertThat(settings.stored().orElseThrow().colors()).isEqualTo(ColorScheme.NORMAL);
+    assertThat(display.lastShown()).isEqualTo(ColorScheme.NORMAL);
+  }
+
+  @Test
+  void swiping_left_inverts_the_colors_and_right_makes_them_normal() {
+    openOptions();
+    turnToOption(180);
+
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Farben invertiert.");
+    assertThat(settings.stored().orElseThrow().colors()).isEqualTo(ColorScheme.INVERTED);
+    assertThat(display.lastShown()).isEqualTo(ColorScheme.INVERTED);
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Farben normal.");
+    assertThat(settings.stored().orElseThrow().colors()).isEqualTo(ColorScheme.NORMAL);
+    assertThat(display.lastShown()).isEqualTo(ColorScheme.NORMAL);
+  }
+
+  @Test
+  void swiping_to_the_colors_in_place_changes_nothing() {
+    openOptions();
+    turnToOption(180);
+    stage.takePlayed();
+    int shownBefore = display.shown().size();
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Farben normal, normaler geht nicht.");
+    assertThat(settings.stored()).isEmpty();
+    assertThat(display.shown()).hasSize(shownBefore);
+    assertThat(stage.takePlayed()).isEmpty();
+
+    game.onTouch(swipeLeft(), SCREEN);
+    int invertedShown = display.shown().size();
+
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Farben invertiert, invertierter geht nicht.");
+    assertThat(display.shown()).hasSize(invertedShown);
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
+  void switching_the_colors_plays_no_sound() {
+    openOptions();
+    turnToOption(180);
+    stage.takePlayed();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
+  void the_stored_colors_are_shown_when_the_game_begins() {
+    settings.save(GameSettings.defaults().withColors(ColorScheme.INVERTED));
+
+    game.begin();
+
+    assertThat(display.lastShown()).isEqualTo(ColorScheme.INVERTED);
+  }
+
+  @Test
+  void swiping_up_on_the_colors_repeats_the_hint() {
+    openOptions();
+    turnToOption(180);
+    game.onTouch(tap(), SCREEN);
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Optionen. Farben invertiert. " + HOW_TO_CHANGE_COLORS);
   }
 
   @Test

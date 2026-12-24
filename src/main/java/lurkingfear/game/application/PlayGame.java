@@ -6,6 +6,7 @@ import lurkingfear.game.domain.Calendar;
 import lurkingfear.game.domain.Clock;
 import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.DialMenu;
+import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.GestureRecognizer;
 import lurkingfear.game.domain.GestureThresholds;
@@ -90,6 +91,7 @@ public final class PlayGame {
       Speaker speaker,
       SoundStage stage,
       Haptics haptics,
+      Display display,
       MusicPlayer music,
       SettingsStore settingsStore,
       HighscoreStore highscores,
@@ -109,7 +111,8 @@ public final class PlayGame {
     this.randomness = randomness;
     this.howToOpenMenu = howToOpenMenuOn(platform);
     this.awaitingInformation = howToOpenMenu;
-    this.options = new OptionsScreen(speaker, this.stage, moodMusic, settingsStore, platform);
+    this.options =
+        new OptionsScreen(speaker, this.stage, moodMusic, display, settingsStore, platform);
     this.highscoreScreen = new HighscoreScreen(speaker, this.stage, highscores);
     this.pauseScreen = new PauseScreen(speaker, this.stage);
   }

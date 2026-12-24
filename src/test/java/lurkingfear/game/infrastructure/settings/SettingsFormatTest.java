@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
+import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.SpeechRate;
@@ -15,7 +16,8 @@ class SettingsFormatTest {
   void writes_the_defaults_as_readable_text() {
     assertThat(SettingsFormat.write(GameSettings.defaults()))
         .isEqualTo(
-            "music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=off;mood=scary");
+            "music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=off;mood=scary"
+                + ";colors=normal");
   }
 
   @Test
@@ -29,7 +31,8 @@ class SettingsFormatTest {
                 .faster(),
             false,
             true,
-            Mood.CUTE);
+            Mood.CUTE,
+            ColorScheme.INVERTED);
 
     assertThat(SettingsFormat.read(SettingsFormat.write(changed))).contains(changed);
   }
@@ -78,7 +81,7 @@ class SettingsFormatTest {
   @Test
   void writes_the_cute_mood() {
     assertThat(SettingsFormat.write(GameSettings.defaults().withMood(Mood.CUTE)))
-        .endsWith(";mood=cute");
+        .contains(";mood=cute;");
   }
 
   @Test
@@ -89,6 +92,22 @@ class SettingsFormatTest {
             .orElseThrow();
 
     assertThat(read.mood()).isEqualTo(Mood.SCARY);
+  }
+
+  @Test
+  void keeps_the_colors_normal_for_text_saved_before_them() {
+    GameSettings read =
+        SettingsFormat.read(
+                "music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=on;mood=cute")
+            .orElseThrow();
+
+    assertThat(read.colors()).isEqualTo(ColorScheme.NORMAL);
+    assertThat(read.mood()).isEqualTo(Mood.CUTE);
+  }
+
+  @Test
+  void rejects_unknown_colors() {
+    assertThat(SettingsFormat.read("music=on:50;speech=100;effects=on:100;colors=pink")).isEmpty();
   }
 
   @Test

@@ -27,7 +27,8 @@ class GameSettingsTest {
 
     GameSettings changed = GameSettings.defaults().withVibrationToggled().withAudio(slower);
 
-    assertThat(changed).isEqualTo(new GameSettings(slower, false, false, Mood.SCARY));
+    assertThat(changed)
+        .isEqualTo(new GameSettings(slower, false, false, Mood.SCARY, ColorScheme.NORMAL));
   }
 
   @Test
@@ -64,7 +65,8 @@ class GameSettingsTest {
         GameSettings.defaults().withVibrationToggled().withAimAssistToggled().withMood(Mood.CUTE);
 
     assertThat(changed)
-        .isEqualTo(new GameSettings(AudioSettings.defaults(), false, true, Mood.CUTE));
+        .isEqualTo(
+            new GameSettings(AudioSettings.defaults(), false, true, Mood.CUTE, ColorScheme.NORMAL));
   }
 
   @Test
@@ -74,5 +76,36 @@ class GameSettingsTest {
     assertThat(cute.withVibrationToggled().mood()).isEqualTo(Mood.CUTE);
     assertThat(cute.withAimAssistToggled().mood()).isEqualTo(Mood.CUTE);
     assertThat(cute.withAudio(AudioSettings.defaults().slower()).mood()).isEqualTo(Mood.CUTE);
+  }
+
+  @Test
+  void the_colors_are_normal_by_default() {
+    assertThat(GameSettings.defaults().colors()).isEqualTo(ColorScheme.NORMAL);
+  }
+
+  @Test
+  void changing_the_colors_keeps_everything_else() {
+    GameSettings changed =
+        GameSettings.defaults()
+            .withVibrationToggled()
+            .withAimAssistToggled()
+            .withMood(Mood.CUTE)
+            .withColors(ColorScheme.INVERTED);
+
+    assertThat(changed)
+        .isEqualTo(
+            new GameSettings(
+                AudioSettings.defaults(), false, true, Mood.CUTE, ColorScheme.INVERTED));
+  }
+
+  @Test
+  void changing_anything_else_keeps_the_colors() {
+    GameSettings inverted = GameSettings.defaults().withColors(ColorScheme.INVERTED);
+
+    assertThat(inverted.withMood(Mood.CUTE).colors()).isEqualTo(ColorScheme.INVERTED);
+    assertThat(inverted.withVibrationToggled().colors()).isEqualTo(ColorScheme.INVERTED);
+    assertThat(inverted.withAimAssistToggled().colors()).isEqualTo(ColorScheme.INVERTED);
+    assertThat(inverted.withAudio(AudioSettings.defaults().slower()).colors())
+        .isEqualTo(ColorScheme.INVERTED);
   }
 }

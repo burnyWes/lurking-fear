@@ -12,15 +12,36 @@
   <link rel="manifest" href="manifest.webmanifest">
   <title>Lurking Fear</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: system-ui, sans-serif; overscroll-behavior: none; }
+    :root {
+      --surface: #000000;
+      --ink: #ffffff;
+      --button: #222222;
+      --notice: #ffff00;
+    }
+    :root[data-colors='inverted'] {
+      --surface: #ffffff;
+      --ink: #000000;
+      --button: #dddddd;
+      --notice: #0000ff;
+    }
+    html, body { margin: 0; height: 100%; background: var(--surface); color: var(--ink); font-family: system-ui, sans-serif; overscroll-behavior: none; }
     #intro { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; min-height: 100%; padding: 1rem; box-sizing: border-box; text-align: center; }
     #intro[hidden], #surface[hidden], #update[hidden] { display: none; }
-    #update { border-color: #ff0; color: #ff0; }
-    button { font-size: 2rem; padding: 2rem 3rem; border-radius: 1rem; border: 2px solid #fff; background: #222; color: #fff; }
+    #update { border-color: var(--notice); color: var(--notice); }
+    button { font-size: 2rem; padding: 2rem 3rem; border-radius: 1rem; border: 2px solid var(--ink); background: var(--button); color: var(--ink); }
     #surface { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     #announcement { font-size: 1.5rem; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   </style>
+  <script>
+    try {
+      if (localStorage.getItem('lurking-fear.colors') === 'inverted') {
+        document.documentElement.setAttribute('data-colors', 'inverted');
+      }
+    } catch (storageBlocked) {}
+    document.querySelector('meta[name="theme-color"]').setAttribute('content',
+      getComputedStyle(document.documentElement).getPropertyValue('--surface').trim());
+  </script>
 </head>
 <body>
   <main id="intro">

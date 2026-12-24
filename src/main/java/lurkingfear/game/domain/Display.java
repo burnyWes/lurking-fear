@@ -1,0 +1,6 @@
+package lurkingfear.game.domain;
+
+public interface Display {
+
+  void show(ColorScheme scheme);
+}

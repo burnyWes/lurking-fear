@@ -265,7 +265,7 @@ Danach gibt es genau eine Stelle, an der Farben definiert werden.
 
 **Aufgaben**:
 
-- [ ] In `src/main/webapp/index.html` einen `:root`-Block an den Anfang des `<style>`
+- [x] In `src/main/webapp/index.html` einen `:root`-Block an den Anfang des `<style>`
       setzen und alle Farbwerte darauf umstellen:
 
       ```css
@@ -282,7 +282,7 @@ Danach gibt es genau eine Stelle, an der Farben definiert werden.
 
       `html, body` trägt den Hintergrund schon heute gemeinsam, eine eigene Regel für
       `html` ist deshalb nicht nötig.
-- [ ] Test-getrieben `src/test/java/lurkingfear/game/infrastructure/page/PagePaletteTest.java`
+- [x] Test-getrieben `src/test/java/lurkingfear/game/infrastructure/page/PagePaletteTest.java`
       anlegen. Er liest `src/main/webapp/index.html` (Arbeitsverzeichnis des
       Gradle-Tests ist das Projektverzeichnis), schneidet den `<style>`-Block heraus,
       entfernt alle `:root…{…}`-Blöcke und verlangt, dass im Rest kein Farbwert steht:
@@ -301,10 +301,10 @@ Danach gibt es genau eine Stelle, an der Farben definiert werden.
 
 **Automatisierte Verifikation**:
 
-- [ ] `gradlew test`: `defines_every_color_of_the_page_in_the_palette` ist grün, alle
+- [x] `gradlew test`: `defines_every_color_of_the_page_in_the_palette` ist grün, alle
       bestehenden Tests bleiben grün.
-- [ ] `gradlew check -x test` läuft durch.
-- [ ] `gradlew build` läuft durch.
+- [x] `gradlew check -x test` läuft durch.
+- [x] `gradlew build` läuft durch.
 
 ### Phase 2: Farben in den Optionen
 
@@ -317,9 +317,9 @@ auch schon beim Öffnen.
 
 Domäne, test-getrieben:
 
-- [ ] `ColorSchemeTest`: `NORMAL.toggled()` ist `INVERTED` und umgekehrt. Danach
+- [x] `ColorSchemeTest`: `NORMAL.toggled()` ist `INVERTED` und umgekehrt. Danach
       `domain/ColorScheme.java`.
-- [ ] `domain/Display.java` als Port anlegen:
+- [x] `domain/Display.java` als Port anlegen:
 
       ```java
       public interface Display {
@@ -327,47 +327,47 @@ Domäne, test-getrieben:
       }
       ```
 
-- [ ] `GameSettings` um `ColorScheme colors` als letztes Feld erweitern: `defaults()`
+- [x] `GameSettings` um `ColorScheme colors` als letztes Feld erweitern: `defaults()`
       setzt `NORMAL`, neu ist `withColors(ColorScheme changed)`, und alle `with…`
       reichen `colors` durch. Ein Test zeigt, dass `withColors` nur die Farben ändert und
       `withMood` die Farben behält.
-- [ ] `OptionsItemTest` anpassen: Android endet auf `VIBRATION, COLORS, MOOD`, das
+- [x] `OptionsItemTest` anpassen: Android endet auf `VIBRATION, COLORS, MOOD`, das
       iPhone auf `AIM_ASSIST, COLORS, MOOD`, und `COLORS.channel()` ist leer. Danach
       `COLORS` in `OptionsItem` zwischen `VIBRATION` und `MOOD` einfügen und in
       `channel()` zu den leeren Fällen nehmen.
 
 Anwendung, test-getrieben in `PlayGameTest`:
 
-- [ ] `application/RecordingDisplay.java` als Fake anlegen, er merkt sich jedes
+- [x] `application/RecordingDisplay.java` als Fake anlegen, er merkt sich jedes
       gezeigte `ColorScheme` (`shown()`, `lastShown()`). `gameOn(...)` reicht ihn an
       `PlayGame` durch.
-- [ ] Die vorhandenen Stimmungstests auf die neuen Winkel umstellen: iPhone von 180°
+- [x] Die vorhandenen Stimmungstests auf die neuen Winkel umstellen: iPhone von 180°
       auf 210°, Android von 210° auf 240°, einschließlich der Zwischenschritte (etwa
       `the_mood_lies_rightmost_on_the_iphone_…` und `…right_of_the_vibration_on_android`).
       Sie umbenennen, damit der Name noch stimmt, etwa
       `the_mood_lies_right_of_the_colors_…`.
-- [ ] Neue Tests, jeweils mit `HOW_TO_CHANGE_COLORS =
+- [x] Neue Tests, jeweils mit `HOW_TO_CHANGE_COLORS =
       "Tippe zum Umschalten. Wische nach links für invertiert, nach rechts für normal."`:
-  - [ ] `the_colors_lie_left_of_the_mood_on_the_iphone_and_are_explained_the_first_time`:
+  - [x] `the_colors_lie_left_of_the_mood_on_the_iphone_and_are_explained_the_first_time`:
         bei 180° kommt „Farben normal. “ + Hinweis, beim zweiten Mal nur „Farben normal.“
-  - [ ] `the_colors_lie_right_of_the_vibration_on_android`: 150° → 180° → 210° ergibt
+  - [x] `the_colors_lie_right_of_the_vibration_on_android`: 150° → 180° → 210° ergibt
         „Farben normal. “ + Hinweis.
-  - [ ] `a_tap_inverts_the_colors_and_back_and_saves_it`: Die Ansagen wechseln zwischen
+  - [x] `a_tap_inverts_the_colors_and_back_and_saves_it`: Die Ansagen wechseln zwischen
         „Farben invertiert.“ und „Farben normal.“, `settings.stored()…colors()` folgt,
         und `display.lastShown()` folgt ebenso.
-  - [ ] `swiping_left_inverts_the_colors_and_right_makes_them_normal`
-  - [ ] `swiping_to_the_colors_in_place_changes_nothing`: Die Grenzansagen „Farben
+  - [x] `swiping_left_inverts_the_colors_and_right_makes_them_normal`
+  - [x] `swiping_to_the_colors_in_place_changes_nothing`: Die Grenzansagen „Farben
         normal, normaler geht nicht.“ und „Farben invertiert, invertierter geht nicht.“
         kommen, `settings.stored()` bleibt leer, `display.shown()` wächst nicht und
         `stage.takePlayed()` ist leer.
-  - [ ] `switching_the_colors_plays_no_sound`: Nach dem Tippen enthält
+  - [x] `switching_the_colors_plays_no_sound`: Nach dem Tippen enthält
         `stage.takePlayed()` keinen Klang.
-  - [ ] `the_stored_colors_are_shown_when_the_game_begins`: Mit gespeichertem
+  - [x] `the_stored_colors_are_shown_when_the_game_begins`: Mit gespeichertem
         `INVERTED` im `InMemorySettingsStore` zeigt `begin()` `INVERTED`.
-  - [ ] `swiping_up_on_the_colors_repeats_the_hint`
-- [ ] `PlayGame` bekommt den Konstruktorparameter `Display display` direkt hinter
+  - [x] `swiping_up_on_the_colors_repeats_the_hint`
+- [x] `PlayGame` bekommt den Konstruktorparameter `Display display` direkt hinter
       `Haptics haptics` und reicht ihn an `OptionsScreen` weiter.
-- [ ] In `OptionsScreen`:
+- [x] In `OptionsScreen`:
   - `raise`: `COLORS` ruft `changeColors(ColorScheme.NORMAL)` auf
   - `lower`: `COLORS` ruft `changeColors(ColorScheme.INVERTED)` auf
   - `tapOn`: `case COLORS -> changeColors(settings.colors().toggled())`
@@ -384,7 +384,7 @@ Anwendung, test-getrieben in `PlayGameTest`:
       ```
 
   - In `applySettings()` kommt `display.show(settings.colors())` hinzu.
-- [ ] In `SpokenOptions`:
+- [x] In `SpokenOptions`:
   - `nameOf`: `COLORS` → „Farben“
   - `stateOf`: `nameOf(item) + " " + adjectiveOf(settings.colors()) + "."`
   - `hintFor`: „Tippe zum Umschalten. Wische nach links für invertiert, nach rechts für
@@ -394,17 +394,17 @@ Anwendung, test-getrieben in `PlayGameTest`:
 
 Speicherformat, test-getrieben in `SettingsFormatTest`:
 
-- [ ] `writes_the_defaults_as_readable_text` erwartet am Ende `;colors=normal`.
-- [ ] `reads_what_it_wrote` deckt `ColorScheme.INVERTED` ab.
-- [ ] Neu: `keeps_the_colors_normal_for_text_saved_before_them` (Text ohne `colors`)
+- [x] `writes_the_defaults_as_readable_text` erwartet am Ende `;colors=normal`.
+- [x] `reads_what_it_wrote` deckt `ColorScheme.INVERTED` ab.
+- [x] Neu: `keeps_the_colors_normal_for_text_saved_before_them` (Text ohne `colors`)
       und `rejects_unknown_colors` (`colors=pink` ergibt `Optional.empty()`).
-- [ ] `SettingsFormat` um `COLORS = "colors"`, `NORMAL = "normal"`,
+- [x] `SettingsFormat` um `COLORS = "colors"`, `NORMAL = "normal"`,
       `INVERTED = "inverted"`, `colorsOf(...)` und `nameOf(ColorScheme)` erweitern, nach
       dem Muster von `moodOf` und `nameOf(Mood)`.
 
 Seite und Adapter:
 
-- [ ] In `index.html` den invertierten Block direkt hinter den normalen setzen:
+- [x] In `index.html` den invertierten Block direkt hinter den normalen setzen:
 
       ```css
       :root[data-colors='inverted'] {
@@ -415,7 +415,7 @@ Seite und Adapter:
       }
       ```
 
-- [ ] In `index.html` das Inline-Skript ans Ende des `<head>` setzen, hinter den
+- [x] In `index.html` das Inline-Skript ans Ende des `<head>` setzen, hinter den
       `<style>`-Block, damit die Variable schon berechnet ist:
 
       ```html
@@ -430,7 +430,7 @@ Seite und Adapter:
       </script>
       ```
 
-- [ ] `infrastructure/page/PageColors.java` anlegen, er implementiert `Display`:
+- [x] `infrastructure/page/PageColors.java` anlegen, er implementiert `Display`:
 
       ```java
       public final class PageColors implements Display {
@@ -452,15 +452,15 @@ Seite und Adapter:
       und danach `meta[name="theme-color"]` auf den berechneten Wert von `--surface`.
       `store` ist ein `@JSBody` mit `try { localStorage.setItem(…) } catch (e) {}`, wie
       in `LocalStorageSettingsStore`.
-- [ ] `LurkingFear.main` reicht `new PageColors()` an `PlayGame` durch, direkt hinter
+- [x] `LurkingFear.main` reicht `new PageColors()` an `PlayGame` durch, direkt hinter
       `new NavigatorVibration()`.
-- [ ] `PagePaletteTest` erweitern:
-  - [ ] `inverts_every_color_of_the_palette_exactly`: Er liest die Variablen aus
+- [x] `PagePaletteTest` erweitern:
+  - [x] `inverts_every_color_of_the_palette_exactly`: Er liest die Variablen aus
         `:root{…}` und `:root[data-colors='inverted']{…}`, verlangt dieselben
         Variablennamen in beiden Blöcken und rechnet für jede nach, dass der
         invertierte Wert `#` + je Kanal `255 − Wert` ist (zweistellig hex, Groß- und
         Kleinschreibung egal).
-  - [ ] `the_inline_script_uses_the_key_and_attribute_of_the_adapter`: `index.html`
+  - [x] `the_inline_script_uses_the_key_and_attribute_of_the_adapter`: `index.html`
         enthält `PageColors.STORAGE_KEY` und `PageColors.ATTRIBUTE`, und der invertierte
         `:root`-Selektor benutzt `PageColors.ATTRIBUTE`.
 
@@ -471,12 +471,12 @@ Notizen:
 
 **Automatisierte Verifikation**:
 
-- [ ] `gradlew test`: Grün sind die neuen Tests in `ColorSchemeTest`,
+- [x] `gradlew test`: Grün sind die neuen Tests in `ColorSchemeTest`,
       `GameSettingsTest`, `OptionsItemTest`, `PlayGameTest`, `SettingsFormatTest` und
       `PagePaletteTest` sowie die angepassten Stimmungstests. Alle übrigen bleiben grün.
-- [ ] `gradlew check -x test` läuft durch, einschließlich `ArchitectureTest`: `Display`
+- [x] `gradlew check -x test` läuft durch, einschließlich `ArchitectureTest`: `Display`
       und `ColorScheme` liegen in `domain`, `PageColors` in `infrastructure`.
-- [ ] `gradlew build` läuft durch, die TeaVM-Übersetzung eingeschlossen.
+- [x] `gradlew build` läuft durch, die TeaVM-Übersetzung eingeschlossen.
 
 **Manuelle Verifikation** (iPhone und Android, installierte App und Browser):
 
@@ -499,6 +499,17 @@ Notizen:
 ## Notizen zur Umsetzung
 
 Hier während der Umsetzung Rückmeldungen, Probleme und Entscheidungen festhalten.
+
+- Phase 1: Das Muster `\b(?:white|…)\b` schlug bei `white-space: nowrap` an, weil der
+  Bindestrich eine Wortgrenze ist. Die Farbnamen zählen deshalb nur, wenn weder davor
+  noch dahinter ein Bindestrich oder Wortzeichen steht: `(?<![-\w])(?:white|…)(?![-\w])`.
+- Phase 2: `SettingsFormatTest.writes_the_cute_mood` prüfte auf `endsWith(";mood=cute")`.
+  Da `colors` jetzt dahinter steht, prüft er auf `contains(";mood=cute;")`.
+- Phase 2: Der Stimmungstest auf dem iPhone heißt jetzt
+  `the_mood_lies_right_of_the_colors_on_the_iphone_and_is_explained_the_first_time`,
+  der auf Android `the_mood_lies_right_of_the_colors_on_android`.
+- Phase 2: Eine Gegenprobe mit `--button: #dddddc` ließ
+  `inverts_every_color_of_the_palette_exactly` wie erwartet rot werden.
 
 ## Verweise
 

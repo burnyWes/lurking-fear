@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.ChannelSetting;
+import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.SpeechRate;
@@ -21,6 +22,9 @@ final class SettingsFormat {
   private static final String MOOD = "mood";
   private static final String SCARY = "scary";
   private static final String CUTE = "cute";
+  private static final String COLORS = "colors";
+  private static final String NORMAL = "normal";
+  private static final String INVERTED = "inverted";
   private static final String ON = "on";
   private static final String OFF = "off";
 
@@ -39,7 +43,11 @@ final class SettingsFormat {
         + ";"
         + MOOD
         + "="
-        + nameOf(settings.mood());
+        + nameOf(settings.mood())
+        + ";"
+        + COLORS
+        + "="
+        + nameOf(settings.colors());
   }
 
   static Optional<GameSettings> read(String text) {
@@ -47,7 +55,11 @@ final class SettingsFormat {
       Map<String, String> fields = fieldsOf(text);
       return Optional.of(
           new GameSettings(
-              audioOf(fields), vibrationOf(fields), aimAssistOf(fields), moodOf(fields)));
+              audioOf(fields),
+              vibrationOf(fields),
+              aimAssistOf(fields),
+              moodOf(fields),
+              colorsOf(fields)));
     } catch (IllegalArgumentException invalid) {
       return Optional.empty();
     }
@@ -105,6 +117,25 @@ final class SettingsFormat {
     return switch (mood) {
       case SCARY -> SCARY;
       case CUTE -> CUTE;
+    };
+  }
+
+  private static ColorScheme colorsOf(Map<String, String> fields) {
+    String name = fields.get(COLORS);
+    if (name == null) {
+      return ColorScheme.NORMAL;
+    }
+    return switch (name) {
+      case NORMAL -> ColorScheme.NORMAL;
+      case INVERTED -> ColorScheme.INVERTED;
+      default -> throw new IllegalArgumentException("neither normal nor inverted: " + name);
+    };
+  }
+
+  private static String nameOf(ColorScheme colors) {
+    return switch (colors) {
+      case NORMAL -> NORMAL;
+      case INVERTED -> INVERTED;
     };
   }
 

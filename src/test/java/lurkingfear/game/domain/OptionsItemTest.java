@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 class OptionsItemTest {
 
   @Test
-  void android_offers_the_mood_rightmost_after_the_vibration() {
+  void android_offers_the_colors_after_the_vibration_and_the_mood_rightmost() {
     assertThat(OptionsItem.fromLeftToRightOn(DevicePlatform.ANDROID))
         .containsExactly(
             OptionsItem.BACK,
@@ -17,6 +17,7 @@ class OptionsItemTest {
             OptionsItem.MUSIC,
             OptionsItem.AIM_ASSIST,
             OptionsItem.VIBRATION,
+            OptionsItem.COLORS,
             OptionsItem.MOOD);
   }
 
@@ -24,8 +25,8 @@ class OptionsItemTest {
   void the_iphone_cannot_vibrate_and_offers_no_vibration() {
     assertThat(OptionsItem.fromLeftToRightOn(DevicePlatform.IPHONE))
         .doesNotContain(OptionsItem.VIBRATION)
-        .endsWith(OptionsItem.MUSIC, OptionsItem.AIM_ASSIST, OptionsItem.MOOD)
-        .hasSize(7);
+        .endsWith(OptionsItem.AIM_ASSIST, OptionsItem.COLORS, OptionsItem.MOOD)
+        .hasSize(8);
   }
 
   @Test
@@ -41,5 +42,10 @@ class OptionsItemTest {
   @Test
   void the_mood_is_no_audio_channel() {
     assertThat(OptionsItem.MOOD.channel()).isEmpty();
+  }
+
+  @Test
+  void the_colors_are_no_audio_channel() {
+    assertThat(OptionsItem.COLORS.channel()).isEmpty();
   }
 }
