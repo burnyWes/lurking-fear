@@ -125,3 +125,5 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Gegnerbewegung grundsätzlich überdenken, sobald Spielerbewegung und Wände dazukommen (bisher laufen Gegner
   gerade auf den Spieler zu; mit Wänden braucht es z. B. Wegfindung um Hindernisse).
 - Highscore global machen, etwa mit Firestore wie im Mahlzeitenplaner.
+- Invertieren in den Optionen einbauen.
+- Grafik hinzufügen.
