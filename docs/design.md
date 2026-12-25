@@ -205,8 +205,9 @@ Plan LF-023 (`docs/agents/plans/2026-12-25-zombiehund.md`).
 - Der Hund läuft mit 2 m/s (`DogKind.arcade()`), viermal so schnell wie ein Zombie, und
   verträgt 3 bis 5 Pistolentreffer, gewürfelt beim Erscheinen. Ein Krit
   tötet sofort.
-- Phasen (`DogPhase`):
-  - `APPROACHING`: geradewegs auf den Spieler zu. Bei 2 m Abstand bellt er und springt.
+- Phasen (`DogPhase`). Nach dem Erscheinen läuft er zuerst geradewegs bis auf seinen
+  Radius heran (`REACHING_ORBIT`) und kreist, bevor er zum ersten Mal angreift:
+  - `APPROACHING`: nach dem Kreisen geradewegs auf den Spieler zu. Bei 2 m Abstand bellt er und springt.
   - `LEAPING`: 2,5 m/s, nach 0,6 s beißt er 0,5 m vor dem Spieler. Ein Biss kostet ein
     Leben und schubst niemanden.
   - `LEAPING_PAST`: direkt nach dem Biss springt er am Spieler vorbei und landet 2 m
@@ -256,7 +257,7 @@ Plan LF-023 (`docs/agents/plans/2026-12-25-zombiehund.md`).
     wird weich übersteuert. Die Originale allein waren zu kurz und zu verspielt.
   - `bark.wav`: BigSoundBank „Aboiement de chien en intérieur“ (0112), ein Bellen eines
     Deutschen Schäferhunds ab 4,62 s, 2 Halbtöne tiefer. Nach der ersten Abhörrunde
-    spielt es in `SoundMix` mit Faktor 2 (rund 6 dB lauter).
+    spielt es in `SoundMix` mit Faktor 3 (rund 9,5 dB lauter).
   - `yelp.wav`: OpenGameArt „Dog sounds“ von pauliuw
     (https://opengameart.org/content/dog-sounds), „Sad Dog“ die ersten 0,4 s.
   - `death.wav`: ebenda „Sad Dog 1“, die ersten 2,8 s, lang ausgeblendet.

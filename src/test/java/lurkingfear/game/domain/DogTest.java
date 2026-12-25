@@ -13,8 +13,8 @@ class DogTest {
   private static final Moment START = new Moment(0);
   private static final Position PLAYER = new Position(10, 10);
   private static final Position EDGE = new Position(10, 19.5);
-  private static final Moment LEAP_START = new Moment(3750);
-  private static final Moment BITE_TIME = new Moment(4350);
+  private static final Moment ORBIT_REACHED = new Moment(3250);
+  private static final Milliseconds LEAP_TIME = new Milliseconds(600);
   private static final Milliseconds FRAME = new Milliseconds(10);
   private static final Milliseconds DAZE = new Milliseconds(1000);
   private static final Damage ONE_LIFE_POINT = new Damage(1);
@@ -31,23 +31,34 @@ class DogTest {
   }
 
   @Test
-  void runs_at_two_meters_per_second_and_leaps_from_two_meters_with_a_bark() {
+  void first_runs_straight_at_the_player_at_two_meters_per_second_until_its_orbit() {
+    assertThat(dog.hunt(PLAYER, ORBIT_REACHED)).isEmpty();
+
+    assertThat(dog.phase()).isEqualTo(DogPhase.CIRCLING);
+    assertThat(dog.position().rightMeters()).isCloseTo(10, within(1e-9));
+    assertThat(dog.position().aheadMeters()).isCloseTo(13, within(1e-9));
+  }
+
+  @Test
+  void attacks_only_after_circling_and_leaps_from_two_meters_with_a_bark() {
     dog.soundsDue(START, randomness);
+    huntUntil(phaseIs(DogPhase.APPROACHING));
 
-    assertThat(dog.hunt(PLAYER, LEAP_START)).isEmpty();
+    huntUntil(phaseIs(DogPhase.LEAPING));
 
-    assertThat(dog.phase()).isEqualTo(DogPhase.LEAPING);
     assertThat(dog.position().distanceTo(PLAYER).meters()).isCloseTo(2, within(1e-9));
-    assertThat(dog.soundsDue(LEAP_START, randomness))
-        .containsExactly(SoundCue.at(Sound.DOG_BARK, dog.position()));
+    assertThat(PLAYER.bearingTo(dog.position()).degrees()).isCloseTo(-100, within(1e-6));
+    assertThat(dog.soundsDue(now, randomness))
+        .contains(SoundCue.at(Sound.DOG_BARK, dog.position()));
   }
 
   @Test
   void bites_half_a_meter_ahead_of_the_player_six_tenths_of_a_second_into_the_leap() {
-    dog.hunt(PLAYER, LEAP_START);
+    huntUntil(phaseIs(DogPhase.LEAPING));
+    Moment leapStart = now;
 
-    assertThat(dog.hunt(PLAYER, new Moment(4349))).isEmpty();
-    Optional<Bite> bite = dog.hunt(PLAYER, BITE_TIME);
+    assertThat(dog.hunt(PLAYER, leapStart.plus(new Milliseconds(LEAP_TIME.value() - 1)))).isEmpty();
+    Optional<Bite> bite = dog.hunt(PLAYER, leapStart.plus(LEAP_TIME));
 
     assertThat(bite).isPresent();
     assertThat(bite.orElseThrow().spot().distanceTo(PLAYER).meters()).isCloseTo(0.5, within(1e-9));
@@ -58,7 +69,7 @@ class DogTest {
     huntUntil(phaseIs(DogPhase.RUNNING_OFF));
 
     assertThat(dog.position().distanceTo(PLAYER).meters()).isCloseTo(2, within(1e-9));
-    assertThat(PLAYER.bearingTo(dog.position()).degrees()).isCloseTo(170, within(1e-9));
+    assertThat(PLAYER.bearingTo(dog.position()).degrees()).isCloseTo(70, within(1e-6));
   }
 
   @Test
@@ -68,11 +79,12 @@ class DogTest {
 
     huntUntil(phaseIs(DogPhase.RUNNING_OFF));
 
-    assertThat(PLAYER.bearingTo(dog.position()).degrees()).isCloseTo(-155, within(1e-3));
+    assertThat(PLAYER.bearingTo(dog.position()).degrees()).isCloseTo(105, within(1e-3));
   }
 
   @Test
   void runs_off_to_its_orbit_and_circles_a_hundred_degrees_before_attacking_again() {
+    huntUntil(phaseIs(DogPhase.RUNNING_OFF));
     huntUntil(phaseIs(DogPhase.CIRCLING));
     Moment circlingSince = now;
     double bearingAtStart = PLAYER.bearingTo(dog.position()).degrees();
@@ -122,11 +134,21 @@ class DogTest {
   }
 
   @Test
-  void a_dog_dazed_on_its_approach_approaches_again() {
+  void a_dog_dazed_on_its_way_to_the_first_orbit_heads_for_it_again() {
     dog.hunt(PLAYER, new Moment(1000));
 
     dog.stagger(dog.position(), new Moment(1000));
     dog.hunt(PLAYER, new Moment(2000));
+
+    assertThat(dog.phase()).isEqualTo(DogPhase.REACHING_ORBIT);
+  }
+
+  @Test
+  void a_dog_dazed_on_its_approach_approaches_again() {
+    huntUntil(phaseIs(DogPhase.APPROACHING));
+
+    dog.stagger(dog.position(), now);
+    dog.hunt(PLAYER, now.plus(DAZE));
 
     assertThat(dog.phase()).isEqualTo(DogPhase.APPROACHING);
   }

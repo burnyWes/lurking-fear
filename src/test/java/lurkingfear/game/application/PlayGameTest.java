@@ -51,7 +51,7 @@ class PlayGameTest {
   private static final long ARCADE_FRAME = 100;
   private static final int MOST_ARCADE_FRAMES = 1200;
   private static final long BEFORE_THE_PAUSE = 2000;
-  private static final long FIRST_DOG_BITE = 4400;
+  private static final long FIRST_DOG_BITE = 7100;
   private static final String MENU_OPENED =
       "Hauptmenü. Dreh dich, um zu wählen, tippe zum Bestätigen, nach oben wischen wiederholt."
           + " Tutorial";
@@ -69,7 +69,7 @@ class PlayGameTest {
       new RoundStatistics(
           RoundEnding.PLAYER_KILLED,
           Kills.none().plus(EnemyKind.ZOMBIE, 0),
-          new Milliseconds(15_200),
+          new Milliseconds(17_900),
           0,
           0,
           0);
@@ -564,7 +564,7 @@ class PlayGameTest {
     game.onFrame();
     assertThat(speaker.lastSpoken())
         .isEqualTo(
-            "Du bist tot. Neuer Highscore! Keine Gegner in 15 Sekunden. 0 Schüsse, 0 Treffer,"
+            "Du bist tot. Neuer Highscore! Keine Gegner in 18 Sekunden. 0 Schüsse, 0 Treffer,"
                 + " davon 0 Kopfschüsse. Tippe, um das Hauptmenü zu öffnen.");
   }
 
@@ -599,7 +599,7 @@ class PlayGameTest {
     clock.advance(3000);
     game.onFrame();
 
-    assertThat(speaker.lastSpoken()).startsWith("Du bist tot. Keine Gegner in 15 Sekunden.");
+    assertThat(speaker.lastSpoken()).startsWith("Du bist tot. Keine Gegner in 18 Sekunden.");
     assertThat(highscores.stored()).contains(best);
   }
 

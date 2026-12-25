@@ -14,7 +14,7 @@ final class SoundMix {
   private static final float BODY_IMPACT = 3;
   private static final float WALL_IMPACT = 3;
   private static final float ZOMBIE_LANDING = 3.5f;
-  private static final float DOG_BARK = 2;
+  private static final float DOG_BARK = 3;
 
   private SoundMix() {}
 

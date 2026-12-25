@@ -633,6 +633,10 @@ Im niedlichen Modus wird der Hund hörbar zum Welpen.
   alten Arcade-Regeln). `PlayGameTest` spielt Arcade in 100-ms-Frames bis zum
   gesuchten Klang, weil der Hund je Frame nur bis zum Ende seiner Phase kommt. Der erste
   Biss fällt nach 4,4 s, der Tod nach 15,2 s.
+- Nach der ersten Abhörrunde: Der Hund greift nicht mehr sofort frontal an. Er beginnt in
+  `REACHING_ORBIT`, läuft bis auf seinen Radius heran und kreist zuerst. Der erste Biss
+  ohne Gegenwehr fällt im Spieltest nach 7,1 s, der Tod nach 17,9 s. Das Bellen ist
+  2 Halbtöne tiefer und spielt mit Faktor 3.
 - Phase 3: Für Welpen gab es nur ein CC0-Kläffen (technopeasant). Tapsen, Grummeln,
   Fiepen und Seufzen sind aus den Hundeaufnahmen höher gestimmt, das Seufzen aus dem
   Hecheln zweier Hunde (BigSoundBank 1547). Die Welpenklänge entstehen im selben Skript

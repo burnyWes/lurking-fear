@@ -32,8 +32,8 @@ public final class Dog implements Enemy {
   private final Randomness randomness;
   private Position position;
   private Angle heading = new Angle(0);
-  private DogPhase phase = DogPhase.APPROACHING;
-  private DogPhase phaseAfterDaze = DogPhase.APPROACHING;
+  private DogPhase phase = DogPhase.REACHING_ORBIT;
+  private DogPhase phaseAfterDaze = DogPhase.REACHING_ORBIT;
   private Moment dazedUntil;
   private Moment lastMoved;
   private Position landing;
