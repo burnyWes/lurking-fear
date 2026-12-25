@@ -243,11 +243,17 @@ Plan LF-023 (`docs/agents/plans/2026-12-25-zombiehund.md`).
   angeglichen. In `SoundMix` gelten die Faktoren der Zombie-Gegenstücke (Pfoten wie
   Schlurfen 3, Fall wie Aufschlag 3,5).
 - Zuordnung und Quellen (alle CC0):
-  - `paws-01/02.wav`: aus Kenney „50 RPG Sound Effects“ `footstep01/03` bzw.
-    `footstep05/07/02`, 6 Halbtöne höher, 70 ms kurz, zu einem Galopp gereiht, mit
-    synthetischem Krallenklicken. Eine CC0-Aufnahme von Hundepfoten gab es nicht.
+  - `paws-01/02.wav`: synthetisiert, je ein Galoppsprung aus vier weichen Ballentritten
+    in 0,24 s: tief gefiltertes Rauschen unter 350 Hz, ein kurzer Ton um 100 Hz für das
+    Gewicht und ein leises Erdgeräusch, alles unter 1,8 kHz gefiltert. Eine CC0-Aufnahme
+    von Hundepfoten gab es nicht. Die erste Fassung aus höher gestimmten Kenney-Schritten
+    mit Krallenklicken klang nach Stöckelschuhen.
   - `growl-01/02/03.wav`: OpenGameArt „Dog Snarl Grunt Grumble“ von qubodup
-    (https://opengameart.org/content/dog-snarl-grunt-grumble): growl, snarl, grumble.
+    (https://opengameart.org/content/dog-snarl-grunt-grumble). Je zwei der drei Knurrer
+    (growl, snarl, grumble) werden 3 bis 6 Halbtöne tiefer gestimmt und mit 80 ms
+    Überblendung zu 1,3 bis 1,5 s verbunden. Darunter liegt ein rau pulsierendes Grollen
+    (Rauschen unter 260 Hz, 24 bis 30 Pulse je Sekunde), das der Hüllkurve folgt. Beides
+    wird weich übersteuert. Die Originale allein waren zu kurz und zu verspielt.
   - `bark.wav`: BigSoundBank „Aboiement de chien en intérieur“ (0112), ein Bellen eines
     Deutschen Schäferhunds ab 4,62 s.
   - `yelp.wav`: OpenGameArt „Dog sounds“ von pauliuw
