@@ -412,57 +412,57 @@ Abschüsse werden je Art gezählt, angesagt, angezeigt und gespeichert. Am Spiel
 Gegner“ in der Ansage.
 
 **Aufgaben**:
-- [ ] `LateralSpan` und `Silhouette` test-getrieben anlegen. `Silhouette.centered(0.6,
+- [x] `LateralSpan` und `Silhouette` test-getrieben anlegen. `Silhouette.centered(0.6,
   0.14)` liefert Körper ±0,3 m und Kopf ±0,07 m. `LateralSpan.anglesAt(distance)`
   rechnet mit `atan2`.
-- [ ] `WeaponKind.judge(aimError, distance, silhouette)`: Die Pistole prüft
+- [x] `WeaponKind.judge(aimError, distance, silhouette)`: Die Pistole prüft
   `distance · tan(aimError)` gegen Kopf- und Körperspanne. Die Schrotflinte prüft den
   Zielfehler gegen die Winkel der Körperspanne ±3°, unter 1 m Krit. Die bestehenden
   Fälle in `WeaponKindTest` laufen mit der Zombie-Silhouette unverändert grün.
-- [ ] `EnemyKind` mit Klängen anlegen. `Enemy` als sealed interface anlegen, zunächst nur
+- [x] `EnemyKind` mit Klängen anlegen. `Enemy` als sealed interface anlegen, zunächst nur
   mit `Zombie` als Umsetzung. `Zombie` umbenennen: `closeInOn` → `hunt`, `recoilFrom` →
   `shoveAwayFrom`. Neu sind `kind()`, `knockbackFrom(weapon)` (liefert
   `weapon.knockback()`) und `silhouetteSeenFrom(player)`.
-- [ ] `EnemyBlueprint` anlegen, `ZombieKind` setzt es um. In `RoundRules` wird
+- [x] `EnemyBlueprint` anlegen, `ZombieKind` setzt es um. In `RoundRules` wird
   `zombieKind` zu `enemies` und `mostZombiesAtOnce` zu `mostEnemiesAtOnce`.
-- [ ] `Bullet`, `AimAssist` und `Round` auf `Enemy` umstellen. `Round.strike` nutzt
+- [x] `Bullet`, `AimAssist` und `Round` auf `Enemy` umstellen. `Round.strike` nutzt
   `kind().deathSound()`, `kind().fallSound()` und `kind().painSound()`.
   `Round.shoveAwayAround` ruft `shoveAwayFrom` und plant `ZOMBIE_SHOVE` nur, wenn der
   Beißer ein `ZOMBIE` ist. Dafür trägt `Bite` die `EnemyKind` des Beißers.
-- [ ] `Kills` test-getrieben anlegen. `RoundStatistics` bekommt `Kills`. `Round.bury`
+- [x] `Kills` test-getrieben anlegen. `RoundStatistics` bekommt `Kills`. `Round.bury`
   zählt `kills.plus(dead.kind())`. `RoundRules.isClearedAfter` und `Highscore` nutzen
   `total()`.
-- [ ] `SpokenStatistics`: Aufzählung je Art mit „und“ bzw. „A, B und C“, Namen
+- [x] `SpokenStatistics`: Aufzählung je Art mit „und“ bzw. „A, B und C“, Namen
   „Zombie/Zombies“, „Hund/Hunde“, niedlich „Einhorn/Einhörner“, „Welpe/Welpen“. Ohne
   Abschuss „Keine Gegner“.
-- [ ] `ShownRecord`: Zeile „Gegner“ mit Summe, danach die Zeilen je Art aus
+- [x] `ShownRecord`: Zeile „Gegner“ mit Summe, danach die Zeilen je Art aus
   `countedKinds()`.
-- [ ] `HighscoreFormat`: schreibt `zombies=` und `dogs=`, liest ein fehlendes `dogs=` als
+- [x] `HighscoreFormat`: schreibt `zombies=` und `dogs=`, liest ein fehlendes `dogs=` als
   0.
-- [ ] Alle Tests, die `RoundStatistics` mit einer Zahl bauen, auf `Kills` umstellen
+- [x] Alle Tests, die `RoundStatistics` mit einer Zahl bauen, auf `Kills` umstellen
   (`PlayGameTest`, `ShownRecordTest`, `SpokenStatisticsTest`, `HighscoreTest`,
   `RoundTest`, `HighscoreFormatTest`).
-- [ ] `docs/design.md`: Abschnitte „Mehrere Ziele“, Trefferwertung und Highscore auf
+- [x] `docs/design.md`: Abschnitte „Mehrere Ziele“, Trefferwertung und Highscore auf
   Gegner, Silhouette und Zählung je Art anpassen.
 
 **Automatisierte Verifikation**:
-- [ ] `SilhouetteTest`, `LateralSpanTest`: zentrierte Spannen und Winkel auf 2 m und
+- [x] `SilhouetteTest`, `LateralSpanTest`: zentrierte Spannen und Winkel auf 2 m und
   10 m.
-- [ ] `WeaponKindTest`: Alle bisherigen Erwartungen gelten mit `Silhouette.centered(0.6,
+- [x] `WeaponKindTest`: Alle bisherigen Erwartungen gelten mit `Silhouette.centered(0.6,
   0.14)`. Neu: Ein seitlich versetzter Kopf gibt einen Krit nur bei passendem
   Zielfehler, und eine Silhouette ohne Kopf gibt mit der Pistole nie einen Krit.
-- [ ] `ZombieTest`, `RoundTest`, `BulletTest` und `AimAssistTest` laufen nach dem
+- [x] `ZombieTest`, `RoundTest`, `BulletTest` und `AimAssistTest` laufen nach dem
   Umbenennen ohne geänderte Erwartungen grün. Ausnahme ist die Form der Statistik.
-- [ ] `KillsTest`: `total`, `of`, Reihenfolge von `countedKinds` (absteigend, Gleichstand
+- [x] `KillsTest`: `total`, `of`, Reihenfolge von `countedKinds` (absteigend, Gleichstand
   Zombie vor Hund), keine Arten mit 0.
-- [ ] `SpokenStatisticsTest`: „2 Zombies in …“, „5 Hunde und 2 Zombies in …“, „1 Hund
+- [x] `SpokenStatisticsTest`: „2 Zombies in …“, „5 Hunde und 2 Zombies in …“, „1 Hund
   und 1 Zombie in …“, „Keine Gegner in …“, niedlich „5 Welpen und 2 Einhörner in …“.
-- [ ] `ShownRecordTest`: Zeilen „Gegner 7“, „Hunde 5“, „Zombies 2“, dann Dauer bis
+- [x] `ShownRecordTest`: Zeilen „Gegner 7“, „Hunde 5“, „Zombies 2“, dann Dauer bis
   Datum. Ohne Hunde gibt es keine Zeile „Hunde“, ohne Abschüsse nur „Gegner 0“.
-- [ ] `HighscoreTest`: Die Summe entscheidet, bei Gleichstand die kürzere Dauer.
-- [ ] `HighscoreFormatTest`: Schreiben und Lesen mit `dogs=` und Lesen eines alten
+- [x] `HighscoreTest`: Die Summe entscheidet, bei Gleichstand die kürzere Dauer.
+- [x] `HighscoreFormatTest`: Schreiben und Lesen mit `dogs=` und Lesen eines alten
   Eintrags ohne `dogs=`.
-- [ ] `gradlew spotlessApply`, `gradlew check -x test`, `gradlew test` und
+- [x] `gradlew spotlessApply`, `gradlew check -x test`, `gradlew test` und
   `gradlew build` laufen grün, ebenso der `ArchitectureTest`.
 
 **Manuelle Verifikation**:
@@ -612,6 +612,19 @@ Im niedlichen Modus wird der Hund hörbar zum Welpen.
 - [ ] Ein Biss klingt als Kussschmatzer, und die Ansage am Ende nennt „Welpen“.
 
 ## Notizen zur Umsetzung
+
+- Phase 1: Todes-, Fall-, Schmerz- und Schubs-Klang hängen am Gegner (`Enemy.deathSound`,
+  `fallSound`, `painSound`, `shoveSound`) statt an `EnemyKind`. So braucht Phase 1 noch
+  keine Hundeklänge. `EnemyKind` ist nur der Schlüssel für Zählung und Namen.
+- Phase 1: `Bite` bleibt unverändert. `Round` kennt den Beißer aus der Schleife und fragt
+  ihn nach seinem Schubs-Klang.
+- Phase 1: `RoundRules.isClearedAfter` nimmt weiter eine Zahl, `Round` übergibt
+  `kills.total()`. Die Zählung einer Art heißt `Kills.countOf`. `zombieSpawn` heißt jetzt
+  `enemySpawn`.
+- Phase 1: Die Zielhilfe prüft statt `aimError.reducedBy(0.3°)` den Zielwinkel und die um
+  0,3° nach links und rechts verschobenen Winkel. Für mittige Köpfe ist das gleichwertig,
+  für den seitlich versetzten Hundekopf ist nur das richtig.
+- Phase 1: Die Rekord- und Ansagenamen stehen in `application/EnemyNames`.
 
 ## Verweise
 

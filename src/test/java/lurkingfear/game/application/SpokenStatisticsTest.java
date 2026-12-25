@@ -2,6 +2,8 @@ package lurkingfear.game.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import lurkingfear.game.domain.EnemyKind;
+import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.RoundEnding;
@@ -14,7 +16,13 @@ class SpokenStatisticsTest {
   void sums_up_the_round_and_invites_to_the_main_menu() {
     assertThat(
             SpokenStatistics.of(
-                new RoundStatistics(RoundEnding.CLEARED, 5, new Milliseconds(102_000), 23, 14, 3),
+                new RoundStatistics(
+                    RoundEnding.CLEARED,
+                    Kills.none().plus(EnemyKind.ZOMBIE, 5),
+                    new Milliseconds(102_000),
+                    23,
+                    14,
+                    3),
                 false,
                 Mood.SCARY))
         .isEqualTo(
@@ -26,7 +34,13 @@ class SpokenStatisticsTest {
   void says_seconds_only_under_a_minute() {
     assertThat(
             SpokenStatistics.of(
-                new RoundStatistics(RoundEnding.CLEARED, 5, new Milliseconds(42_400), 5, 5, 5),
+                new RoundStatistics(
+                    RoundEnding.CLEARED,
+                    Kills.none().plus(EnemyKind.ZOMBIE, 5),
+                    new Milliseconds(42_400),
+                    5,
+                    5,
+                    5),
                 false,
                 Mood.SCARY))
         .contains("5 Zombies in 42 Sekunden.");
@@ -36,7 +50,13 @@ class SpokenStatisticsTest {
   void says_whole_minutes_without_seconds() {
     assertThat(
             SpokenStatistics.of(
-                new RoundStatistics(RoundEnding.CLEARED, 5, new Milliseconds(120_200), 5, 5, 5),
+                new RoundStatistics(
+                    RoundEnding.CLEARED,
+                    Kills.none().plus(EnemyKind.ZOMBIE, 5),
+                    new Milliseconds(120_200),
+                    5,
+                    5,
+                    5),
                 false,
                 Mood.SCARY))
         .contains("in 2 Minuten.");
@@ -46,7 +66,13 @@ class SpokenStatisticsTest {
   void uses_singular_for_one() {
     assertThat(
             SpokenStatistics.of(
-                new RoundStatistics(RoundEnding.CLEARED, 1, new Milliseconds(61_000), 1, 1, 1),
+                new RoundStatistics(
+                    RoundEnding.CLEARED,
+                    Kills.none().plus(EnemyKind.ZOMBIE, 1),
+                    new Milliseconds(61_000),
+                    1,
+                    1,
+                    1),
                 false,
                 Mood.SCARY))
         .contains("1 Zombie in 1 Minute 1. 1 Schuss, 1 Treffer, davon 1 Kopfschuss.");
@@ -57,7 +83,12 @@ class SpokenStatisticsTest {
     assertThat(
             SpokenStatistics.of(
                 new RoundStatistics(
-                    RoundEnding.PLAYER_KILLED, 7, new Milliseconds(192_000), 40, 30, 4),
+                    RoundEnding.PLAYER_KILLED,
+                    Kills.none().plus(EnemyKind.ZOMBIE, 7),
+                    new Milliseconds(192_000),
+                    40,
+                    30,
+                    4),
                 false,
                 Mood.SCARY))
         .isEqualTo(
@@ -70,7 +101,12 @@ class SpokenStatisticsTest {
     assertThat(
             SpokenStatistics.of(
                 new RoundStatistics(
-                    RoundEnding.PLAYER_KILLED, 23, new Milliseconds(252_000), 80, 60, 9),
+                    RoundEnding.PLAYER_KILLED,
+                    Kills.none().plus(EnemyKind.ZOMBIE, 23),
+                    new Milliseconds(252_000),
+                    80,
+                    60,
+                    9),
                 true,
                 Mood.SCARY))
         .isEqualTo(
@@ -83,7 +119,12 @@ class SpokenStatisticsTest {
     assertThat(
             SpokenStatistics.of(
                 new RoundStatistics(
-                    RoundEnding.PLAYER_KILLED, 7, new Milliseconds(192_000), 40, 30, 4),
+                    RoundEnding.PLAYER_KILLED,
+                    Kills.none().plus(EnemyKind.ZOMBIE, 7),
+                    new Milliseconds(192_000),
+                    40,
+                    30,
+                    4),
                 false,
                 Mood.CUTE))
         .isEqualTo(
@@ -95,9 +136,58 @@ class SpokenStatisticsTest {
   void the_cute_mood_uses_singular_for_one_unicorn() {
     assertThat(
             SpokenStatistics.of(
-                new RoundStatistics(RoundEnding.CLEARED, 1, new Milliseconds(61_000), 1, 1, 1),
+                new RoundStatistics(
+                    RoundEnding.CLEARED,
+                    Kills.none().plus(EnemyKind.ZOMBIE, 1),
+                    new Milliseconds(61_000),
+                    1,
+                    1,
+                    1),
                 false,
                 Mood.CUTE))
         .contains("1 Einhorn in 1 Minute 1. 1 Schuss, 1 Treffer, davon 1 Herztreffer.");
+  }
+
+  @Test
+  void counts_each_kind_of_enemy_with_the_most_killed_first() {
+    assertThat(spokenScaryKills(Kills.none().plus(EnemyKind.ZOMBIE, 2).plus(EnemyKind.DOG, 5)))
+        .contains("Du bist tot. 5 Hunde und 2 Zombies in 3 Minuten 12.");
+  }
+
+  @Test
+  void lists_zombies_before_dogs_when_as_many_fell() {
+    assertThat(spokenScaryKills(Kills.none().plus(EnemyKind.DOG, 1).plus(EnemyKind.ZOMBIE, 1)))
+        .contains("Du bist tot. 1 Zombie und 1 Hund in 3 Minuten 12.");
+  }
+
+  @Test
+  void mentions_only_the_kinds_that_fell() {
+    assertThat(spokenScaryKills(Kills.none().plus(EnemyKind.ZOMBIE, 2)))
+        .contains("Du bist tot. 2 Zombies in 3 Minuten 12.");
+  }
+
+  @Test
+  void says_no_enemies_without_kills() {
+    assertThat(spokenScaryKills(Kills.none()))
+        .contains("Du bist tot. Keine Gegner in 3 Minuten 12.");
+  }
+
+  @Test
+  void the_cute_mood_counts_puppies_and_unicorns() {
+    assertThat(
+            SpokenStatistics.of(
+                statisticsWith(Kills.none().plus(EnemyKind.ZOMBIE, 2).plus(EnemyKind.DOG, 5)),
+                false,
+                Mood.CUTE))
+        .contains("Du bist verknuddelt. 5 Welpen und 2 Einhörner in 3 Minuten 12.");
+  }
+
+  private static String spokenScaryKills(Kills kills) {
+    return SpokenStatistics.of(statisticsWith(kills), false, Mood.SCARY);
+  }
+
+  private static RoundStatistics statisticsWith(Kills kills) {
+    return new RoundStatistics(
+        RoundEnding.PLAYER_KILLED, kills, new Milliseconds(192_000), 40, 30, 4);
   }
 }

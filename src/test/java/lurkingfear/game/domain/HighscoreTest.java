@@ -33,6 +33,11 @@ class HighscoreTest {
 
   private static RoundStatistics roundWith(int zombiesKilled, long durationMillis) {
     return new RoundStatistics(
-        RoundEnding.PLAYER_KILLED, zombiesKilled, new Milliseconds(durationMillis), 50, 40, 5);
+        RoundEnding.PLAYER_KILLED,
+        Kills.none().plus(EnemyKind.ZOMBIE, zombiesKilled),
+        new Milliseconds(durationMillis),
+        50,
+        40,
+        5);
   }
 }

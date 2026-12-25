@@ -1,8 +1,10 @@
 package lurkingfear.game.application;
 
+import java.util.ArrayList;
 import java.util.List;
 import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.Highscore;
+import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.RecordRow;
@@ -19,20 +21,25 @@ final class ShownRecord {
 
   static List<RecordRow> rowsOf(Highscore highscore, Mood mood) {
     RoundStatistics round = highscore.round();
-    return List.of(
-        new RecordRow(enemiesOf(mood), String.valueOf(round.zombiesKilled())),
-        new RecordRow("Dauer", durationOf(round.duration())),
-        new RecordRow("Schüsse", String.valueOf(round.shotsFired())),
-        new RecordRow("Treffer", String.valueOf(round.hits())),
-        new RecordRow(headshotsOf(mood), String.valueOf(round.headshots())),
-        new RecordRow("Datum", dateOf(highscore.achievedOn())));
+    List<RecordRow> rows = new ArrayList<>(killRowsOf(round.kills(), mood));
+    rows.add(new RecordRow("Dauer", durationOf(round.duration())));
+    rows.add(new RecordRow("Schüsse", String.valueOf(round.shotsFired())));
+    rows.add(new RecordRow("Treffer", String.valueOf(round.hits())));
+    rows.add(new RecordRow(headshotsOf(mood), String.valueOf(round.headshots())));
+    rows.add(new RecordRow("Datum", dateOf(highscore.achievedOn())));
+    return List.copyOf(rows);
   }
 
-  private static String enemiesOf(Mood mood) {
-    return switch (mood) {
-      case SCARY -> "Zombies";
-      case CUTE -> "Einhörner";
-    };
+  private static List<RecordRow> killRowsOf(Kills kills, Mood mood) {
+    List<RecordRow> rows = new ArrayList<>();
+    rows.add(new RecordRow(EnemyNames.ALL_ENEMIES, String.valueOf(kills.total())));
+    kills
+        .countedKinds()
+        .forEach(kind ->
+            rows.add(
+                new RecordRow(
+                    EnemyNames.of(kind, mood).plural(), String.valueOf(kills.countOf(kind)))));
+    return rows;
   }
 
   private static String headshotsOf(Mood mood) {

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public final class Zombie {
+public final class Zombie implements Enemy {
 
   private static final Distance BITE_REACH = new Distance(0.5);
   private static final Distance MEASURING_TOLERANCE = new Distance(1e-9);
@@ -15,6 +15,10 @@ public final class Zombie {
   private static final Milliseconds LONGEST_STEP = new Milliseconds(1200);
   private static final Milliseconds SHORTEST_MOAN_PAUSE = new Milliseconds(2000);
   private static final Milliseconds LONGEST_MOAN_PAUSE = new Milliseconds(5000);
+  private static final double BODY_WIDTH_METERS = 0.6;
+  private static final double HEAD_WIDTH_METERS = 0.14;
+  private static final Silhouette FACING_ANY_VIEWER =
+      Silhouette.centered(BODY_WIDTH_METERS, HEAD_WIDTH_METERS);
 
   private final Speed pace;
   private Position position;
@@ -39,11 +43,18 @@ public final class Zombie {
     return new Zombie(spot, kind.pace(), kind.lifePoints(randomness), now);
   }
 
+  @Override
+  public EnemyKind kind() {
+    return EnemyKind.ZOMBIE;
+  }
+
+  @Override
   public Position position() {
     return position;
   }
 
-  public Optional<Bite> closeInOn(Position prey, Moment now) {
+  @Override
+  public Optional<Bite> hunt(Position prey, Moment now) {
     if (isDead() || isResting(now)) {
       return Optional.empty();
     }
@@ -58,11 +69,13 @@ public final class Zombie {
     return Optional.of(new Bite(position));
   }
 
-  public void recoilFrom(Position prey, Moment now) {
+  @Override
+  public void shoveAwayFrom(Position prey, Moment now) {
     moveUnlessStationary(position.awayFrom(prey, RECOIL));
     restUntilAtLeast(now.plus(REST_AFTER_RECOIL));
   }
 
+  @Override
   public void take(ShotOutcome outcome, Damage damage) {
     if (isDead()) {
       throw new IllegalStateException("a dead zombie cannot be shot");
@@ -74,15 +87,48 @@ public final class Zombie {
     }
   }
 
+  @Override
+  public Distance knockbackFrom(WeaponKind weapon) {
+    return weapon.knockback();
+  }
+
+  @Override
   public void stagger(Position landing, Moment now) {
     moveUnlessStationary(landing);
     restUntilAtLeast(now.plus(STAGGER));
   }
 
+  @Override
   public boolean isDead() {
     return lifePoints == 0;
   }
 
+  @Override
+  public Silhouette silhouetteSeenFrom(Position viewer) {
+    return FACING_ANY_VIEWER;
+  }
+
+  @Override
+  public Optional<Sound> painSound() {
+    return Optional.empty();
+  }
+
+  @Override
+  public Sound deathSound() {
+    return Sound.ZOMBIE_DEATH;
+  }
+
+  @Override
+  public Sound fallSound() {
+    return Sound.ZOMBIE_FALL;
+  }
+
+  @Override
+  public Optional<Sound> shoveSound() {
+    return Optional.of(Sound.ZOMBIE_SHOVE);
+  }
+
+  @Override
   public List<SoundCue> soundsDue(Moment now, Randomness randomness) {
     List<SoundCue> due = new ArrayList<>();
     if (isDead()) {

@@ -20,7 +20,7 @@ public final class Round {
   private final Arsenal arsenal = new Arsenal();
   private final AimAssist aimAssist = new AimAssist();
   private final List<Bullet> bulletsInFlight = new ArrayList<>();
-  private final List<Zombie> zombies = new ArrayList<>();
+  private final List<Enemy> enemies = new ArrayList<>();
   private final List<ScheduledCue> scheduled = new ArrayList<>();
   private Optional<Moment> nextSpawn = Optional.empty();
   private Optional<Moment> nextHeartbeat = Optional.empty();
@@ -29,8 +29,8 @@ public final class Round {
   private Optional<Moment> finished = Optional.empty();
   private RoundEnding ending = RoundEnding.CLEARED;
   private boolean aimNeedsSettling = true;
-  private int zombiesSpawned;
-  private int zombiesKilled;
+  private int enemiesSpawned;
+  private Kills kills = Kills.none();
   private int shotsFired;
   private int hits;
   private int headshots;
@@ -71,17 +71,17 @@ public final class Round {
     if (nextSpawn.filter(now::hasReached).isPresent()) {
       spawn(now);
     }
-    for (Zombie zombie : zombies) {
-      Optional<Bite> bite = zombie.closeInOn(player, now);
+    for (Enemy enemy : enemies) {
+      Optional<Bite> bite = enemy.hunt(player, now);
       if (bite.isPresent() && !isProtectedFromBites(now)) {
-        cues.addAll(suffer(bite.get(), now));
+        cues.addAll(suffer(bite.get(), enemy, now));
       }
       if (isOver()) {
         return cues;
       }
     }
-    for (Zombie zombie : zombies) {
-      cues.addAll(zombie.soundsDue(now, randomness));
+    for (Enemy enemy : enemies) {
+      cues.addAll(enemy.soundsDue(now, randomness));
     }
     cues.addAll(heartbeatDue(now));
     cues.addAll(followAim(aim));
@@ -143,11 +143,10 @@ public final class Round {
   public RoundStatistics statistics() {
     Moment end =
         finished.orElseThrow(() -> new IllegalStateException("the round is still running"));
-    return new RoundStatistics(
-        ending, zombiesKilled, end.since(started), shotsFired, hits, headshots);
+    return new RoundStatistics(ending, kills, end.since(started), shotsFired, hits, headshots);
   }
 
-  private List<SoundCue> suffer(Bite bite, Moment now) {
+  private List<SoundCue> suffer(Bite bite, Enemy biter, Moment now) {
     protectedFromBitesUntil = Optional.of(now.plus(BITE_PROTECTION));
     health = health.afterBite();
     if (health.isOnTheBrink()) {
@@ -159,19 +158,18 @@ public final class Round {
       scheduled.clear();
       return List.of(SoundCue.atListener(Sound.PLAYER_DEATH));
     }
-    shoveAwayAround(bite, now);
+    shoveAwayAround(bite, biter, now);
     return List.of(
         SoundCue.at(Sound.ZOMBIE_BITE, bite.spot()), SoundCue.atListener(Sound.PLAYER_HURT));
   }
 
   private List<SoundCue> followAim(Angle aim) {
-    List<Position> livingZombies = zombies.stream().map(Zombie::position).toList();
     if (aimNeedsSettling) {
-      aimAssist.settle(aim, player, arsenal.drawn(), livingZombies);
+      aimAssist.settle(aim, player, arsenal.drawn(), enemies);
       aimNeedsSettling = false;
       return List.of();
     }
-    return aimAssist.follow(aim, player, arsenal.drawn(), livingZombies).stream()
+    return aimAssist.follow(aim, player, arsenal.drawn(), enemies).stream()
         .map(SoundCue::atListener)
         .toList();
   }
@@ -204,14 +202,16 @@ public final class Round {
     return protectedFromBitesUntil.filter(until -> !now.hasReached(until)).isPresent();
   }
 
-  private void shoveAwayAround(Bite bite, Moment now) {
+  private void shoveAwayAround(Bite bite, Enemy biter, Moment now) {
     ShoveZone zone = ShoveZone.around(player, bite.spot());
-    for (Zombie zombie : zombies) {
-      if (zone.reaches(zombie.position())) {
-        zombie.recoilFrom(player, now);
+    for (Enemy enemy : enemies) {
+      if (zone.reaches(enemy.position())) {
+        enemy.shoveAwayFrom(player, now);
       }
     }
-    schedule(SoundCue.at(Sound.ZOMBIE_SHOVE, bite.spot()), now.plus(SHOVE_DELAY));
+    biter
+        .shoveSound()
+        .ifPresent(shove -> schedule(SoundCue.at(shove, bite.spot()), now.plus(SHOVE_DELAY)));
   }
 
   private void finish(Moment now, RoundEnding how) {
@@ -241,8 +241,8 @@ public final class Round {
   private List<SoundCue> land(Bullet bullet, ListIterator<Bullet> flying, Moment now) {
     List<SoundCue> cues = new ArrayList<>();
     Bullet landing = bullet;
-    for (Zombie target : targetsDueToJudge(bullet, now)) {
-      ShotOutcome outcome = landing.outcomeAgainst(target.position());
+    for (Enemy target : targetsDueToJudge(bullet, now)) {
+      ShotOutcome outcome = landing.outcomeAgainst(target);
       if (!outcome.isHit()) {
         landing = landing.judged(target.position());
         continue;
@@ -260,30 +260,30 @@ public final class Round {
     return cues;
   }
 
-  private List<Zombie> targetsDueToJudge(Bullet bullet, Moment now) {
-    return zombies.stream()
+  private List<Enemy> targetsDueToJudge(Bullet bullet, Moment now) {
+    return enemies.stream()
         .filter(target -> bullet.isDueToJudge(target, now))
         .sorted(Comparator.comparingDouble(target -> player.distanceTo(target.position()).meters()))
         .toList();
   }
 
-  private List<SoundCue> strike(Zombie target, ShotOutcome outcome, WeaponKind weapon, Moment now) {
+  private List<SoundCue> strike(Enemy target, ShotOutcome outcome, WeaponKind weapon, Moment now) {
     target.take(outcome, weapon.damage());
     count(outcome);
     List<SoundCue> cues = new ArrayList<>();
     cues.add(SoundCue.at(impactOf(outcome), target.position()));
     if (target.isDead()) {
-      cues.add(SoundCue.at(Sound.ZOMBIE_DEATH, target.position()));
-      schedule(SoundCue.at(Sound.ZOMBIE_FALL, target.position()), now.plus(FALL_DELAY));
+      cues.add(SoundCue.at(target.deathSound(), target.position()));
+      schedule(SoundCue.at(target.fallSound(), target.position()), now.plus(FALL_DELAY));
       bury(target, now);
-    } else if (knocksBack(weapon)) {
-      target.stagger(rules.arena().pushedAway(player, target.position(), weapon.knockback()), now);
+      return cues;
+    }
+    target.painSound().ifPresent(pain -> cues.add(SoundCue.at(pain, target.position())));
+    Distance knockback = target.knockbackFrom(weapon);
+    if (new Distance(0).isShorterThan(knockback)) {
+      target.stagger(rules.arena().pushedAway(player, target.position(), knockback), now);
     }
     return cues;
-  }
-
-  private static boolean knocksBack(WeaponKind weapon) {
-    return new Distance(0).isShorterThan(weapon.knockback());
   }
 
   private static List<SoundCue> flyOn(Bullet bullet, ListIterator<Bullet> flying, Moment now) {
@@ -310,12 +310,12 @@ public final class Round {
     return outcome == ShotOutcome.CRITICAL ? Sound.HEADSHOT : Sound.BODY_IMPACT;
   }
 
-  private void bury(Zombie dead, Moment now) {
-    boolean wasFull = !rules.hasRoomBeside(zombies.size());
-    zombies.remove(dead);
-    zombiesKilled++;
+  private void bury(Enemy dead, Moment now) {
+    boolean wasFull = !rules.hasRoomBeside(enemies.size());
+    enemies.remove(dead);
+    kills = kills.plus(dead.kind());
     aimNeedsSettling = true;
-    if (rules.isClearedAfter(zombiesKilled)) {
+    if (rules.isClearedAfter(kills.total())) {
       finish(now, RoundEnding.CLEARED);
     } else if (wasFull) {
       nextSpawn = Optional.of(now.plus(rules.spawnPauseFrom(randomness)));
@@ -323,11 +323,11 @@ public final class Round {
   }
 
   private void spawn(Moment now) {
-    Position spot = rules.zombieSpawn().spotFor(zombiesSpawned, randomness);
-    zombies.add(Zombie.appear(spot, rules.zombieKind(), now, randomness));
-    zombiesSpawned++;
+    Position spot = rules.enemySpawn().spotFor(enemiesSpawned, randomness);
+    enemies.add(rules.enemies().appear(spot, now, randomness));
+    enemiesSpawned++;
     nextSpawn =
-        rules.hasRoomBeside(zombies.size())
+        rules.hasRoomBeside(enemies.size())
             ? Optional.of(now.plus(rules.spawnPauseFrom(randomness)))
             : Optional.empty();
   }

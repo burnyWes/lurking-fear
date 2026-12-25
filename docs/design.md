@@ -124,7 +124,7 @@ LF-010 (`docs/agents/plans/2026-12-23-zombie-horde.md`).
   (`ZombieKind.arcade()`). Ein Kopfschuss tötet sofort.
 - Der erste Zombie erscheint sofort beim Start. Danach erscheint jeweils nach zufälligen
   3 bis 10 s ein weiterer, unabhängig von Abschüssen (`RoundRules.spawnPauseFrom`).
-- Höchstens 8 Zombies sind gleichzeitig im Spiel (`RoundRules.mostZombiesAtOnce`). Bei 8
+- Höchstens 8 Zombies sind gleichzeitig im Spiel (`RoundRules.mostEnemiesAtOnce`). Bei 8
   setzt der Takt aus. Stirbt dann einer, beginnt eine neue Wartezeit von 3 bis 10 s.
   Stirbt einer bei weniger als 8, läuft die bisherige Wartezeit einfach weiter.
 - Je Frame erscheint höchstens ein Zombie.
@@ -136,7 +136,7 @@ LF-010 (`docs/agents/plans/2026-12-23-zombie-horde.md`).
 ### Bewegung
 
 - Der Zombie läuft sofort nach dem Erscheinen los, gleichmäßig mit 0,5 m/s geradewegs
-  auf den Spieler zu (`ZombieKind.arcade()`, `Zombie.closeInOn`). Von vorne braucht er
+  auf den Spieler zu (`ZombieKind.arcade()`, `Zombie.hunt`). Von vorne braucht er
   etwa 18 s.
 - Die Bewegung ist flüssig und nicht an Kacheln gebunden. Jeder Frame rückt ihn um die
   seit dem letzten Frame vergangene Zeit vor, höchstens bis auf Beißweite (0,5 m).
@@ -148,6 +148,10 @@ LF-010 (`docs/agents/plans/2026-12-23-zombie-horde.md`).
 
 ### Mehrere Ziele
 
+- Seit LF-023 (`docs/agents/plans/2026-12-25-zombiehund.md`) sind Zombie und Hund
+  gleichermaßen Gegner (`Enemy`). Runde, Kugel und Zielhilfe kennen nur noch diesen Typ.
+  Tod, Fall, Schmerz und Schubsen klingen je Gegner (`Enemy.deathSound` usw.). Der
+  Schubs-Klang erklingt nur, wenn der Beißer einen hat.
 - Eine Kugel wird nacheinander gegen jeden Zombie gewertet, den sie erreicht, vom
   nächsten zum fernsten. Sie merkt sich die schon gewertete Strecke
   (`Bullet.judgedUpTo`) und wertet jeden Zombie davor nur einmal.
@@ -158,12 +162,12 @@ LF-010 (`docs/agents/plans/2026-12-23-zombie-horde.md`).
 
 ### Biss und Tod
 
-- Bei 0,5 m Abstand beißt der Zombie (`Zombie.closeInOn` meldet einen `Bite`). Der Biss
+- Bei 0,5 m Abstand beißt der Zombie (`Zombie.hunt` meldet einen `Bite`). Der Biss
   erklingt räumlich an seiner Stelle, der Schmerzlaut mittig. Bisse werden nie
   angesagt.
 - Jeder Biss schubst: Der Beißer und jeder Zombie, der höchstens 1,5 m vom Spieler
   entfernt ist und höchstens 60° neben der Richtung des Beißers steht (`ShoveZone`),
-  werden sofort 3 m vom Spieler weg zurückgestoßen (`Zombie.recoilFrom`). Der Beißer
+  werden sofort 3 m vom Spieler weg zurückgestoßen (`Zombie.shoveAwayFrom`). Der Beißer
   landet so auf 3,5 m Abstand. Dort ruhen alle 2 s: Sie stöhnen, schlurfen aber nicht,
   und man kann auf sie schießen. Danach laufen sie wieder los, der Takt des Schlurfens
   beginnt neu. Bis zum nächsten Biss desselben Zombies vergehen 2 s Ruhe und 6 s Weg.
@@ -198,13 +202,20 @@ Plan LF-007 (`docs/agents/plans/2026-12-23-schrotflinte.md`).
 | Feuerpause | keine | 3,3 s |
 | Geschwindigkeit | 20 m/s | 20 m/s |
 | Schaden | 1 | 3 |
-| Treffer | halber Körperwinkel (0,6 m) | halber Körperwinkel + 3° |
-| Kritisch | halber Kopfwinkel (0,14 m) | Abstand unter 1,0 m |
+| Treffer | Körperspanne der Silhouette | Körperspanne + 3° |
+| Kritisch | Kopfspanne der Silhouette | Abstand unter 1,0 m |
 | nach dem Treffer | bleibt stecken | fliegt weiter |
 | Rückstoß | – | 1,5 m, dann 1 s Taumeln |
 
 Die Werte stehen in `WeaponKind`, der Zustand je Waffe (Magazin, Nachladen,
 Feuerpause) in `Firearm`.
+
+Gewertet wird gegen die Silhouette des Gegners aus Sicht des Spielers (`Silhouette`):
+eine Körperspanne und, wenn sichtbar, eine Kopfspanne, jeweils in Metern quer zur
+Blicklinie (`LateralSpan`). Ein Zielfehler trifft, wenn er zwischen den Winkeln der
+beiden Spannenränder liegt. Der Zombie zeigt sich von überall gleich: Körper 0,6 m und
+Kopf 0,14 m, beide mittig. Die Zielhilfe piept, sobald ein Schuss kritisch wäre, und
+prüft dafür auch den um 0,3° verschobenen Zielwinkel zu beiden Seiten.
 
 ### Wechsel
 
@@ -525,16 +536,22 @@ Plan LF-017 (`docs/agents/plans/2026-12-23-highscore.md`).
 
 ### Rekord
 
-- Nur Arcade-Runden zählen. Eine Runde ist ein neuer Rekord, wenn sie mehr Zombies
-  getötet hat, oder gleich viele in kürzerer Zeit (`Highscore.isBeatenBy`). Bei gleicher
+- Nur Arcade-Runden zählen. Eine Runde ist ein neuer Rekord, wenn sie insgesamt mehr
+  Gegner getötet hat, oder gleich viele in kürzerer Zeit (`Highscore.isBeatenBy`).
+  Gezählt wird je Gegnerart (`Kills`), seit LF-023 Zombies und Hunde. Bei gleicher
   Dauer bleibt der alte Rekord. Die erste Arcade-Runde ist immer ein Rekord.
 - Verglichen und gespeichert wird, wenn die Statistik fällig ist, 3 s nach dem Tod. Bei
   einem neuen Rekord beginnt sie mit „Du bist tot. Neuer Highscore! 23 Zombies in …“.
 - Gemerkt werden alle Werte der Statistik und das Datum (`Calendar.today()`, im Browser
   die lokale Zeit über `new Date()` in `BrowserCalendar`).
 - Gespeichert wird in `localStorage` unter `lurking-fear.highscore`, als Text wie
-  `ending=PLAYER_KILLED;zombies=23;duration=252000;shots=80;hits=60;headshots=9;date=2026-12-23`.
-  Ungültiges wird verworfen, dann gibt es keinen Rekord.
+  `ending=PLAYER_KILLED;zombies=23;dogs=0;duration=252000;shots=80;hits=60;headshots=9;date=2026-12-23`.
+  Ungültiges wird verworfen, dann gibt es keinen Rekord. Ein Eintrag ohne `dogs=` (vor
+  LF-023) gilt als reine Zombie-Abschüsse.
+- Die Statistik zählt jede Art mit mindestens einem Abschuss einzeln auf, nach Anzahl
+  absteigend, bei Gleichstand Zombies vor Hunden: „5 Hunde und 2 Zombies in …“, niedlich
+  „5 Welpen und 2 Einhörner in …“, ab drei Arten „A, B und C“. Ohne Abschuss heißt es in
+  beiden Stimmungen „Keine Gegner in …“.
 - Der Port `HighscoreStore` ist so geschnitten, dass später ein globaler Speicher
   dahinter stecken kann.
 
@@ -753,8 +770,9 @@ Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
   Sprechtempo und Lautstärken „80 %“, ausgeschaltet „aus“, Zielhilfe und Vibration
   „an“/„aus“, Farben „normal“/„invertiert“, Stimmung „gruselig“/„niedlich“, „Zurück“ ohne
   Wert. Der Wert folgt jeder Änderung sofort.
-- Highscore: HIGHSCORE mit „Zurück“, auf dem Rekord eine Tabelle aus Zombies (niedlich
-  Einhörner), Dauer „3:24“, Schüsse, Treffer, Kopfschüsse (niedlich Herztreffer) und Datum
+- Highscore: HIGHSCORE mit „Zurück“, auf dem Rekord eine Tabelle aus „Gegner“ mit der
+  Summe, darunter je Art mit Abschüssen eine Zeile wie „Hunde“ und „Zombies“ (niedlich
+  „Welpen“ und „Einhörner“), dann Dauer „3:24“, Schüsse, Treffer, Kopfschüsse (niedlich Herztreffer) und Datum
   „24.12.2026“. Bezeichnungen in `--ink`, Werte in `--accent`. Ohne Rekord „Noch kein
   Highscore.“
 - Runde: schwarz, nur unten der Ansagetext, auch solange sie im Hintergrund ruht.

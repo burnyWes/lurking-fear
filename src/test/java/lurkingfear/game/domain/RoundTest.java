@@ -232,7 +232,14 @@ class RoundTest {
     killZombies(5);
 
     assertThat(round.statistics())
-        .isEqualTo(new RoundStatistics(RoundEnding.CLEARED, 5, new Milliseconds(27_701), 6, 5, 5));
+        .isEqualTo(
+            new RoundStatistics(
+                RoundEnding.CLEARED,
+                Kills.none().plus(EnemyKind.ZOMBIE, 5),
+                new Milliseconds(27_701),
+                6,
+                5,
+                5));
   }
 
   @Test
@@ -378,7 +385,14 @@ class RoundTest {
     killZombies(4);
 
     assertThat(round.statistics())
-        .isEqualTo(new RoundStatistics(RoundEnding.CLEARED, 5, new Milliseconds(24_100), 8, 6, 5));
+        .isEqualTo(
+            new RoundStatistics(
+                RoundEnding.CLEARED,
+                Kills.none().plus(EnemyKind.ZOMBIE, 5),
+                new Milliseconds(24_100),
+                8,
+                6,
+                5));
   }
 
   @Test
@@ -506,7 +520,7 @@ class RoundTest {
             new RoundRules(
                 arcade.arena(),
                 arcade.player(),
-                arcade.zombieSpawn(),
+                arcade.enemySpawn(),
                 new ZombieKind(new Speed(0), 8, 8),
                 1,
                 arcade.shortestSpawnPause(),
@@ -670,7 +684,13 @@ class RoundTest {
 
     assertThat(arcade.statistics())
         .isEqualTo(
-            new RoundStatistics(RoundEnding.PLAYER_KILLED, 0, new Milliseconds(34_000), 0, 0, 0));
+            new RoundStatistics(
+                RoundEnding.PLAYER_KILLED,
+                Kills.none().plus(EnemyKind.ZOMBIE, 0),
+                new Milliseconds(34_000),
+                0,
+                0,
+                0));
   }
 
   @Test
@@ -993,7 +1013,7 @@ class RoundTest {
   @Test
   void the_next_arcade_zombie_may_take_almost_ten_seconds() {
     Round arcade = Round.arcade(START, new FixedRandomness(0.99));
-    Position edgeSpot = RoundRules.arcade().zombieSpawn().spotFor(1, new FixedRandomness(0.99));
+    Position edgeSpot = RoundRules.arcade().enemySpawn().spotFor(1, new FixedRandomness(0.99));
     arcade.advance(START, LOOKING_AWAY);
 
     assertThat(arcade.advance(new Moment(9929), LOOKING_AWAY))
@@ -1290,8 +1310,8 @@ class RoundTest {
         new RoundRules(
             arcade.arena(),
             arcade.player(),
-            arcade.zombieSpawn(),
-            arcade.zombieKind(),
+            arcade.enemySpawn(),
+            arcade.enemies(),
             1,
             arcade.shortestSpawnPause(),
             arcade.longestSpawnPause(),
@@ -1314,8 +1334,8 @@ class RoundTest {
         new RoundRules(
             arcade.arena(),
             arcade.player(),
-            arcade.zombieSpawn(),
-            arcade.zombieKind(),
+            arcade.enemySpawn(),
+            arcade.enemies(),
             zombies,
             apart,
             apart,
@@ -1329,9 +1349,9 @@ class RoundTest {
         new RoundRules(
             arcade.arena(),
             arcade.player(),
-            arcade.zombieSpawn(),
+            arcade.enemySpawn(),
             ZombieKind.tutorial(),
-            arcade.mostZombiesAtOnce(),
+            arcade.mostEnemiesAtOnce(),
             arcade.shortestSpawnPause(),
             arcade.longestSpawnPause(),
             arcade.killsToClear());

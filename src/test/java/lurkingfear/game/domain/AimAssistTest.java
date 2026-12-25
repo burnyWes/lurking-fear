@@ -12,7 +12,7 @@ class AimAssistTest {
   private static final Position TWO_METERS_AHEAD = new Position(1.5, 2.5);
   private static final Position BELOW_ONE_METER_AHEAD = new Position(1.5, 1.3);
   private static final Position TWO_METERS_TO_THE_RIGHT = new Position(3.5, 0.5);
-  private static final List<Position> ZOMBIE_AHEAD = List.of(TWO_METERS_AHEAD);
+  private static final List<Enemy> ZOMBIE_AHEAD = List.of(zombieAt(TWO_METERS_AHEAD));
   private static final double HEAD_EDGE_AT_TWO_METERS = Math.toDegrees(Math.atan2(0.07, 2));
   private static final Angle STRAIGHT_AHEAD = new Angle(0);
   private static final Angle AWAY = new Angle(180);
@@ -71,7 +71,7 @@ class AimAssistTest {
 
   @Test
   void the_shotgun_sounds_on_below_one_meter() {
-    List<Position> closeZombie = List.of(BELOW_ONE_METER_AHEAD);
+    List<Enemy> closeZombie = List.of(zombieAt(BELOW_ONE_METER_AHEAD));
     assist.settle(AWAY, PLAYER, WeaponKind.SHOTGUN, closeZombie);
 
     assertThat(follow(STRAIGHT_AHEAD, WeaponKind.SHOTGUN, closeZombie))
@@ -80,7 +80,7 @@ class AimAssistTest {
 
   @Test
   void one_of_several_zombies_in_the_window_is_enough() {
-    List<Position> twoZombies = List.of(TWO_METERS_TO_THE_RIGHT, TWO_METERS_AHEAD);
+    List<Enemy> twoZombies = List.of(zombieAt(TWO_METERS_TO_THE_RIGHT), zombieAt(TWO_METERS_AHEAD));
     assist.settle(AWAY, PLAYER, WeaponKind.PISTOL, twoZombies);
 
     assertThat(follow(STRAIGHT_AHEAD, WeaponKind.PISTOL, twoZombies)).contains(Sound.AIM_ASSIST_ON);
@@ -101,7 +101,11 @@ class AimAssistTest {
     assertThat(follow(AWAY, WeaponKind.PISTOL, ZOMBIE_AHEAD)).contains(Sound.AIM_ASSIST_OFF);
   }
 
-  private Optional<Sound> follow(Angle aim, WeaponKind weapon, List<Position> zombies) {
-    return assist.follow(aim, PLAYER, weapon, zombies);
+  private Optional<Sound> follow(Angle aim, WeaponKind weapon, List<Enemy> enemies) {
+    return assist.follow(aim, PLAYER, weapon, enemies);
+  }
+
+  private static Enemy zombieAt(Position spot) {
+    return Zombie.appear(spot, ZombieKind.tutorial(), new Moment(0), new FixedRandomness(0));
   }
 }

@@ -66,7 +66,7 @@ class BulletTest {
 
   @Test
   void is_due_to_judge_a_target_once_it_has_reached_it() {
-    Zombie target = zombieAt(TARGET);
+    Enemy target = zombieAt(TARGET);
 
     assertThat(bullet.isDueToJudge(target, FIRED.plus(new Milliseconds(99)))).isFalse();
     assertThat(bullet.isDueToJudge(target, FIRED.plus(new Milliseconds(100)))).isTrue();
@@ -84,7 +84,7 @@ class BulletTest {
 
   @Test
   void is_never_due_to_judge_a_target_behind_the_wall() {
-    Zombie behindTheWall = zombieAt(new Position(1.5, 4.0));
+    Enemy behindTheWall = zombieAt(new Position(1.5, 4.0));
 
     assertThat(bullet.isDueToJudge(behindTheWall, FIRED.plus(new Milliseconds(500)))).isFalse();
   }
@@ -92,7 +92,7 @@ class BulletTest {
   @Test
   void is_never_due_to_judge_a_zombie_it_struck_even_once_knocked_farther_away() {
     Bullet charge = shotgunChargeAimedAt(new Angle(0), WALL_HIT);
-    Zombie struck = zombieAt(TARGET);
+    Enemy struck = zombieAt(TARGET);
     Bullet flyingOn = charge.afterStriking(struck);
 
     struck.stagger(new Position(1.5, 2.9), FIRED);
@@ -106,16 +106,17 @@ class BulletTest {
 
   @Test
   void is_judged_by_its_aim_against_the_target() {
-    assertThat(bullet.outcomeAgainst(TARGET)).isEqualTo(ShotOutcome.CRITICAL);
-    assertThat(aimedAt(new Angle(5)).outcomeAgainst(TARGET)).isEqualTo(ShotOutcome.HIT);
-    assertThat(aimedAt(new Angle(30)).outcomeAgainst(TARGET)).isEqualTo(ShotOutcome.MISS);
+    assertThat(bullet.outcomeAgainst(zombieAt(TARGET))).isEqualTo(ShotOutcome.CRITICAL);
+    assertThat(aimedAt(new Angle(5)).outcomeAgainst(zombieAt(TARGET))).isEqualTo(ShotOutcome.HIT);
+    assertThat(aimedAt(new Angle(30)).outcomeAgainst(zombieAt(TARGET))).isEqualTo(ShotOutcome.MISS);
   }
 
   @Test
   void a_shotgun_charge_is_judged_by_the_shotgun_spread() {
     Position arcadeSpawn = new Position(1.5, 10.0);
 
-    assertThat(shotgunChargeAimedAt(new Angle(4.5), arcadeSpawn).outcomeAgainst(arcadeSpawn))
+    assertThat(
+            shotgunChargeAimedAt(new Angle(4.5), arcadeSpawn).outcomeAgainst(zombieAt(arcadeSpawn)))
         .isEqualTo(ShotOutcome.HIT);
   }
 
@@ -128,7 +129,7 @@ class BulletTest {
   void a_shotgun_charge_flies_on_past_what_it_struck() {
     Bullet charge = shotgunChargeAimedAt(new Angle(0), WALL_HIT);
 
-    Zombie target = zombieAt(TARGET);
+    Enemy target = zombieAt(TARGET);
 
     Bullet flyingOn = charge.afterStriking(target);
 
@@ -150,7 +151,7 @@ class BulletTest {
         .isFalse();
   }
 
-  private static Zombie zombieAt(Position spot) {
+  private static Enemy zombieAt(Position spot) {
     return Zombie.appear(spot, ZombieKind.tutorial(), FIRED, new FixedRandomness(0));
   }
 

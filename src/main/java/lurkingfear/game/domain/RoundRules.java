@@ -6,9 +6,9 @@ import java.util.Optional;
 public record RoundRules(
     Arena arena,
     Position player,
-    SpawnPoint zombieSpawn,
-    ZombieKind zombieKind,
-    int mostZombiesAtOnce,
+    SpawnPoint enemySpawn,
+    EnemyBlueprint enemies,
+    int mostEnemiesAtOnce,
     Milliseconds shortestSpawnPause,
     Milliseconds longestSpawnPause,
     Optional<Integer> killsToClear) {
@@ -22,8 +22,8 @@ public record RoundRules(
   private static final Milliseconds ARCADE_LONGEST_SPAWN_PAUSE = new Milliseconds(10_000);
 
   public RoundRules {
-    if (mostZombiesAtOnce < 1) {
-      throw new IllegalArgumentException("a round needs room for at least one zombie");
+    if (mostEnemiesAtOnce < 1) {
+      throw new IllegalArgumentException("a round needs room for at least one enemy");
     }
     if (!shortestSpawnPause.isAtMost(longestSpawnPause)) {
       throw new IllegalArgumentException("the shortest spawn pause must not exceed the longest");
@@ -65,12 +65,12 @@ public record RoundRules(
         Optional.empty());
   }
 
-  public boolean isClearedAfter(int zombiesKilled) {
-    return killsToClear.filter(kills -> zombiesKilled >= kills).isPresent();
+  public boolean isClearedAfter(int enemiesKilled) {
+    return killsToClear.filter(kills -> enemiesKilled >= kills).isPresent();
   }
 
-  public boolean hasRoomBeside(int zombiesInPlay) {
-    return zombiesInPlay < mostZombiesAtOnce;
+  public boolean hasRoomBeside(int enemiesInPlay) {
+    return enemiesInPlay < mostEnemiesAtOnce;
   }
 
   public Milliseconds spawnPauseFrom(Randomness randomness) {

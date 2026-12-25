@@ -26,9 +26,8 @@ public enum WeaponKind {
 
   private static final Milliseconds MAGAZINE_IN_LEAD = new Milliseconds(1200);
   private static final Speed MUZZLE_VELOCITY = new Speed(20);
-  private static final double HEAD_WIDTH_METERS = 0.14;
-  private static final double BODY_WIDTH_METERS = 0.6;
   private static final double SHOTGUN_SPREAD_DEGREES = 3;
+  private static final double NO_SPREAD = 0;
   private static final Distance SHOTGUN_POINT_BLANK = new Distance(1.0);
 
   private final int magazineCapacity;
@@ -117,35 +116,30 @@ public enum WeaponKind {
     return this == SHOTGUN;
   }
 
-  public ShotOutcome judge(Angle aimError, Distance distance) {
+  public ShotOutcome judge(Angle aimError, Distance distance, Silhouette target) {
     return switch (this) {
-      case PISTOL -> judgeBullet(aimError, distance);
-      case SHOTGUN -> judgeCharge(aimError, distance);
+      case PISTOL -> judgeBullet(aimError, distance, target);
+      case SHOTGUN -> judgeCharge(aimError, distance, target);
     };
   }
 
-  private static ShotOutcome judgeBullet(Angle aimError, Distance distance) {
-    if (aimError.magnitude() <= halfAngleCovered(HEAD_WIDTH_METERS, distance)) {
+  private static ShotOutcome judgeBullet(Angle aimError, Distance distance, Silhouette target) {
+    if (target.showsHeadAt(aimError, distance)) {
       return ShotOutcome.CRITICAL;
     }
-    if (aimError.magnitude() <= halfAngleCovered(BODY_WIDTH_METERS, distance)) {
+    if (target.showsBodyAt(aimError, distance, NO_SPREAD)) {
       return ShotOutcome.HIT;
     }
     return ShotOutcome.MISS;
   }
 
-  private static ShotOutcome judgeCharge(Angle aimError, Distance distance) {
-    double spreadCovered = halfAngleCovered(BODY_WIDTH_METERS, distance) + SHOTGUN_SPREAD_DEGREES;
-    if (aimError.magnitude() > spreadCovered) {
+  private static ShotOutcome judgeCharge(Angle aimError, Distance distance, Silhouette target) {
+    if (!target.showsBodyAt(aimError, distance, SHOTGUN_SPREAD_DEGREES)) {
       return ShotOutcome.MISS;
     }
     if (distance.isShorterThan(SHOTGUN_POINT_BLANK)) {
       return ShotOutcome.CRITICAL;
     }
     return ShotOutcome.HIT;
-  }
-
-  private static double halfAngleCovered(double widthMeters, Distance distance) {
-    return Math.toDegrees(Math.atan2(widthMeters / 2, distance.meters()));
   }
 }

@@ -2,7 +2,7 @@ package lurkingfear.game.domain;
 
 public record RoundStatistics(
     RoundEnding ending,
-    int zombiesKilled,
+    Kills kills,
     Milliseconds duration,
     int shotsFired,
     int hits,

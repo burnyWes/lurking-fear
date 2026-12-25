@@ -26,7 +26,7 @@ class RoundRulesTest {
   void the_tutorial_brings_one_zombie_at_a_time_every_five_seconds() {
     RoundRules tutorial = RoundRules.tutorial();
 
-    assertThat(tutorial.mostZombiesAtOnce()).isEqualTo(1);
+    assertThat(tutorial.mostEnemiesAtOnce()).isEqualTo(1);
     assertThat(tutorial.shortestSpawnPause()).isEqualTo(new Milliseconds(5000));
     assertThat(tutorial.longestSpawnPause()).isEqualTo(new Milliseconds(5000));
     assertThat(tutorial.killsToClear()).contains(5);
@@ -45,7 +45,7 @@ class RoundRulesTest {
   }
 
   private static Position spotOf(RoundRules rules, int spawnedSoFar) {
-    return rules.zombieSpawn().spotFor(spawnedSoFar, new FixedRandomness(0));
+    return rules.enemySpawn().spotFor(spawnedSoFar, new FixedRandomness(0));
   }
 
   @Test
@@ -53,9 +53,9 @@ class RoundRulesTest {
     RoundRules arcade = RoundRules.arcade();
 
     assertThat(arcade.player()).isEqualTo(new Position(10, 10));
-    assertThat(arcade.zombieSpawn())
+    assertThat(arcade.enemySpawn())
         .isEqualTo(new SpawnPoint.RandomEdge(Arena.arcade(), new Position(10, 10)));
-    assertThat(arcade.mostZombiesAtOnce()).isEqualTo(8);
+    assertThat(arcade.mostEnemiesAtOnce()).isEqualTo(8);
     assertThat(arcade.shortestSpawnPause()).isEqualTo(new Milliseconds(3000));
     assertThat(arcade.longestSpawnPause()).isEqualTo(new Milliseconds(10_000));
     assertThat(arcade.killsToClear()).isEmpty();

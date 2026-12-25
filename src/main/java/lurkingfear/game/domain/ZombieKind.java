@@ -1,6 +1,6 @@
 package lurkingfear.game.domain;
 
-public record ZombieKind(Speed pace, int fewestHits, int mostHits) {
+public record ZombieKind(Speed pace, int fewestHits, int mostHits) implements EnemyBlueprint {
 
   public ZombieKind {
     if (fewestHits < 1) {
@@ -17,6 +17,11 @@ public record ZombieKind(Speed pace, int fewestHits, int mostHits) {
 
   public static ZombieKind arcade() {
     return new ZombieKind(new Speed(0.5), 4, 8);
+  }
+
+  @Override
+  public Enemy appear(Position spot, Moment now, Randomness randomness) {
+    return Zombie.appear(spot, this, now, randomness);
   }
 
   public int lifePoints(Randomness randomness) {

@@ -11,9 +11,11 @@ import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.EmptyScreen;
+import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.FixedRandomness;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Highscore;
+import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
@@ -59,10 +61,22 @@ class PlayGameTest {
           + " um das Hauptmenü zu öffnen.";
   private static final CalendarDate TODAY = new CalendarDate(23, 12, 2026);
   private static final RoundStatistics ARCADE_DEATH_WITHOUT_KILLS =
-      new RoundStatistics(RoundEnding.PLAYER_KILLED, 0, new Milliseconds(34_000), 0, 0, 0);
+      new RoundStatistics(
+          RoundEnding.PLAYER_KILLED,
+          Kills.none().plus(EnemyKind.ZOMBIE, 0),
+          new Milliseconds(34_000),
+          0,
+          0,
+          0);
   private static final Highscore RECORD =
       new Highscore(
-          new RoundStatistics(RoundEnding.PLAYER_KILLED, 23, new Milliseconds(252_000), 80, 60, 9),
+          new RoundStatistics(
+              RoundEnding.PLAYER_KILLED,
+              Kills.none().plus(EnemyKind.ZOMBIE, 23),
+              new Milliseconds(252_000),
+              80,
+              60,
+              9),
           TODAY);
   private static final String RECORD_READ =
       "23 Zombies in 4 Minuten 12. 80 Schüsse, 60 Treffer, davon 9 Kopfschüsse. Erzielt am 23."
@@ -545,7 +559,7 @@ class PlayGameTest {
     game.onFrame();
     assertThat(speaker.lastSpoken())
         .isEqualTo(
-            "Du bist tot. Neuer Highscore! 0 Zombies in 34 Sekunden. 0 Schüsse, 0 Treffer,"
+            "Du bist tot. Neuer Highscore! Keine Gegner in 34 Sekunden. 0 Schüsse, 0 Treffer,"
                 + " davon 0 Kopfschüsse. Tippe, um das Hauptmenü zu öffnen.");
   }
 
@@ -565,7 +579,13 @@ class PlayGameTest {
   void a_worse_arcade_death_keeps_the_highscore() {
     Highscore best =
         new Highscore(
-            new RoundStatistics(RoundEnding.PLAYER_KILLED, 3, new Milliseconds(90_000), 9, 6, 1),
+            new RoundStatistics(
+                RoundEnding.PLAYER_KILLED,
+                Kills.none().plus(EnemyKind.ZOMBIE, 3),
+                new Milliseconds(90_000),
+                9,
+                6,
+                1),
             new CalendarDate(1, 12, 2026));
     highscores.save(best);
 
@@ -574,7 +594,7 @@ class PlayGameTest {
     clock.advance(3000);
     game.onFrame();
 
-    assertThat(speaker.lastSpoken()).startsWith("Du bist tot. 0 Zombies in 34 Sekunden.");
+    assertThat(speaker.lastSpoken()).startsWith("Du bist tot. Keine Gegner in 34 Sekunden.");
     assertThat(highscores.stored()).contains(best);
   }
 
@@ -1997,7 +2017,7 @@ class PlayGameTest {
   }
 
   @Test
-  void the_cute_death_cuddles_the_player_and_counts_unicorns() {
+  void the_cute_death_cuddles_the_player() {
     settings.save(GameSettings.defaults().withMood(Mood.CUTE));
     startArcade();
     biteToDeath();
@@ -2006,7 +2026,7 @@ class PlayGameTest {
     game.onFrame();
 
     assertThat(speaker.lastSpoken())
-        .startsWith("Du bist verknuddelt. Neuer Highscore! 0 Einhörner");
+        .startsWith("Du bist verknuddelt. Neuer Highscore! Keine Gegner");
   }
 
   @Test
@@ -2461,6 +2481,7 @@ class PlayGameTest {
             new RecordScreen(
                 "Highscore",
                 List.of(
+                    new RecordRow("Gegner", "23"),
                     new RecordRow("Zombies", "23"),
                     new RecordRow("Dauer", "4:12"),
                     new RecordRow("Schüsse", "80"),

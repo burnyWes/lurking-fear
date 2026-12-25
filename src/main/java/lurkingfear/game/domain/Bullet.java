@@ -10,7 +10,7 @@ public record Bullet(
     WeaponKind weapon,
     Position wallHit,
     Distance judgedUpTo,
-    List<Zombie> struck) {
+    List<Enemy> struck) {
 
   public Bullet {
     struck = List.copyOf(struck);
@@ -36,7 +36,7 @@ public record Bullet(
     return origin.distanceTo(wallHit).meters() < origin.distanceTo(target).meters();
   }
 
-  public boolean isDueToJudge(Zombie target, Moment now) {
+  public boolean isDueToJudge(Enemy target, Moment now) {
     Position spot = target.position();
     return !struck.contains(target)
         && judgedUpTo.isShorterThan(origin.distanceTo(spot))
@@ -48,8 +48,8 @@ public record Bullet(
     return new Bullet(origin, aim, fired, weapon, wallHit, origin.distanceTo(target), struck);
   }
 
-  public Bullet afterStriking(Zombie target) {
-    List<Zombie> struckSoFar = new ArrayList<>(struck);
+  public Bullet afterStriking(Enemy target) {
+    List<Enemy> struckSoFar = new ArrayList<>(struck);
     struckSoFar.add(target);
     return new Bullet(
         origin, aim, fired, weapon, wallHit, origin.distanceTo(target.position()), struckSoFar);
@@ -63,8 +63,9 @@ public record Bullet(
     return struck.isEmpty();
   }
 
-  public ShotOutcome outcomeAgainst(Position target) {
-    Angle aimError = aim.minus(origin.bearingTo(target));
-    return weapon.judge(aimError, origin.distanceTo(target));
+  public ShotOutcome outcomeAgainst(Enemy target) {
+    Position spot = target.position();
+    Angle aimError = aim.minus(origin.bearingTo(spot));
+    return weapon.judge(aimError, origin.distanceTo(spot), target.silhouetteSeenFrom(origin));
   }
 }

@@ -1,5 +1,8 @@
 package lurkingfear.game.application;
 
+import java.util.List;
+import lurkingfear.game.domain.EnemyKind;
+import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.RoundEnding;
@@ -13,6 +16,7 @@ final class SpokenStatistics {
   private SpokenStatistics() {}
 
   private static final String NEW_HIGHSCORE = "Neuer Highscore! ";
+  private static final String NO_ENEMIES = "Keine " + EnemyNames.ALL_ENEMIES;
 
   static String of(RoundStatistics statistics, boolean newHighscore, Mood mood) {
     return openingFor(statistics.ending(), mood)
@@ -22,7 +26,7 @@ final class SpokenStatistics {
   }
 
   static String summaryOf(RoundStatistics statistics, Mood mood) {
-    return countedEnemies(statistics.zombiesKilled(), mood)
+    return countedEnemies(statistics.kills(), mood)
         + " in "
         + spokenDuration(statistics.duration())
         + ". "
@@ -45,11 +49,22 @@ final class SpokenStatistics {
     };
   }
 
-  private static String countedEnemies(long count, Mood mood) {
-    return switch (mood) {
-      case SCARY -> counted(count, "Zombie", "Zombies");
-      case CUTE -> counted(count, "Einhorn", "Einhörner");
-    };
+  private static String countedEnemies(Kills kills, Mood mood) {
+    List<String> perKind =
+        kills.countedKinds().stream().map(kind -> countedKind(kills, kind, mood)).toList();
+    if (perKind.isEmpty()) {
+      return NO_ENEMIES;
+    }
+    if (perKind.size() == 1) {
+      return perKind.getFirst();
+    }
+    String allButLast = String.join(", ", perKind.subList(0, perKind.size() - 1));
+    return allButLast + " und " + perKind.getLast();
+  }
+
+  private static String countedKind(Kills kills, EnemyKind kind, Mood mood) {
+    EnemyNames names = EnemyNames.of(kind, mood);
+    return counted(kills.countOf(kind), names.singular(), names.plural());
   }
 
   private static String countedHeadshots(long count, Mood mood) {

@@ -4,7 +4,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import lurkingfear.game.domain.CalendarDate;
+import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.Highscore;
+import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
@@ -13,6 +15,7 @@ final class HighscoreFormat {
 
   private static final String ENDING = "ending";
   private static final String ZOMBIES = "zombies";
+  private static final String DOGS = "dogs";
   private static final String DURATION = "duration";
   private static final String SHOTS = "shots";
   private static final String HITS = "hits";
@@ -25,7 +28,9 @@ final class HighscoreFormat {
     RoundStatistics round = highscore.round();
     return field(ENDING, round.ending().name())
         + ";"
-        + field(ZOMBIES, round.zombiesKilled())
+        + field(ZOMBIES, round.kills().countOf(EnemyKind.ZOMBIE))
+        + ";"
+        + field(DOGS, round.kills().countOf(EnemyKind.DOG))
         + ";"
         + field(DURATION, round.duration().value())
         + ";"
@@ -50,11 +55,19 @@ final class HighscoreFormat {
   private static RoundStatistics roundOf(Map<String, String> fields) {
     return new RoundStatistics(
         RoundEnding.valueOf(fieldOf(fields, ENDING)),
-        countOf(fields, ZOMBIES),
+        killsOf(fields),
         new Milliseconds(Long.parseLong(fieldOf(fields, DURATION))),
         countOf(fields, SHOTS),
         countOf(fields, HITS),
         countOf(fields, HEADSHOTS));
+  }
+
+  private static Kills killsOf(Map<String, String> fields) {
+    Kills zombies = Kills.none().plus(EnemyKind.ZOMBIE, countOf(fields, ZOMBIES));
+    if (!fields.containsKey(DOGS)) {
+      return zombies;
+    }
+    return zombies.plus(EnemyKind.DOG, countOf(fields, DOGS));
   }
 
   private static String write(CalendarDate date) {
