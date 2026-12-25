@@ -5,7 +5,7 @@ branch: main
 story: LF-023
 topic: "Zombiehund als zweite Gegnerart"
 tags: [plan, enemy, dog, round, weapons, aim-assist, statistics, highscore, sound]
-status: ready
+status: done
 ---
 
 # PLAN: LF-023 — Zombiehund als zweite Gegnerart
@@ -466,9 +466,9 @@ Gegner“ in der Ansage.
   `gradlew build` laufen grün, ebenso der `ArchitectureTest`.
 
 **Manuelle Verifikation**:
-- [ ] Highscore-Ansicht öffnen: Der bisherige Rekord erscheint mit „Gegner“ und
+- [x] Highscore-Ansicht öffnen: Der bisherige Rekord erscheint mit „Gegner“ und
   „Zombies“ in gleicher Zahl.
-- [ ] Eine Tutorial-Runde schaffen: Die Ansage nennt „5 Zombies in …“.
+- [x] Eine Tutorial-Runde schaffen: Die Ansage nennt „5 Zombies in …“.
 
 ### Phase 2: Zombiehund im Arcade mit gruseligen Klängen
 
@@ -560,17 +560,17 @@ ihm.
   `gradlew build` laufen grün.
 
 **Manuelle Verifikation** (mit Kopfhörern im Arcade-Level, gruselig):
-- [ ] Der Hund bellt beim Erscheinen und ist über Pfoten und Knurren aus seiner Richtung
+- [x] Der Hund bellt beim Erscheinen und ist über Pfoten und Knurren aus seiner Richtung
   zu hören, beim Herannahen lauter werdend.
-- [ ] Das Bellen beim Absprung ist klar als Warnung erkennbar, und ein Schuss im Sprung
+- [x] Das Bellen beim Absprung ist klar als Warnung erkennbar, und ein Schuss im Sprung
   ist machbar und wirft ihn hörbar zurück.
-- [ ] Nach einem Biss ist der Vorbeisprung nach hinten links oder rechts zu hören, danach
+- [x] Nach einem Biss ist der Vorbeisprung nach hinten links oder rechts zu hören, danach
   das Kreisen in gleichbleibender Entfernung.
-- [ ] Ein Krit gelingt beim kreisenden Hund nur auf das vordere Ende, und die Zielhilfe
+- [x] Ein Krit gelingt beim kreisenden Hund nur auf das vordere Ende, und die Zielhilfe
   piept dort.
-- [ ] Aufjaulen, Sterbejaulen und Fall klingen nach einem großen Hund und sind in der
+- [x] Aufjaulen, Sterbejaulen und Fall klingen nach einem großen Hund und sind in der
   Lautstärke stimmig zu Schüssen und Einschlägen.
-- [ ] Am Rundenende nennt die Ansage die getöteten Hunde, und die Rekordansicht zeigt
+- [x] Am Rundenende nennt die Ansage die getöteten Hunde, und die Rekordansicht zeigt
   „Gegner“ und „Hunde“.
 
 ### Phase 3: Welpenklänge im niedlichen Modus
@@ -604,12 +604,12 @@ Im niedlichen Modus wird der Hund hörbar zum Welpen.
   `gradlew build` laufen grün.
 
 **Manuelle Verifikation** (mit Kopfhörern im Arcade-Level, niedlich):
-- [ ] Tapsen, Grummeln und Kläffen klingen nach einem Welpen und verraten Richtung und
+- [x] Tapsen, Grummeln und Kläffen klingen nach einem Welpen und verraten Richtung und
   Entfernung so gut wie im gruseligen Modus.
-- [ ] Ein Treffer bringt ein kurzes Fiepen, das nicht klagend wirkt.
-- [ ] Beim Tod erklingt ein zufriedenes Seufzen mit Glitzer und kein Jaulen, danach ein
+- [x] Ein Treffer bringt ein kurzes Fiepen, das nicht klagend wirkt.
+- [x] Beim Tod erklingt ein zufriedenes Seufzen mit Glitzer und kein Jaulen, danach ein
   weicher Plumps.
-- [ ] Ein Biss klingt als Kussschmatzer, und die Ansage am Ende nennt „Welpen“.
+- [x] Ein Biss klingt als Kussschmatzer, und die Ansage am Ende nennt „Welpen“.
 
 ## Notizen zur Umsetzung
 
