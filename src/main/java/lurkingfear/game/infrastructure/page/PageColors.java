@@ -1,15 +1,13 @@
 package lurkingfear.game.infrastructure.page;
 
 import lurkingfear.game.domain.ColorScheme;
-import lurkingfear.game.domain.Display;
 import org.teavm.jso.JSBody;
 
-public final class PageColors implements Display {
+public final class PageColors {
 
   static final String STORAGE_KEY = "lurking-fear.colors";
   static final String ATTRIBUTE = "data-colors";
 
-  @Override
   public void show(ColorScheme scheme) {
     String name = nameOf(scheme);
     apply(ATTRIBUTE, name);

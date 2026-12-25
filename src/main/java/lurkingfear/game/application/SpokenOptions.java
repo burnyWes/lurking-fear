@@ -123,14 +123,14 @@ final class SpokenOptions {
     return switched + " " + percent(setting.level().percent()) + ".";
   }
 
-  private static String adjectiveOf(Mood mood) {
+  static String adjectiveOf(Mood mood) {
     return switch (mood) {
       case SCARY -> "gruselig";
       case CUTE -> "niedlich";
     };
   }
 
-  private static String adjectiveOf(ColorScheme colors) {
+  static String adjectiveOf(ColorScheme colors) {
     return switch (colors) {
       case NORMAL -> "normal";
       case INVERTED -> "invertiert";

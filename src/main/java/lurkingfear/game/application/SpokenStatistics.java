@@ -60,7 +60,7 @@ final class SpokenStatistics {
   }
 
   private static String spokenDuration(Milliseconds duration) {
-    long totalSeconds = Math.round((double) duration.value() / MILLIS_PER_SECOND);
+    long totalSeconds = roundedSecondsOf(duration);
     long minutes = totalSeconds / SECONDS_PER_MINUTE;
     long seconds = totalSeconds % SECONDS_PER_MINUTE;
     if (minutes == 0) {
@@ -68,6 +68,10 @@ final class SpokenStatistics {
     }
     String spokenMinutes = counted(minutes, "Minute", "Minuten");
     return seconds == 0 ? spokenMinutes : spokenMinutes + " " + seconds;
+  }
+
+  static long roundedSecondsOf(Milliseconds duration) {
+    return Math.round((double) duration.value() / MILLIS_PER_SECOND);
   }
 
   private static String counted(long count, String singular, String plural) {

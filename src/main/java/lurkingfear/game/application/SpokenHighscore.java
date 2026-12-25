@@ -9,7 +9,7 @@ import lurkingfear.game.domain.Mood;
 
 final class SpokenHighscore {
 
-  static final String TITLE = "Highscore.";
+  static final String TITLE = ShownRecord.HEADING + ".";
   static final String HOW_TO_RETURN = "Dreh dich nach links und tippe, um zurückzukehren.";
 
   private static final String NO_HIGHSCORE =
@@ -29,11 +29,13 @@ final class SpokenHighscore {
           "November",
           "Dezember");
 
+  static final String BACK = "Zurück";
+
   private SpokenHighscore() {}
 
   static String nameOf(HighscoreItem item, Optional<Highscore> highscore, Mood mood) {
     return switch (item) {
-      case BACK -> "Zurück";
+      case BACK -> BACK;
       case RECORD -> recordOf(highscore, mood);
     };
   }

@@ -2,14 +2,20 @@ package lurkingfear.game.application;
 
 import java.util.Optional;
 import lurkingfear.game.domain.Announcement;
+import lurkingfear.game.domain.Button;
 import lurkingfear.game.domain.DialMenu;
+import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.Highscore;
 import lurkingfear.game.domain.HighscoreItem;
 import lurkingfear.game.domain.HighscoreStore;
 import lurkingfear.game.domain.MenuChange;
+import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.Mood;
+import lurkingfear.game.domain.NoticeScreen;
+import lurkingfear.game.domain.RecordScreen;
+import lurkingfear.game.domain.Screen;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
@@ -20,20 +26,23 @@ final class HighscoreScreen {
   private final Speaker speaker;
   private final SoundStage stage;
   private final HighscoreStore store;
+  private final Display display;
   private final DialMenu<HighscoreItem> menu = new DialMenu<>(HighscoreItem.fromLeftToRight());
   private Optional<Highscore> highscore = Optional.empty();
   private Mood mood = Mood.SCARY;
 
-  HighscoreScreen(Speaker speaker, SoundStage stage, HighscoreStore store) {
+  HighscoreScreen(Speaker speaker, SoundStage stage, HighscoreStore store, Display display) {
     this.speaker = speaker;
     this.stage = stage;
     this.store = store;
+    this.display = display;
   }
 
   void open(Mood current) {
     mood = current;
     highscore = store.load();
     menu.open();
+    showSelection();
     say(
         SpokenHighscore.TITLE
             + " "
@@ -69,12 +78,35 @@ final class HighscoreScreen {
   }
 
   private void announce(MenuChange<HighscoreItem> change) {
+    showSelection();
     if (change instanceof MenuChange.Selected<HighscoreItem> selected) {
       stage.play(SoundCue.atListener(Sound.MENU_SELECT));
       say(SpokenHighscore.nameOf(selected.item(), highscore, mood));
     } else {
       stage.play(SoundCue.atListener(Sound.MENU_UNSELECT));
     }
+  }
+
+  private void showSelection() {
+    display.show(menu.selected().map(this::screenOf).orElse(onlyTheHeading()));
+  }
+
+  private Screen screenOf(HighscoreItem item) {
+    return switch (item) {
+      case BACK ->
+          new MenuScreen(ShownRecord.HEADING, Optional.of(Button.labeled(SpokenHighscore.BACK)));
+      case RECORD -> recordScreen();
+    };
+  }
+
+  private Screen recordScreen() {
+    return highscore
+        .<Screen>map(best -> new RecordScreen(ShownRecord.HEADING, ShownRecord.rowsOf(best, mood)))
+        .orElse(new NoticeScreen(ShownRecord.HEADING, ShownRecord.NO_RECORD));
+  }
+
+  private static Screen onlyTheHeading() {
+    return new MenuScreen(ShownRecord.HEADING, Optional.empty());
   }
 
   private void say(String text) {

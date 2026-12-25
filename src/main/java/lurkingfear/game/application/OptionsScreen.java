@@ -15,6 +15,7 @@ import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.MenuChange;
+import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.OptionsItem;
 import lurkingfear.game.domain.SettingsStore;
@@ -60,6 +61,7 @@ final class OptionsScreen {
     origin = from;
     menu.open();
     explained.clear();
+    showSelection();
     say(
         SpokenOptions.TITLE
             + " "
@@ -138,6 +140,7 @@ final class OptionsScreen {
   }
 
   private void announce(MenuChange<OptionsItem> change) {
+    showSelection();
     if (change instanceof MenuChange.Selected<OptionsItem> selected) {
       stage.play(SoundCue.atListener(Sound.MENU_SELECT));
       OptionsItem item = selected.item();
@@ -246,6 +249,14 @@ final class OptionsScreen {
     settings = changed;
     applySettings();
     store.save(settings);
+    showSelection();
+  }
+
+  private void showSelection() {
+    display.show(
+        new MenuScreen(
+            ShownOptions.HEADING,
+            menu.selected().map(item -> ShownOptions.buttonOf(item, settings))));
   }
 
   private AudioSettings audio() {

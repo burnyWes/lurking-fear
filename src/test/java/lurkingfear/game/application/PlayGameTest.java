@@ -2,23 +2,33 @@ package lurkingfear.game.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+import java.util.Optional;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
+import lurkingfear.game.domain.Button;
 import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.DevicePlatform;
+import lurkingfear.game.domain.EmptyScreen;
 import lurkingfear.game.domain.FixedRandomness;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Highscore;
+import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
+import lurkingfear.game.domain.NoticeScreen;
 import lurkingfear.game.domain.Position;
+import lurkingfear.game.domain.RecordRow;
+import lurkingfear.game.domain.RecordScreen;
+import lurkingfear.game.domain.ResultScreen;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
 import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SpeechRate;
+import lurkingfear.game.domain.TitleScreen;
 import lurkingfear.game.domain.TouchSample;
 import lurkingfear.game.domain.TouchTrace;
 import lurkingfear.game.domain.Vibration;
@@ -2221,6 +2231,313 @@ class PlayGameTest {
     biteToDeath();
 
     assertThat(haptics.takeFelt()).isEmpty();
+  }
+
+  @Test
+  void the_title_is_shown_when_the_game_begins() {
+    game.begin();
+
+    assertThat(display.lastScreen()).isEqualTo(new TitleScreen(Optional.empty()));
+  }
+
+  @Test
+  void opening_the_main_menu_shows_the_title_with_the_tutorial_button() {
+    openMenu();
+
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Tutorial"));
+  }
+
+  @Test
+  void turning_in_the_main_menu_shows_only_the_selected_button() {
+    openMenu();
+
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Arcade-Modus"));
+
+    heading.turnTo(FRONT + 90);
+    game.onFrame();
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Optionen"));
+  }
+
+  @Test
+  void turning_out_of_the_main_menu_leaves_only_the_title() {
+    openMenu();
+
+    heading.turnTo(FRONT - 40);
+    game.onFrame();
+
+    assertThat(display.lastScreen()).isEqualTo(new TitleScreen(Optional.empty()));
+  }
+
+  @Test
+  void returning_to_the_main_menu_shows_the_button_you_face() {
+    openOptions();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Optionen"));
+  }
+
+  @Test
+  void a_round_is_shown_empty() {
+    startRound();
+
+    assertThat(display.lastScreen()).isEqualTo(new EmptyScreen());
+  }
+
+  @Test
+  void a_suspended_round_stays_empty() {
+    startArcade();
+    int screensBefore = display.screens().size();
+
+    game.onHidden();
+
+    assertThat(display.screens()).hasSize(screensBefore);
+    assertThat(display.lastScreen()).isEqualTo(new EmptyScreen());
+  }
+
+  @Test
+  void the_pause_shows_its_heading_and_the_continue_button() {
+    startRound();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(display.lastScreen()).isEqualTo(menuWith("Pause", button("Weiter")));
+  }
+
+  @Test
+  void turning_in_the_pause_shows_the_selected_button_or_only_the_heading() {
+    startRound();
+    game.onTouch(tap(), SCREEN);
+
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    assertThat(display.lastScreen()).isEqualTo(menuWith("Pause", button("Optionen")));
+
+    heading.turnTo(FRONT + 60);
+    game.onFrame();
+    assertThat(display.lastScreen()).isEqualTo(menuWith("Pause", button("Hauptmenü")));
+
+    heading.turnTo(FRONT - 40);
+    game.onFrame();
+    assertThat(display.lastScreen()).isEqualTo(new MenuScreen("Pause", Optional.empty()));
+  }
+
+  @Test
+  void returning_to_the_page_shows_the_pause() {
+    startArcade();
+    game.onHidden();
+
+    game.onVisible();
+
+    assertThat(display.lastScreen()).isEqualTo(menuWith("Pause", button("Weiter")));
+  }
+
+  @Test
+  void continuing_shows_the_round_empty_again() {
+    startRound();
+    game.onTouch(tap(), SCREEN);
+
+    game.onTouch(tapTop(), SCREEN);
+
+    assertThat(display.lastScreen()).isEqualTo(new EmptyScreen());
+  }
+
+  @Test
+  void the_main_menu_from_the_pause_shows_the_title_with_the_tutorial_button() {
+    startRound();
+    game.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT + 60);
+    game.onFrame();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Tutorial"));
+  }
+
+  @Test
+  void the_options_show_their_heading_and_back_without_value() {
+    openOptions();
+
+    assertThat(display.lastScreen()).isEqualTo(menuWith("Optionen", button("Zurück")));
+  }
+
+  @Test
+  void the_options_show_the_value_below_the_name() {
+    openOptions();
+
+    turnToOption(30);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Sprechtempo", "100 %"));
+    turnToOption(60);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Sprachlautstärke", "100 %"));
+    turnToOption(90);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Effektlautstärke", "100 %"));
+    turnToOption(120);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Musiklautstärke", "50 %"));
+    turnToOption(150);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Zielhilfe", "aus"));
+    turnToOption(180);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Farben", "normal"));
+    turnToOption(210);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Stimmung", "gruselig"));
+    turnToOption(240);
+    assertThat(display.lastScreen()).isEqualTo(new MenuScreen("Optionen", Optional.empty()));
+  }
+
+  @Test
+  void the_options_on_android_show_the_vibration() {
+    PlayGame android = gameOn(DevicePlatform.ANDROID);
+    openOptionsOf(android);
+
+    turnToOptionOf(android, 150);
+    turnToOptionOf(android, 180);
+
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Vibration", "an"));
+  }
+
+  @Test
+  void changing_an_option_updates_the_shown_value() {
+    openOptions();
+
+    turnToOption(120);
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Musiklautstärke", "60 %"));
+    game.onTouch(tap(), SCREEN);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Musiklautstärke", "aus"));
+
+    turnToOption(180);
+    game.onTouch(tap(), SCREEN);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Farben", "invertiert"));
+
+    turnToOption(210);
+    game.onTouch(tap(), SCREEN);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Stimmung", "niedlich"));
+
+    turnToOption(150);
+    game.onTouch(tap(), SCREEN);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Zielhilfe", "an"));
+
+    turnToOption(30);
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Sprechtempo", "110 %"));
+  }
+
+  @Test
+  void returning_from_the_options_to_the_pause_shows_the_pause() {
+    openOptionsFromPause();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(display.lastScreen()).isEqualTo(menuWith("Pause", button("Optionen")));
+  }
+
+  @Test
+  void the_highscore_shows_its_heading_and_the_back_button() {
+    openHighscore();
+
+    assertThat(display.lastScreen()).isEqualTo(menuWith("Highscore", button("Zurück")));
+  }
+
+  @Test
+  void turning_out_of_the_highscore_leaves_only_its_heading() {
+    openHighscore();
+
+    turnToHighscoreItem(-40);
+
+    assertThat(display.lastScreen()).isEqualTo(new MenuScreen("Highscore", Optional.empty()));
+  }
+
+  @Test
+  void the_record_is_shown_as_a_table() {
+    highscores.save(RECORD);
+    openHighscore();
+
+    turnToHighscoreItem(30);
+
+    assertThat(display.lastScreen())
+        .isEqualTo(
+            new RecordScreen(
+                "Highscore",
+                List.of(
+                    new RecordRow("Zombies", "23"),
+                    new RecordRow("Dauer", "4:12"),
+                    new RecordRow("Schüsse", "80"),
+                    new RecordRow("Treffer", "60"),
+                    new RecordRow("Kopfschüsse", "9"),
+                    new RecordRow("Datum", "23.12.2026"))));
+  }
+
+  @Test
+  void the_record_is_shown_with_cute_names_in_the_cute_mood() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    highscores.save(RECORD);
+    openHighscore();
+
+    turnToHighscoreItem(30);
+
+    assertThat(((RecordScreen) display.lastScreen()).rows())
+        .extracting(RecordRow::label)
+        .contains("Einhörner", "Herztreffer");
+  }
+
+  @Test
+  void without_a_record_the_highscore_says_so() {
+    openHighscore();
+
+    turnToHighscoreItem(30);
+
+    assertThat(display.lastScreen())
+        .isEqualTo(new NoticeScreen("Highscore", "Noch kein Highscore."));
+  }
+
+  @Test
+  void dying_shows_game_over_with_the_statistics() {
+    startArcade();
+    biteToDeath();
+    assertThat(display.lastScreen()).isEqualTo(new EmptyScreen());
+
+    clock.advance(3000);
+    game.onFrame();
+
+    assertThat(display.lastScreen()).isEqualTo(new ResultScreen("Game over"));
+  }
+
+  @Test
+  void clearing_the_tutorial_shows_tutorial_cleared() {
+    startRound();
+
+    killFiveZombies();
+
+    assertThat(display.lastScreen()).isEqualTo(new ResultScreen("Tutorial geschafft"));
+  }
+
+  @Test
+  void game_over_is_shown_in_the_cute_mood_too() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    startArcade();
+    biteToDeath();
+
+    clock.advance(3000);
+    game.onFrame();
+
+    assertThat(display.lastScreen()).isEqualTo(new ResultScreen("Game over"));
+  }
+
+  private static Button button(String label) {
+    return new Button(label, Optional.empty());
+  }
+
+  private static TitleScreen titleWith(String label) {
+    return new TitleScreen(Optional.of(button(label)));
+  }
+
+  private static MenuScreen menuWith(String heading, Button button) {
+    return new MenuScreen(heading, Optional.of(button));
+  }
+
+  private static MenuScreen optionWith(String name, String value) {
+    return menuWith("Optionen", new Button(name, Optional.of(value)));
   }
 
   private void openOptionsOf(PlayGame android) {

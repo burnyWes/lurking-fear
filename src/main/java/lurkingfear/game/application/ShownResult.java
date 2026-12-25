@@ -1,0 +1,15 @@
+package lurkingfear.game.application;
+
+import lurkingfear.game.domain.RoundEnding;
+
+final class ShownResult {
+
+  private ShownResult() {}
+
+  static String headingOf(RoundEnding ending) {
+    return switch (ending) {
+      case PLAYER_KILLED -> "Game over";
+      case CLEARED -> "Tutorial geschafft";
+    };
+  }
+}

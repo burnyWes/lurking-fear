@@ -699,3 +699,50 @@ Plan LF-013 (`docs/agents/plans/2026-12-23-service-worker.md`).
 - Im Spiel ist der Startbildschirm verborgen: kein Hinweis, kein automatisches Neuladen.
 - Lokal (`data-version="lokal"`) wird kein Service Worker registriert, damit Änderungen
   beim Entwickeln sofort sichtbar sind.
+
+## Grafik
+
+Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
+
+### Palette und Schrift
+
+- Genau drei Farben in `index.html`: `--surface` `#000000` (Hintergrund), `--ink`
+  `#ffffff` (Schrift, Knopfrahmen, Titelversatz), `--accent` `#ff0000` (Knopffläche,
+  Titel, Werte).
+- Invertiert gilt das exakte Komplement: Weiß, Schwarz, Cyan (`#00ffff`). Im invertierten
+  Modus gibt es also kein Rot. `PagePaletteTest` wacht über Palette und Komplement.
+- Knöpfe: Fläche `--accent`, dicker Rahmen und Schrift in `--ink`.
+- Titel und Überschriften: `system-ui`, Stärke 900, Versalien per
+  `text-transform: uppercase`. Im Code stehen sie in natürlicher Schreibung („Pause“,
+  „Game over“). Der Titel LURKING FEAR steht in `--accent` mit einem harten
+  `text-shadow` in `--ink`, 4 px nach rechts unten.
+
+### Spielfläche
+
+- Oben die Überschrift, darunter höchstens ein Knopf, der den freien Platz füllt, unten
+  klein der Text der letzten Ansage.
+- Gezeigt wird nur der ausgewählte Menüpunkt. Dreht man weiter, ersetzt sein Knopf den
+  bisherigen, außerhalb der Punkte bleibt nur die Überschrift.
+- Die Knöpfe sind nur Anzeige. Gewählt wird weiter durch Drehen, bestätigt durch Tippen
+  irgendwo auf der Fläche.
+- `PlayGame`, `PauseScreen`, `OptionsScreen` und `HighscoreScreen` geben über den Port
+  `Display` einen fertigen `Screen` aus: `TitleScreen`, `MenuScreen`, `RecordScreen`,
+  `NoticeScreen`, `ResultScreen` oder `EmptyScreen`. `PageScreen` zeichnet ihn in
+  `#heading` und `#content`.
+
+### Bildschirme
+
+- Nach „Spiel starten“ und im Hauptmenü: der Titel, im Menü mit dem Knopf des gewählten
+  Punkts.
+- Pause: PAUSE mit „Weiter“, „Optionen“ oder „Hauptmenü“.
+- Optionen: OPTIONEN, der Knopf trägt den Namen groß und den Wert kleiner darunter:
+  Sprechtempo und Lautstärken „80 %“, ausgeschaltet „aus“, Zielhilfe und Vibration
+  „an“/„aus“, Farben „normal“/„invertiert“, Stimmung „gruselig“/„niedlich“, „Zurück“ ohne
+  Wert. Der Wert folgt jeder Änderung sofort.
+- Highscore: HIGHSCORE mit „Zurück“, auf dem Rekord eine Tabelle aus Zombies (niedlich
+  Einhörner), Dauer „3:24“, Schüsse, Treffer, Kopfschüsse (niedlich Herztreffer) und Datum
+  „24.12.2026“. Bezeichnungen in `--ink`, Werte in `--accent`. Ohne Rekord „Noch kein
+  Highscore.“
+- Runde: schwarz, nur unten der Ansagetext, auch solange sie im Hintergrund ruht.
+- Nach der Runde, zusammen mit der Statistik: GAME OVER nach dem Tod, TUTORIAL GESCHAFFT
+  nach dem Tutorial, in beiden Stimmungen gleich.

@@ -4,7 +4,8 @@ import lurkingfear.game.domain.PauseMenuItem;
 
 final class SpokenPause {
 
-  static final String TITLE = "Pause.";
+  static final String HEADING = "Pause";
+  static final String TITLE = HEADING + ".";
   static final String CONTINUED = "Weiter.";
 
   private SpokenPause() {}

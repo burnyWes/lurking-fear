@@ -2,9 +2,12 @@ package lurkingfear.game.application;
 
 import java.util.Optional;
 import lurkingfear.game.domain.Announcement;
+import lurkingfear.game.domain.Button;
 import lurkingfear.game.domain.DialMenu;
+import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.MenuChange;
+import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.PauseMenuItem;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
@@ -15,15 +18,18 @@ final class PauseScreen {
 
   private final Speaker speaker;
   private final SoundStage stage;
+  private final Display display;
   private final DialMenu<PauseMenuItem> menu = new DialMenu<>(PauseMenuItem.fromLeftToRight());
 
-  PauseScreen(Speaker speaker, SoundStage stage) {
+  PauseScreen(Speaker speaker, SoundStage stage, Display display) {
     this.speaker = speaker;
     this.stage = stage;
+    this.display = display;
   }
 
   void open() {
     menu.open();
+    showSelection();
     stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
     say(
         SpokenPause.TITLE
@@ -36,6 +42,7 @@ final class PauseScreen {
 
   void resumeAt(Heading heading) {
     menu.resumeAt(heading);
+    showSelection();
     say(
         SpokenPause.TITLE
             + " "
@@ -62,12 +69,20 @@ final class PauseScreen {
   }
 
   private void announce(MenuChange<PauseMenuItem> change) {
+    showSelection();
     if (change instanceof MenuChange.Selected<PauseMenuItem> selected) {
       stage.play(SoundCue.atListener(Sound.MENU_SELECT));
       say(SpokenPause.nameOf(selected.item()));
     } else {
       stage.play(SoundCue.atListener(Sound.MENU_UNSELECT));
     }
+  }
+
+  private void showSelection() {
+    display.show(
+        new MenuScreen(
+            SpokenPause.HEADING,
+            menu.selected().map(item -> Button.labeled(SpokenPause.nameOf(item)))));
   }
 
   private void say(String text) {
