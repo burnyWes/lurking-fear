@@ -34,7 +34,7 @@ class PagePaletteTest {
     Map<String, String> normal = variablesIn(NORMAL_PALETTE, styleOf(page()));
 
     assertThat(normal)
-        .isEqualTo(Map.of("--surface", "000000", "--ink", "ffffff", "--accent", "ff0000"));
+        .isEqualTo(Map.of("--surface", "000000", "--ink", "ffffff", "--accent", "a0102a"));
   }
 
   @Test

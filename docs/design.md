@@ -707,10 +707,11 @@ Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
 ### Palette und Schrift
 
 - Genau drei Farben in `index.html`: `--surface` `#000000` (Hintergrund), `--ink`
-  `#ffffff` (Schrift, Knopfrahmen, Titelversatz), `--accent` `#ff0000` (Knopffläche,
+  `#ffffff` (Schrift, Knopfrahmen, Titelversatz), `--accent` `#a0102a`, ein dunkles Karmesinrot (Knopffläche,
   Titel, Werte).
-- Invertiert gilt das exakte Komplement: Weiß, Schwarz, Cyan (`#00ffff`). Im invertierten
-  Modus gibt es also kein Rot. `PagePaletteTest` wacht über Palette und Komplement.
+- Invertiert gilt das exakte Komplement: Weiß, Schwarz, helles Türkis (`#5fefd5`). Im
+  invertierten Modus gibt es also kein Rot. Bis zur Nachjustierung war der Akzent reines
+  Rot `#ff0000`. `PagePaletteTest` wacht über Palette und Komplement.
 - Knöpfe: Fläche `--accent`, dicker Rahmen und Schrift in `--ink`.
 - Titel und Überschriften: `system-ui`, Stärke 900, Versalien per
   `text-transform: uppercase`. Im Code stehen sie in natürlicher Schreibung („Pause“,
