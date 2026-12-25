@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
@@ -42,6 +43,16 @@ class PageLayoutTest {
           .as(styleClass)
           .isTrue();
     }
+  }
+
+  @Test
+  void the_title_backdrop_points_to_an_existing_image() throws IOException {
+    Matcher backdrop =
+        Pattern.compile("\\." + PageScreen.TITLE_CLASS + "::before\\s*\\{[^}]*url\\('([^']+)'\\)")
+            .matcher(Files.readString(PAGE));
+
+    assertThat(backdrop.find()).isTrue();
+    assertThat(PAGE.resolveSibling(backdrop.group(1))).isRegularFile();
   }
 
   @Test
