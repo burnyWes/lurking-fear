@@ -640,6 +640,7 @@ Im niedlichen Modus wird der Hund hörbar zum Welpen.
 - Nach der zweiten Abhörrunde: Ein Rückstoß lässt den Hund 0,3 s später mit dem
   Zombie-Fall aufschlagen. Das Knurren wandert über `Emitter` und `SoundStage.follow` mit
   dem Hund mit.
+- Nach der dritten Abhörrunde: Nach einem Rückstoß bleibt der Hund 2 s statt 1 s liegen.
 - Phase 3: Für Welpen gab es nur ein CC0-Kläffen (technopeasant). Tapsen, Grummeln,
   Fiepen und Seufzen sind aus den Hundeaufnahmen höher gestimmt, das Seufzen aus dem
   Hecheln zweier Hunde (BigSoundBank 1547). Die Welpenklänge entstehen im selben Skript

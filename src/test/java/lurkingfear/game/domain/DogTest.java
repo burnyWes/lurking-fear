@@ -16,7 +16,7 @@ class DogTest {
   private static final Moment ORBIT_REACHED = new Moment(3250);
   private static final Milliseconds LEAP_TIME = new Milliseconds(600);
   private static final Milliseconds FRAME = new Milliseconds(10);
-  private static final Milliseconds DAZE = new Milliseconds(1000);
+  private static final Milliseconds DAZE = new Milliseconds(2000);
   private static final Damage ONE_LIFE_POINT = new Damage(1);
   private static final double CIRCLING_SECONDS = 3 * Math.toRadians(100) / 2;
 
@@ -114,7 +114,7 @@ class DogTest {
   }
 
   @Test
-  void stays_dazed_and_silent_for_a_second_after_being_thrown_back() {
+  void stays_dazed_and_silent_for_two_seconds_after_being_thrown_back() {
     dog.soundsDue(START, randomness);
     huntUntil(phaseIs(DogPhase.LEAPING));
     dog.soundsDue(now, randomness);
@@ -138,7 +138,7 @@ class DogTest {
     dog.hunt(PLAYER, new Moment(1000));
 
     dog.stagger(dog.position(), new Moment(1000));
-    dog.hunt(PLAYER, new Moment(2000));
+    dog.hunt(PLAYER, new Moment(1000).plus(DAZE));
 
     assertThat(dog.phase()).isEqualTo(DogPhase.REACHING_ORBIT);
   }

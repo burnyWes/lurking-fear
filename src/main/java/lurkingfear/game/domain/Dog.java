@@ -14,7 +14,7 @@ public final class Dog implements Enemy {
   private static final double SMALLEST_SWERVE_DEGREES = 10;
   private static final double LARGEST_SWERVE_DEGREES = 25;
   private static final double EVEN_CHANCE = 0.5;
-  private static final Milliseconds DAZE = new Milliseconds(1000);
+  private static final Milliseconds DAZE = new Milliseconds(2000);
   private static final Distance PISTOL_LEAP_KNOCKBACK = new Distance(3);
   private static final Distance SHOTGUN_LEAP_KNOCKBACK = new Distance(5);
   private static final double BODY_HALF_WIDTH_METERS = 0.2;
