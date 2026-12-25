@@ -415,6 +415,7 @@ public final class PlayGame {
     stage.face(currentHeading());
     boolean wasRunning = !round.isOver();
     play(round.advance(roundNow(), currentHeading().direction()));
+    round.emitterPositions().forEach(stage::follow);
     if (wasRunning) {
       round.ending().ifPresent(this::playMusicFor);
     }

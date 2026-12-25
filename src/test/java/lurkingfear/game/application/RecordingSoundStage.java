@@ -1,7 +1,10 @@
 package lurkingfear.game.application;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import lurkingfear.game.domain.Emitter;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.Sound;
@@ -15,6 +18,7 @@ final class RecordingSoundStage implements SoundStage {
 
   private final List<SoundCue> played = new ArrayList<>();
   private final List<Preview> previews = new ArrayList<>();
+  private final Map<Emitter, Position> followed = new LinkedHashMap<>();
   private Volume volume;
   private Position listener;
   private Heading heading;
@@ -35,6 +39,11 @@ final class RecordingSoundStage implements SoundStage {
   }
 
   @Override
+  public void follow(Emitter emitter, Position position) {
+    followed.put(emitter, position);
+  }
+
+  @Override
   public void adjust(Volume volume) {
     this.volume = volume;
   }
@@ -42,6 +51,10 @@ final class RecordingSoundStage implements SoundStage {
   @Override
   public void preview(Sound sound, Volume volume) {
     previews.add(new Preview(sound, volume));
+  }
+
+  Map<Emitter, Position> followed() {
+    return Map.copyOf(followed);
   }
 
   List<Preview> previews() {

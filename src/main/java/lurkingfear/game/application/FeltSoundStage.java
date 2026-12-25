@@ -1,6 +1,7 @@
 package lurkingfear.game.application;
 
 import lurkingfear.game.domain.Clock;
+import lurkingfear.game.domain.Emitter;
 import lurkingfear.game.domain.Haptics;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.Mood;
@@ -52,6 +53,11 @@ final class FeltSoundStage implements SoundStage {
   public void play(SoundCue cue) {
     mood.voiceOf(cue.sound()).map(cue::withSound).ifPresent(heard::play);
     motor.accompany(cue.sound(), clock.now()).ifPresent(haptics::vibrate);
+  }
+
+  @Override
+  public void follow(Emitter emitter, Position position) {
+    heard.follow(emitter, position);
   }
 
   @Override

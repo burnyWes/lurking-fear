@@ -637,6 +637,9 @@ Im niedlichen Modus wird der Hund hörbar zum Welpen.
   `REACHING_ORBIT`, läuft bis auf seinen Radius heran und kreist zuerst. Der erste Biss
   ohne Gegenwehr fällt im Spieltest nach 7,1 s, der Tod nach 17,9 s. Das Bellen ist
   2 Halbtöne tiefer und spielt mit Faktor 3.
+- Nach der zweiten Abhörrunde: Ein Rückstoß lässt den Hund 0,3 s später mit dem
+  Zombie-Fall aufschlagen. Das Knurren wandert über `Emitter` und `SoundStage.follow` mit
+  dem Hund mit.
 - Phase 3: Für Welpen gab es nur ein CC0-Kläffen (technopeasant). Tapsen, Grummeln,
   Fiepen und Seufzen sind aus den Hundeaufnahmen höher gestimmt, das Seufzen aus dem
   Hecheln zweier Hunde (BigSoundBank 1547). Die Welpenklänge entstehen im selben Skript

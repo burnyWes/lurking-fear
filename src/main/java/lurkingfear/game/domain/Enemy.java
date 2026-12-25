@@ -32,4 +32,6 @@ public sealed interface Enemy permits Zombie, Dog {
   Sound fallSound();
 
   Optional<Sound> shoveSound();
+
+  Optional<Sound> landingSound();
 }

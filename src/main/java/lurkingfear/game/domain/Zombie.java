@@ -124,6 +124,11 @@ public final class Zombie implements Enemy {
   }
 
   @Override
+  public Optional<Sound> landingSound() {
+    return Optional.empty();
+  }
+
+  @Override
   public Optional<Sound> shoveSound() {
     return Optional.of(Sound.ZOMBIE_SHOVE);
   }

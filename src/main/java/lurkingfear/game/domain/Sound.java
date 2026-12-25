@@ -80,4 +80,8 @@ public enum Sound {
   public boolean isAimAssist() {
     return this == AIM_ASSIST_ON || this == AIM_ASSIST_OFF;
   }
+
+  public boolean followsItsSource() {
+    return DOG_GROWLS.contains(this);
+  }
 }

@@ -2,8 +2,11 @@ package lurkingfear.game.domain;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Map;
 import java.util.Optional;
 
 public final class Round {
@@ -12,6 +15,7 @@ public final class Round {
   private static final Milliseconds HEARTBEAT_INTERVAL = new Milliseconds(800);
   private static final Milliseconds SHOVE_DELAY = new Milliseconds(500);
   private static final Milliseconds BITE_PROTECTION = new Milliseconds(2000);
+  private static final Milliseconds KNOCKBACK_FLIGHT = new Milliseconds(300);
 
   private final RoundRules rules;
   private final Randomness randomness;
@@ -21,6 +25,7 @@ public final class Round {
   private final AimAssist aimAssist = new AimAssist();
   private final List<Bullet> bulletsInFlight = new ArrayList<>();
   private final List<Enemy> enemies = new ArrayList<>();
+  private final Map<Enemy, Emitter> emitters = new IdentityHashMap<>();
   private final List<ScheduledCue> scheduled = new ArrayList<>();
   private Optional<Moment> nextSpawn = Optional.empty();
   private Optional<Moment> nextHeartbeat = Optional.empty();
@@ -81,11 +86,22 @@ public final class Round {
       }
     }
     for (Enemy enemy : enemies) {
-      cues.addAll(enemy.soundsDue(now, randomness));
+      Emitter emitter = emitters.get(enemy);
+      enemy.soundsDue(now, randomness).stream()
+          .map(cue -> cue.sound().followsItsSource() ? cue.followedBy(emitter) : cue)
+          .forEach(cues::add);
     }
     cues.addAll(heartbeatDue(now));
     cues.addAll(followAim(aim));
     return cues;
+  }
+
+  public Map<Emitter, Position> emitterPositions() {
+    Map<Emitter, Position> positions = new LinkedHashMap<>();
+    for (Enemy enemy : enemies) {
+      positions.put(emitters.get(enemy), enemy.position());
+    }
+    return positions;
   }
 
   public void settleAim() {
@@ -282,6 +298,10 @@ public final class Round {
     Distance knockback = target.knockbackFrom(weapon);
     if (new Distance(0).isShorterThan(knockback)) {
       target.stagger(rules.arena().pushedAway(player, target.position(), knockback), now);
+      target
+          .landingSound()
+          .ifPresent(landing ->
+              schedule(SoundCue.at(landing, target.position()), now.plus(KNOCKBACK_FLIGHT)));
     }
     return cues;
   }
@@ -313,6 +333,7 @@ public final class Round {
   private void bury(Enemy dead, Moment now) {
     boolean wasFull = !rules.hasRoomBeside(enemies.size());
     enemies.remove(dead);
+    emitters.remove(dead);
     kills = kills.plus(dead.kind());
     aimNeedsSettling = true;
     if (rules.isClearedAfter(kills.total())) {
@@ -324,7 +345,9 @@ public final class Round {
 
   private void spawn(Moment now) {
     Position spot = rules.enemySpawn().spotFor(enemiesSpawned, randomness);
-    enemies.add(rules.enemies().appear(spot, now, randomness));
+    Enemy appeared = rules.enemies().appear(spot, now, randomness);
+    enemies.add(appeared);
+    emitters.put(appeared, new Emitter(enemiesSpawned));
     enemiesSpawned++;
     nextSpawn =
         rules.hasRoomBeside(enemies.size())

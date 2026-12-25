@@ -208,6 +208,11 @@ public final class Dog implements Enemy {
     return Optional.empty();
   }
 
+  @Override
+  public Optional<Sound> landingSound() {
+    return Optional.of(Sound.ZOMBIE_FALL);
+  }
+
   private Speed currentSpeed() {
     return phase == DogPhase.LEAPING || phase == DogPhase.LEAPING_PAST ? LEAP_SPEED : pace;
   }

@@ -223,6 +223,8 @@ Plan LF-023 (`docs/agents/plans/2026-12-25-zombiehund.md`).
 - Rückstoß im Sprung: Pistole 3 m, Schrotflinte 5 m. Sonst wie beim Zombie (Pistole 0 m,
   Schrotflinte 1,5 m).
 - Je Frame kommt der Hund höchstens bis zum Ende seiner aktuellen Phase.
+- Wirft ein Treffer ihn zurück, erklingt 0,3 s später an der Landestelle der Fall-Klang
+  des Zombies (`Enemy.landingSound`, `enemies/zombie/fall.wav`). Zombies haben keinen.
 
 ### Trefferzonen
 
@@ -236,7 +238,11 @@ Plan LF-023 (`docs/agents/plans/2026-12-25-zombiehund.md`).
 ### Klänge
 
 - Erscheinen und Absprung: Bellen. Laufende Phasen: Pfoten alle 250 bis 350 ms im
-  Wechsel, Knurren alle 1,5 bis 3 s. Überlebter Treffer: Aufjaulen. Tod: Sterbejaulen,
+  Wechsel, Knurren alle 1,5 bis 3 s. Das Knurren wandert mit dem Hund mit: Jeder Gegner ist
+  eine Klangquelle (`Emitter`), deren Position die Runde je Frame meldet
+  (`Round.emitterPositions`, `SoundStage.follow`). Die Bühne verschiebt dann alle noch
+  klingenden Knurrer dieser Quelle (`Sound.followsItsSource`). Kurze Klänge wie Pfoten
+  bleiben, wo sie erklangen. Überlebter Treffer: Aufjaulen. Tod: Sterbejaulen,
   1 s später der Fall. Der Biss ist derselbe wie beim Zombie.
 - Dateien unter `sounds/enemies/dog/`, mono, 44,1 kHz, 16 Bit, erzeugt mit
   `audio-sources/dog/build_dog_sounds.py` aus den Originalen in `audio-sources/dog/` und

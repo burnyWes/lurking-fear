@@ -219,6 +219,16 @@ class PlayGameTest {
   }
 
   @Test
+  void the_stage_follows_the_dog_from_frame_to_frame() {
+    startArcade();
+
+    clock.advance(1000);
+    game.onFrame();
+
+    assertThat(stage.followed().values()).containsExactly(new Position(10, 17.5));
+  }
+
+  @Test
   void a_tap_on_arcade_starts_the_arcade_round_straight_ahead() {
     openMenu();
     heading.turnTo(FRONT + 30);

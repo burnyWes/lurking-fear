@@ -1,8 +1,12 @@
 package lurkingfear.game.infrastructure.audio;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import lurkingfear.game.domain.Emitter;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.Sound;
@@ -23,6 +27,7 @@ public final class WebAudioSoundStage implements SoundStage {
 
   private final SharedAudioContext audio;
   private final Map<Sound, AudioBuffer> buffers = new EnumMap<>(Sound.class);
+  private final Map<Emitter, List<MovingVoice>> movingVoices = new HashMap<>();
   private Position listener;
   private Volume effectsVolume = Volume.FULL;
   private GainNode effects;
@@ -66,12 +71,37 @@ public final class WebAudioSoundStage implements SoundStage {
     AudioContext audio = context();
     AudioBufferSourceNode source = audio.createBufferSource();
     source.setBuffer(buffer);
-    AudioNode output = cue.source().<AudioNode>map(this::pannerAt).orElse(effects());
+    AudioNode output = effects();
+    if (cue.source().isPresent()) {
+      PannerNode panner = pannerAt(cue.source().get());
+      double endsAt = audio.getCurrentTime() + buffer.getDuration();
+      cue.emitter()
+          .ifPresent(emitter ->
+              movingVoices
+                  .computeIfAbsent(emitter, unused -> new ArrayList<>())
+                  .add(new MovingVoice(panner, endsAt)));
+      output = panner;
+    }
     GainNode volume = audio.createGain();
     volume.getGain().setValue(SoundMix.volumeOf(cue.sound()));
     source.connect(volume);
     volume.connect(output);
     source.start();
+  }
+
+  @Override
+  public void follow(Emitter emitter, Position position) {
+    List<MovingVoice> voices = movingVoices.get(emitter);
+    if (voices == null) {
+      return;
+    }
+    double now = context().getCurrentTime();
+    voices.removeIf(voice -> voice.endsAt() < now);
+    if (voices.isEmpty()) {
+      movingVoices.remove(emitter);
+      return;
+    }
+    voices.forEach(voice -> place(voice.panner(), position));
   }
 
   @Override
@@ -123,13 +153,19 @@ public final class WebAudioSoundStage implements SoundStage {
     panner.setPanningModel("HRTF");
     panner.setDistanceModel("inverse");
     panner.setRefDistance(REFERENCE_DISTANCE_METERS);
+    place(panner, position);
+    panner.connect(effects());
+    return panner;
+  }
+
+  private void place(PannerNode panner, Position position) {
     panner.setPosition(
         (float) (position.rightMeters() - listener.rightMeters()),
         0,
         (float) -(position.aheadMeters() - listener.aheadMeters()));
-    panner.connect(effects());
-    return panner;
   }
+
+  private record MovingVoice(PannerNode panner, double endsAt) {}
 
   private AudioContext context() {
     return audio.context();

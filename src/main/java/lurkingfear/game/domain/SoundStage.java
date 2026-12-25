@@ -8,6 +8,8 @@ public interface SoundStage {
 
   void play(SoundCue cue);
 
+  void follow(Emitter emitter, Position position);
+
   void adjust(Volume volume);
 
   void preview(Sound sound, Volume volume);

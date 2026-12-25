@@ -1034,6 +1034,65 @@ class RoundTest {
     assertThat(arcade.statistics().kills()).isEqualTo(Kills.none().plus(EnemyKind.DOG));
   }
 
+  @Test
+  void a_dog_growl_follows_the_running_dog() {
+    Round arcade = Round.arcade(START, new FixedRandomness(0));
+    arcade.advance(START, LOOKING_AWAY);
+    Moment growled = advanceInFramesUntil(arcade, Sound.DOG_GROWL_1);
+    Emitter dog = arcade.emitterPositions().keySet().iterator().next();
+    Position heardAt = arcade.emitterPositions().get(dog);
+
+    arcade.advance(growled.plus(new Milliseconds(500)), LOOKING_AWAY);
+
+    assertThat(arcade.emitterPositions().get(dog).distanceTo(heardAt).meters())
+        .isCloseTo(1, within(1e-9));
+  }
+
+  @Test
+  void only_the_long_growl_moves_along_while_paws_stay_where_they_fell() {
+    Round arcade = Round.arcade(START, new FixedRandomness(0));
+    List<SoundCue> first = arcade.advance(START, LOOKING_AWAY);
+    List<SoundCue> growls = advanceInFramesTo(arcade, START, 1500);
+
+    assertThat(first).allSatisfy(cue -> assertThat(cue.emitter()).isEmpty());
+    assertThat(growls)
+        .filteredOn(cue -> cue.sound() == Sound.DOG_GROWL_1)
+        .singleElement()
+        .satisfies(cue -> assertThat(cue.emitter()).isPresent());
+  }
+
+  @Test
+  void a_dog_thrown_back_from_its_leap_lands_audibly_where_it_falls() {
+    Round arcade = Round.arcade(START, new FixedRandomness(0));
+    arcade.advance(START, LOOKING_AWAY);
+    Moment leaping = START;
+    Position leapSpot = ARCADE_SPAWN;
+    for (long millis = FRAME.value(); millis < 20_000; millis += FRAME.value()) {
+      leaping = new Moment(millis);
+      List<SoundCue> heard = arcade.advance(leaping, LOOKING_AWAY);
+      Optional<Position> bark =
+          heard.stream()
+              .filter(cue -> cue.sound() == Sound.DOG_BARK)
+              .findFirst()
+              .flatMap(SoundCue::source);
+      if (bark.isPresent()) {
+        leapSpot = bark.get();
+        break;
+      }
+    }
+    Angle besideTheHead = new Angle(ARCADE_PLAYER.bearingTo(leapSpot).degrees() + 4);
+    arcade.shoot(besideTheHead, leaping);
+
+    List<SoundCue> heard = advanceInFramesTo(arcade, leaping, 600);
+
+    assertThat(heard)
+        .filteredOn(cue -> cue.sound() == Sound.ZOMBIE_FALL)
+        .singleElement()
+        .satisfies(cue ->
+            assertThat(ARCADE_PLAYER.distanceTo(cue.source().orElseThrow()).meters())
+                .isGreaterThan(4.5));
+  }
+
   private static Moment advanceInFramesUntil(Round round, Sound awaited) {
     for (long millis = FRAME.value(); millis < 10_000; millis += FRAME.value()) {
       Moment now = new Moment(millis);
