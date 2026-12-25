@@ -255,7 +255,8 @@ Plan LF-023 (`docs/agents/plans/2026-12-25-zombiehund.md`).
     (Rauschen unter 260 Hz, 24 bis 30 Pulse je Sekunde), das der Hüllkurve folgt. Beides
     wird weich übersteuert. Die Originale allein waren zu kurz und zu verspielt.
   - `bark.wav`: BigSoundBank „Aboiement de chien en intérieur“ (0112), ein Bellen eines
-    Deutschen Schäferhunds ab 4,62 s.
+    Deutschen Schäferhunds ab 4,62 s, 2 Halbtöne tiefer. Nach der ersten Abhörrunde
+    spielt es in `SoundMix` mit Faktor 2 (rund 6 dB lauter).
   - `yelp.wav`: OpenGameArt „Dog sounds“ von pauliuw
     (https://opengameart.org/content/dog-sounds), „Sad Dog“ die ersten 0,4 s.
   - `death.wav`: ebenda „Sad Dog 1“, die ersten 2,8 s, lang ausgeblendet.
