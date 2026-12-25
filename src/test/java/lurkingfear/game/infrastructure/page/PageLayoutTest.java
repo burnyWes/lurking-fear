@@ -31,6 +31,7 @@ class PageLayoutTest {
         new String[] {
           PageScreen.TITLE_CLASS,
           PageScreen.HEADING_CLASS,
+          PageScreen.SLOT_CLASS,
           PageScreen.BUTTON_CLASS,
           PageScreen.BUTTON_LABEL_CLASS,
           PageScreen.BUTTON_VALUE_CLASS,

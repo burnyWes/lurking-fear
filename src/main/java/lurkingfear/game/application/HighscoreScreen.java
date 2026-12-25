@@ -78,7 +78,7 @@ final class HighscoreScreen {
   }
 
   private void announce(MenuChange<HighscoreItem> change) {
-    showSelection();
+    display.slide(selectionScreen(), change.turn());
     if (change instanceof MenuChange.Selected<HighscoreItem> selected) {
       stage.play(SoundCue.atListener(Sound.MENU_SELECT));
       say(SpokenHighscore.nameOf(selected.item(), highscore, mood));
@@ -88,7 +88,11 @@ final class HighscoreScreen {
   }
 
   private void showSelection() {
-    display.show(menu.selected().map(this::screenOf).orElse(onlyTheHeading()));
+    display.show(selectionScreen());
+  }
+
+  private Screen selectionScreen() {
+    return menu.selected().map(this::screenOf).orElse(onlyTheHeading());
   }
 
   private Screen screenOf(HighscoreItem item) {

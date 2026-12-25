@@ -3,6 +3,7 @@ package lurkingfear.game.infrastructure.page;
 import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Screen;
+import lurkingfear.game.domain.Turn;
 
 public final class PageDisplay implements Display {
 
@@ -22,5 +23,10 @@ public final class PageDisplay implements Display {
   @Override
   public void show(Screen shown) {
     screen.show(shown);
+  }
+
+  @Override
+  public void slide(Screen shown, Turn turn) {
+    screen.slide(shown, turn);
   }
 }

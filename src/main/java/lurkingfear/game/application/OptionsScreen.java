@@ -140,7 +140,7 @@ final class OptionsScreen {
   }
 
   private void announce(MenuChange<OptionsItem> change) {
-    showSelection();
+    display.slide(selectionScreen(), change.turn());
     if (change instanceof MenuChange.Selected<OptionsItem> selected) {
       stage.play(SoundCue.atListener(Sound.MENU_SELECT));
       OptionsItem item = selected.item();
@@ -253,10 +253,12 @@ final class OptionsScreen {
   }
 
   private void showSelection() {
-    display.show(
-        new MenuScreen(
-            ShownOptions.HEADING,
-            menu.selected().map(item -> ShownOptions.buttonOf(item, settings))));
+    display.show(selectionScreen());
+  }
+
+  private MenuScreen selectionScreen() {
+    return new MenuScreen(
+        ShownOptions.HEADING, menu.selected().map(item -> ShownOptions.buttonOf(item, settings)));
   }
 
   private AudioSettings audio() {

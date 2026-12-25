@@ -2,14 +2,18 @@ package lurkingfear.game.application;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Screen;
+import lurkingfear.game.domain.Turn;
 
 final class RecordingDisplay implements Display {
 
+  private record ShownScreen(Screen screen, Optional<Turn> slide) {}
+
   private final List<ColorScheme> shown = new ArrayList<>();
-  private final List<Screen> screens = new ArrayList<>();
+  private final List<ShownScreen> screens = new ArrayList<>();
 
   @Override
   public void show(ColorScheme scheme) {
@@ -18,7 +22,12 @@ final class RecordingDisplay implements Display {
 
   @Override
   public void show(Screen screen) {
-    screens.add(screen);
+    screens.add(new ShownScreen(screen, Optional.empty()));
+  }
+
+  @Override
+  public void slide(Screen screen, Turn turn) {
+    screens.add(new ShownScreen(screen, Optional.of(turn)));
   }
 
   List<ColorScheme> shown() {
@@ -30,10 +39,14 @@ final class RecordingDisplay implements Display {
   }
 
   List<Screen> screens() {
-    return List.copyOf(screens);
+    return screens.stream().map(ShownScreen::screen).toList();
   }
 
   Screen lastScreen() {
-    return screens.getLast();
+    return screens.getLast().screen();
+  }
+
+  Optional<Turn> lastSlide() {
+    return screens.getLast().slide();
   }
 }

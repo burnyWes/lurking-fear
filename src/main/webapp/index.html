@@ -27,20 +27,22 @@
     #intro[hidden], #surface[hidden], #update[hidden] { display: none; }
     button, .button { box-sizing: border-box; font: inherit; font-weight: 700; font-size: 2rem; padding: 1.5rem 2rem; border-radius: 1rem; border: 4px solid var(--ink); background: var(--accent); color: var(--ink); }
     .title, .heading { margin: 0; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.1; }
-    .title { color: var(--accent); text-shadow: 4px 4px 0 var(--ink); font-size: clamp(2.5rem, 11vw, 6rem); }
+    .title { color: var(--accent); text-shadow: 0.05em 0.05em 0.04em var(--ink); font-size: clamp(2rem, 9vw, 6rem); white-space: nowrap; }
     .heading { color: var(--ink); font-size: clamp(2.5rem, 12vw, 6rem); }
     #start, #update { width: 100%; }
     #version { font-size: 0.875rem; }
-    #surface { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 1rem; box-sizing: border-box; padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-    #content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-    #content .button { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.5em; padding: 1rem; }
+    #surface { position: fixed; inset: 0; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); overflow: hidden; box-sizing: border-box; padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    #heading { grid-row: 1; align-self: start; }
+    #content { grid-row: 2; position: relative; }
+    .slot { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
+    .slot .button { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.5em; padding: 1rem; }
     .button-label { font-size: clamp(1.75rem, 8vw, 5rem); hyphens: auto; overflow-wrap: anywhere; }
     .button-value { font-size: clamp(1.5rem, 8vw, 3.5rem); font-weight: 400; }
     .record { margin: auto; border-collapse: collapse; font-size: clamp(1.25rem, 6.5vw, 2.5rem); }
     .record th { text-align: left; font-weight: 400; color: var(--ink); padding: 0.2em 1em 0.2em 0; }
     .record td { text-align: right; font-weight: 700; color: var(--accent); }
     .notice { margin: auto; font-size: clamp(1.5rem, 8vw, 3rem); }
-    #announcement { margin: 0; font-size: 1rem; }
+    #announcement { grid-row: 3; align-self: end; margin: 0; font-size: 1rem; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   </style>
   <script>

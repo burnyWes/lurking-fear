@@ -714,15 +714,28 @@ Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
 - Knöpfe: Fläche `--accent`, dicker Rahmen und Schrift in `--ink`.
 - Titel und Überschriften: `system-ui`, Stärke 900, Versalien per
   `text-transform: uppercase`. Im Code stehen sie in natürlicher Schreibung („Pause“,
-  „Game over“). Der Titel LURKING FEAR steht in `--accent` mit einem harten
-  `text-shadow` in `--ink`, 4 px nach rechts unten.
+  „Game over“). Der Titel LURKING FEAR steht in `--accent` in einer Zeile, dahinter ein
+  leicht weichgezeichneter `text-shadow` in `--ink`, 0,05 em nach rechts unten. Das Maß in
+  `em` hält den Schatten auf Handy und PC im selben Verhältnis (seit der Nachjustierung,
+  vorher feste 4 px).
 
 ### Spielfläche
 
-- Oben die Überschrift, darunter höchstens ein Knopf, der den freien Platz füllt, unten
-  klein der Text der letzten Ansage.
+- Die Fläche ist in drei gleich hohe Zeilen geteilt: oben die Überschrift, im mittleren
+  Drittel höchstens ein Knopf, der dieses Drittel ausfüllt, unten klein der Text der
+  letzten Ansage.
 - Gezeigt wird nur der ausgewählte Menüpunkt. Dreht man weiter, ersetzt sein Knopf den
   bisherigen, außerhalb der Punkte bleibt nur die Überschrift.
+- Beim Drehen gleitet der Inhalt des mittleren Drittels mit, wie die Seitenwechsel im
+  Mental Unloader (MUL-013): Nach rechts gedreht gleitet der alte Knopf nach links hinaus
+  und der neue kommt von rechts herein, nach links umgekehrt. Verlässt man das Menü,
+  gleitet der Knopf zur Seite hinaus, beim Zurückdrehen kommt er von dort. 350 ms,
+  `ease-out`, über die Web Animations API (`element.animate`). View Transitions wie im
+  Mental Unloader legen ein Bild über die ganze Seite und brechen bei schnellem Drehen ab.
+  Bei `prefers-reduced-motion: reduce` wechselt der Knopf ohne Bewegung.
+- Die Richtung liefert `DialMenu` mit jeder `MenuChange` (`Turn`). Öffnen, Rückkehr und
+  geänderte Optionswerte zeigen den Bildschirm ohne Gleiten (`Display.show` gegenüber
+  `Display.slide`).
 - Die Knöpfe sind nur Anzeige. Gewählt wird weiter durch Drehen, bestätigt durch Tippen
   irgendwo auf der Fläche.
 - `PlayGame`, `PauseScreen`, `OptionsScreen` und `HighscoreScreen` geben über den Port

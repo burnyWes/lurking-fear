@@ -26,7 +26,7 @@ class DialMenuTest {
     menu.open();
 
     assertThat(menu.turnTo(heading(20))).isEmpty();
-    assertThat(menu.turnTo(heading(21))).contains(new MenuChange.Selected<>(RIGHT));
+    assertThat(menu.turnTo(heading(21))).contains(new MenuChange.Selected<>(RIGHT, Turn.RIGHT));
     assertThat(menu.selected()).contains(RIGHT);
   }
 
@@ -36,7 +36,7 @@ class DialMenuTest {
     menu.turnTo(heading(30));
 
     assertThat(menu.turnTo(heading(10))).isEmpty();
-    assertThat(menu.turnTo(heading(9))).contains(new MenuChange.Selected<>(LEFT));
+    assertThat(menu.turnTo(heading(9))).contains(new MenuChange.Selected<>(LEFT, Turn.LEFT));
   }
 
   @Test
@@ -44,7 +44,7 @@ class DialMenuTest {
     menu.open();
 
     assertThat(menu.turnTo(heading(-20))).isEmpty();
-    assertThat(menu.turnTo(heading(-21))).contains(new MenuChange.Unselected<String>());
+    assertThat(menu.turnTo(heading(-21))).contains(new MenuChange.Unselected<String>(Turn.LEFT));
     assertThat(menu.selected()).isEmpty();
   }
 
@@ -54,7 +54,7 @@ class DialMenuTest {
     menu.turnTo(heading(30));
 
     assertThat(menu.turnTo(heading(50))).isEmpty();
-    assertThat(menu.turnTo(heading(51))).contains(new MenuChange.Unselected<String>());
+    assertThat(menu.turnTo(heading(51))).contains(new MenuChange.Unselected<String>(Turn.RIGHT));
   }
 
   @Test
@@ -63,7 +63,7 @@ class DialMenuTest {
     menu.turnTo(heading(-40));
 
     assertThat(menu.turnTo(heading(-16))).isEmpty();
-    assertThat(menu.turnTo(heading(-15))).contains(new MenuChange.Selected<>(LEFT));
+    assertThat(menu.turnTo(heading(-15))).contains(new MenuChange.Selected<>(LEFT, Turn.RIGHT));
   }
 
   @Test
@@ -73,7 +73,7 @@ class DialMenuTest {
     menu.turnTo(heading(90));
 
     assertThat(menu.turnTo(heading(46))).isEmpty();
-    assertThat(menu.turnTo(heading(45))).contains(new MenuChange.Selected<>(RIGHT));
+    assertThat(menu.turnTo(heading(45))).contains(new MenuChange.Selected<>(RIGHT, Turn.LEFT));
   }
 
   @Test
@@ -99,7 +99,7 @@ class DialMenuTest {
   void behind_the_player_nothing_is_selected() {
     menu.open();
 
-    assertThat(menu.turnTo(heading(180))).contains(new MenuChange.Unselected<String>());
+    assertThat(menu.turnTo(heading(180))).contains(new MenuChange.Unselected<String>(Turn.RIGHT));
     assertThat(menu.selected()).isEmpty();
   }
 
@@ -108,8 +108,9 @@ class DialMenuTest {
     DialMenu<Integer> options = new DialMenu<>(List.of(0, 1, 2, 3));
     options.open();
 
-    assertThat(options.turnTo(heading(76))).contains(new MenuChange.Selected<>(3));
-    assertThat(options.turnTo(heading(111))).contains(new MenuChange.Unselected<Integer>());
+    assertThat(options.turnTo(heading(76))).contains(new MenuChange.Selected<>(3, Turn.RIGHT));
+    assertThat(options.turnTo(heading(111)))
+        .contains(new MenuChange.Unselected<Integer>(Turn.RIGHT));
   }
 
   @Test
@@ -136,6 +137,14 @@ class DialMenuTest {
     menu.resumeAt(heading(18));
 
     assertThat(menu.selected()).contains(RIGHT);
+  }
+
+  @Test
+  void a_jump_over_several_items_turns_towards_the_new_one() {
+    DialMenu<Integer> options = new DialMenu<>(List.of(0, 1, 2, 3));
+    options.resumeAt(heading(90));
+
+    assertThat(options.turnTo(heading(0))).contains(new MenuChange.Selected<>(0, Turn.LEFT));
   }
 
   @Test

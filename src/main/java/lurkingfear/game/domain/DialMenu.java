@@ -35,9 +35,23 @@ public final class DialMenu<I> {
     if (next.equals(selected)) {
       return Optional.empty();
     }
+    Optional<I> previous = selected;
     selected = next;
     return Optional.of(
-        next.<MenuChange<I>>map(MenuChange.Selected::new).orElse(new MenuChange.Unselected<>()));
+        next.<MenuChange<I>>map(
+                item -> new MenuChange.Selected<>(item, turnOnto(item, previous, heading)))
+            .orElseGet(
+                () -> new MenuChange.Unselected<>(turnAwayFrom(previous.orElseThrow(), heading))));
+  }
+
+  private Turn turnOnto(I item, Optional<I> previous, Heading heading) {
+    return previous
+        .map(before -> items.indexOf(item) > items.indexOf(before) ? Turn.RIGHT : Turn.LEFT)
+        .orElseGet(() -> Turn.towards(centerOf(item).minus(heading.direction())));
+  }
+
+  private Turn turnAwayFrom(I item, Heading heading) {
+    return Turn.towards(heading.direction().minus(centerOf(item)));
   }
 
   private boolean holds(I item, Heading heading) {

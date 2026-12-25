@@ -31,6 +31,7 @@ import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.TitleScreen;
 import lurkingfear.game.domain.TouchSample;
 import lurkingfear.game.domain.TouchTrace;
+import lurkingfear.game.domain.Turn;
 import lurkingfear.game.domain.Vibration;
 import lurkingfear.game.domain.Volume;
 import org.junit.jupiter.api.Test;
@@ -2522,6 +2523,86 @@ class PlayGameTest {
     game.onFrame();
 
     assertThat(display.lastScreen()).isEqualTo(new ResultScreen("Game over"));
+  }
+
+  @Test
+  void turning_right_in_the_main_menu_slides_the_next_button_in_from_the_right() {
+    openMenu();
+
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Arcade-Modus"));
+    assertThat(display.lastSlide()).contains(Turn.RIGHT);
+  }
+
+  @Test
+  void turning_out_and_back_in_slides_the_button_to_the_side_and_back() {
+    openMenu();
+
+    heading.turnTo(FRONT - 40);
+    game.onFrame();
+    assertThat(display.lastSlide()).contains(Turn.LEFT);
+
+    heading.turnTo(FRONT - 14);
+    game.onFrame();
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Tutorial"));
+    assertThat(display.lastSlide()).contains(Turn.RIGHT);
+  }
+
+  @Test
+  void opening_and_returning_to_the_main_menu_show_it_without_sliding() {
+    openMenu();
+    assertThat(display.lastSlide()).isEmpty();
+
+    heading.turnTo(FRONT + 90);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Optionen"));
+    assertThat(display.lastSlide()).isEmpty();
+  }
+
+  @Test
+  void turning_in_the_pause_slides_the_buttons() {
+    startRound();
+    game.onTouch(tap(), SCREEN);
+    assertThat(display.lastSlide()).isEmpty();
+
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    assertThat(display.lastSlide()).contains(Turn.RIGHT);
+
+    heading.turnTo(FRONT);
+    game.onFrame();
+    assertThat(display.lastSlide()).contains(Turn.LEFT);
+  }
+
+  @Test
+  void turning_in_the_options_slides_but_changing_a_value_does_not() {
+    openOptions();
+    assertThat(display.lastSlide()).isEmpty();
+
+    turnToOption(30);
+    assertThat(display.lastSlide()).contains(Turn.RIGHT);
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Sprechtempo", "110 %"));
+    assertThat(display.lastSlide()).isEmpty();
+  }
+
+  @Test
+  void turning_in_the_highscore_slides_the_record_in_and_back_out() {
+    highscores.save(RECORD);
+    openHighscore();
+    assertThat(display.lastSlide()).isEmpty();
+
+    turnToHighscoreItem(30);
+    assertThat(display.lastSlide()).contains(Turn.RIGHT);
+
+    turnToHighscoreItem(0);
+    assertThat(display.lastSlide()).contains(Turn.LEFT);
   }
 
   private static Button button(String label) {

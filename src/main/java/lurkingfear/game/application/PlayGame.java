@@ -320,7 +320,7 @@ public final class PlayGame {
   }
 
   private void announce(MenuChange<MainMenuItem> change) {
-    showMainMenu();
+    display.slide(mainMenuScreen(), change.turn());
     if (change instanceof MenuChange.Selected<MainMenuItem> selected) {
       stage.play(SoundCue.atListener(Sound.MENU_SELECT));
       speaker.say(new Announcement(nameOf(selected.item())));
@@ -341,7 +341,11 @@ public final class PlayGame {
   }
 
   private void showMainMenu() {
-    display.show(new TitleScreen(mainMenu.selected().map(item -> Button.labeled(nameOf(item)))));
+    display.show(mainMenuScreen());
+  }
+
+  private TitleScreen mainMenuScreen() {
+    return new TitleScreen(mainMenu.selected().map(item -> Button.labeled(nameOf(item))));
   }
 
   private void confirmSelection() {

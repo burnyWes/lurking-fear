@@ -69,7 +69,7 @@ final class PauseScreen {
   }
 
   private void announce(MenuChange<PauseMenuItem> change) {
-    showSelection();
+    display.slide(selectionScreen(), change.turn());
     if (change instanceof MenuChange.Selected<PauseMenuItem> selected) {
       stage.play(SoundCue.atListener(Sound.MENU_SELECT));
       say(SpokenPause.nameOf(selected.item()));
@@ -79,10 +79,12 @@ final class PauseScreen {
   }
 
   private void showSelection() {
-    display.show(
-        new MenuScreen(
-            SpokenPause.HEADING,
-            menu.selected().map(item -> Button.labeled(SpokenPause.nameOf(item)))));
+    display.show(selectionScreen());
+  }
+
+  private MenuScreen selectionScreen() {
+    return new MenuScreen(
+        SpokenPause.HEADING, menu.selected().map(item -> Button.labeled(SpokenPause.nameOf(item))));
   }
 
   private void say(String text) {

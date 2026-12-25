@@ -5,4 +5,6 @@ public interface Display {
   void show(ColorScheme scheme);
 
   void show(Screen screen);
+
+  void slide(Screen screen, Turn turn);
 }
