@@ -595,6 +595,23 @@ Plan LF-020 (`docs/agents/plans/2026-12-24-stimmung-niedlich.md`).
   - Magazin rein → `weapons/cork-in.wav`: BigSoundBank „Wine plastic cap“ (0878).
   - Wechsel zur Pistole → `weapons/pouch-short.wav`: Kenney `cloth2`; zur Schrotflinte →
     `weapons/pouch-long.wav`: Kenney `clothBelt2`.
+- Der Zombiehund wird zum Welpen (LF-023). Die Dateien liegen unter `sounds/cute/puppy/`
+  und werden mit `audio-sources/dog/build_dog_sounds.py` erzeugt, Originale in
+  `audio-sources/cute/puppy/` und `audio-sources/dog/`. In `SoundMix` gelten die
+  Faktoren der Hundeklänge (Tapsen wie Schlurfen 3, Plumps wie Aufschlag 3,5). Der Biss
+  bleibt der Kuss.
+  - Pfoten → `puppy/paws-01/02.wav`: dieselben Kenney-Schritte wie beim Hund, 11
+    Halbtöne höher, 40 ms kurz, ohne Krallen und weich gefiltert (2,5 kHz).
+  - Knurren → `puppy/grumble-01/02/03.wav`: die Knurrer von qubodup, 7 Halbtöne höher.
+  - Bellen → `puppy/yap.wav`: „Bark“ aus „Baby Animals – Sounds Pack“ von technopeasant
+    (OpenGameArt, https://opengameart.org/content/baby-animals-sounds-pack, CC0).
+  - Aufjaulen → `puppy/squeal.wav`: „Sad Dog“ von pauliuw ab 3,16 s, 0,35 s, 2 Halbtöne
+    höher, ein kurzes Fiepen.
+  - Tod → `puppy/sigh.wav`: zufriedenes Seufzen aus BigSoundBank „Respiration chiens“
+    (1547) ab 2,45 s, 4 Halbtöne höher und auf das 1,7-Fache gedehnt, ab 0,55 s mit
+    dem Glitzer-Tusch des Einhorns.
+  - Fall → `puppy/plush-thump.wav`: Kenney `dropLeather`, 3 Halbtöne tiefer und unter
+    700 Hz gefiltert.
 
 ## Highscore
 

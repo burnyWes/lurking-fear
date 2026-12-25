@@ -1877,7 +1877,7 @@ class PlayGameTest {
     startArcade();
     assertThat(stage.takePlayed())
         .extracting(SoundCue::sound)
-        .endsWith(Sound.MENU_CONFIRM, Sound.DOG_BARK, Sound.DOG_PAWS_1);
+        .endsWith(Sound.MENU_CONFIRM, Sound.PUPPY_YAP, Sound.PUPPY_PAWS_1);
 
     game.onTouch(swipeDown(), SCREEN);
     assertThat(stage.takePlayed())
@@ -1897,7 +1897,8 @@ class PlayGameTest {
 
     assertThat(stage.takePlayed())
         .contains(
-            SoundCue.at(Sound.DOG_BARK, ARCADE_SPAWN), SoundCue.at(Sound.DOG_PAWS_1, ARCADE_SPAWN));
+            SoundCue.at(Sound.PUPPY_YAP, ARCADE_SPAWN),
+            SoundCue.at(Sound.PUPPY_PAWS_1, ARCADE_SPAWN));
   }
 
   @Test

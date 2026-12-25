@@ -27,13 +27,15 @@ final class SoundMix {
           UNICORN_HOOVES_1,
           UNICORN_HOOVES_2,
           DOG_PAWS_1,
-          DOG_PAWS_2 ->
+          DOG_PAWS_2,
+          PUPPY_PAWS_1,
+          PUPPY_PAWS_2 ->
           ZOMBIE_SHUFFLE;
       case BODY_IMPACT -> BODY_IMPACT;
       case SOFT_POP -> SOFT_POP;
       case UNICORN_KISS -> KISS;
       case WALL_IMPACT, BELL_PLING -> WALL_IMPACT;
-      case ZOMBIE_SHOVE, ZOMBIE_FALL, DOG_FALL -> ZOMBIE_LANDING;
+      case ZOMBIE_SHOVE, ZOMBIE_FALL, DOG_FALL, PLUSH_THUMP -> ZOMBIE_LANDING;
       default -> FULL;
     };
   }

@@ -580,27 +580,27 @@ Abhängigkeiten: Phase 2
 Im niedlichen Modus wird der Hund hörbar zum Welpen.
 
 **Aufgaben**:
-- [ ] `Sound` um `PUPPY_PAWS_1/2`, `PUPPY_GRUMBLE_1/2/3`, `PUPPY_YAP`, `PUPPY_SQUEAL`,
+- [x] `Sound` um `PUPPY_PAWS_1/2`, `PUPPY_GRUMBLE_1/2/3`, `PUPPY_YAP`, `PUPPY_SQUEAL`,
   `PUPPY_SIGH` und `PLUSH_THUMP` ergänzen.
-- [ ] `Mood.cuteVoiceOf` test-getrieben: `DOG_PAWS_n` → `PUPPY_PAWS_n`, `DOG_GROWL_n` →
+- [x] `Mood.cuteVoiceOf` test-getrieben: `DOG_PAWS_n` → `PUPPY_PAWS_n`, `DOG_GROWL_n` →
   `PUPPY_GRUMBLE_n`, `DOG_BARK` → `PUPPY_YAP`, `DOG_YELP` → `PUPPY_SQUEAL`, `DOG_DEATH`
   → `PUPPY_SIGH`, `DOG_FALL` → `PLUSH_THUMP`. Der Biss bleibt `ZOMBIE_BITE` →
   `UNICORN_KISS`.
-- [ ] Klänge beschaffen: CC0-Aufnahmen von Welpen für Tapsen, Grummeln, Kläffen, Fiepen
+- [x] Klänge beschaffen: CC0-Aufnahmen von Welpen für Tapsen, Grummeln, Kläffen, Fiepen
   und Seufzen. Das Seufzen wird mit einem kurzen Glitzer-Tusch kombiniert, etwa aus
   `fairy-dust-small.wav`. Der Plüsch-Plumps ist ein weicher, dumpfer Aufprall. Originale
   nach `audio-sources/cute/puppy/`, fertige Dateien mono, 44,1 kHz, nach
   `src/main/webapp/sounds/cute/puppy/`. Fehlt eine passende Quelle, anhalten und den
   Nutzer fragen.
-- [ ] `SoundFiles` und `SoundMix` ergänzen.
-- [ ] `docs/design.md`: Abschnitt zum niedlichen Modus um die Welpenklänge samt Quellen
+- [x] `SoundFiles` und `SoundMix` ergänzen.
+- [x] `docs/design.md`: Abschnitt zum niedlichen Modus um die Welpenklänge samt Quellen
   ergänzen.
 
 **Automatisierte Verifikation**:
-- [ ] `MoodTest`: Jede Hundeklang-Zuordnung im niedlichen Modus. Im gruseligen Modus
+- [x] `MoodTest`: Jede Hundeklang-Zuordnung im niedlichen Modus. Im gruseligen Modus
   bleiben die Hundeklänge unverändert.
-- [ ] `SoundFilesTest`: Jede Welpendatei existiert und ist mono.
-- [ ] `gradlew spotlessApply`, `gradlew check -x test`, `gradlew test` und
+- [x] `SoundFilesTest`: Jede Welpendatei existiert und ist mono.
+- [x] `gradlew spotlessApply`, `gradlew check -x test`, `gradlew test` und
   `gradlew build` laufen grün.
 
 **Manuelle Verifikation** (mit Kopfhörern im Arcade-Level, niedlich):
@@ -633,6 +633,10 @@ Im niedlichen Modus wird der Hund hörbar zum Welpen.
   alten Arcade-Regeln). `PlayGameTest` spielt Arcade in 100-ms-Frames bis zum
   gesuchten Klang, weil der Hund je Frame nur bis zum Ende seiner Phase kommt. Der erste
   Biss fällt nach 4,4 s, der Tod nach 15,2 s.
+- Phase 3: Für Welpen gab es nur ein CC0-Kläffen (technopeasant). Tapsen, Grummeln,
+  Fiepen und Seufzen sind aus den Hundeaufnahmen höher gestimmt, das Seufzen aus dem
+  Hecheln zweier Hunde (BigSoundBank 1547). Die Welpenklänge entstehen im selben Skript
+  wie die Hundeklänge.
 - Phase 2: Der Fall-Klang nutzt `dropLeather` statt eines Hundeklangs, weil es keinen
   passenden CC0-Aufprall eines Hundes gab.
 

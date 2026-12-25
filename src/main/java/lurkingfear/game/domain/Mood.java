@@ -38,6 +38,15 @@ public enum Mood {
       case ZOMBIE_MOAN_4 -> Sound.UNICORN_NEIGH_4;
       case ZOMBIE_DEATH -> Sound.UNICORN_SNORT;
       case ZOMBIE_BITE -> Sound.UNICORN_KISS;
+      case DOG_PAWS_1 -> Sound.PUPPY_PAWS_1;
+      case DOG_PAWS_2 -> Sound.PUPPY_PAWS_2;
+      case DOG_GROWL_1 -> Sound.PUPPY_GRUMBLE_1;
+      case DOG_GROWL_2 -> Sound.PUPPY_GRUMBLE_2;
+      case DOG_GROWL_3 -> Sound.PUPPY_GRUMBLE_3;
+      case DOG_BARK -> Sound.PUPPY_YAP;
+      case DOG_YELP -> Sound.PUPPY_SQUEAL;
+      case DOG_DEATH -> Sound.PUPPY_SIGH;
+      case DOG_FALL -> Sound.PLUSH_THUMP;
       case BODY_IMPACT -> Sound.SOFT_POP;
       case WALL_IMPACT -> Sound.BELL_PLING;
       case HEADSHOT -> Sound.CHILDREN_CHEER;

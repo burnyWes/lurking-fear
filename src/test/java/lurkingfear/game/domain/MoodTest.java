@@ -44,7 +44,16 @@ class MoodTest {
     "PISTOL_MAGAZINE_IN, CORK_IN",
     "SHOTGUN_MAGAZINE_IN, CORK_IN",
     "PISTOL_SWITCH, POUCH_RUSTLE_SHORT",
-    "SHOTGUN_SWITCH, POUCH_RUSTLE_LONG"
+    "SHOTGUN_SWITCH, POUCH_RUSTLE_LONG",
+    "DOG_PAWS_1, PUPPY_PAWS_1",
+    "DOG_PAWS_2, PUPPY_PAWS_2",
+    "DOG_GROWL_1, PUPPY_GRUMBLE_1",
+    "DOG_GROWL_2, PUPPY_GRUMBLE_2",
+    "DOG_GROWL_3, PUPPY_GRUMBLE_3",
+    "DOG_BARK, PUPPY_YAP",
+    "DOG_YELP, PUPPY_SQUEAL",
+    "DOG_DEATH, PUPPY_SIGH",
+    "DOG_FALL, PLUSH_THUMP"
   })
   void the_cute_mood_voices_the_zombie_world_cutely(Sound scary, Sound cute) {
     assertThat(Mood.CUTE.voiceOf(scary)).contains(cute);

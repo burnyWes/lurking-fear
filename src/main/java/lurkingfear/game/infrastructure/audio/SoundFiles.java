@@ -58,6 +58,15 @@ final class SoundFiles {
       case UNICORN_NEIGH_4 -> "cute/unicorn/neigh-04.wav";
       case UNICORN_SNORT -> "cute/unicorn/snort.wav";
       case UNICORN_KISS -> "cute/unicorn/kiss.wav";
+      case PUPPY_PAWS_1 -> "cute/puppy/paws-01.wav";
+      case PUPPY_PAWS_2 -> "cute/puppy/paws-02.wav";
+      case PUPPY_GRUMBLE_1 -> "cute/puppy/grumble-01.wav";
+      case PUPPY_GRUMBLE_2 -> "cute/puppy/grumble-02.wav";
+      case PUPPY_GRUMBLE_3 -> "cute/puppy/grumble-03.wav";
+      case PUPPY_YAP -> "cute/puppy/yap.wav";
+      case PUPPY_SQUEAL -> "cute/puppy/squeal.wav";
+      case PUPPY_SIGH -> "cute/puppy/sigh.wav";
+      case PLUSH_THUMP -> "cute/puppy/plush-thump.wav";
       case SOFT_POP -> "cute/impacts/pop.wav";
       case BELL_PLING -> "cute/impacts/bell.wav";
       case CHILDREN_CHEER -> "cute/player/cheer.wav";
