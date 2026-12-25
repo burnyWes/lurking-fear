@@ -49,32 +49,34 @@ class RoundRulesTest {
   }
 
   @Test
-  void the_arcade_brings_up_to_eight_zombies_from_the_edge_every_three_to_ten_seconds() {
+  void the_arcade_brings_one_dog_at_a_time_from_the_edge_every_three_seconds() {
     RoundRules arcade = RoundRules.arcade();
 
     assertThat(arcade.player()).isEqualTo(new Position(10, 10));
     assertThat(arcade.enemySpawn())
         .isEqualTo(new SpawnPoint.RandomEdge(Arena.arcade(), new Position(10, 10)));
-    assertThat(arcade.mostEnemiesAtOnce()).isEqualTo(8);
+    assertThat(arcade.enemies()).isEqualTo(DogKind.arcade());
+    assertThat(arcade.mostEnemiesAtOnce()).isEqualTo(1);
     assertThat(arcade.shortestSpawnPause()).isEqualTo(new Milliseconds(3000));
-    assertThat(arcade.longestSpawnPause()).isEqualTo(new Milliseconds(10_000));
+    assertThat(arcade.longestSpawnPause()).isEqualTo(new Milliseconds(3000));
     assertThat(arcade.killsToClear()).isEmpty();
   }
 
   @Test
   void draws_the_spawn_pause_from_its_span() {
-    RoundRules arcade = RoundRules.arcade();
+    RoundRules rules =
+        rulesWith(8, new Milliseconds(3000), new Milliseconds(10_000), Optional.empty());
 
-    assertThat(arcade.spawnPauseFrom(new FixedRandomness(0))).isEqualTo(new Milliseconds(3000));
-    assertThat(arcade.spawnPauseFrom(new FixedRandomness(0.5))).isEqualTo(new Milliseconds(6500));
+    assertThat(rules.spawnPauseFrom(new FixedRandomness(0))).isEqualTo(new Milliseconds(3000));
+    assertThat(rules.spawnPauseFrom(new FixedRandomness(0.5))).isEqualTo(new Milliseconds(6500));
   }
 
   @Test
-  void has_room_for_another_zombie_below_the_most_at_once() {
-    RoundRules arcade = RoundRules.arcade();
+  void has_room_for_another_enemy_below_the_most_at_once() {
+    RoundRules rules = rulesWith(8, SECOND, SECOND, Optional.empty());
 
-    assertThat(arcade.hasRoomBeside(7)).isTrue();
-    assertThat(arcade.hasRoomBeside(8)).isFalse();
+    assertThat(rules.hasRoomBeside(7)).isTrue();
+    assertThat(rules.hasRoomBeside(8)).isFalse();
   }
 
   @Test

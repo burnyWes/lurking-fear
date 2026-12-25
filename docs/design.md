@@ -118,6 +118,13 @@ LF-010 (`docs/agents/plans/2026-12-23-zombie-horde.md`).
   13,6 m in der Ecke. Geradeaus ist das (10 | 19,5).
 - Das Tutorial nutzt dafür einen festen Ort (`SpawnPoint.FixedSpot`).
 
+### Gegner im Arcade
+
+- Seit LF-023 läuft Arcade zum Testen nur mit dem Zombiehund (`RoundRules.arcade()`):
+  höchstens 1 Hund gleichzeitig, der nächste erscheint fest 3 s nach dem Tod des
+  vorigen. Die Zombie-Regeln unten gelten weiter für `ZombieKind.arcade()` und kommen
+  zurück, sobald Zombies und Hunde gemischt spielen (siehe `docs/notes.txt`).
+
 ### Zombies
 
 - Ein Zombie verträgt zufällig 4 bis 8 Treffer, gewürfelt beim Erscheinen
@@ -188,6 +195,65 @@ LF-010 (`docs/agents/plans/2026-12-23-zombie-horde.md`).
   danach öffnet Tippen das Hauptmenü.
 - Das Tutorial endet mit `RoundEnding.CLEARED` und sagt „Tutorial geschafft. …“ sofort
   mit dem tödlichen Einschlag an.
+
+## Zombiehund
+
+Plan LF-023 (`docs/agents/plans/2026-12-25-zombiehund.md`).
+
+### Verhalten
+
+- Der Hund läuft mit 2 m/s (`DogKind.arcade()`), viermal so schnell wie ein Zombie, und
+  verträgt 3 bis 5 Pistolentreffer, gewürfelt beim Erscheinen. Ein Krit
+  tötet sofort.
+- Phasen (`DogPhase`):
+  - `APPROACHING`: geradewegs auf den Spieler zu. Bei 2 m Abstand bellt er und springt.
+  - `LEAPING`: 2,5 m/s, nach 0,6 s beißt er 0,5 m vor dem Spieler. Ein Biss kostet ein
+    Leben und schubst niemanden.
+  - `LEAPING_PAST`: direkt nach dem Biss springt er am Spieler vorbei und landet 2 m
+    hinter ihm, 10° bis 25° zufällig nach links oder rechts versetzt.
+  - `RUNNING_OFF`: läuft in Sprungrichtung weiter, bis er den Radius seiner Umkreisung
+    erreicht.
+  - `CIRCLING`: umkreist den Spieler im zufälligen Radius von 3 bis 5 m, zufällig links-
+    oder rechtsherum, 100° bis 400° weit (`Orbit`). Danach greift er erneut an.
+  - `DAZED`: nach einem Rückstoß 1 s benommen, ohne Pfoten und Knurren. Danach läuft er
+    radial zurück auf seinen Radius (`REACHING_ORBIT`) und kreist weiter. Kam der Treffer
+    im Sprung, würfelt er die Umkreisung neu. Benommen auf dem Anlauf läuft er danach
+    wieder an.
+- Rückstoß im Sprung: Pistole 3 m, Schrotflinte 5 m. Sonst wie beim Zombie (Pistole 0 m,
+  Schrotflinte 1,5 m).
+- Je Frame kommt der Hund höchstens bis zum Ende seiner aktuellen Phase.
+
+### Trefferzonen
+
+- φ ist die Ausrichtung des Hundes minus die Richtung vom Spieler zum Hund.
+- Halbe Breite des Körpers: 0,5 m · |sin φ| + 0,2 m · |cos φ|. Frontal ±0,2 m, seitlich
+  ±0,5 m.
+- Kopf 0,14 m breit, Mitte bei 0,43 m · sin φ. Frontal mittig, beim Kreisen am vorderen
+  Ende. Bei |φ| unter 45° (von hinten) ist kein Kopf sichtbar.
+- Die Zielhilfe piept auf dem Kopf, beim kreisenden Hund also vor seiner Mitte.
+
+### Klänge
+
+- Erscheinen und Absprung: Bellen. Laufende Phasen: Pfoten alle 250 bis 350 ms im
+  Wechsel, Knurren alle 1,5 bis 3 s. Überlebter Treffer: Aufjaulen. Tod: Sterbejaulen,
+  1 s später der Fall. Der Biss ist derselbe wie beim Zombie.
+- Dateien unter `sounds/enemies/dog/`, mono, 44,1 kHz, 16 Bit, erzeugt mit
+  `audio-sources/dog/build_dog_sounds.py` aus den Originalen in `audio-sources/dog/` und
+  `audio-sources/cute/`. Der Pegel wird wie im niedlichen Modus an die Zombie-Klänge
+  angeglichen. In `SoundMix` gelten die Faktoren der Zombie-Gegenstücke (Pfoten wie
+  Schlurfen 3, Fall wie Aufschlag 3,5).
+- Zuordnung und Quellen (alle CC0):
+  - `paws-01/02.wav`: aus Kenney „50 RPG Sound Effects“ `footstep01/03` bzw.
+    `footstep05/07/02`, 6 Halbtöne höher, 70 ms kurz, zu einem Galopp gereiht, mit
+    synthetischem Krallenklicken. Eine CC0-Aufnahme von Hundepfoten gab es nicht.
+  - `growl-01/02/03.wav`: OpenGameArt „Dog Snarl Grunt Grumble“ von qubodup
+    (https://opengameart.org/content/dog-snarl-grunt-grumble): growl, snarl, grumble.
+  - `bark.wav`: BigSoundBank „Aboiement de chien en intérieur“ (0112), ein Bellen eines
+    Deutschen Schäferhunds ab 4,62 s.
+  - `yelp.wav`: OpenGameArt „Dog sounds“ von pauliuw
+    (https://opengameart.org/content/dog-sounds), „Sad Dog“ die ersten 0,4 s.
+  - `death.wav`: ebenda „Sad Dog 1“, die ersten 2,8 s, lang ausgeblendet.
+  - `fall.wav`: Kenney `dropLeather`, 3 Halbtöne höher.
 
 ## Waffen
 

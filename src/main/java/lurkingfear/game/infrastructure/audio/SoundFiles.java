@@ -22,6 +22,15 @@ final class SoundFiles {
       case ZOMBIE_FALL -> "enemies/zombie/fall.wav";
       case ZOMBIE_BITE -> "enemies/zombie/bite.wav";
       case ZOMBIE_SHOVE -> "enemies/zombie/shove.wav";
+      case DOG_PAWS_1 -> "enemies/dog/paws-01.wav";
+      case DOG_PAWS_2 -> "enemies/dog/paws-02.wav";
+      case DOG_GROWL_1 -> "enemies/dog/growl-01.wav";
+      case DOG_GROWL_2 -> "enemies/dog/growl-02.wav";
+      case DOG_GROWL_3 -> "enemies/dog/growl-03.wav";
+      case DOG_BARK -> "enemies/dog/bark.wav";
+      case DOG_YELP -> "enemies/dog/yelp.wav";
+      case DOG_DEATH -> "enemies/dog/death.wav";
+      case DOG_FALL -> "enemies/dog/fall.wav";
       case PLAYER_HURT -> "player/hurt.wav";
       case PLAYER_DEATH -> "player/death.wav";
       case HEARTBEAT -> "player/heartbeat.wav";

@@ -74,4 +74,28 @@ class PositionTest {
     assertThat(moved.rightMeters()).isCloseTo(6, within(1e-9));
     assertThat(moved.aheadMeters()).isCloseTo(8, within(1e-9));
   }
+
+  @Test
+  void steps_ahead_in_a_given_direction() {
+    Position stepped = new Position(10, 10).ahead(new Angle(90), new Distance(2));
+
+    assertThat(stepped.rightMeters()).isCloseTo(12, within(1e-9));
+    assertThat(stepped.aheadMeters()).isCloseTo(10, within(1e-9));
+  }
+
+  @Test
+  void turns_around_a_center_clockwise_for_positive_degrees() {
+    Position turned = new Position(10, 13).aroundBy(new Position(10, 10), 90);
+
+    assertThat(turned.rightMeters()).isCloseTo(13, within(1e-9));
+    assertThat(turned.aheadMeters()).isCloseTo(10, within(1e-9));
+  }
+
+  @Test
+  void turns_around_a_center_counterclockwise_for_negative_degrees() {
+    Position turned = new Position(10, 13).aroundBy(new Position(10, 10), -90);
+
+    assertThat(turned.rightMeters()).isCloseTo(7, within(1e-9));
+    assertThat(turned.aheadMeters()).isCloseTo(10, within(1e-9));
+  }
 }

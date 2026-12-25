@@ -127,3 +127,5 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Gegnerbewegung grundsätzlich überdenken, sobald Spielerbewegung und Wände dazukommen (bisher laufen Gegner
   gerade auf den Spieler zu; mit Wänden braucht es z. B. Wegfindung um Hindernisse).
 - Highscore global machen, etwa mit Firestore wie im Mahlzeitenplaner.
+- Arcade wieder mit Zombies und Hunden gemischt spielen (LF-023 testet nur einen Hund).
+- Hund: gelegentlicher Richtungswechsel beim Kreisen (in LF-023 ausgeklammert).

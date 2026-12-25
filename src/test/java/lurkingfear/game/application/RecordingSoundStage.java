@@ -58,6 +58,10 @@ final class RecordingSoundStage implements SoundStage {
     return taken;
   }
 
+  boolean hasPlayed(Sound sound) {
+    return played.stream().anyMatch(cue -> cue.sound() == sound);
+  }
+
   Position listener() {
     return listener;
   }

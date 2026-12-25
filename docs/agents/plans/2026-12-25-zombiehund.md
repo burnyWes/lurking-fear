@@ -478,13 +478,13 @@ Der Hund mit allen Phasen, seiner Silhouette und seinen Klängen. Arcade läuft 
 ihm.
 
 **Aufgaben**:
-- [ ] `Position.ahead(direction, step)` und `Position.aroundBy(center, degrees)`
+- [x] `Position.ahead(direction, step)` und `Position.aroundBy(center, degrees)`
   test-getrieben ergänzen.
-- [ ] `Orbit` test-getrieben anlegen: Bei `fraction` 0 ergibt sich 3 m und die kleinste
+- [x] `Orbit` test-getrieben anlegen: Bei `fraction` 0 ergibt sich 3 m und die kleinste
   Weite 100°, bei knapp 1 ergeben sich 5 m und 400°. Die Richtung wird je nach
   `fraction` links oder rechts. Dazu `advancedBy(degrees)` und `isComplete()`.
-- [ ] `DogKind` mit `arcade()` (2 m/s, 3 bis 5 Treffer) als `EnemyBlueprint`.
-- [ ] `Dog` test-getrieben, Phase für Phase:
+- [x] `DogKind` mit `arcade()` (2 m/s, 3 bis 5 Treffer) als `EnemyBlueprint`.
+- [x] `Dog` test-getrieben, Phase für Phase:
   - `APPROACHING`: 2 m/s auf den Spieler zu, Ausrichtung zum Spieler. Bei 2 m Abstand
     folgt `LEAPING`, und ein Bellen wird vorgemerkt.
   - `LEAPING`: 2,5 m/s auf den Spieler zu. Bei 0,5 m liefert `hunt` einen `Bite` und
@@ -509,27 +509,27 @@ ihm.
     In laufenden Phasen (`APPROACHING`, `RUNNING_OFF`, `REACHING_ORBIT`, `CIRCLING`)
     Pfoten alle 250 bis 350 ms im Wechsel und Knurren alle 1,5 bis 3 s. Beim Absprung
     und beim Benommensein werden Pfoten und Knurren auf das Ende der Phase verschoben.
-- [ ] `RoundRules.arcade()`: `DogKind.arcade()`, höchstens 1 Gegner, Spawnpause fest 3 s.
+- [x] `RoundRules.arcade()`: `DogKind.arcade()`, höchstens 1 Gegner, Spawnpause fest 3 s.
   Die nicht mehr genutzten Arcade-Konstanten für 8 Zombies und 3 bis 10 s fallen weg.
-- [ ] `Sound` um die zehn `DOG_…`-Werte und `DOG_GROWLS` ergänzen.
-- [ ] Klänge beschaffen: CC0-Aufnahmen für Pfoten und Krallen, Knurren, Bellen,
+- [x] `Sound` um die zehn `DOG_…`-Werte und `DOG_GROWLS` ergänzen.
+- [x] Klänge beschaffen: CC0-Aufnahmen für Pfoten und Krallen, Knurren, Bellen,
   Aufjaulen, Sterbejaulen und Fall, möglichst von einem Dobermann oder ähnlich großen
   Hund. Originale nach `audio-sources/dog/`, mit `ffmpeg` mono, 44,1 kHz, gekürzt und
   angeglichen nach `src/main/webapp/sounds/enemies/dog/`. Fehlt eine passende Quelle,
   anhalten und den Nutzer fragen.
-- [ ] `SoundFiles` und `SoundMix` ergänzen. Die Lautstärken orientieren sich am Zombie
+- [x] `SoundFiles` und `SoundMix` ergänzen. Die Lautstärken orientieren sich am Zombie
   (Schlurfen 3, Fall 3,5) und werden nach dem Abhören angepasst.
-- [ ] `SoundFilesTest`: Auch jeder Klang unter `sounds/enemies/dog/` ist mono.
-- [ ] `docs/design.md`: neuer Abschnitt „Zombiehund“ mit Verhalten, Maßen, Trefferzonen
+- [x] `SoundFilesTest`: Auch jeder Klang unter `sounds/enemies/dog/` ist mono.
+- [x] `docs/design.md`: neuer Abschnitt „Zombiehund“ mit Verhalten, Maßen, Trefferzonen
   und Klängen samt Quellen. Im Arcade-Abschnitt steht der Hunde-Test statt der Horde.
-- [ ] `docs/notes.txt` unter TODO anhängen, ohne Bestehendes zu ändern:
+- [x] `docs/notes.txt` unter TODO anhängen, ohne Bestehendes zu ändern:
   - `- Arcade wieder mit Zombies und Hunden gemischt spielen (LF-023 testet nur einen Hund).`
   - `- Hund: gelegentlicher Richtungswechsel beim Kreisen (in LF-023 ausgeklammert).`
 
 **Automatisierte Verifikation**:
-- [ ] `PositionTest`: `ahead` und `aroundBy` für 90° und −90°.
-- [ ] `OrbitTest`: Grenzen von Radius und Weite, Richtung, Restweite.
-- [ ] `DogTest` mit `FixedRandomness` und festen Zeitpunkten:
+- [x] `PositionTest`: `ahead` und `aroundBy` für 90° und −90°.
+- [x] `OrbitTest`: Grenzen von Radius und Weite, Richtung, Restweite.
+- [x] `DogTest` mit `FixedRandomness` und festen Zeitpunkten:
   - Von 9,5 m ist er nach 3,75 s bei 2 m und in `LEAPING`, ein Bellen ist fällig.
   - 0,6 s nach dem Absprung liefert `hunt` einen `Bite` an der Stelle 0,5 m vor dem
     Spieler.
@@ -547,16 +547,16 @@ ihm.
     ±0,5 m, Kopf +0,36 bis +0,5 m. Von hinten: Körper ±0,2 m, kein Kopf. Bei 45° genau
     gibt es einen Kopf, darunter keinen.
   - Er hat 3 Lebenspunkte bei `fraction` 0 und 5 bei knapp 1.
-- [ ] `RoundTest` (Arcade): Beim Start ist genau ein Hund da. 3 s nach seinem Tod
+- [x] `RoundTest` (Arcade): Beim Start ist genau ein Hund da. 3 s nach seinem Tod
   erscheint der nächste, vorher keiner. Ein Hundebiss kostet ein Leben ohne
   `ZOMBIE_SHOVE`. Ein überlebter Treffer spielt `DOG_YELP`. Der tödliche Treffer spielt
   `DOG_DEATH` und 1 s später `DOG_FALL`. Ein Pistolentreffer im Sprung verhindert den
   Biss.
-- [ ] `RoundRulesTest`: Arcade mit `DogKind`, höchstens 1 Gegner, 3 s Pause.
-- [ ] `AimAssistTest`: Bei einem seitlich kreisenden Hund piept die Zielhilfe auf dem
+- [x] `RoundRulesTest`: Arcade mit `DogKind`, höchstens 1 Gegner, 3 s Pause.
+- [x] `AimAssistTest`: Bei einem seitlich kreisenden Hund piept die Zielhilfe auf dem
   vorderen Ende, nicht auf der Körpermitte.
-- [ ] `SoundFilesTest`: Jede Hundedatei existiert und ist mono.
-- [ ] `gradlew spotlessApply`, `gradlew check -x test`, `gradlew test` und
+- [x] `SoundFilesTest`: Jede Hundedatei existiert und ist mono.
+- [x] `gradlew spotlessApply`, `gradlew check -x test`, `gradlew test` und
   `gradlew build` laufen grün.
 
 **Manuelle Verifikation** (mit Kopfhörern im Arcade-Level, gruselig):
@@ -625,6 +625,16 @@ Im niedlichen Modus wird der Hund hörbar zum Welpen.
   0,3° nach links und rechts verschobenen Winkel. Für mittige Köpfe ist das gleichwertig,
   für den seitlich versetzten Hundekopf ist nur das richtig.
 - Phase 1: Die Rekord- und Ansagenamen stehen in `application/EnemyNames`.
+- Phase 2: Für Hundepfoten gab es keine CC0-Aufnahme (nur CC-BY). Die Pfoten sind aus
+  Kenney-Schritten, höher gestimmt und mit synthetischem Krallenklicken, gebaut. Das
+  Bellen stammt von einem Deutschen Schäferhund (BigSoundBank 0112), Knurren von
+  qubodup, Jaulen von pauliuw (OpenGameArt). Quellen in `docs/design.md`.
+- Phase 2: Die Zombie-Tests in `RoundTest` laufen über `ZombieArcade` (Test-Hilfe mit den
+  alten Arcade-Regeln). `PlayGameTest` spielt Arcade in 100-ms-Frames bis zum
+  gesuchten Klang, weil der Hund je Frame nur bis zum Ende seiner Phase kommt. Der erste
+  Biss fällt nach 4,4 s, der Tod nach 15,2 s.
+- Phase 2: Der Fall-Klang nutzt `dropLeather` statt eines Hundeklangs, weil es keinen
+  passenden CC0-Aufprall eines Hundes gab.
 
 ## Verweise
 

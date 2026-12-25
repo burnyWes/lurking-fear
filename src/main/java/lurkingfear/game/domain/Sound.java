@@ -15,6 +15,15 @@ public enum Sound {
   ZOMBIE_FALL,
   ZOMBIE_BITE,
   ZOMBIE_SHOVE,
+  DOG_PAWS_1,
+  DOG_PAWS_2,
+  DOG_GROWL_1,
+  DOG_GROWL_2,
+  DOG_GROWL_3,
+  DOG_BARK,
+  DOG_YELP,
+  DOG_DEATH,
+  DOG_FALL,
   PLAYER_HURT,
   PLAYER_DEATH,
   HEARTBEAT,
@@ -56,6 +65,8 @@ public enum Sound {
 
   public static final List<Sound> ZOMBIE_MOANS =
       List.of(ZOMBIE_MOAN_1, ZOMBIE_MOAN_2, ZOMBIE_MOAN_3, ZOMBIE_MOAN_4);
+
+  public static final List<Sound> DOG_GROWLS = List.of(DOG_GROWL_1, DOG_GROWL_2, DOG_GROWL_3);
 
   public boolean isAimAssist() {
     return this == AIM_ASSIST_ON || this == AIM_ASSIST_OFF;

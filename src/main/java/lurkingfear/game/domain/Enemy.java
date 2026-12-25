@@ -3,7 +3,7 @@ package lurkingfear.game.domain;
 import java.util.List;
 import java.util.Optional;
 
-public sealed interface Enemy permits Zombie {
+public sealed interface Enemy permits Zombie, Dog {
 
   EnemyKind kind();
 

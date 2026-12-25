@@ -22,12 +22,18 @@ final class SoundMix {
       case PISTOL_SHOT -> SHOT;
       case SHOTGUN_SHOT -> SHOTGUN_SHOT;
       case FAIRY_DUST_SMALL, FAIRY_DUST_BURST -> FAIRY_DUST;
-      case ZOMBIE_SHUFFLE_1, ZOMBIE_SHUFFLE_2, UNICORN_HOOVES_1, UNICORN_HOOVES_2 -> ZOMBIE_SHUFFLE;
+      case ZOMBIE_SHUFFLE_1,
+          ZOMBIE_SHUFFLE_2,
+          UNICORN_HOOVES_1,
+          UNICORN_HOOVES_2,
+          DOG_PAWS_1,
+          DOG_PAWS_2 ->
+          ZOMBIE_SHUFFLE;
       case BODY_IMPACT -> BODY_IMPACT;
       case SOFT_POP -> SOFT_POP;
       case UNICORN_KISS -> KISS;
       case WALL_IMPACT, BELL_PLING -> WALL_IMPACT;
-      case ZOMBIE_SHOVE, ZOMBIE_FALL -> ZOMBIE_LANDING;
+      case ZOMBIE_SHOVE, ZOMBIE_FALL, DOG_FALL -> ZOMBIE_LANDING;
       default -> FULL;
     };
   }

@@ -101,6 +101,28 @@ class AimAssistTest {
     assertThat(follow(AWAY, WeaponKind.PISTOL, ZOMBIE_AHEAD)).contains(Sound.AIM_ASSIST_OFF);
   }
 
+  @Test
+  void a_circling_dog_is_critical_ahead_of_its_middle_not_at_it() {
+    Dog dog = circlingDog();
+    List<Enemy> dogAround = List.of(dog);
+    double towardsDog = PLAYER.bearingTo(dog.position()).degrees();
+    double headDegrees = Math.toDegrees(Math.atan2(-0.43, 3));
+    assist.settle(AWAY, PLAYER, WeaponKind.PISTOL, dogAround);
+
+    assertThat(follow(new Angle(towardsDog), WeaponKind.PISTOL, dogAround)).isEmpty();
+    assertThat(follow(new Angle(towardsDog + headDegrees), WeaponKind.PISTOL, dogAround))
+        .contains(Sound.AIM_ASSIST_ON);
+  }
+
+  private static Dog circlingDog() {
+    Dog dog =
+        Dog.appear(new Position(1.5, 10), DogKind.arcade(), new Moment(0), new FixedRandomness(0));
+    for (long millis = 10; dog.phase() != DogPhase.CIRCLING; millis += 10) {
+      dog.hunt(PLAYER, new Moment(millis));
+    }
+    return dog;
+  }
+
   private Optional<Sound> follow(Angle aim, WeaponKind weapon, List<Enemy> enemies) {
     return assist.follow(aim, PLAYER, weapon, enemies);
   }

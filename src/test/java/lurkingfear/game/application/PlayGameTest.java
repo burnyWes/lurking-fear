@@ -2,6 +2,7 @@ package lurkingfear.game.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import lurkingfear.game.domain.AudioChannel;
@@ -47,6 +48,10 @@ class PlayGameTest {
   private static final long[] TUTORIAL_FLIGHT_TIMES = {100, 250, 500, 750, 950};
   private static final Position ARCADE_SPAWN = new Position(10, 19.5);
   private static final long ARCADE_FLIGHT_TIME = 475;
+  private static final long ARCADE_FRAME = 100;
+  private static final int MOST_ARCADE_FRAMES = 1200;
+  private static final long BEFORE_THE_PAUSE = 2000;
+  private static final long FIRST_DOG_BITE = 4400;
   private static final String MENU_OPENED =
       "Hauptmenü. Dreh dich, um zu wählen, tippe zum Bestätigen, nach oben wischen wiederholt."
           + " Tutorial";
@@ -64,7 +69,7 @@ class PlayGameTest {
       new RoundStatistics(
           RoundEnding.PLAYER_KILLED,
           Kills.none().plus(EnemyKind.ZOMBIE, 0),
-          new Milliseconds(34_000),
+          new Milliseconds(15_200),
           0,
           0,
           0);
@@ -229,8 +234,8 @@ class PlayGameTest {
     assertThat(stage.takePlayed())
         .containsExactly(
             SoundCue.atListener(Sound.MENU_CONFIRM),
-            SoundCue.at(Sound.ZOMBIE_MOAN_1, ARCADE_SPAWN),
-            SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ARCADE_SPAWN));
+            SoundCue.at(Sound.DOG_BARK, ARCADE_SPAWN),
+            SoundCue.at(Sound.DOG_PAWS_1, ARCADE_SPAWN));
   }
 
   @Test
@@ -559,7 +564,7 @@ class PlayGameTest {
     game.onFrame();
     assertThat(speaker.lastSpoken())
         .isEqualTo(
-            "Du bist tot. Neuer Highscore! Keine Gegner in 34 Sekunden. 0 Schüsse, 0 Treffer,"
+            "Du bist tot. Neuer Highscore! Keine Gegner in 15 Sekunden. 0 Schüsse, 0 Treffer,"
                 + " davon 0 Kopfschüsse. Tippe, um das Hauptmenü zu öffnen.");
   }
 
@@ -594,7 +599,7 @@ class PlayGameTest {
     clock.advance(3000);
     game.onFrame();
 
-    assertThat(speaker.lastSpoken()).startsWith("Du bist tot. Keine Gegner in 34 Sekunden.");
+    assertThat(speaker.lastSpoken()).startsWith("Du bist tot. Keine Gegner in 15 Sekunden.");
     assertThat(highscores.stored()).contains(best);
   }
 
@@ -758,8 +763,7 @@ class PlayGameTest {
   @Test
   void swipe_up_in_the_arcade_tells_the_status_only() {
     startArcade();
-    clock.advance(18_000);
-    game.onFrame();
+    playUntilHeard(Sound.ZOMBIE_BITE);
     game.onTouch(swipeDown(), SCREEN);
     game.onTouch(swipeRight(), SCREEN);
 
@@ -1206,9 +1210,9 @@ class PlayGameTest {
   }
 
   @Test
-  void the_zombie_stands_still_during_the_pause() {
+  void the_dog_stands_still_during_the_pause() {
     startArcade();
-    clock.advance(10_000);
+    clock.advance(BEFORE_THE_PAUSE);
     game.onFrame();
     game.onTouch(tap(), SCREEN);
     stage.takePlayed();
@@ -1218,13 +1222,7 @@ class PlayGameTest {
     assertThat(stage.takePlayed()).isEmpty();
 
     game.onTouch(tap(), SCREEN);
-    clock.advance(7999);
-    game.onFrame();
-    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.ZOMBIE_BITE);
-
-    clock.advance(1);
-    game.onFrame();
-    assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.ZOMBIE_BITE);
+    assertThat(playUntilHeard(Sound.ZOMBIE_BITE)).isEqualTo(FIRST_DOG_BITE - BEFORE_THE_PAUSE);
   }
 
   @Test
@@ -1484,9 +1482,9 @@ class PlayGameTest {
   }
 
   @Test
-  void the_zombie_stands_still_and_the_music_stays_muffled_in_the_options_from_the_pause() {
+  void the_dog_stands_still_and_the_music_stays_muffled_in_the_options_from_the_pause() {
     startArcade();
-    clock.advance(10_000);
+    clock.advance(BEFORE_THE_PAUSE);
     game.onFrame();
     game.onTouch(tap(), SCREEN);
     heading.turnTo(FRONT + 60);
@@ -1506,13 +1504,7 @@ class PlayGameTest {
     game.onTouch(tap(), SCREEN);
     assertThat(music.calls()).containsExactly("play MENU", "play ARCADE", "muffle", "unmuffle");
 
-    clock.advance(7999);
-    game.onFrame();
-    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.ZOMBIE_BITE);
-
-    clock.advance(1);
-    game.onFrame();
-    assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.ZOMBIE_BITE);
+    assertThat(playUntilHeard(Sound.ZOMBIE_BITE)).isEqualTo(FIRST_DOG_BITE - BEFORE_THE_PAUSE);
   }
 
   @Test
@@ -1584,7 +1576,7 @@ class PlayGameTest {
   @Test
   void hiding_the_page_stops_the_round_at_once_without_announcement() {
     startArcade();
-    clock.advance(10_000);
+    clock.advance(BEFORE_THE_PAUSE);
     game.onFrame();
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
@@ -1601,7 +1593,7 @@ class PlayGameTest {
   @Test
   void returning_to_the_page_opens_the_pause_facing_anew() {
     startArcade();
-    clock.advance(10_000);
+    clock.advance(BEFORE_THE_PAUSE);
     game.onFrame();
     game.onHidden();
     clock.advance(60_000);
@@ -1615,9 +1607,7 @@ class PlayGameTest {
     assertThat(stage.takePlayed()).isEmpty();
 
     game.onTouch(tap(), SCREEN);
-    clock.advance(7999);
-    game.onFrame();
-    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.ZOMBIE_BITE);
+    assertThat(playUntilHeard(Sound.ZOMBIE_BITE)).isEqualTo(FIRST_DOG_BITE - BEFORE_THE_PAUSE);
   }
 
   @Test
@@ -1881,13 +1871,13 @@ class PlayGameTest {
   }
 
   @Test
-  void the_saved_cute_mood_voices_shots_hits_and_zombies_cutely() {
+  void the_saved_cute_mood_voices_shots_hits_and_enemies_cutely() {
     settings.save(GameSettings.defaults().withMood(Mood.CUTE));
 
     startArcade();
     assertThat(stage.takePlayed())
         .extracting(SoundCue::sound)
-        .endsWith(Sound.MENU_CONFIRM, Sound.UNICORN_NEIGH_1, Sound.UNICORN_HOOVES_1);
+        .endsWith(Sound.MENU_CONFIRM, Sound.DOG_BARK, Sound.DOG_PAWS_1);
 
     game.onTouch(swipeDown(), SCREEN);
     assertThat(stage.takePlayed())
@@ -1900,15 +1890,14 @@ class PlayGameTest {
   }
 
   @Test
-  void the_cute_mood_keeps_the_sources_of_the_zombie_sounds() {
+  void the_cute_mood_keeps_the_sources_of_the_enemy_sounds() {
     settings.save(GameSettings.defaults().withMood(Mood.CUTE));
 
     startArcade();
 
     assertThat(stage.takePlayed())
         .contains(
-            SoundCue.at(Sound.UNICORN_NEIGH_1, ARCADE_SPAWN),
-            SoundCue.at(Sound.UNICORN_HOOVES_1, ARCADE_SPAWN));
+            SoundCue.at(Sound.DOG_BARK, ARCADE_SPAWN), SoundCue.at(Sound.DOG_PAWS_1, ARCADE_SPAWN));
   }
 
   @Test
@@ -1987,8 +1976,7 @@ class PlayGameTest {
     stage.takePlayed();
     haptics.takeFelt();
 
-    clock.advance(18_000);
-    game.onFrame();
+    playUntilHeard(Sound.UNICORN_KISS);
 
     assertThat(stage.takePlayed())
         .extracting(SoundCue::sound)
@@ -2711,11 +2699,19 @@ class PlayGameTest {
   }
 
   private void biteToDeath() {
-    for (long untilNextStep : new long[] {18_000, 500, 7_500, 500, 7_500}) {
+    playUntilHeard(Sound.PLAYER_DEATH, Sound.CHILDREN_AWW);
+  }
+
+  private long playUntilHeard(Sound... awaited) {
+    for (int frame = 1; frame <= MOST_ARCADE_FRAMES; frame++) {
       stage.takePlayed();
-      clock.advance(untilNextStep);
+      clock.advance(ARCADE_FRAME);
       game.onFrame();
+      if (Arrays.stream(awaited).anyMatch(stage::hasPlayed)) {
+        return frame * ARCADE_FRAME;
+      }
     }
+    throw new AssertionError(Arrays.toString(awaited) + " never played");
   }
 
   private void openMenu() {

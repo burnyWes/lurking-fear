@@ -24,6 +24,17 @@ public record Position(double rightMeters, double aheadMeters) {
         rightMeters + rightwardShare * step.meters(), aheadMeters + aheadShare * step.meters());
   }
 
+  public Position ahead(Angle direction, Distance step) {
+    return new Position(
+        rightMeters + Math.sin(direction.radians()) * step.meters(),
+        aheadMeters + Math.cos(direction.radians()) * step.meters());
+  }
+
+  public Position aroundBy(Position center, double degrees) {
+    Angle turned = new Angle(center.bearingTo(this).degrees() + degrees);
+    return center.ahead(turned, center.distanceTo(this));
+  }
+
   public Position awayFrom(Position other, Distance step) {
     double apart = other.distanceTo(this).meters();
     double rightwardShare = (rightMeters - other.rightMeters) / apart;

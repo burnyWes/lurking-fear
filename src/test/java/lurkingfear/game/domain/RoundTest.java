@@ -514,7 +514,7 @@ class RoundTest {
 
   @Test
   void a_standing_zombie_surviving_the_shotgun_is_not_knocked_back() {
-    RoundRules arcade = RoundRules.arcade();
+    RoundRules arcade = ZombieArcade.rules();
     Round round =
         Round.under(
             new RoundRules(
@@ -1000,8 +1000,67 @@ class RoundTest {
   }
 
   @Test
-  void the_next_arcade_zombie_appears_three_seconds_later_while_the_first_lives_on() {
+  void the_arcade_dog_barks_from_the_front_edge() {
     Round arcade = Round.arcade(START, new FixedRandomness(0));
+
+    assertThat(arcade.advance(START, LOOKING_AWAY))
+        .contains(SoundCue.at(Sound.DOG_BARK, ARCADE_SPAWN));
+  }
+
+  @Test
+  void the_next_arcade_dog_appears_three_seconds_after_the_first_dies() {
+    Round arcade = Round.arcade(START, new FixedRandomness(0));
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.shoot(STRAIGHT_AHEAD, START);
+
+    Moment killed = advanceInFramesUntil(arcade, Sound.DOG_DEATH);
+
+    assertThat(sourcesOf(Sound.DOG_BARK, advanceInFramesTo(arcade, killed, 2999))).isEmpty();
+    assertThat(advanceInFramesTo(arcade, killed.plus(new Milliseconds(2999)), 1))
+        .contains(SoundCue.at(Sound.DOG_BARK, ARCADE_SPAWN));
+  }
+
+  @Test
+  void a_killed_arcade_dog_counts_as_a_dog() {
+    Round arcade = Round.arcade(START, new FixedRandomness(0));
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.shoot(STRAIGHT_AHEAD, START);
+
+    Moment killed = advanceInFramesUntil(arcade, Sound.DOG_DEATH);
+    for (Moment now = killed; !arcade.isOver(); now = now.plus(FRAME)) {
+      arcade.advance(now, LOOKING_AWAY);
+    }
+
+    assertThat(arcade.statistics().kills()).isEqualTo(Kills.none().plus(EnemyKind.DOG));
+  }
+
+  private static Moment advanceInFramesUntil(Round round, Sound awaited) {
+    for (long millis = FRAME.value(); millis < 10_000; millis += FRAME.value()) {
+      Moment now = new Moment(millis);
+      if (!sourcesOf(awaited, round.advance(now, LOOKING_AWAY)).isEmpty()) {
+        return now;
+      }
+    }
+    throw new AssertionError(awaited + " never sounded");
+  }
+
+  private static List<SoundCue> advanceInFramesTo(Round round, Moment from, long millis) {
+    List<SoundCue> heard = new ArrayList<>();
+    Moment end = from.plus(new Milliseconds(millis));
+    for (Moment now = from.plus(FRAME); !now.hasReached(end); now = now.plus(FRAME)) {
+      heard.addAll(round.advance(now, LOOKING_AWAY));
+    }
+    heard.addAll(round.advance(end, LOOKING_AWAY));
+    return heard;
+  }
+
+  private static List<Optional<Position>> sourcesOf(Sound sound, List<SoundCue> cues) {
+    return cues.stream().filter(cue -> cue.sound() == sound).map(SoundCue::source).toList();
+  }
+
+  @Test
+  void the_next_arcade_zombie_appears_three_seconds_later_while_the_first_lives_on() {
+    Round arcade = ZombieArcade.round(START, new FixedRandomness(0));
     arcade.advance(START, LOOKING_AWAY);
 
     assertThat(arcade.advance(new Moment(2999), LOOKING_AWAY))
@@ -1012,8 +1071,8 @@ class RoundTest {
 
   @Test
   void the_next_arcade_zombie_may_take_almost_ten_seconds() {
-    Round arcade = Round.arcade(START, new FixedRandomness(0.99));
-    Position edgeSpot = RoundRules.arcade().enemySpawn().spotFor(1, new FixedRandomness(0.99));
+    Round arcade = ZombieArcade.round(START, new FixedRandomness(0.99));
+    Position edgeSpot = ZombieArcade.rules().enemySpawn().spotFor(1, new FixedRandomness(0.99));
     arcade.advance(START, LOOKING_AWAY);
 
     assertThat(arcade.advance(new Moment(9929), LOOKING_AWAY))
@@ -1027,7 +1086,7 @@ class RoundTest {
   @Test
   void an_arcade_zombie_appears_in_whichever_direction_chance_points() {
     FixedRandomness randomness = new FixedRandomness(0);
-    Round arcade = Round.arcade(START, randomness);
+    Round arcade = ZombieArcade.round(START, randomness);
     arcade.advance(START, LOOKING_AWAY);
     randomness.settleOn(0.25);
 
@@ -1081,7 +1140,7 @@ class RoundTest {
 
   @Test
   void a_pistol_bullet_gets_stuck_in_the_front_one_of_two_zombies_in_a_row() {
-    Round arcade = Round.arcade(START, new FixedRandomness(0));
+    Round arcade = ZombieArcade.round(START, new FixedRandomness(0));
     arcade.advance(START, LOOKING_AWAY);
     arcade.advance(SECOND_SPAWN, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, SECOND_SPAWN);
@@ -1101,7 +1160,7 @@ class RoundTest {
   @Test
   void a_pistol_bullet_flies_past_a_nearer_zombie_off_its_line_into_a_farther_one() {
     FixedRandomness randomness = new FixedRandomness(20.0 / 360);
-    Round arcade = Round.arcade(START, randomness);
+    Round arcade = ZombieArcade.round(START, randomness);
     arcade.advance(START, LOOKING_AWAY);
     randomness.settleOn(0);
     Moment secondSpawn = new Moment(3388);
@@ -1123,7 +1182,7 @@ class RoundTest {
 
   @Test
   void a_shotgun_charge_strikes_every_zombie_in_its_cone_and_not_the_wall() {
-    Round arcade = Round.arcade(START, new FixedRandomness(0));
+    Round arcade = ZombieArcade.round(START, new FixedRandomness(0));
     arcade.advance(START, LOOKING_AWAY);
     arcade.switchWeapon(START);
     arcade.advance(SECOND_SPAWN, LOOKING_AWAY);
@@ -1142,7 +1201,7 @@ class RoundTest {
   @Test
   void a_second_zombie_reaching_the_player_in_the_same_frame_bites_two_seconds_later() {
     FixedRandomness randomness = new FixedRandomness(0);
-    Round arcade = Round.arcade(START, randomness);
+    Round arcade = ZombieArcade.round(START, randomness);
     arcade.advance(START, LOOKING_AWAY);
     randomness.settleOn(BEHIND);
     arcade.advance(SECOND_SPAWN, LOOKING_AWAY);
@@ -1305,7 +1364,7 @@ class RoundTest {
   }
 
   private static Round soloArcade(Randomness randomness) {
-    RoundRules arcade = RoundRules.arcade();
+    RoundRules arcade = ZombieArcade.rules();
     RoundRules oneAtATime =
         new RoundRules(
             arcade.arena(),
@@ -1329,7 +1388,7 @@ class RoundTest {
 
   private static Round zombiesArrivingApart(
       int zombies, Milliseconds apart, FixedRandomness randomness) {
-    RoundRules arcade = RoundRules.arcade();
+    RoundRules arcade = ZombieArcade.rules();
     RoundRules evenlyPaced =
         new RoundRules(
             arcade.arena(),
@@ -1344,7 +1403,7 @@ class RoundTest {
   }
 
   private static Round standingHorde() {
-    RoundRules arcade = RoundRules.arcade();
+    RoundRules arcade = ZombieArcade.rules();
     RoundRules standing =
         new RoundRules(
             arcade.arena(),

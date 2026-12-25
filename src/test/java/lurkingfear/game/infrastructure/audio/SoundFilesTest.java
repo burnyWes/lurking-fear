@@ -25,9 +25,9 @@ class SoundFilesTest {
 
   @ParameterizedTest
   @EnumSource(Sound.class)
-  void every_cute_sound_is_mono(Sound sound) throws IOException {
+  void every_cute_and_dog_sound_is_mono(Sound sound) throws IOException {
     String url = SoundFiles.urlOf(sound);
-    if (url.startsWith("sounds/cute/")) {
+    if (url.startsWith("sounds/cute/") || url.startsWith("sounds/enemies/dog/")) {
       assertThat(channelsOf(WEBAPP.resolve(url))).as(url).isEqualTo(1);
     }
   }
