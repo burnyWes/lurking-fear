@@ -5,7 +5,7 @@ branch: main
 story: LF-024
 topic: "Zielhilfe in Stufen: kritisch, Treffer, beides oder aus"
 tags: [plan, aim-assist, options, settings, sound, round]
-status: ready
+status: done
 ---
 
 # PLAN: LF-024 — Zielhilfe in Stufen
@@ -330,13 +330,13 @@ Stufe, und die Hörprobe kommt zeitversetzt.
 - [x] `gradlew test` und `gradlew check -x test` laufen durch.
 
 **Manuelle Verifikation**:
-- [ ] In den Optionen klingen die Hörproben aller Stufen unterscheidbar, und bei
+- [x] In den Optionen klingen die Hörproben aller Stufen unterscheidbar, und bei
       „Treffer und kritisch“ kommen die beiden Töne hörbar nacheinander.
-- [ ] Im Tutorial mit „Treffer und kritisch“: Beim Schwenk über den Zombie kommen
+- [x] Im Tutorial mit „Treffer und kritisch“: Beim Schwenk über den Zombie kommen
       Treffer-an, Krit-an, Krit-aus und Treffer-aus in dieser Reihenfolge. Die tiefen
       Töne sind im Spiel gut hörbar und flattern am Körperrand nicht.
-- [ ] Mit der Schrotflinte auf Abstand kommt nur der Treffer-Ton.
-- [ ] Nach einem Neuladen ist die gewählte Stufe noch eingestellt. Ein vor dem Update
+- [x] Mit der Schrotflinte auf Abstand kommt nur der Treffer-Ton.
+- [x] Nach einem Neuladen ist die gewählte Stufe noch eingestellt. Ein vor dem Update
       eingeschalteter Spielstand startet mit „kritisch“.
 
 ## Notizen zur Umsetzung
@@ -347,6 +347,8 @@ Stufe, und die Hörprobe kommt zeitversetzt.
 - `AimAssistSetting` kommt ohne `isMost()`/`isLeast()` aus: Die Grenze erkennt
   `OptionsScreen` daran, dass sich die Einstellung nicht ändert, die Richtung der
   Grenzansage folgt aus `on()`.
+- Nach dem Abhören (2026-12-26) wurden die Treffer-Töne getauscht: `aim-hit-on.wav`
+  steigt jetzt (400 → 565 Hz), `aim-hit-off.wav` fällt (540 → 405 Hz).
 
 ## Verweise
 

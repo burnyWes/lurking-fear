@@ -300,8 +300,8 @@ Kopf 0,14 m, beide mittig.
 Die Zielhilfe (`AimAssist`, seit LF-024 in Stufen) verfolgt zwei Fenster für die
 gezogene Waffe: das Treffer-Fenster (Schuss träfe, bei der Schrotflinte Körper im
 Streukegel) und das Krit-Fenster (Schuss träfe kritisch). Beim Eintritt erklingt
-`aim-hit-on.wav` (tiefer Gleitton 540 → 405 Hz) bzw. `aim-critical-on.wav`, beim
-Verlassen `aim-hit-off.wav` (400 → 565 Hz) bzw. `aim-critical-off.wav`. Verlassen ist
+`aim-hit-on.wav` (tiefer Gleitton 400 → 565 Hz) bzw. `aim-critical-on.wav`, beim
+Verlassen `aim-hit-off.wav` (540 → 405 Hz) bzw. `aim-critical-off.wav`. Verlassen ist
 ein Fenster erst, wenn auch der um 0,3° verschobene Zielwinkel zu beiden Seiten
 draußen liegt. Fallen Wechsel in denselben Frame, gilt die Reihenfolge Treffer-an,
 Krit-an, Krit-aus, Treffer-aus. Bei Rundenstart, nach der Pause und nach dem Tod des
