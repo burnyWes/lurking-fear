@@ -14,9 +14,8 @@ final class ZombieArcade {
         middle,
         new SpawnPoint.RandomEdge(arena, middle),
         ZombieKind.arcade(),
-        8,
-        new Milliseconds(3000),
-        new Milliseconds(10_000),
+        DogKind.arcade(),
+        SpawnSchedule.only(EnemyKind.ZOMBIE, 8, new Milliseconds(3000), new Milliseconds(10_000)),
         Optional.empty());
   }
 

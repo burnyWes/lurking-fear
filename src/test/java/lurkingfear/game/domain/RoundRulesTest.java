@@ -26,9 +26,11 @@ class RoundRulesTest {
   void the_tutorial_brings_one_zombie_at_a_time_every_five_seconds() {
     RoundRules tutorial = RoundRules.tutorial();
 
-    assertThat(tutorial.mostEnemiesAtOnce()).isEqualTo(1);
-    assertThat(tutorial.shortestSpawnPause()).isEqualTo(new Milliseconds(5000));
-    assertThat(tutorial.longestSpawnPause()).isEqualTo(new Milliseconds(5000));
+    assertThat(tutorial.zombies()).isEqualTo(ZombieKind.tutorial());
+    assertThat(tutorial.schedule())
+        .isEqualTo(
+            SpawnSchedule.only(
+                EnemyKind.ZOMBIE, 1, new Milliseconds(5000), new Milliseconds(5000)));
     assertThat(tutorial.killsToClear()).contains(5);
   }
 
@@ -49,68 +51,38 @@ class RoundRulesTest {
   }
 
   @Test
-  void the_arcade_brings_one_dog_at_a_time_from_the_edge_every_three_seconds() {
+  void the_arcade_brings_zombies_and_dogs_from_the_edge_on_its_schedule() {
     RoundRules arcade = RoundRules.arcade();
 
     assertThat(arcade.player()).isEqualTo(new Position(10, 10));
     assertThat(arcade.enemySpawn())
         .isEqualTo(new SpawnPoint.RandomEdge(Arena.arcade(), new Position(10, 10)));
-    assertThat(arcade.enemies()).isEqualTo(DogKind.arcade());
-    assertThat(arcade.mostEnemiesAtOnce()).isEqualTo(1);
-    assertThat(arcade.shortestSpawnPause()).isEqualTo(new Milliseconds(3000));
-    assertThat(arcade.longestSpawnPause()).isEqualTo(new Milliseconds(3000));
+    assertThat(arcade.zombies()).isEqualTo(ZombieKind.arcade());
+    assertThat(arcade.dogs()).isEqualTo(DogKind.arcade());
+    assertThat(arcade.schedule()).isEqualTo(SpawnSchedule.arcade());
     assertThat(arcade.killsToClear()).isEmpty();
   }
 
   @Test
-  void draws_the_spawn_pause_from_its_span() {
-    RoundRules rules =
-        rulesWith(8, new Milliseconds(3000), new Milliseconds(10_000), Optional.empty());
+  void hands_out_the_blueprint_of_each_kind() {
+    RoundRules arcade = RoundRules.arcade();
 
-    assertThat(rules.spawnPauseFrom(new FixedRandomness(0))).isEqualTo(new Milliseconds(3000));
-    assertThat(rules.spawnPauseFrom(new FixedRandomness(0.5))).isEqualTo(new Milliseconds(6500));
-  }
-
-  @Test
-  void has_room_for_another_enemy_below_the_most_at_once() {
-    RoundRules rules = rulesWith(8, SECOND, SECOND, Optional.empty());
-
-    assertThat(rules.hasRoomBeside(7)).isTrue();
-    assertThat(rules.hasRoomBeside(8)).isFalse();
-  }
-
-  @Test
-  void rejects_a_spawn_pause_span_running_backwards() {
-    assertThatThrownBy(() -> rulesWith(1, new Milliseconds(2000), SECOND, Optional.empty()))
-        .isInstanceOf(IllegalArgumentException.class);
+    assertThat(arcade.blueprintOf(EnemyKind.ZOMBIE)).isEqualTo(ZombieKind.arcade());
+    assertThat(arcade.blueprintOf(EnemyKind.DOG)).isEqualTo(DogKind.arcade());
   }
 
   @Test
   void rejects_clearing_without_kills() {
-    assertThatThrownBy(() -> rulesWith(1, SECOND, SECOND, Optional.of(0)))
-        .isInstanceOf(IllegalArgumentException.class);
-  }
-
-  @Test
-  void rejects_a_round_without_room_for_a_zombie() {
-    assertThatThrownBy(() -> rulesWith(0, SECOND, SECOND, Optional.empty()))
-        .isInstanceOf(IllegalArgumentException.class);
-  }
-
-  private static RoundRules rulesWith(
-      int mostZombiesAtOnce,
-      Milliseconds shortest,
-      Milliseconds longest,
-      Optional<Integer> killsToClear) {
     Arena arena = Arena.tutorial();
-    return new RoundRules(
-        arena,
-        arena.middle(),
-        new SpawnPoint.FixedSpot(new Position(1.5, 2.5)),
-        ZombieKind.tutorial(),
-        mostZombiesAtOnce,
-        shortest,
-        longest,
-        killsToClear);
+    assertThatThrownBy(() ->
+            new RoundRules(
+                arena,
+                arena.middle(),
+                new SpawnPoint.FixedSpot(new Position(1.5, 2.5)),
+                ZombieKind.tutorial(),
+                DogKind.arcade(),
+                SpawnSchedule.only(EnemyKind.ZOMBIE, 1, SECOND, SECOND),
+                Optional.of(0)))
+        .isInstanceOf(IllegalArgumentException.class);
   }
 }

@@ -120,24 +120,41 @@ LF-010 (`docs/agents/plans/2026-12-23-zombie-horde.md`).
 
 ### Gegner im Arcade
 
-- Seit LF-023 läuft Arcade zum Testen nur mit dem Zombiehund (`RoundRules.arcade()`):
-  höchstens 1 Hund gleichzeitig, der nächste erscheint fest 3 s nach dem Tod des
-  vorigen. Die Zombie-Regeln unten gelten weiter für `ZombieKind.arcade()` und kommen
-  zurück, sobald Zombies und Hunde gemischt spielen (siehe `docs/notes.txt`).
+Plan LF-025 (`docs/agents/plans/2026-12-26-arcade-gemischt.md`).
+
+- Zombies und Hunde kommen gemischt nach einem Zeitplan (`SpawnSchedule.arcade()`).
+  Maßgeblich ist die Spielzeit, also die Rundenzeit ohne Pausen.
+- Anfangsphase: Beim Start erscheint sofort genau 1 Zombie. Sie endet mit dem ersten
+  Abschuss, spätestens bei 2:00 (`Opening`).
+- Danach gelten diese Stufen (`SpawnStage`), jeweils bis zur genannten Zeit. Bei genau
+  dieser Zeit gilt schon die nächste Stufe:
+  - bis 2:00: 2 Plätze, höchstens 0 Hunde
+  - bis 3:00: 3 Plätze, höchstens 1 Hund
+  - bis 4:00: 4 Plätze, höchstens 1 Hund
+  - bis 6:00: 4 Plätze, höchstens 2 Hunde
+  - bis 8:00: 6 Plätze, höchstens 2 Hunde
+  - danach: 6 Plätze, höchstens 3 Hunde
+- Zombies und Hunde belegen die Plätze gemeinsam (`Headcount`). Hunde zählen zusätzlich
+  gegen ihre eigene Obergrenze.
+- Sind 2 oder mehr Hunde im Spiel, erscheinen keine neuen Zombies, in jeder Stufe.
+- Ist ein Platz frei, erscheint nach einer zufälligen Wartezeit von 5 bis 20 s ein Gegner
+  (`SpawnSchedule.pauseFrom`). Sind alle Plätze voll, setzt der Takt aus. Wird ein Platz
+  frei, durch einen Abschuss oder eine neue Stufe, beginnt eine neue Wartezeit. Läuft
+  schon eine, läuft sie weiter (`Round.planNextSpawn`, geprüft in jedem Frame).
+- Ist die Wartezeit um und dürfen beide Arten erscheinen, kommt mit 25 % ein Hund, sonst
+  ein Zombie (`SpawnSchedule.nextKind`). Darf nur eine Art erscheinen, kommt diese ohne
+  Wurf. Darf keine erscheinen, endet die Wartezeit ohne Gegner.
 
 ### Zombies
 
 - Ein Zombie verträgt zufällig 4 bis 8 Treffer, gewürfelt beim Erscheinen
   (`ZombieKind.arcade()`). Ein Kopfschuss tötet sofort.
-- Der erste Zombie erscheint sofort beim Start. Danach erscheint jeweils nach zufälligen
-  3 bis 10 s ein weiterer, unabhängig von Abschüssen (`RoundRules.spawnPauseFrom`).
-- Höchstens 8 Zombies sind gleichzeitig im Spiel (`RoundRules.mostEnemiesAtOnce`). Bei 8
-  setzt der Takt aus. Stirbt dann einer, beginnt eine neue Wartezeit von 3 bis 10 s.
-  Stirbt einer bei weniger als 8, läuft die bisherige Wartezeit einfach weiter.
-- Je Frame erscheint höchstens ein Zombie.
+- Wann und wie viele Zombies erscheinen, regelt der Zeitplan unter „Gegner im Arcade“.
+- Je Frame erscheint höchstens ein Gegner.
 - Jeder Zombie läuft, stöhnt, schlurft, beißt und ruht unabhängig von den anderen.
   Zombies dürfen sich überlappen.
-- Das Tutorial folgt derselben Regel mit höchstens 1 Zombie und 5 s Wartezeit.
+- Das Tutorial nutzt denselben Mechanismus mit nur Zombies, höchstens 1 gleichzeitig und
+  5 s Wartezeit (`SpawnSchedule.only`).
 - Die Runde hat kein Abschussziel. Sie endet nur durch den Tod des Spielers.
 
 ### Bewegung

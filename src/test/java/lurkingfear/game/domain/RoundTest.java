@@ -52,6 +52,7 @@ class RoundTest {
   private static final Moment POINT_BLANK_APPROACH = new Moment(17_200);
   private static final Milliseconds FRAME = new Milliseconds(25);
   private static final Moment SECOND_SPAWN = new Moment(3000);
+  private static final Moment TWO_MINUTES = new Moment(120_000);
   private static final Moment MIDWAY = new Moment(4000);
   private static final Position MIDWAY_SPOT = new Position(10, 17.5);
   private static final SoundCue HEARTBEAT = SoundCue.atListener(Sound.HEARTBEAT);
@@ -522,9 +523,9 @@ class RoundTest {
                 arcade.player(),
                 arcade.enemySpawn(),
                 new ZombieKind(new Speed(0), 8, 8),
-                1,
-                arcade.shortestSpawnPause(),
-                arcade.longestSpawnPause(),
+                arcade.dogs(),
+                SpawnSchedule.only(
+                    EnemyKind.ZOMBIE, 1, new Milliseconds(3000), new Milliseconds(10_000)),
                 arcade.killsToClear()),
             START,
             new FixedRandomness(0));
@@ -1006,7 +1007,7 @@ class RoundTest {
 
   @Test
   void the_arcade_dog_barks_from_the_front_edge() {
-    Round arcade = Round.arcade(START, new FixedRandomness(0));
+    Round arcade = DogArcade.round(START, new FixedRandomness(0));
 
     assertThat(arcade.advance(START, LOOKING_AWAY))
         .contains(SoundCue.at(Sound.DOG_BARK, ARCADE_SPAWN));
@@ -1014,7 +1015,7 @@ class RoundTest {
 
   @Test
   void the_next_arcade_dog_appears_three_seconds_after_the_first_dies() {
-    Round arcade = Round.arcade(START, new FixedRandomness(0));
+    Round arcade = DogArcade.round(START, new FixedRandomness(0));
     arcade.advance(START, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, START);
 
@@ -1027,7 +1028,7 @@ class RoundTest {
 
   @Test
   void a_killed_arcade_dog_counts_as_a_dog() {
-    Round arcade = Round.arcade(START, new FixedRandomness(0));
+    Round arcade = DogArcade.round(START, new FixedRandomness(0));
     arcade.advance(START, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, START);
 
@@ -1041,7 +1042,7 @@ class RoundTest {
 
   @Test
   void a_dog_growl_follows_the_running_dog() {
-    Round arcade = Round.arcade(START, new FixedRandomness(0));
+    Round arcade = DogArcade.round(START, new FixedRandomness(0));
     arcade.advance(START, LOOKING_AWAY);
     Moment growled = advanceInFramesUntil(arcade, Sound.DOG_GROWL_1);
     Emitter dog = arcade.emitterPositions().keySet().iterator().next();
@@ -1055,7 +1056,7 @@ class RoundTest {
 
   @Test
   void only_the_long_growl_moves_along_while_paws_stay_where_they_fell() {
-    Round arcade = Round.arcade(START, new FixedRandomness(0));
+    Round arcade = DogArcade.round(START, new FixedRandomness(0));
     List<SoundCue> first = arcade.advance(START, LOOKING_AWAY);
     List<SoundCue> growls = advanceInFramesTo(arcade, START, 1500);
 
@@ -1068,7 +1069,7 @@ class RoundTest {
 
   @Test
   void a_dog_thrown_back_from_its_leap_lands_audibly_where_it_falls() {
-    Round arcade = Round.arcade(START, new FixedRandomness(0));
+    Round arcade = DogArcade.round(START, new FixedRandomness(0));
     arcade.advance(START, LOOKING_AWAY);
     Moment leaping = START;
     Position leapSpot = ARCADE_SPAWN;
@@ -1096,6 +1097,120 @@ class RoundTest {
         .satisfies(cue ->
             assertThat(ARCADE_PLAYER.distanceTo(cue.source().orElseThrow()).meters())
                 .isGreaterThan(4.5));
+  }
+
+  @Test
+  void the_arcade_opens_with_a_single_zombie() {
+    Round arcade = Round.arcade(START, new FixedRandomness(0));
+
+    assertThat(arcade.advance(START, LOOKING_AWAY))
+        .contains(SoundCue.at(Sound.ZOMBIE_MOAN_1, ARCADE_SPAWN));
+    assertThat(arcade.emitterPositions()).hasSize(1);
+  }
+
+  @Test
+  void the_arcade_waits_for_the_first_kill_before_a_second_enemy() {
+    Round arcade = standingArcade(new FixedRandomness(0));
+    Moment shot = new Moment(60_000);
+    advanceInSteps(arcade, START, shot);
+    assertThat(arcade.emitterPositions()).hasSize(1);
+
+    arcade.shoot(STRAIGHT_AHEAD, shot);
+    Moment death = shot.plus(new Milliseconds(475));
+    advanceInSteps(arcade, shot.plus(FRAME), death);
+    Moment secondAfterTheKill = death.plus(new Milliseconds(10_000));
+
+    assertThat(arcade.emitterPositions()).isEmpty();
+    advanceInSteps(arcade, death.plus(FRAME), new Moment(70_450));
+    assertThat(arcade.emitterPositions()).hasSize(1);
+    arcade.advance(secondAfterTheKill, LOOKING_AWAY);
+    assertThat(arcade.emitterPositions()).hasSize(2);
+  }
+
+  @Test
+  void the_arcade_brings_a_second_zombie_after_two_minutes_without_a_kill() {
+    FixedRandomness randomness = new FixedRandomness(0);
+    Round arcade = standingArcade(randomness);
+    randomness.settleOn(0.5);
+    Moment secondEnemy = TWO_MINUTES.plus(new Milliseconds(12_500));
+    advanceInSteps(arcade, START, new Moment(132_475));
+    assertThat(arcade.emitterPositions()).hasSize(1);
+
+    assertThat(arcade.advance(secondEnemy, LOOKING_AWAY))
+        .extracting(SoundCue::sound)
+        .noneMatch(sound -> sound.name().startsWith("DOG_"));
+    assertThat(arcade.emitterPositions()).hasSize(2);
+  }
+
+  @Test
+  void a_new_stage_starts_a_spawn_pause_without_a_kill() {
+    Round arcade = standingArcade(new FixedRandomness(0));
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.shoot(STRAIGHT_AHEAD, START);
+    advanceInSteps(arcade, START.plus(FRAME), ARCADE_FLIGHT_END);
+    advanceInSteps(arcade, ARCADE_FLIGHT_END.plus(FRAME), new Moment(119_975));
+    assertThat(arcade.emitterPositions()).hasSize(2);
+
+    arcade.advance(TWO_MINUTES, LOOKING_AWAY);
+    arcade.advance(new Moment(124_999), LOOKING_AWAY);
+    assertThat(arcade.emitterPositions()).hasSize(2);
+    arcade.advance(new Moment(125_000), LOOKING_AWAY);
+    assertThat(arcade.emitterPositions()).hasSize(3);
+  }
+
+  @Test
+  void a_dog_joins_the_arcade_after_two_minutes_when_chance_favours_it() {
+    Round arcade = standingArcade(new FixedRandomness(0));
+    advanceInSteps(arcade, START, TWO_MINUTES);
+
+    assertThat(arcade.advance(new Moment(125_000), LOOKING_AWAY))
+        .contains(SoundCue.at(Sound.DOG_BARK, ARCADE_SPAWN));
+  }
+
+  @Test
+  void two_dogs_hold_back_new_zombies() {
+    RoundRules arcade = RoundRules.arcade();
+    Round round =
+        Round.under(
+            new RoundRules(
+                arcade.arena(),
+                arcade.player(),
+                arcade.enemySpawn(),
+                arcade.zombies(),
+                arcade.dogs(),
+                new SpawnSchedule(
+                    Optional.empty(),
+                    List.of(new SpawnStage(Optional.empty(), 4, 2)),
+                    new Milliseconds(5000),
+                    new Milliseconds(5000),
+                    0.5),
+                arcade.killsToClear()),
+            START,
+            new FixedRandomness(0));
+    advanceInSteps(round, START, new Moment(5000));
+    assertThat(round.emitterPositions()).hasSize(2);
+
+    Moment beforeTheDogsKill = new Moment(17_000);
+    for (Moment now = new Moment(5025); !now.hasReached(beforeTheDogsKill); now = now.plus(FRAME)) {
+      round.advance(now, LOOKING_AWAY);
+      assertThat(round.emitterPositions()).hasSize(2);
+    }
+    assertThat(round.isOver()).isFalse();
+  }
+
+  private static Round standingArcade(Randomness randomness) {
+    RoundRules arcade = RoundRules.arcade();
+    return Round.under(
+        new RoundRules(
+            arcade.arena(),
+            arcade.player(),
+            arcade.enemySpawn(),
+            ZombieKind.tutorial(),
+            arcade.dogs(),
+            arcade.schedule(),
+            arcade.killsToClear()),
+        START,
+        randomness);
   }
 
   private static Moment advanceInFramesUntil(Round round, Sound awaited) {
@@ -1434,10 +1549,10 @@ class RoundTest {
             arcade.arena(),
             arcade.player(),
             arcade.enemySpawn(),
-            arcade.enemies(),
-            1,
-            arcade.shortestSpawnPause(),
-            arcade.longestSpawnPause(),
+            arcade.zombies(),
+            arcade.dogs(),
+            SpawnSchedule.only(
+                EnemyKind.ZOMBIE, 1, new Milliseconds(3000), new Milliseconds(10_000)),
             arcade.killsToClear());
     return Round.under(oneAtATime, START, randomness);
   }
@@ -1458,10 +1573,9 @@ class RoundTest {
             arcade.arena(),
             arcade.player(),
             arcade.enemySpawn(),
-            arcade.enemies(),
-            zombies,
-            apart,
-            apart,
+            arcade.zombies(),
+            arcade.dogs(),
+            SpawnSchedule.only(EnemyKind.ZOMBIE, zombies, apart, apart),
             arcade.killsToClear());
     return Round.under(evenlyPaced, START, randomness);
   }
@@ -1474,9 +1588,8 @@ class RoundTest {
             arcade.player(),
             arcade.enemySpawn(),
             ZombieKind.tutorial(),
-            arcade.mostEnemiesAtOnce(),
-            arcade.shortestSpawnPause(),
-            arcade.longestSpawnPause(),
+            arcade.dogs(),
+            arcade.schedule(),
             arcade.killsToClear());
     return Round.under(standing, START, new FixedRandomness(0));
   }

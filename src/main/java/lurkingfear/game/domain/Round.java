@@ -73,6 +73,7 @@ public final class Round {
     if (isOver()) {
       return cues;
     }
+    planNextSpawn(now);
     if (nextSpawn.filter(now::hasReached).isPresent()) {
       spawn(now);
     }
@@ -331,28 +332,41 @@ public final class Round {
   }
 
   private void bury(Enemy dead, Moment now) {
-    boolean wasFull = !rules.hasRoomBeside(enemies.size());
     enemies.remove(dead);
     emitters.remove(dead);
     kills = kills.plus(dead.kind());
     aimNeedsSettling = true;
     if (rules.isClearedAfter(kills.total())) {
       finish(now, RoundEnding.CLEARED);
-    } else if (wasFull) {
-      nextSpawn = Optional.of(now.plus(rules.spawnPauseFrom(randomness)));
+    } else {
+      planNextSpawn(now);
     }
   }
 
   private void spawn(Moment now) {
+    nextSpawn = Optional.empty();
+    rules
+        .schedule()
+        .nextKind(Headcount.of(enemies), now.since(started), kills, randomness)
+        .ifPresent(kind -> appear(kind, now));
+    planNextSpawn(now);
+  }
+
+  private void appear(EnemyKind kind, Moment now) {
     Position spot = rules.enemySpawn().spotFor(enemiesSpawned, randomness);
-    Enemy appeared = rules.enemies().appear(spot, now, randomness);
+    Enemy appeared = rules.blueprintOf(kind).appear(spot, now, randomness);
     enemies.add(appeared);
     emitters.put(appeared, new Emitter(enemiesSpawned));
     enemiesSpawned++;
-    nextSpawn =
-        rules.hasRoomBeside(enemies.size())
-            ? Optional.of(now.plus(rules.spawnPauseFrom(randomness)))
-            : Optional.empty();
+  }
+
+  private void planNextSpawn(Moment now) {
+    SpawnSchedule schedule = rules.schedule();
+    if (!schedule.hasRoomBeside(Headcount.of(enemies), now.since(started), kills)) {
+      nextSpawn = Optional.empty();
+    } else if (nextSpawn.isEmpty()) {
+      nextSpawn = Optional.of(now.plus(schedule.pauseFrom(randomness)));
+    }
   }
 
   private void requireRunning() {

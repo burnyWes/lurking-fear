@@ -173,11 +173,11 @@ Abhängigkeiten: keine
 der Arcade nur mit Hund und alle Testrunden laufen danach exakt wie vorher.
 
 **Aufgaben**:
-- [ ] `HeadcountTest` zuerst, dann `Headcount(int zombies, int dogs)`: keine negativen
+- [x] `HeadcountTest` zuerst, dann `Headcount(int zombies, int dogs)`: keine negativen
   Werte, `of(List<Enemy>)` zählt nach `Enemy.kind()`, `total()`.
-- [ ] `SpawnStageTest` zuerst, dann `SpawnStage(Optional<Milliseconds> until, int places,
+- [x] `SpawnStageTest` zuerst, dann `SpawnStage(Optional<Milliseconds> until, int places,
   int mostDogs)`: `places >= 1`, `0 <= mostDogs <= places`.
-- [ ] `SpawnScheduleTest` zuerst, dann `SpawnSchedule` mit einer Stufe ohne Zeitgrenze:
+- [x] `SpawnScheduleTest` zuerst, dann `SpawnSchedule` mit einer Stufe ohne Zeitgrenze:
   - `hasRoomBeside`: Raum für einen Zombie (`total < places`) oder für einen Hund
     (`total < places` und `dogs < mostDogs`). Zombies sind in Phase 1 immer erlaubt,
     solange Plätze frei sind.
@@ -188,14 +188,14 @@ der Arcade nur mit Hund und alle Testrunden laufen danach exakt wie vorher.
     `dogShare = 1`.
   - Validierung: mindestens eine Stufe, nur die letzte ohne `until`, Zeitgrenzen
     aufsteigend, `shortestPause <= longestPause`, `0 <= dogShare <= 1`.
-- [ ] `RoundRules`: Felder `ZombieKind zombies`, `DogKind dogs`, `SpawnSchedule schedule`
+- [x] `RoundRules`: Felder `ZombieKind zombies`, `DogKind dogs`, `SpawnSchedule schedule`
   statt `enemies`, `mostEnemiesAtOnce` und der beiden Pausen. `blueprintOf(EnemyKind)`
   liefert `zombies` oder `dogs`.
   - `tutorial()`: `SpawnSchedule.only(ZOMBIE, 1, 5 s, 5 s)`, `ZombieKind.tutorial()`.
   - `arcade()`: vorerst `SpawnSchedule.only(DOG, 1, 3 s, 3 s)`, `ZombieKind.arcade()`,
     `DogKind.arcade()`.
   - `hasRoomBeside` und `spawnPauseFrom` entfallen.
-- [ ] `Round`:
+- [x] `Round`:
   - `spawn(now)`: Die Art kommt aus
     `schedule.nextKind(Headcount.of(enemies), now.since(started), kills, randomness)`.
     Bei `empty` erscheint niemand. Sonst erscheint der Gegner über
@@ -208,20 +208,20 @@ der Arcade nur mit Hund und alle Testrunden laufen danach exakt wie vorher.
   - `advance`: vor der Prüfung von `nextSpawn` folgt `planNextSpawn(now)`.
   - Die Reihenfolge der Zufallswürfe beim Erscheinen bleibt: Stelle, dann Gegner, dann
     Wartezeit. Der Wurf um die Art kommt davor und nur, wenn beide Arten erlaubt sind.
-- [ ] `ZombieArcade.rules()` und die Helfer in `RoundTest` (`soloArcade`,
+- [x] `ZombieArcade.rules()` und die Helfer in `RoundTest` (`soloArcade`,
   `zombiesArrivingApart`, `standingHorde`) auf `SpawnSchedule.only(ZOMBIE, …)`
   umstellen. `RoundRulesTest` auf die neuen Felder umstellen.
-- [ ] `docs/design.md`, Abschnitt „Gegner im Arcade“ und „Zombies“: `RoundRules.mostEnemiesAtOnce`
+- [x] `docs/design.md`, Abschnitt „Gegner im Arcade“ und „Zombies“: `RoundRules.mostEnemiesAtOnce`
   und `RoundRules.spawnPauseFrom` durch `SpawnSchedule` ersetzen.
 
 **Automatisierte Verifikation**:
-- [ ] `HeadcountTest`, `SpawnStageTest` und `SpawnScheduleTest` laufen grün.
-- [ ] Alle bestehenden `RoundTest`-Fälle laufen unverändert grün, besonders
+- [x] `HeadcountTest`, `SpawnStageTest` und `SpawnScheduleTest` laufen grün.
+- [x] Alle bestehenden `RoundTest`-Fälle laufen unverändert grün, besonders
   `a_new_zombie_appears_five_seconds_after_the_lethal_impact`,
   `the_next_arcade_dog_appears_three_seconds_after_the_first_dies`,
   `a_zombie_falling_from_a_full_horde_starts_a_new_spawn_pause` und
   `a_zombie_falling_from_a_horde_with_room_keeps_the_running_spawn_pause`.
-- [ ] `gradlew spotlessApply`, `gradlew check -x test`, `gradlew test` und `gradlew build`
+- [x] `gradlew spotlessApply`, `gradlew check -x test`, `gradlew test` und `gradlew build`
   laufen durch, der Architekturtest eingeschlossen.
 
 ### Phase 2: Gemischter Arcade nach Zeitplan
@@ -232,7 +232,7 @@ Abhängigkeiten: Phase 1
 Zombies“, 25 % Hundeanteil und 5 bis 20 s Wartezeit. `RoundRules.arcade()` nutzt ihn.
 
 **Aufgaben**:
-- [ ] `SpawnScheduleTest` zuerst, dann die Anfangsphase: `Opening(int places,
+- [x] `SpawnScheduleTest` zuerst, dann die Anfangsphase: `Opening(int places,
   Milliseconds latestEnd)`. Solange `kills.total() == 0` und
   `playTime < latestEnd`, gilt die Anfangsphase mit `places` Plätzen und ohne Hunde.
   Danach entscheidet die erste Stufe, deren `until` noch nicht erreicht ist.
@@ -240,7 +240,7 @@ Zombies“, 25 % Hundeanteil und 5 bis 20 s Wartezeit. `RoundRules.arcade()` nut
   - 1 Zombie und keine Abschüsse bei 1:00: kein Platz frei.
   - 1 Zombie und 1 Abschuss bei 1:00: Platz frei, nur Zombie erlaubt.
   - 1 Zombie und keine Abschüsse bei 2:00: Platz frei (Anfangsphase vorbei).
-- [ ] `SpawnScheduleTest` zuerst, dann die Stufenwahl an den Grenzen. „bis 2:00“ heißt:
+- [x] `SpawnScheduleTest` zuerst, dann die Stufenwahl an den Grenzen. „bis 2:00“ heißt:
   Bei genau 2:00 gilt schon die nächste Stufe. Testfälle je Stufe:
   - bis 2:00: 1 Z, kein Hund erlaubt
   - 2:30: 2 Z, beide Arten erlaubt. 3 Z: voll. 2 Z + 1 H: voll.
@@ -249,16 +249,16 @@ Zombies“, 25 % Hundeanteil und 5 bis 20 s Wartezeit. `RoundRules.arcade()` nut
   - 7:00: 4 Z + 2 H: voll. 3 Z + 2 H: kein Zombie (ab 2 Hunden), Hund nicht (Obergrenze
     2), also kein Platz.
   - 9:00: 3 Z + 2 H: nur Hund. 4 Z + 2 H: voll. 3 Z + 3 H: voll. 5 Z: beide.
-- [ ] `SpawnScheduleTest` zuerst, dann die Regel „ab 2 Hunden keine neuen Zombies“ als
+- [x] `SpawnScheduleTest` zuerst, dann die Regel „ab 2 Hunden keine neuen Zombies“ als
   Konstante in `SpawnSchedule`, sie gilt in jeder Stufe.
-- [ ] `SpawnScheduleTest` zuerst, dann `SpawnSchedule.arcade()` mit den Werten aus den
+- [x] `SpawnScheduleTest` zuerst, dann `SpawnSchedule.arcade()` mit den Werten aus den
   Akzeptanzkriterien: Anfangsphase 1 Platz bis spätestens 2:00, Wartezeit 5 bis 20 s,
   `dogShare = 0.25`. Würfe: `fraction() = 0.24` ergibt einen Hund, `0.25` einen Zombie.
-- [ ] `RoundRules.arcade()` nutzt `SpawnSchedule.arcade()`. `RoundRulesTest` anpassen.
-- [ ] Testhelfer `DogArcade.rules()` mit `SpawnSchedule.only(DOG, 1, 3 s, 3 s)` anlegen.
+- [x] `RoundRules.arcade()` nutzt `SpawnSchedule.arcade()`. `RoundRulesTest` anpassen.
+- [x] Testhelfer `DogArcade.rules()` mit `SpawnSchedule.only(DOG, 1, 3 s, 3 s)` anlegen.
   Die Hundetests in `RoundTest` (ab `the_arcade_dog_barks_from_the_front_edge`) darauf
   umstellen, statt `Round.arcade(...)` zu nutzen.
-- [ ] `RoundTest` zuerst, dann über `Round.arcade(...)`:
+- [x] `RoundTest` zuerst, dann über `Round.arcade(...)`:
   - `the_arcade_opens_with_a_single_zombie`
   - `the_arcade_waits_for_the_first_kill_before_a_second_enemy`
   - `the_arcade_brings_a_second_zombie_after_two_minutes_without_a_kill`
@@ -269,18 +269,18 @@ Zombies“, 25 % Hundeanteil und 5 bis 20 s Wartezeit. `RoundRules.arcade()` nut
     `new SpawnSchedule(Optional.empty(), List.of(new SpawnStage(Optional.empty(), 4, 2)),
     5 s, 5 s, 1.0)`. Es erscheinen 2 Hunde, danach in 60 s kein weiterer Gegner, obwohl
     2 Plätze frei sind.
-- [ ] `docs/design.md`, Abschnitt „Gegner im Arcade“: Hinweis „nur Hund zum Testen“
+- [x] `docs/design.md`, Abschnitt „Gegner im Arcade“: Hinweis „nur Hund zum Testen“
   ersetzen durch Anfangsphase, Stufenliste, gemeinsame Plätze, Hunde-Obergrenze, „ab 2
   Hunden keine neuen Zombies“, Wartezeit 5 bis 20 s und 25 % Hundeanteil. Im Abschnitt
   „Zombies“ die Punkte zu 3 bis 10 s und höchstens 8 Zombies durch einen Verweis auf
   „Gegner im Arcade“ ersetzen.
-- [ ] `docs/notes.txt`: „Arcade wieder mit Zombies und Hunden gemischt spielen (LF-023
+- [x] `docs/notes.txt`: „Arcade wieder mit Zombies und Hunden gemischt spielen (LF-023
   testet nur einen Hund).“ auf `x` setzen und nach DONE verschieben.
 
 **Automatisierte Verifikation**:
-- [ ] Neue Fälle in `SpawnScheduleTest` und `RoundTest` laufen grün.
-- [ ] Alle Hundetests laufen über `DogArcade` unverändert grün.
-- [ ] `gradlew spotlessApply`, `gradlew check -x test`, `gradlew test` und `gradlew build`
+- [x] Neue Fälle in `SpawnScheduleTest` und `RoundTest` laufen grün.
+- [x] Alle Hundetests laufen über `DogArcade` unverändert grün.
+- [x] `gradlew spotlessApply`, `gradlew check -x test`, `gradlew test` und `gradlew build`
   laufen durch.
 
 **Manuelle Verifikation**:
@@ -295,6 +295,23 @@ Zombies“, 25 % Hundeanteil und 5 bis 20 s Wartezeit. `RoundRules.arcade()` nut
 - [ ] Die Statistik am Ende nennt Zombies und Hunde getrennt.
 
 ## Notizen zur Umsetzung
+
+- `SpawnSchedule` hat schon in Phase 1 die Komponente `Optional<Opening>`. Die Logik der
+  Anfangsphase kam in Phase 2. `docs/design.md` wurde in Phase 2 einmal vollständig
+  umgeschrieben statt in zwei Schritten.
+- `dogShare = 1` heißt „keine Zombies“, `dogShare = 0` heißt „keine Hunde“. Damit würfelt
+  auch `only(DOG, …)` nicht um die Art.
+- Stufentest 3:30: Mit 3 Z und 0 H dürfen beide Arten kommen, weil 4 Plätze und 1 Hund
+  erlaubt sind. Der Plan nannte „nur Zombie“. Geprüft wird stattdessen 2 Z + 1 H → nur
+  Zombie.
+- `two_dogs_hold_back_new_zombies` nutzt `dogShare = 0.5` statt `1.0`, sonst wären
+  Zombies schon über den Anteil ausgeschlossen und die Regel ungeprüft. Die Hunde töten
+  den Spieler nach etwa 17 s, daher prüft der Test 5 bis 17 s statt 60 s.
+- Die Rundentests für Anfangsphase und Stufen nutzen einen Arcade mit stehenden Zombies
+  (`standingArcade`), sonst stirbt der Spieler nach 34 s.
+- Nicht im Plan: 10 Fälle in `PlayGameTest` setzten den Hund am Arcade-Start voraus. Sie
+  erwarten jetzt wieder den Zombie, wie vor LF-023 (Startklänge, 34 s bis zum Tod, Biss
+  nach 18 s, Einhorn im niedlichen Modus).
 
 ## Verweise
 
