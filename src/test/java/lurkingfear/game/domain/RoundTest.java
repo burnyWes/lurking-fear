@@ -543,18 +543,20 @@ class RoundTest {
     assertThat(round.advance(START, STRAIGHT_AHEAD))
         .extracting(SoundCue::sound)
         .isNotEmpty()
-        .doesNotContain(Sound.AIM_ASSIST_ON, Sound.AIM_ASSIST_OFF);
+        .noneMatch(Sound::isAimAssist);
     assertThat(round.advance(new Moment(100), STRAIGHT_AHEAD)).isEmpty();
   }
 
   @Test
-  void turning_onto_the_head_sounds_on_and_turning_away_sounds_off() {
+  void turning_onto_the_head_sounds_both_windows_on_and_turning_away_both_off() {
     round.advance(START, LOOKING_AWAY);
 
     assertThat(round.advance(new Moment(100), STRAIGHT_AHEAD))
-        .containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_ON));
+        .containsExactly(
+            SoundCue.atListener(Sound.AIM_HIT_ON), SoundCue.atListener(Sound.AIM_CRITICAL_ON));
     assertThat(round.advance(new Moment(200), LOOKING_AWAY))
-        .containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_OFF));
+        .containsExactly(
+            SoundCue.atListener(Sound.AIM_CRITICAL_OFF), SoundCue.atListener(Sound.AIM_HIT_OFF));
   }
 
   @Test
@@ -576,7 +578,8 @@ class RoundTest {
     round.advance(death.plus(new Milliseconds(1000)), STRAIGHT_AHEAD);
 
     assertThat(round.advance(death.plus(RESPAWN_DELAY), STRAIGHT_AHEAD))
-        .contains(SoundCue.atListener(Sound.AIM_ASSIST_ON));
+        .contains(
+            SoundCue.atListener(Sound.AIM_HIT_ON), SoundCue.atListener(Sound.AIM_CRITICAL_ON));
   }
 
   @Test
@@ -586,18 +589,20 @@ class RoundTest {
 
     assertThat(round.advance(new Moment(100), STRAIGHT_AHEAD)).isEmpty();
     assertThat(round.advance(new Moment(200), LOOKING_AWAY))
-        .containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_OFF));
+        .containsExactly(
+            SoundCue.atListener(Sound.AIM_CRITICAL_OFF), SoundCue.atListener(Sound.AIM_HIT_OFF));
     assertThat(round.advance(new Moment(300), STRAIGHT_AHEAD))
-        .containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_ON));
+        .containsExactly(
+            SoundCue.atListener(Sound.AIM_HIT_ON), SoundCue.atListener(Sound.AIM_CRITICAL_ON));
   }
 
   @Test
-  void drawing_the_shotgun_closes_the_window_at_two_meters() {
+  void drawing_the_shotgun_closes_only_the_critical_window_at_two_meters() {
     round.advance(START, STRAIGHT_AHEAD);
     round.switchWeapon(START);
 
     assertThat(round.advance(new Moment(100), STRAIGHT_AHEAD))
-        .containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_OFF));
+        .containsExactly(SoundCue.atListener(Sound.AIM_CRITICAL_OFF));
   }
 
   @Test

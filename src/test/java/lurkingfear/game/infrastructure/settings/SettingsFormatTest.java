@@ -2,6 +2,8 @@ package lurkingfear.game.infrastructure.settings;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import lurkingfear.game.domain.AimAssistLevel;
+import lurkingfear.game.domain.AimAssistSetting;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.ColorScheme;
@@ -9,6 +11,8 @@ import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.SpeechRate;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class SettingsFormatTest {
 
@@ -16,7 +20,7 @@ class SettingsFormatTest {
   void writes_the_defaults_as_readable_text() {
     assertThat(SettingsFormat.write(GameSettings.defaults()))
         .isEqualTo(
-            "music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=off;mood=scary"
+            "music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=off:critical;mood=scary"
                 + ";colors=normal");
   }
 
@@ -30,7 +34,7 @@ class SettingsFormatTest {
                 .quieter(AudioChannel.EFFECTS)
                 .faster(),
             false,
-            true,
+            new AimAssistSetting(true, AimAssistLevel.HIT),
             Mood.CUTE,
             ColorScheme.INVERTED);
 
@@ -64,18 +68,54 @@ class SettingsFormatTest {
         SettingsFormat.read("music=on:50;speech=100;effects=on:100;rate=100;vibration=off")
             .orElseThrow();
 
-    assertThat(read.aimAssist()).isFalse();
+    assertThat(read.aimAssist()).isEqualTo(AimAssistSetting.defaults());
     assertThat(read.vibration()).isFalse();
   }
 
   @Test
-  void reads_the_aim_assist_switched_on() {
+  void reads_an_aim_assist_switched_on_before_its_levels_as_critical() {
     GameSettings read =
         SettingsFormat.read(
                 "music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=on")
             .orElseThrow();
 
-    assertThat(read.aimAssist()).isTrue();
+    assertThat(read.aimAssist()).isEqualTo(new AimAssistSetting(true, AimAssistLevel.CRITICAL));
+  }
+
+  @Test
+  void reads_an_aim_assist_switched_off_before_its_levels_as_critical() {
+    GameSettings read =
+        SettingsFormat.read(
+                "music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=off")
+            .orElseThrow();
+
+    assertThat(read.aimAssist()).isEqualTo(AimAssistSetting.defaults());
+  }
+
+  @ParameterizedTest
+  @EnumSource(AimAssistLevel.class)
+  void reads_every_aim_assist_level_it_wrote_switched_on_and_off(AimAssistLevel level) {
+    for (boolean on : new boolean[] {true, false}) {
+      GameSettings written = GameSettings.defaults().withAimAssist(new AimAssistSetting(on, level));
+
+      assertThat(SettingsFormat.read(SettingsFormat.write(written))).contains(written);
+    }
+  }
+
+  @Test
+  void writes_the_aim_assist_with_its_level() {
+    AimAssistSetting hitAndCritical = new AimAssistSetting(true, AimAssistLevel.HIT_AND_CRITICAL);
+
+    assertThat(SettingsFormat.write(GameSettings.defaults().withAimAssist(hitAndCritical)))
+        .contains(";aimassist=on:hitandcritical;");
+  }
+
+  @Test
+  void rejects_an_unknown_aim_assist_level() {
+    assertThat(SettingsFormat.read("music=on:50;speech=100;effects=on:100;aimassist=on:headshots"))
+        .isEmpty();
+    assertThat(SettingsFormat.read("music=on:50;speech=100;effects=on:100;aimassist=on:hit:hit"))
+        .isEmpty();
   }
 
   @Test

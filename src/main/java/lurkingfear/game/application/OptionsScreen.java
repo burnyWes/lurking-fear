@@ -1,12 +1,15 @@
 package lurkingfear.game.application;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import lurkingfear.game.domain.AimAssistSetting;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
+import lurkingfear.game.domain.Clock;
 import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.DialMenu;
@@ -16,8 +19,10 @@ import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.MenuChange;
 import lurkingfear.game.domain.MenuScreen;
+import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.OptionsItem;
+import lurkingfear.game.domain.ScheduledCue;
 import lurkingfear.game.domain.SettingsStore;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
@@ -27,15 +32,19 @@ import lurkingfear.game.domain.Volume;
 
 final class OptionsScreen {
 
+  private static final Milliseconds GAP_BETWEEN_SAMPLES = new Milliseconds(150);
+
   private final Speaker speaker;
   private final FeltSoundStage stage;
   private final MoodMusic music;
   private final Display display;
   private final SettingsStore store;
+  private final Clock clock;
   private final DialMenu<OptionsItem> menu;
   private final Set<OptionsItem> explained = EnumSet.noneOf(OptionsItem.class);
   private GameSettings settings = GameSettings.defaults();
   private OptionsOrigin origin = OptionsOrigin.MAIN_MENU;
+  private Optional<ScheduledCue> pendingSample = Optional.empty();
 
   OptionsScreen(
       Speaker speaker,
@@ -43,12 +52,14 @@ final class OptionsScreen {
       MoodMusic music,
       Display display,
       SettingsStore store,
+      Clock clock,
       DevicePlatform platform) {
     this.speaker = speaker;
     this.stage = stage;
     this.music = music;
     this.display = display;
     this.store = store;
+    this.clock = clock;
     this.menu = new DialMenu<>(OptionsItem.fromLeftToRightOn(platform));
   }
 
@@ -59,6 +70,7 @@ final class OptionsScreen {
 
   void open(OptionsOrigin from) {
     origin = from;
+    pendingSample = Optional.empty();
     menu.open();
     explained.clear();
     showSelection();
@@ -70,11 +82,24 @@ final class OptionsScreen {
             + SpokenOptions.stateOf(OptionsItem.BACK, settings));
   }
 
+  void close() {
+    pendingSample = Optional.empty();
+  }
+
+  void playDueSample() {
+    pendingSample
+        .filter(sample -> sample.isDueBy(clock.now()))
+        .ifPresent(sample -> {
+          pendingSample = Optional.empty();
+          stage.play(sample.cue());
+        });
+  }
+
   Mood mood() {
     return settings.mood();
   }
 
-  boolean aimAssist() {
+  AimAssistSetting aimAssist() {
     return settings.aimAssist();
   }
 
@@ -116,6 +141,8 @@ final class OptionsScreen {
       changeMood(Mood.SCARY);
     } else if (item == OptionsItem.COLORS) {
       changeColors(ColorScheme.NORMAL);
+    } else if (item == OptionsItem.AIM_ASSIST) {
+      changeAimAssist(settings.aimAssist().more());
     } else if (item == OptionsItem.SPEECH_RATE) {
       changeSpeechRate(audio().faster(), SpokenOptions::fasterLimit);
     } else {
@@ -130,6 +157,8 @@ final class OptionsScreen {
       changeMood(Mood.CUTE);
     } else if (item == OptionsItem.COLORS) {
       changeColors(ColorScheme.INVERTED);
+    } else if (item == OptionsItem.AIM_ASSIST) {
+      changeAimAssist(settings.aimAssist().less());
     } else if (item == OptionsItem.SPEECH_RATE) {
       changeSpeechRate(audio().slower(), SpokenOptions::slowerLimit);
     } else {
@@ -162,7 +191,7 @@ final class OptionsScreen {
         say(SpokenOptions.stateOf(item, settings));
       }
       case VIBRATION -> switchVibrationOnOrOff();
-      case AIM_ASSIST -> switchAimAssistOnOrOff();
+      case AIM_ASSIST -> changeAimAssist(settings.aimAssist().toggled());
       case COLORS -> changeColors(settings.colors().toggled());
       case MOOD -> changeMood(settings.mood().toggled());
       case BACK, SPEECH, EFFECTS, MUSIC -> switchOnOrOff(item);
@@ -177,11 +206,26 @@ final class OptionsScreen {
     say(SpokenOptions.stateOf(OptionsItem.VIBRATION, settings));
   }
 
-  private void switchAimAssistOnOrOff() {
-    change(settings.withAimAssistToggled());
-    Sound sample = settings.aimAssist() ? Sound.AIM_ASSIST_ON : Sound.AIM_ASSIST_OFF;
-    stage.play(SoundCue.atListener(sample));
+  private void changeAimAssist(AimAssistSetting changed) {
+    AimAssistSetting previous = settings.aimAssist();
+    if (changed.equals(previous)) {
+      say(SpokenOptions.aimAssistLimit(previous));
+      return;
+    }
+    change(settings.withAimAssist(changed));
+    playOneAfterAnother(
+        changed.on() ? changed.level().entrySounds() : previous.level().exitSounds());
     say(SpokenOptions.stateOf(OptionsItem.AIM_ASSIST, settings));
+  }
+
+  private void playOneAfterAnother(List<Sound> samples) {
+    stage.play(SoundCue.atListener(samples.get(0)));
+    pendingSample =
+        samples.stream()
+            .skip(1)
+            .findFirst()
+            .map(next ->
+                new ScheduledCue(SoundCue.atListener(next), clock.now().plus(GAP_BETWEEN_SAMPLES)));
   }
 
   private void changeMood(Mood changed) {

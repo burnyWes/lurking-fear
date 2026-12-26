@@ -34,8 +34,10 @@ final class SoundFiles {
       case PLAYER_HURT -> "player/hurt.wav";
       case PLAYER_DEATH -> "player/death.wav";
       case HEARTBEAT -> "player/heartbeat.wav";
-      case AIM_ASSIST_ON -> "player/aim-assist-on.wav";
-      case AIM_ASSIST_OFF -> "player/aim-assist-off.wav";
+      case AIM_CRITICAL_ON -> "player/aim-critical-on.wav";
+      case AIM_CRITICAL_OFF -> "player/aim-critical-off.wav";
+      case AIM_HIT_ON -> "player/aim-hit-on.wav";
+      case AIM_HIT_OFF -> "player/aim-hit-off.wav";
       case WALL_IMPACT -> "impacts/concrete.wav";
       case PISTOL_SHOT -> "weapons/pistol/shot.wav";
       case PISTOL_EMPTY -> "weapons/pistol/empty.wav";

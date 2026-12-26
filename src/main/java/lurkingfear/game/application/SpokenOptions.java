@@ -1,5 +1,7 @@
 package lurkingfear.game.application;
 
+import lurkingfear.game.domain.AimAssistLevel;
+import lurkingfear.game.domain.AimAssistSetting;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.ChannelSetting;
@@ -40,7 +42,7 @@ final class SpokenOptions {
       case SPEECH_RATE ->
           nameOf(item) + " " + percent(settings.audio().speechRate().percent()) + ".";
       case VIBRATION -> nameOf(item) + switchedOnOrOff(settings.vibration());
-      case AIM_ASSIST -> nameOf(item) + switchedOnOrOff(settings.aimAssist());
+      case AIM_ASSIST -> nameOf(item) + " " + adjectiveOf(settings.aimAssist()) + ".";
       case COLORS -> nameOf(item) + " " + adjectiveOf(settings.colors()) + ".";
       case MOOD -> nameOf(item) + " " + adjectiveOf(settings.mood()) + ".";
       case BACK, SPEECH, EFFECTS, MUSIC ->
@@ -60,8 +62,10 @@ final class SpokenOptions {
       case VIBRATION -> HOW_TO_SWITCH;
       case AIM_ASSIST ->
           HOW_TO_SWITCH
-              + " Ist sie an, hörst du einen Ton, sobald dein nächster Schuss kritisch treffen"
-              + " würde, und einen zweiten, wenn du dieses Fenster wieder verlässt.";
+              + " Wische nach rechts für mehr, nach links für weniger Zielhilfe. Bei Treffer"
+              + " hörst du einen tiefen Ton, sobald dein Schuss treffen würde, bei kritisch einen"
+              + " hohen, sobald er kritisch treffen würde. Verlässt du das Ziel, folgt jeweils ein"
+              + " zweiter Ton.";
       case SPEECH -> HOW_TO_CHANGE_VOLUME;
       case COLORS ->
           "Tippe zum Umschalten. Wische nach links für invertiert, nach rechts für normal.";
@@ -101,6 +105,15 @@ final class SpokenOptions {
         + " geht nicht.";
   }
 
+  static String aimAssistLimit(AimAssistSetting aimAssist) {
+    return nameOf(OptionsItem.AIM_ASSIST)
+        + " "
+        + adjectiveOf(aimAssist)
+        + ", "
+        + (aimAssist.on() ? "mehr" : "weniger")
+        + " geht nicht.";
+  }
+
   static String louderLimit(Volume volume) {
     return percent(volume.percent()) + ", lauter geht nicht.";
   }
@@ -127,6 +140,18 @@ final class SpokenOptions {
     return switch (mood) {
       case SCARY -> "gruselig";
       case CUTE -> "niedlich";
+    };
+  }
+
+  static String adjectiveOf(AimAssistSetting aimAssist) {
+    return aimAssist.on() ? nameOf(aimAssist.level()) : "aus";
+  }
+
+  private static String nameOf(AimAssistLevel level) {
+    return switch (level) {
+      case CRITICAL -> "kritisch";
+      case HIT -> "Treffer";
+      case HIT_AND_CRITICAL -> "Treffer und kritisch";
     };
   }
 

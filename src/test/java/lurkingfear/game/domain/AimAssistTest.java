@@ -3,7 +3,6 @@ package lurkingfear.game.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class AimAssistTest {
@@ -14,6 +13,10 @@ class AimAssistTest {
   private static final Position TWO_METERS_TO_THE_RIGHT = new Position(3.5, 0.5);
   private static final List<Enemy> ZOMBIE_AHEAD = List.of(zombieAt(TWO_METERS_AHEAD));
   private static final double HEAD_EDGE_AT_TWO_METERS = Math.toDegrees(Math.atan2(0.07, 2));
+  private static final List<Enemy> ZOMBIE_FIVE_METERS_AHEAD =
+      List.of(zombieAt(new Position(1.5, 5.5)));
+  private static final double BODY_EDGE_AT_FIVE_METERS = Math.toDegrees(Math.atan2(0.3, 5));
+  private static final double HEAD_EDGE_AT_FIVE_METERS = Math.toDegrees(Math.atan2(0.07, 5));
   private static final Angle STRAIGHT_AHEAD = new Angle(0);
   private static final Angle AWAY = new Angle(180);
 
@@ -24,7 +27,55 @@ class AimAssistTest {
     assist.settle(AWAY, PLAYER, WeaponKind.PISTOL, ZOMBIE_AHEAD);
 
     assertThat(follow(STRAIGHT_AHEAD, WeaponKind.PISTOL, ZOMBIE_AHEAD))
-        .contains(Sound.AIM_ASSIST_ON);
+        .containsExactly(Sound.AIM_HIT_ON, Sound.AIM_CRITICAL_ON);
+  }
+
+  @Test
+  void turning_onto_the_body_sounds_hit_on_and_further_onto_the_head_critical_on() {
+    assist.settle(AWAY, PLAYER, WeaponKind.PISTOL, ZOMBIE_FIVE_METERS_AHEAD);
+
+    assertThat(
+            follow(
+                new Angle(BODY_EDGE_AT_FIVE_METERS - 0.1),
+                WeaponKind.PISTOL,
+                ZOMBIE_FIVE_METERS_AHEAD))
+        .containsExactly(Sound.AIM_HIT_ON);
+    assertThat(
+            follow(
+                new Angle(HEAD_EDGE_AT_FIVE_METERS - 0.1),
+                WeaponKind.PISTOL,
+                ZOMBIE_FIVE_METERS_AHEAD))
+        .containsExactly(Sound.AIM_CRITICAL_ON);
+  }
+
+  @Test
+  void turning_from_the_head_into_the_void_sounds_critical_off_before_hit_off() {
+    assist.settle(STRAIGHT_AHEAD, PLAYER, WeaponKind.PISTOL, ZOMBIE_FIVE_METERS_AHEAD);
+
+    assertThat(follow(AWAY, WeaponKind.PISTOL, ZOMBIE_FIVE_METERS_AHEAD))
+        .containsExactly(Sound.AIM_CRITICAL_OFF, Sound.AIM_HIT_OFF);
+  }
+
+  @Test
+  void turning_just_past_the_body_edge_keeps_the_hit_window() {
+    assist.settle(
+        new Angle(BODY_EDGE_AT_FIVE_METERS - 0.1),
+        PLAYER,
+        WeaponKind.PISTOL,
+        ZOMBIE_FIVE_METERS_AHEAD);
+
+    assertThat(
+            follow(
+                new Angle(BODY_EDGE_AT_FIVE_METERS + 0.29),
+                WeaponKind.PISTOL,
+                ZOMBIE_FIVE_METERS_AHEAD))
+        .isEmpty();
+    assertThat(
+            follow(
+                new Angle(BODY_EDGE_AT_FIVE_METERS + 0.31),
+                WeaponKind.PISTOL,
+                ZOMBIE_FIVE_METERS_AHEAD))
+        .containsExactly(Sound.AIM_HIT_OFF);
   }
 
   @Test
@@ -44,11 +95,11 @@ class AimAssistTest {
   }
 
   @Test
-  void turning_more_than_three_tenths_of_a_degree_past_the_edge_sounds_off() {
+  void turning_more_than_three_tenths_of_a_degree_past_the_head_sounds_critical_off() {
     assist.settle(STRAIGHT_AHEAD, PLAYER, WeaponKind.PISTOL, ZOMBIE_AHEAD);
 
     assertThat(follow(new Angle(HEAD_EDGE_AT_TWO_METERS + 0.31), WeaponKind.PISTOL, ZOMBIE_AHEAD))
-        .contains(Sound.AIM_ASSIST_OFF);
+        .containsExactly(Sound.AIM_CRITICAL_OFF);
   }
 
   @Test
@@ -59,23 +110,24 @@ class AimAssistTest {
     assertThat(follow(new Angle(HEAD_EDGE_AT_TWO_METERS + 0.1), WeaponKind.PISTOL, ZOMBIE_AHEAD))
         .isEmpty();
     assertThat(follow(new Angle(HEAD_EDGE_AT_TWO_METERS - 0.1), WeaponKind.PISTOL, ZOMBIE_AHEAD))
-        .contains(Sound.AIM_ASSIST_ON);
+        .containsExactly(Sound.AIM_CRITICAL_ON);
   }
 
   @Test
-  void the_shotgun_finds_no_critical_window_at_two_meters() {
+  void the_shotgun_finds_only_the_hit_window_at_two_meters() {
     assist.settle(AWAY, PLAYER, WeaponKind.SHOTGUN, ZOMBIE_AHEAD);
 
-    assertThat(follow(STRAIGHT_AHEAD, WeaponKind.SHOTGUN, ZOMBIE_AHEAD)).isEmpty();
+    assertThat(follow(STRAIGHT_AHEAD, WeaponKind.SHOTGUN, ZOMBIE_AHEAD))
+        .containsExactly(Sound.AIM_HIT_ON);
   }
 
   @Test
-  void the_shotgun_sounds_on_below_one_meter() {
+  void the_shotgun_sounds_both_windows_on_below_one_meter() {
     List<Enemy> closeZombie = List.of(zombieAt(BELOW_ONE_METER_AHEAD));
     assist.settle(AWAY, PLAYER, WeaponKind.SHOTGUN, closeZombie);
 
     assertThat(follow(STRAIGHT_AHEAD, WeaponKind.SHOTGUN, closeZombie))
-        .contains(Sound.AIM_ASSIST_ON);
+        .containsExactly(Sound.AIM_HIT_ON, Sound.AIM_CRITICAL_ON);
   }
 
   @Test
@@ -83,7 +135,8 @@ class AimAssistTest {
     List<Enemy> twoZombies = List.of(zombieAt(TWO_METERS_TO_THE_RIGHT), zombieAt(TWO_METERS_AHEAD));
     assist.settle(AWAY, PLAYER, WeaponKind.PISTOL, twoZombies);
 
-    assertThat(follow(STRAIGHT_AHEAD, WeaponKind.PISTOL, twoZombies)).contains(Sound.AIM_ASSIST_ON);
+    assertThat(follow(STRAIGHT_AHEAD, WeaponKind.PISTOL, twoZombies))
+        .containsExactly(Sound.AIM_HIT_ON, Sound.AIM_CRITICAL_ON);
   }
 
   @Test
@@ -94,11 +147,12 @@ class AimAssistTest {
   }
 
   @Test
-  void settling_takes_over_the_window_without_a_sound() {
+  void settling_takes_over_both_windows_without_a_sound() {
     assist.settle(STRAIGHT_AHEAD, PLAYER, WeaponKind.PISTOL, ZOMBIE_AHEAD);
 
     assertThat(follow(STRAIGHT_AHEAD, WeaponKind.PISTOL, ZOMBIE_AHEAD)).isEmpty();
-    assertThat(follow(AWAY, WeaponKind.PISTOL, ZOMBIE_AHEAD)).contains(Sound.AIM_ASSIST_OFF);
+    assertThat(follow(AWAY, WeaponKind.PISTOL, ZOMBIE_AHEAD))
+        .containsExactly(Sound.AIM_CRITICAL_OFF, Sound.AIM_HIT_OFF);
   }
 
   @Test
@@ -109,9 +163,10 @@ class AimAssistTest {
     double headDegrees = Math.toDegrees(Math.atan2(-0.43, 3));
     assist.settle(AWAY, PLAYER, WeaponKind.PISTOL, dogAround);
 
-    assertThat(follow(new Angle(towardsDog), WeaponKind.PISTOL, dogAround)).isEmpty();
+    assertThat(follow(new Angle(towardsDog), WeaponKind.PISTOL, dogAround))
+        .containsExactly(Sound.AIM_HIT_ON);
     assertThat(follow(new Angle(towardsDog + headDegrees), WeaponKind.PISTOL, dogAround))
-        .contains(Sound.AIM_ASSIST_ON);
+        .containsExactly(Sound.AIM_CRITICAL_ON);
   }
 
   private static Dog circlingDog() {
@@ -123,7 +178,7 @@ class AimAssistTest {
     return dog;
   }
 
-  private Optional<Sound> follow(Angle aim, WeaponKind weapon, List<Enemy> enemies) {
+  private List<Sound> follow(Angle aim, WeaponKind weapon, List<Enemy> enemies) {
     return assist.follow(aim, PLAYER, weapon, enemies);
   }
 

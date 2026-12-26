@@ -69,8 +69,10 @@ class MoodTest {
         "ZOMBIE_FALL",
         "ZOMBIE_SHOVE",
         "HEARTBEAT",
-        "AIM_ASSIST_ON",
-        "AIM_ASSIST_OFF",
+        "AIM_CRITICAL_ON",
+        "AIM_CRITICAL_OFF",
+        "AIM_HIT_ON",
+        "AIM_HIT_OFF",
         "UNICORN_NEIGH_1",
         "FAIRY_DUST_SMALL"
       })

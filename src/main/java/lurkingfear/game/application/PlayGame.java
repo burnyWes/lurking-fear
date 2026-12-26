@@ -119,7 +119,7 @@ public final class PlayGame {
     this.howToOpenMenu = howToOpenMenuOn(platform);
     this.awaitingInformation = howToOpenMenu;
     this.options =
-        new OptionsScreen(speaker, this.stage, moodMusic, display, settingsStore, platform);
+        new OptionsScreen(speaker, this.stage, moodMusic, display, settingsStore, clock, platform);
     this.highscoreScreen = new HighscoreScreen(speaker, this.stage, highscores, display);
     this.pauseScreen = new PauseScreen(speaker, this.stage, display);
   }
@@ -135,7 +135,10 @@ public final class PlayGame {
     switch (phase) {
       case AWAITING_MENU -> {}
       case IN_MENU -> mainMenu.turnTo(currentHeading()).ifPresent(this::announce);
-      case IN_OPTIONS -> options.turnTo(currentHeading());
+      case IN_OPTIONS -> {
+        options.turnTo(currentHeading());
+        options.playDueSample();
+      }
       case IN_HIGHSCORE -> highscoreScreen.turnTo(currentHeading());
       case IN_ROUND -> advanceRound();
       case SUSPENDED -> {}
@@ -192,6 +195,7 @@ public final class PlayGame {
   }
 
   private void returnFromOptions() {
+    options.close();
     switch (options.origin()) {
       case MAIN_MENU -> returnToMainMenu();
       case PAUSE -> returnToPause();
@@ -500,6 +504,6 @@ public final class PlayGame {
   }
 
   private boolean isWanted(SoundCue cue) {
-    return options.aimAssist() || !cue.sound().isAimAssist();
+    return options.aimAssist().allows(cue.sound());
   }
 }

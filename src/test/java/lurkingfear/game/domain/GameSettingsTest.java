@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 
 class GameSettingsTest {
 
+  private static final AimAssistSetting HIT = new AimAssistSetting(true, AimAssistLevel.HIT);
+
   @Test
   void vibration_is_on_by_default() {
     assertThat(GameSettings.defaults().vibration()).isTrue();
@@ -28,30 +30,33 @@ class GameSettingsTest {
     GameSettings changed = GameSettings.defaults().withVibrationToggled().withAudio(slower);
 
     assertThat(changed)
-        .isEqualTo(new GameSettings(slower, false, false, Mood.SCARY, ColorScheme.NORMAL));
+        .isEqualTo(
+            new GameSettings(
+                slower, false, AimAssistSetting.defaults(), Mood.SCARY, ColorScheme.NORMAL));
   }
 
   @Test
   void the_aim_assist_is_off_by_default() {
-    assertThat(GameSettings.defaults().aimAssist()).isFalse();
+    assertThat(GameSettings.defaults().aimAssist()).isEqualTo(AimAssistSetting.defaults());
   }
 
   @Test
-  void toggling_the_aim_assist_keeps_audio_and_vibration() {
-    GameSettings toggled = GameSettings.defaults().withAimAssistToggled();
+  void changing_the_aim_assist_keeps_audio_and_vibration() {
+    GameSettings changed = GameSettings.defaults().withAimAssist(HIT);
 
-    assertThat(toggled.aimAssist()).isTrue();
-    assertThat(toggled.audio()).isEqualTo(AudioSettings.defaults());
-    assertThat(toggled.vibration()).isTrue();
-    assertThat(toggled.withAimAssistToggled()).isEqualTo(GameSettings.defaults());
+    assertThat(changed.aimAssist()).isEqualTo(HIT);
+    assertThat(changed.audio()).isEqualTo(AudioSettings.defaults());
+    assertThat(changed.vibration()).isTrue();
+    assertThat(changed.withAimAssist(AimAssistSetting.defaults()))
+        .isEqualTo(GameSettings.defaults());
   }
 
   @Test
   void changing_audio_or_vibration_keeps_the_aim_assist() {
-    GameSettings aiming = GameSettings.defaults().withAimAssistToggled();
+    GameSettings aiming = GameSettings.defaults().withAimAssist(HIT);
 
-    assertThat(aiming.withVibrationToggled().aimAssist()).isTrue();
-    assertThat(aiming.withAudio(AudioSettings.defaults().slower()).aimAssist()).isTrue();
+    assertThat(aiming.withVibrationToggled().aimAssist()).isEqualTo(HIT);
+    assertThat(aiming.withAudio(AudioSettings.defaults().slower()).aimAssist()).isEqualTo(HIT);
   }
 
   @Test
@@ -62,11 +67,11 @@ class GameSettingsTest {
   @Test
   void changing_the_mood_keeps_everything_else() {
     GameSettings changed =
-        GameSettings.defaults().withVibrationToggled().withAimAssistToggled().withMood(Mood.CUTE);
+        GameSettings.defaults().withVibrationToggled().withAimAssist(HIT).withMood(Mood.CUTE);
 
     assertThat(changed)
         .isEqualTo(
-            new GameSettings(AudioSettings.defaults(), false, true, Mood.CUTE, ColorScheme.NORMAL));
+            new GameSettings(AudioSettings.defaults(), false, HIT, Mood.CUTE, ColorScheme.NORMAL));
   }
 
   @Test
@@ -74,7 +79,7 @@ class GameSettingsTest {
     GameSettings cute = GameSettings.defaults().withMood(Mood.CUTE);
 
     assertThat(cute.withVibrationToggled().mood()).isEqualTo(Mood.CUTE);
-    assertThat(cute.withAimAssistToggled().mood()).isEqualTo(Mood.CUTE);
+    assertThat(cute.withAimAssist(HIT).mood()).isEqualTo(Mood.CUTE);
     assertThat(cute.withAudio(AudioSettings.defaults().slower()).mood()).isEqualTo(Mood.CUTE);
   }
 
@@ -88,14 +93,14 @@ class GameSettingsTest {
     GameSettings changed =
         GameSettings.defaults()
             .withVibrationToggled()
-            .withAimAssistToggled()
+            .withAimAssist(HIT)
             .withMood(Mood.CUTE)
             .withColors(ColorScheme.INVERTED);
 
     assertThat(changed)
         .isEqualTo(
             new GameSettings(
-                AudioSettings.defaults(), false, true, Mood.CUTE, ColorScheme.INVERTED));
+                AudioSettings.defaults(), false, HIT, Mood.CUTE, ColorScheme.INVERTED));
   }
 
   @Test
@@ -104,7 +109,7 @@ class GameSettingsTest {
 
     assertThat(inverted.withMood(Mood.CUTE).colors()).isEqualTo(ColorScheme.INVERTED);
     assertThat(inverted.withVibrationToggled().colors()).isEqualTo(ColorScheme.INVERTED);
-    assertThat(inverted.withAimAssistToggled().colors()).isEqualTo(ColorScheme.INVERTED);
+    assertThat(inverted.withAimAssist(HIT).colors()).isEqualTo(ColorScheme.INVERTED);
     assertThat(inverted.withAudio(AudioSettings.defaults().slower()).colors())
         .isEqualTo(ColorScheme.INVERTED);
   }

@@ -203,21 +203,21 @@ neuen Format. Die Optionen schalten weiterhin nur an und aus, mit „kritisch“
 Das sichtbare Verhalten bleibt also gleich.
 
 **Aufgaben**:
-- [ ] Ein Python-Skript im Scratchpad erzeugt `aim-hit-on.wav` (Gleitton 540 → 405 Hz)
+- [x] Ein Python-Skript im Scratchpad erzeugt `aim-hit-on.wav` (Gleitton 540 → 405 Hz)
       und `aim-hit-off.wav` (400 → 565 Hz): Sinus, Stereo, 44,1 kHz, 16 bit, 5552
       Frames, Spitze etwa 8000, 5 ms Ein- und Ausblendung. Ablage in
       `src/main/webapp/sounds/player/`.
-- [ ] Mit `git mv` werden `aim-assist-on.wav` und `aim-assist-off.wav` zu
+- [x] Mit `git mv` werden `aim-assist-on.wav` und `aim-assist-off.wav` zu
       `aim-critical-on.wav` und `aim-critical-off.wav`.
-- [ ] `Sound`: `AIM_ASSIST_ON/OFF` wird zu `AIM_CRITICAL_ON/OFF`, neu kommen
+- [x] `Sound`: `AIM_ASSIST_ON/OFF` wird zu `AIM_CRITICAL_ON/OFF`, neu kommen
       `AIM_HIT_ON/OFF`. `isAimAssist()` umfasst alle vier. Nutzungen in Haupt- und
       Testcode nachziehen.
-- [ ] `SoundFiles`: vier Pfade eintragen.
-- [ ] `MoodTest.the_cute_mood_keeps_menu_landing_heartbeat_aim_assist_and_its_own_sounds`:
+- [x] `SoundFiles`: vier Pfade eintragen.
+- [x] `MoodTest.the_cute_mood_keeps_menu_landing_heartbeat_aim_assist_and_its_own_sounds`:
       alle vier Zielhilfe-Töne aufnehmen.
-- [ ] Testgetrieben `AimAssistLevel` anlegen: Reihenfolge, `more()`/`less()`,
+- [x] Testgetrieben `AimAssistLevel` anlegen: Reihenfolge, `more()`/`less()`,
       `allows(Sound)`, `entrySounds()`/`exitSounds()`.
-- [ ] Testgetrieben `AimAssistSetting` anlegen: `defaults()` ist „aus, kritisch“,
+- [x] Testgetrieben `AimAssistSetting` anlegen: `defaults()` ist „aus, kritisch“,
       `more()` von „aus“ führt zu „an, kritisch“, `less()` von „an, kritisch“ zu „aus,
       kritisch“, `more()` und `less()` innerhalb von „an“ wechseln die Stufe, an den
       Grenzen bleibt alles unverändert. `toggled()` behält die Stufe. `allows` erlaubt bei
@@ -241,38 +241,38 @@ Das sichtbare Verhalten bleibt also gleich.
         }
       }
       ```
-- [ ] `GameSettings`: Feld umstellen, `withAimAssist(AimAssistSetting)` statt
+- [x] `GameSettings`: Feld umstellen, `withAimAssist(AimAssistSetting)` statt
       `withAimAssistToggled`. `GameSettingsTest` anpassen.
-- [ ] Testgetrieben `AimAssist` mit zwei Fenstern: Das Treffer-Fenster nutzt
+- [x] Testgetrieben `AimAssist` mit zwei Fenstern: Das Treffer-Fenster nutzt
       `judge(...).isHit()` mit demselben Puffer. `follow` liefert `List<Sound>` in der
       Reihenfolge `AIM_HIT_ON`, `AIM_CRITICAL_ON`, `AIM_CRITICAL_OFF`, `AIM_HIT_OFF`.
-- [ ] `Round.followAim` auf die Liste umstellen.
-- [ ] `SettingsFormat`: schreibt `aimassist=on:critical`, liest `on`, `off`,
+- [x] `Round.followAim` auf die Liste umstellen.
+- [x] `SettingsFormat`: schreibt `aimassist=on:critical`, liest `on`, `off`,
       `on:<stufe>`, `off:<stufe>` und einen fehlenden Wert. Eine unbekannte Stufe macht
       die gespeicherten Einstellungen ungültig, wie bei der Stimmung.
-- [ ] `OptionsScreen`: `aimAssist()` gibt `AimAssistSetting` zurück. Tippen nutzt
+- [x] `OptionsScreen`: `aimAssist()` gibt `AimAssistSetting` zurück. Tippen nutzt
       `toggled()`. Hörprobe beim Einschalten ist `level.entrySounds()`, beim Ausschalten
       `level.exitSounds()`, vorerst gleichzeitig. Ansage und Knopf bleiben „an“ und
       „aus“.
-- [ ] `PlayGame.isWanted`: `options.aimAssist().allows(cue.sound())`.
+- [x] `PlayGame.isWanted`: `options.aimAssist().allows(cue.sound())`.
 
 **Automatisierte Verifikation**:
-- [ ] `AimAssistLevelTest` und `AimAssistSettingTest` laufen grün.
-- [ ] `AimAssistTest`: Schwenk aus dem Leeren auf den Körper eines Zombies in 5 m liefert
+- [x] `AimAssistLevelTest` und `AimAssistSettingTest` laufen grün.
+- [x] `AimAssistTest`: Schwenk aus dem Leeren auf den Körper eines Zombies in 5 m liefert
       `AIM_HIT_ON`. Weiter auf den Kopf liefert `AIM_CRITICAL_ON`. Direkt vom Leeren auf
       den Kopf in einem Frame liefert `[AIM_HIT_ON, AIM_CRITICAL_ON]`. Vom Kopf weg ins
       Leere liefert `[AIM_CRITICAL_OFF, AIM_HIT_OFF]`. Innerhalb von 0,3° außerhalb des
       Körperrands kommt noch kein `AIM_HIT_OFF`. Schrotflinte auf 2 m liefert nur
       `AIM_HIT_ON`, auf 0,8 m beide Töne. `settle` liefert keinen Ton für beide Fenster.
-- [ ] `RoundTest`: Beim Tod des anvisierten Gegners und nach `settleAim()` kommt für beide
+- [x] `RoundTest`: Beim Tod des anvisierten Gegners und nach `settleAim()` kommt für beide
       Fenster kein Ton.
-- [ ] `PlayGameTest`: Gespeichert ist „an, Treffer“, dann kommt beim Schwenk auf den
+- [x] `PlayGameTest`: Gespeichert ist „an, Treffer“, dann kommt beim Schwenk auf den
       Körper `AIM_HIT_ON` und auf den Kopf kein `AIM_CRITICAL_ON`. Bei „an, kritisch“
       kommt kein `AIM_HIT_*`. Bei „aus“ kommt kein Zielhilfe-Ton.
-- [ ] `SettingsFormatTest`: Hin- und Rückweg für alle Kombinationen, Altwerte `on` und
+- [x] `SettingsFormatTest`: Hin- und Rückweg für alle Kombinationen, Altwerte `on` und
       `off`, fehlendes Feld, unbekannte Stufe ergibt `Optional.empty()`.
-- [ ] `SoundFilesTest.every_sound_has_its_file` läuft grün.
-- [ ] `gradlew test` und `gradlew check -x test` laufen durch.
+- [x] `SoundFilesTest.every_sound_has_its_file` läuft grün.
+- [x] `gradlew test` und `gradlew check -x test` laufen durch.
 
 ### Phase 2: Stufenwahl in den Optionen
 
@@ -282,52 +282,52 @@ In den Optionen wählt man die Stufe per Wisch. Ansagen, Knopf und Hinweis zeige
 Stufe, und die Hörprobe kommt zeitversetzt.
 
 **Aufgaben**:
-- [ ] Testgetrieben in `OptionsScreen`: `SWIPE_RIGHT`/`SWIPE_LEFT` auf `AIM_ASSIST` rufen
+- [x] Testgetrieben in `OptionsScreen`: `SWIPE_RIGHT`/`SWIPE_LEFT` auf `AIM_ASSIST` rufen
       `more()`/`less()` auf. Ändert sich nichts, kommt die Grenzansage. Sonst wird
       gespeichert, die Stufe angesagt und die Hörprobe gespielt.
-- [ ] Hörprobe: Beim Wechsel auf „an“ spielt `entrySounds()` der neuen Stufe, beim
+- [x] Hörprobe: Beim Wechsel auf „an“ spielt `entrySounds()` der neuen Stufe, beim
       Wechsel auf „aus“ `exitSounds()` der vorigen Stufe. Der erste Ton spielt sofort,
       ein zweiter wird als `ScheduledCue` 150 ms später vorgemerkt. Ein neuer Wechsel
       ersetzt den vorgemerkten Ton, `open(...)` und das Verlassen verwerfen ihn.
-- [ ] `OptionsScreen` bekommt `Clock` im Konstruktor und neu `playDueSample()`.
+- [x] `OptionsScreen` bekommt `Clock` im Konstruktor und neu `playDueSample()`.
       `PlayGame` reicht `clock` durch und ruft `playDueSample()` in `onFrame` bei
       `IN_OPTIONS` auf.
-- [ ] `OptionsScreen.close()` verwirft den vorgemerkten Ton. `PlayGame` ruft es auf,
+- [x] `OptionsScreen.close()` verwirft den vorgemerkten Ton. `PlayGame` ruft es auf,
       wenn „Zurück“ getippt wird (`PlayGame.java:187`), bevor es zu Hauptmenü oder Pause
       wechselt.
-- [ ] `SpokenOptions`: `adjectiveOf(AimAssistSetting)` gibt „aus“, „kritisch“, „Treffer“
+- [x] `SpokenOptions`: `adjectiveOf(AimAssistSetting)` gibt „aus“, „kritisch“, „Treffer“
       oder „Treffer und kritisch“ zurück. `stateOf(AIM_ASSIST)` ergibt dann „Zielhilfe
       Treffer.“. Neu sind `aimAssistLimit(AimAssistSetting)` mit „Zielhilfe Treffer und
       kritisch, mehr geht nicht.“ und „Zielhilfe aus, weniger geht nicht.“ sowie der
       neue Hinweis aus Entscheidung 7.
-- [ ] `ShownOptions.valueOf(AIM_ASSIST)` zeigt den Stufennamen.
-- [ ] `PlayGameTest.swipes_on_the_aim_assist_do_nothing` wird durch die neuen Tests
+- [x] `ShownOptions.valueOf(AIM_ASSIST)` zeigt den Stufennamen.
+- [x] `PlayGameTest.swipes_on_the_aim_assist_do_nothing` wird durch die neuen Tests
       ersetzt. `a_tap_switches_the_aim_assist_on_and_off_each_with_its_own_sample` wird
       an die Stufen angepasst.
-- [ ] `docs/design.md` nachführen: Zielhilfe mit zwei Fenstern und Tönen (Abschnitt bei
+- [x] `docs/design.md` nachführen: Zielhilfe mit zwei Fenstern und Tönen (Abschnitt bei
       Zeile 297, Hund bei Zeile 236), Bedienung der Stufen im Optionsabschnitt (bei Zeile
       467), Knopfwerte (bei Zeile 867), Speicherformat (bei Zeile 534) und Liste der
       unveränderten Klänge im niedlichen Modus (bei Zeile 566).
 
 **Automatisierte Verifikation**:
-- [ ] `PlayGameTest`: Von „aus“ führen drei Wische nach rechts über „kritisch“ und
+- [x] `PlayGameTest`: Von „aus“ führen drei Wische nach rechts über „kritisch“ und
       „Treffer“ zu „Treffer und kritisch“, mit Ansagen „Zielhilfe kritisch.“, „Zielhilfe
       Treffer.“, „Zielhilfe Treffer und kritisch.“ und gespeicherter Stufe. Ein vierter
       Wisch ergibt „Zielhilfe Treffer und kritisch, mehr geht nicht.“, ohne zu speichern
       und ohne Hörprobe.
-- [ ] `PlayGameTest`: Ein Wisch nach links bei „aus“ ergibt „Zielhilfe aus, weniger geht
+- [x] `PlayGameTest`: Ein Wisch nach links bei „aus“ ergibt „Zielhilfe aus, weniger geht
       nicht.“
-- [ ] `PlayGameTest`: Tippen bei „an, Treffer“ schaltet auf „aus“ und wieder auf „an,
+- [x] `PlayGameTest`: Tippen bei „an, Treffer“ schaltet auf „aus“ und wieder auf „an,
       Treffer“.
-- [ ] `PlayGameTest`: Wechsel auf „Treffer und kritisch“ spielt sofort `AIM_HIT_ON`.
+- [x] `PlayGameTest`: Wechsel auf „Treffer und kritisch“ spielt sofort `AIM_HIT_ON`.
       `AIM_CRITICAL_ON` kommt erst nach 150 ms (`SteppingClock`) im nächsten `onFrame`.
       Wechsel auf „aus“ von „Treffer und kritisch“ spielt sofort `AIM_CRITICAL_OFF` und
       nach 150 ms `AIM_HIT_OFF`.
-- [ ] `PlayGameTest`: Wer innerhalb der 150 ms die Optionen verlässt, hört den
+- [x] `PlayGameTest`: Wer innerhalb der 150 ms die Optionen verlässt, hört den
       vorgemerkten Ton nicht mehr.
-- [ ] `PlayGameTest`: Der Knopf zeigt den Stufennamen, und der Hinweis beim ersten
+- [x] `PlayGameTest`: Der Knopf zeigt den Stufennamen, und der Hinweis beim ersten
       Anwählen ist der neue Text.
-- [ ] `gradlew test` und `gradlew check -x test` laufen durch.
+- [x] `gradlew test` und `gradlew check -x test` laufen durch.
 
 **Manuelle Verifikation**:
 - [ ] In den Optionen klingen die Hörproben aller Stufen unterscheidbar, und bei
@@ -340,6 +340,13 @@ Stufe, und die Hörprobe kommt zeitversetzt.
       eingeschalteter Spielstand startet mit „kritisch“.
 
 ## Notizen zur Umsetzung
+
+- Phase 1 und 2 wurden in einem Durchgang umgesetzt. Die Zwischenstufe der Optionen aus
+  Phase 1 (nur an/aus, Hörproben gleichzeitig) entfiel, die Optionen entstanden direkt in
+  der Endfassung.
+- `AimAssistSetting` kommt ohne `isMost()`/`isLeast()` aus: Die Grenze erkennt
+  `OptionsScreen` daran, dass sich die Einstellung nicht ändert, die Richtung der
+  Grenzansage folgt aus `on()`.
 
 ## Verweise
 

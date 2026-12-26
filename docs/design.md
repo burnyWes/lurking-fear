@@ -233,7 +233,8 @@ Plan LF-023 (`docs/agents/plans/2026-12-25-zombiehund.md`).
   ±0,5 m.
 - Kopf 0,14 m breit, Mitte bei 0,43 m · sin φ. Frontal mittig, beim Kreisen am vorderen
   Ende. Bei |φ| unter 45° (von hinten) ist kein Kopf sichtbar.
-- Die Zielhilfe piept auf dem Kopf, beim kreisenden Hund also vor seiner Mitte.
+- Die Zielhilfe meldet „kritisch“ auf dem Kopf, beim kreisenden Hund also vor seiner
+  Mitte, und „Treffer“ auf dem ganzen Körper.
 
 ### Klänge
 
@@ -294,8 +295,18 @@ Gewertet wird gegen die Silhouette des Gegners aus Sicht des Spielers (`Silhouet
 eine Körperspanne und, wenn sichtbar, eine Kopfspanne, jeweils in Metern quer zur
 Blicklinie (`LateralSpan`). Ein Zielfehler trifft, wenn er zwischen den Winkeln der
 beiden Spannenränder liegt. Der Zombie zeigt sich von überall gleich: Körper 0,6 m und
-Kopf 0,14 m, beide mittig. Die Zielhilfe piept, sobald ein Schuss kritisch wäre, und
-prüft dafür auch den um 0,3° verschobenen Zielwinkel zu beiden Seiten.
+Kopf 0,14 m, beide mittig.
+
+Die Zielhilfe (`AimAssist`, seit LF-024 in Stufen) verfolgt zwei Fenster für die
+gezogene Waffe: das Treffer-Fenster (Schuss träfe, bei der Schrotflinte Körper im
+Streukegel) und das Krit-Fenster (Schuss träfe kritisch). Beim Eintritt erklingt
+`aim-hit-on.wav` (tiefer Gleitton 540 → 405 Hz) bzw. `aim-critical-on.wav`, beim
+Verlassen `aim-hit-off.wav` (400 → 565 Hz) bzw. `aim-critical-off.wav`. Verlassen ist
+ein Fenster erst, wenn auch der um 0,3° verschobene Zielwinkel zu beiden Seiten
+draußen liegt. Fallen Wechsel in denselben Frame, gilt die Reihenfolge Treffer-an,
+Krit-an, Krit-aus, Treffer-aus. Bei Rundenstart, nach der Pause und nach dem Tod des
+anvisierten Gegners kommt kein Ton. Welche Töne man hört, bestimmt die Stufe in den
+Optionen.
 
 ### Wechsel
 
@@ -476,6 +487,13 @@ Plan LF-019 (`docs/agents/plans/2026-12-24-optionen-in-der-pause.md`).
   „50 Prozent, langsamer geht nicht.“ Tippen setzt auf 100 Prozent zurück, als schneller
   Ausweg bei unverständlichem Tempo. Das neue Tempo gilt schon für die Ansage des neuen
   Werts.
+- Zielhilfe (seit LF-024): Stufen aus, kritisch, Treffer, Treffer und kritisch. Nach
+  rechts wischen gibt mehr, nach links weniger Hilfe. Am Rand „Zielhilfe Treffer und
+  kritisch, mehr geht nicht.“ bzw. „Zielhilfe aus, weniger geht nicht.“ Tippen wechselt
+  zwischen „aus“ und der zuletzt gewählten Stufe, „mehr“ von „aus“ führt immer zu
+  „kritisch“. Angesagt wird „Zielhilfe <Stufe>.“ Hörprobe ist der Eintrittston der neuen
+  Stufe, bei „aus“ der Austrittston der vorigen. Bei zwei Tönen folgt der zweite 150 ms
+  später. Wer die Optionen verlässt, verwirft ihn.
 - Hörproben: Die Musik hört man an der laufenden Menümusik, die Sprache an der Ansage
   des neuen Werts. Die Effekte spielen den Pistolenschuss mittig in der neuen
   Lautstärke, auch wenn sie aus sind. Ein laufender Probeschuss bricht dabei ab.
@@ -490,6 +508,9 @@ Plan LF-019 (`docs/agents/plans/2026-12-24-optionen-in-der-pause.md`).
   gelten die Startwerte.
 - Fehlt `rate` (gespeichert vor LF-015), gilt 100 Prozent und die Lautstärken bleiben.
   Ein ungültiger `rate`-Wert verwirft dagegen alles.
+- Die Zielhilfe steht als `aimassist=on|off:critical|hit|hitandcritical`. Ältere Werte
+  `on` und `off` gelten als Stufe „kritisch“, ein fehlender Wert als „aus, kritisch“. Eine
+  unbekannte Stufe verwirft alles.
 
 ### Umsetzung der Lautstärken
 
@@ -563,7 +584,8 @@ Plan LF-020 (`docs/agents/plans/2026-12-24-stimmung-niedlich.md`).
 - `FeltSoundStage` übersetzt jeden Klang vor dem Abspielen mit `Mood.voiceOf`, auch die
   Probe der Effektlautstärke (dann Feenstaub). Die Vibration richtet sich weiter nach dem
   ursprünglichen Klang, ein Krit fühlt sich also gleich an.
-- Unverändert bleiben Menüklänge, Aufschlag, Schubsen, Herzschlag und Zielhilfe.
+- Unverändert bleiben Menüklänge, Aufschlag, Schubsen, Herzschlag und alle vier
+  Zielhilfe-Töne.
 - Nach jedem echten Umschalten der Stimmung erklingt mittig eine Probe (`Mood.sample`):
   Wiehern bei „niedlich“, Stöhnen bei „gruselig“, nach dem Musikwechsel und vor der
   Ansage.
@@ -864,8 +886,8 @@ Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
   Punkts.
 - Pause: PAUSE mit „Weiter“, „Optionen“ oder „Hauptmenü“.
 - Optionen: OPTIONEN, der Knopf trägt den Namen groß und den Wert kleiner darunter:
-  Sprechtempo und Lautstärken „80 %“, ausgeschaltet „aus“, Zielhilfe und Vibration
-  „an“/„aus“, Farben „normal“/„invertiert“, Stimmung „gruselig“/„niedlich“, „Zurück“ ohne
+  Sprechtempo und Lautstärken „80 %“, ausgeschaltet „aus“, Zielhilfe „aus“, „kritisch“,
+  „Treffer“ oder „Treffer und kritisch“, Vibration „an“/„aus“, Farben „normal“/„invertiert“, Stimmung „gruselig“/„niedlich“, „Zurück“ ohne
   Wert. Der Wert folgt jeder Änderung sofort.
 - Highscore: HIGHSCORE mit „Zurück“, auf dem Rekord eine Tabelle aus „Gegner“ mit der
   Summe, darunter je Art mit Abschüssen eine Zeile wie „Hunde“ und „Zombies“ (niedlich

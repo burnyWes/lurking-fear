@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import lurkingfear.game.domain.AimAssistLevel;
+import lurkingfear.game.domain.AimAssistSetting;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.Button;
@@ -44,6 +46,12 @@ class PlayGameTest {
   private static final ScreenSize SCREEN = new ScreenSize(400, 800);
   private static final Position ZOMBIE_SPOT = new Position(1.5, 2.5);
   private static final double FRONT = 40;
+  private static final AimAssistSetting AIM_ASSIST_CRITICAL =
+      new AimAssistSetting(true, AimAssistLevel.CRITICAL);
+  private static final AimAssistSetting AIM_ASSIST_HIT =
+      new AimAssistSetting(true, AimAssistLevel.HIT);
+  private static final AimAssistSetting AIM_ASSIST_HIT_AND_CRITICAL =
+      new AimAssistSetting(true, AimAssistLevel.HIT_AND_CRITICAL);
   private static final long FLIGHT_TIME = 100;
   private static final long[] TUTORIAL_FLIGHT_TIMES = {100, 250, 500, 750, 950};
   private static final Position ARCADE_SPAWN = new Position(10, 19.5);
@@ -355,7 +363,7 @@ class PlayGameTest {
 
   @Test
   void turning_onto_the_tutorial_zombie_sounds_the_aim_assist() {
-    settings.save(GameSettings.defaults().withAimAssistToggled());
+    settings.save(GameSettings.defaults().withAimAssist(AIM_ASSIST_CRITICAL));
     startRound();
     heading.turnTo(FRONT + 30);
     game.onFrame();
@@ -364,12 +372,12 @@ class PlayGameTest {
     heading.turnTo(FRONT);
     game.onFrame();
 
-    assertThat(stage.takePlayed()).contains(SoundCue.atListener(Sound.AIM_ASSIST_ON));
+    assertThat(stage.takePlayed()).contains(SoundCue.atListener(Sound.AIM_CRITICAL_ON));
   }
 
   @Test
   void continuing_from_the_pause_sounds_no_aim_assist() {
-    settings.save(GameSettings.defaults().withAimAssistToggled());
+    settings.save(GameSettings.defaults().withAimAssist(AIM_ASSIST_CRITICAL));
     startRound();
     heading.turnTo(FRONT + 30);
     game.onFrame();
@@ -382,9 +390,7 @@ class PlayGameTest {
     game.onFrame();
     game.onFrame();
 
-    assertThat(stage.takePlayed())
-        .extracting(SoundCue::sound)
-        .doesNotContain(Sound.AIM_ASSIST_ON, Sound.AIM_ASSIST_OFF);
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).noneMatch(Sound::isAimAssist);
   }
 
   @Test
@@ -395,9 +401,41 @@ class PlayGameTest {
     heading.turnTo(FRONT);
     game.onFrame();
 
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).noneMatch(Sound::isAimAssist);
+  }
+
+  @Test
+  void the_hit_level_sounds_on_the_body_but_not_on_the_head() {
+    settings.save(GameSettings.defaults().withAimAssist(AIM_ASSIST_HIT));
+    startRound();
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    stage.takePlayed();
+
+    heading.turnTo(FRONT + 5);
+    game.onFrame();
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_HIT_ON));
+
+    heading.turnTo(FRONT);
+    game.onFrame();
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).noneMatch(Sound::isAimAssist);
+  }
+
+  @Test
+  void the_critical_level_sounds_no_hit_window() {
+    settings.save(GameSettings.defaults().withAimAssist(AIM_ASSIST_CRITICAL));
+    startRound();
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    stage.takePlayed();
+
+    heading.turnTo(FRONT);
+    game.onFrame();
+
     assertThat(stage.takePlayed())
         .extracting(SoundCue::sound)
-        .doesNotContain(Sound.AIM_ASSIST_ON, Sound.AIM_ASSIST_OFF);
+        .contains(Sound.AIM_CRITICAL_ON)
+        .doesNotContain(Sound.AIM_HIT_ON, Sound.AIM_HIT_OFF);
   }
 
   @Test
@@ -417,7 +455,7 @@ class PlayGameTest {
     heading.turnTo(FRONT);
     game.onFrame();
 
-    assertThat(stage.takePlayed()).contains(SoundCue.atListener(Sound.AIM_ASSIST_ON));
+    assertThat(stage.takePlayed()).contains(SoundCue.atListener(Sound.AIM_CRITICAL_ON));
   }
 
   @Test
@@ -1560,7 +1598,7 @@ class PlayGameTest {
     heading.turnTo(FRONT);
     game.onFrame();
 
-    assertThat(stage.takePlayed()).contains(SoundCue.atListener(Sound.AIM_ASSIST_ON));
+    assertThat(stage.takePlayed()).contains(SoundCue.atListener(Sound.AIM_CRITICAL_ON));
   }
 
   @Test
@@ -2169,9 +2207,10 @@ class PlayGameTest {
     turnToOption(150);
     assertThat(speaker.lastSpoken())
         .isEqualTo(
-            "Zielhilfe aus. Tippe zum Ein- und Ausschalten. Ist sie an, hörst du einen Ton,"
-                + " sobald dein nächster Schuss kritisch treffen würde, und einen zweiten, wenn du"
-                + " dieses Fenster wieder verlässt.");
+            "Zielhilfe aus. Tippe zum Ein- und Ausschalten. Wische nach rechts für mehr, nach"
+                + " links für weniger Zielhilfe. Bei Treffer hörst du einen tiefen Ton, sobald dein"
+                + " Schuss treffen würde, bei kritisch einen hohen, sobald er kritisch treffen"
+                + " würde. Verlässt du das Ziel, folgt jeweils ein zweiter Ton.");
 
     turnToOption(120);
     turnToOption(150);
@@ -2185,27 +2224,172 @@ class PlayGameTest {
     stage.takePlayed();
 
     game.onTouch(tap(), SCREEN);
-    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe an.");
-    assertThat(settings.stored().orElseThrow().aimAssist()).isTrue();
-    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_ON));
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe kritisch.");
+    assertThat(storedAimAssist()).isEqualTo(AIM_ASSIST_CRITICAL);
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_CRITICAL_ON));
 
     game.onTouch(tap(), SCREEN);
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe aus.");
-    assertThat(settings.stored().orElseThrow().aimAssist()).isFalse();
-    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_ASSIST_OFF));
+    assertThat(storedAimAssist()).isEqualTo(AimAssistSetting.defaults());
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_CRITICAL_OFF));
   }
 
   @Test
-  void swipes_on_the_aim_assist_do_nothing() {
+  void a_tap_switches_the_aim_assist_off_and_back_on_to_the_chosen_level() {
+    settings.save(GameSettings.defaults().withAimAssist(AIM_ASSIST_HIT));
     openOptions();
     turnToOption(150);
-    int spokenBefore = speaker.spoken().size();
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe aus.");
+    assertThat(storedAimAssist()).isEqualTo(new AimAssistSetting(false, AimAssistLevel.HIT));
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe Treffer.");
+    assertThat(storedAimAssist()).isEqualTo(AIM_ASSIST_HIT);
+  }
+
+  @Test
+  void swiping_right_on_the_aim_assist_raises_it_level_by_level_up_to_its_limit() {
+    openOptions();
+    turnToOption(150);
 
     game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe kritisch.");
+    assertThat(storedAimAssist()).isEqualTo(AIM_ASSIST_CRITICAL);
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe Treffer.");
+    assertThat(storedAimAssist()).isEqualTo(AIM_ASSIST_HIT);
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe Treffer und kritisch.");
+    assertThat(storedAimAssist()).isEqualTo(AIM_ASSIST_HIT_AND_CRITICAL);
+    clock.advance(150);
+    game.onFrame();
+    stage.takePlayed();
+    settings.save(GameSettings.defaults());
+
+    game.onTouch(swipeRight(), SCREEN);
+    clock.advance(150);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe Treffer und kritisch, mehr geht nicht.");
+    assertThat(storedAimAssist()).isEqualTo(AimAssistSetting.defaults());
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
+  void swiping_left_on_the_aim_assist_switched_off_reaches_its_limit() {
+    openOptions();
+    turnToOption(150);
+    stage.takePlayed();
+
     game.onTouch(swipeLeft(), SCREEN);
 
-    assertThat(speaker.spoken()).hasSize(spokenBefore);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe aus, weniger geht nicht.");
     assertThat(settings.stored()).isEmpty();
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
+  void swiping_left_on_the_aim_assist_lowers_it_level_by_level_down_to_off() {
+    settings.save(GameSettings.defaults().withAimAssist(AIM_ASSIST_HIT_AND_CRITICAL));
+    openOptions();
+    turnToOption(150);
+
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe Treffer.");
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe kritisch.");
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe aus.");
+    assertThat(storedAimAssist()).isEqualTo(AimAssistSetting.defaults());
+  }
+
+  @Test
+  void raising_to_hit_and_critical_samples_hit_on_and_critical_on_shortly_after() {
+    settings.save(GameSettings.defaults().withAimAssist(AIM_ASSIST_HIT));
+    openOptions();
+    turnToOption(150);
+    stage.takePlayed();
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_HIT_ON));
+
+    clock.advance(149);
+    game.onFrame();
+    assertThat(stage.takePlayed()).isEmpty();
+
+    clock.advance(1);
+    game.onFrame();
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_CRITICAL_ON));
+
+    clock.advance(1000);
+    game.onFrame();
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
+  void switching_off_from_hit_and_critical_samples_critical_off_and_hit_off_shortly_after() {
+    settings.save(GameSettings.defaults().withAimAssist(AIM_ASSIST_HIT_AND_CRITICAL));
+    openOptions();
+    turnToOption(150);
+    stage.takePlayed();
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_CRITICAL_OFF));
+
+    clock.advance(150);
+    game.onFrame();
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_HIT_OFF));
+  }
+
+  @Test
+  void a_new_change_replaces_the_pending_sample() {
+    settings.save(GameSettings.defaults().withAimAssist(AIM_ASSIST_HIT));
+    openOptions();
+    turnToOption(150);
+    game.onTouch(swipeRight(), SCREEN);
+    stage.takePlayed();
+
+    game.onTouch(swipeLeft(), SCREEN);
+    clock.advance(150);
+    game.onFrame();
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_HIT_ON));
+  }
+
+  @Test
+  void leaving_the_options_drops_the_pending_sample() {
+    settings.save(GameSettings.defaults().withAimAssist(AIM_ASSIST_HIT));
+    openOptions();
+    turnToOption(150);
+    game.onTouch(swipeRight(), SCREEN);
+    turnToOption(0);
+    game.onTouch(tap(), SCREEN);
+    stage.takePlayed();
+
+    clock.advance(150);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
+    clock.advance(150);
+    game.onFrame();
+
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).noneMatch(Sound::isAimAssist);
+  }
+
+  @Test
+  void the_aim_assist_button_shows_the_level() {
+    settings.save(GameSettings.defaults().withAimAssist(AIM_ASSIST_HIT_AND_CRITICAL));
+    openOptions();
+
+    turnToOption(150);
+
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Zielhilfe", "Treffer und kritisch"));
+  }
+
+  private AimAssistSetting storedAimAssist() {
+    return settings.stored().orElseThrow().aimAssist();
   }
 
   @Test
@@ -2436,7 +2620,7 @@ class PlayGameTest {
 
     turnToOption(150);
     game.onTouch(tap(), SCREEN);
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Zielhilfe", "an"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Zielhilfe", "kritisch"));
 
     turnToOption(30);
     game.onTouch(swipeRight(), SCREEN);

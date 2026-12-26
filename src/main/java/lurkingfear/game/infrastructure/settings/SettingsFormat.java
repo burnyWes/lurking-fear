@@ -3,6 +3,8 @@ package lurkingfear.game.infrastructure.settings;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import lurkingfear.game.domain.AimAssistLevel;
+import lurkingfear.game.domain.AimAssistSetting;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.ChannelSetting;
 import lurkingfear.game.domain.ColorScheme;
@@ -19,6 +21,9 @@ final class SettingsFormat {
   private static final String RATE = "rate";
   private static final String VIBRATION = "vibration";
   private static final String AIM_ASSIST = "aimassist";
+  private static final String CRITICAL = "critical";
+  private static final String HIT = "hit";
+  private static final String HIT_AND_CRITICAL = "hitandcritical";
   private static final String MOOD = "mood";
   private static final String SCARY = "scary";
   private static final String CUTE = "cute";
@@ -39,7 +44,7 @@ final class SettingsFormat {
         + ";"
         + AIM_ASSIST
         + "="
-        + onOrOff(settings.aimAssist())
+        + write(settings.aimAssist())
         + ";"
         + MOOD
         + "="
@@ -96,9 +101,38 @@ final class SettingsFormat {
     return state == null || isOn(state);
   }
 
-  private static boolean aimAssistOf(Map<String, String> fields) {
-    String state = fields.get(AIM_ASSIST);
-    return state != null && isOn(state);
+  private static String write(AimAssistSetting setting) {
+    return onOrOff(setting.on()) + ":" + nameOf(setting.level());
+  }
+
+  private static AimAssistSetting aimAssistOf(Map<String, String> fields) {
+    String value = fields.get(AIM_ASSIST);
+    if (value == null) {
+      return AimAssistSetting.defaults();
+    }
+    String[] stateAndLevel = value.split(":", -1);
+    return switch (stateAndLevel.length) {
+      case 1 -> new AimAssistSetting(isOn(value), AimAssistLevel.CRITICAL);
+      case 2 -> new AimAssistSetting(isOn(stateAndLevel[0]), aimAssistLevelOf(stateAndLevel[1]));
+      default -> throw new IllegalArgumentException("not an aim assist setting: " + value);
+    };
+  }
+
+  private static AimAssistLevel aimAssistLevelOf(String name) {
+    return switch (name) {
+      case CRITICAL -> AimAssistLevel.CRITICAL;
+      case HIT -> AimAssistLevel.HIT;
+      case HIT_AND_CRITICAL -> AimAssistLevel.HIT_AND_CRITICAL;
+      default -> throw new IllegalArgumentException("no aim assist level: " + name);
+    };
+  }
+
+  private static String nameOf(AimAssistLevel level) {
+    return switch (level) {
+      case CRITICAL -> CRITICAL;
+      case HIT -> HIT;
+      case HIT_AND_CRITICAL -> HIT_AND_CRITICAL;
+    };
   }
 
   private static Mood moodOf(Map<String, String> fields) {

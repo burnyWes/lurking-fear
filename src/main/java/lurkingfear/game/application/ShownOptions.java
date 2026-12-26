@@ -24,7 +24,7 @@ final class ShownOptions {
       case BACK -> Optional.empty();
       case SPEECH_RATE -> Optional.of(percent(settings.audio().speechRate().percent()));
       case VIBRATION -> Optional.of(onOrOff(settings.vibration()));
-      case AIM_ASSIST -> Optional.of(onOrOff(settings.aimAssist()));
+      case AIM_ASSIST -> Optional.of(SpokenOptions.adjectiveOf(settings.aimAssist()));
       case COLORS -> Optional.of(SpokenOptions.adjectiveOf(settings.colors()));
       case MOOD -> Optional.of(SpokenOptions.adjectiveOf(settings.mood()));
       case SPEECH, EFFECTS, MUSIC ->
