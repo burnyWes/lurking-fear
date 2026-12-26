@@ -1118,10 +1118,10 @@ class RoundTest {
     arcade.shoot(STRAIGHT_AHEAD, shot);
     Moment death = shot.plus(new Milliseconds(475));
     advanceInSteps(arcade, shot.plus(FRAME), death);
-    Moment secondAfterTheKill = death.plus(new Milliseconds(10_000));
+    Moment secondAfterTheKill = death.plus(new Milliseconds(6000));
 
     assertThat(arcade.emitterPositions()).isEmpty();
-    advanceInSteps(arcade, death.plus(FRAME), new Moment(70_450));
+    advanceInSteps(arcade, death.plus(FRAME), new Moment(66_450));
     assertThat(arcade.emitterPositions()).hasSize(1);
     arcade.advance(secondAfterTheKill, LOOKING_AWAY);
     assertThat(arcade.emitterPositions()).hasSize(2);
@@ -1132,8 +1132,8 @@ class RoundTest {
     FixedRandomness randomness = new FixedRandomness(0);
     Round arcade = standingArcade(randomness);
     randomness.settleOn(0.5);
-    Moment secondEnemy = TWO_MINUTES.plus(new Milliseconds(12_500));
-    advanceInSteps(arcade, START, new Moment(132_475));
+    Moment secondEnemy = TWO_MINUTES.plus(new Milliseconds(9000));
+    advanceInSteps(arcade, START, new Moment(128_975));
     assertThat(arcade.emitterPositions()).hasSize(1);
 
     assertThat(arcade.advance(secondEnemy, LOOKING_AWAY))
@@ -1152,9 +1152,9 @@ class RoundTest {
     assertThat(arcade.emitterPositions()).hasSize(2);
 
     arcade.advance(TWO_MINUTES, LOOKING_AWAY);
-    arcade.advance(new Moment(124_999), LOOKING_AWAY);
+    arcade.advance(new Moment(122_999), LOOKING_AWAY);
     assertThat(arcade.emitterPositions()).hasSize(2);
-    arcade.advance(new Moment(125_000), LOOKING_AWAY);
+    arcade.advance(new Moment(123_000), LOOKING_AWAY);
     assertThat(arcade.emitterPositions()).hasSize(3);
   }
 
@@ -1163,7 +1163,7 @@ class RoundTest {
     Round arcade = standingArcade(new FixedRandomness(0));
     advanceInSteps(arcade, START, TWO_MINUTES);
 
-    assertThat(arcade.advance(new Moment(125_000), LOOKING_AWAY))
+    assertThat(arcade.advance(new Moment(123_000), LOOKING_AWAY))
         .contains(SoundCue.at(Sound.DOG_BARK, ARCADE_SPAWN));
   }
 

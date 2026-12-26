@@ -137,7 +137,7 @@ Plan LF-025 (`docs/agents/plans/2026-12-26-arcade-gemischt.md`).
 - Zombies und Hunde belegen die Plätze gemeinsam (`Headcount`). Hunde zählen zusätzlich
   gegen ihre eigene Obergrenze.
 - Sind 2 oder mehr Hunde im Spiel, erscheinen keine neuen Zombies, in jeder Stufe.
-- Ist ein Platz frei, erscheint nach einer zufälligen Wartezeit von 5 bis 20 s ein Gegner
+- Ist ein Platz frei, erscheint nach einer zufälligen Wartezeit von 3 bis 15 s ein Gegner
   (`SpawnSchedule.pauseFrom`). Sind alle Plätze voll, setzt der Takt aus. Wird ein Platz
   frei, durch einen Abschuss oder eine neue Stufe, beginnt eine neue Wartezeit. Läuft
   schon eine, läuft sie weiter (`Round.planNextSpawn`, geprüft in jedem Frame).

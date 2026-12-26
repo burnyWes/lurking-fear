@@ -24,8 +24,8 @@ public record SpawnSchedule(
           new SpawnStage(Optional.of(minutes(6)), 4, 2),
           new SpawnStage(Optional.of(minutes(8)), 6, 2),
           new SpawnStage(Optional.empty(), 6, 3));
-  private static final Milliseconds ARCADE_SHORTEST_PAUSE = new Milliseconds(5000);
-  private static final Milliseconds ARCADE_LONGEST_PAUSE = new Milliseconds(20_000);
+  private static final Milliseconds ARCADE_SHORTEST_PAUSE = new Milliseconds(3000);
+  private static final Milliseconds ARCADE_LONGEST_PAUSE = new Milliseconds(15_000);
   private static final double ARCADE_DOG_SHARE = 0.25;
 
   public SpawnSchedule {

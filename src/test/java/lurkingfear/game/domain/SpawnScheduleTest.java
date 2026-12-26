@@ -122,11 +122,10 @@ class SpawnScheduleTest {
   }
 
   @Test
-  void the_arcade_pauses_five_to_twenty_seconds() {
-    assertThat(SpawnSchedule.arcade().pauseFrom(new FixedRandomness(0))).isEqualTo(seconds(5));
-    assertThat(SpawnSchedule.arcade().pauseFrom(new FixedRandomness(0.5)))
-        .isEqualTo(new Milliseconds(12_500));
-    assertThat(SpawnSchedule.arcade().pauseFrom(new FixedRandomness(1))).isEqualTo(seconds(20));
+  void the_arcade_pauses_three_to_fifteen_seconds() {
+    assertThat(SpawnSchedule.arcade().pauseFrom(new FixedRandomness(0))).isEqualTo(seconds(3));
+    assertThat(SpawnSchedule.arcade().pauseFrom(new FixedRandomness(0.5))).isEqualTo(seconds(9));
+    assertThat(SpawnSchedule.arcade().pauseFrom(new FixedRandomness(1))).isEqualTo(seconds(15));
   }
 
   @Test

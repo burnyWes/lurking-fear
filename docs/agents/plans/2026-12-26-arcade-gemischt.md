@@ -284,15 +284,15 @@ Zombies“, 25 % Hundeanteil und 5 bis 20 s Wartezeit. `RoundRules.arcade()` nut
   laufen durch.
 
 **Manuelle Verifikation**:
-- [ ] Arcade auf dem Handy starten: Am Anfang ist nur ein Zombie zu hören, nach dessen
+- [x] Arcade auf dem Handy starten: Am Anfang ist nur ein Zombie zu hören, nach dessen
   Tod kommen nach und nach bis zu 2 Zombies.
-- [ ] Nach 2 bis 3 Minuten mischt sich hin und wieder ein Hund dazu. Zombies bleiben
+- [x] Nach 2 bis 3 Minuten mischt sich hin und wieder ein Hund dazu. Zombies bleiben
   deutlich häufiger.
-- [ ] Bis etwa 5 Minuten durchhalten: Sind 2 Hunde da, kommen keine neuen Zombies, bis
+- [x] Bis etwa 5 Minuten durchhalten: Sind 2 Hunde da, kommen keine neuen Zombies, bis
   einer der Hunde fällt.
-- [ ] Pause im Spiel verlängert die Stufen nicht: Nach langer Pause kommt keine
+- [x] Pause im Spiel verlängert die Stufen nicht: Nach langer Pause kommt keine
   sprunghafte Verstärkung.
-- [ ] Die Statistik am Ende nennt Zombies und Hunde getrennt.
+- [x] Die Statistik am Ende nennt Zombies und Hunde getrennt.
 
 ## Notizen zur Umsetzung
 
@@ -312,6 +312,8 @@ Zombies“, 25 % Hundeanteil und 5 bis 20 s Wartezeit. `RoundRules.arcade()` nut
 - Nicht im Plan: 10 Fälle in `PlayGameTest` setzten den Hund am Arcade-Start voraus. Sie
   erwarten jetzt wieder den Zombie, wie vor LF-023 (Startklänge, 34 s bis zum Tod, Biss
   nach 18 s, Einhorn im niedlichen Modus).
+- Nach der Abnahme am 26.12.2026 auf Wunsch des Nutzers: Wartezeit im Arcade 3 bis 15 s
+  statt 5 bis 20 s.
 
 ## Verweise
 
