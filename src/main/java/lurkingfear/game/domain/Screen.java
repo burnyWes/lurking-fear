@@ -1,4 +1,10 @@
 package lurkingfear.game.domain;
 
 public sealed interface Screen
-    permits TitleScreen, MenuScreen, ResultScreen, RecordScreen, NoticeScreen, EmptyScreen {}
+    permits SplashScreen,
+        TitleScreen,
+        MenuScreen,
+        ResultScreen,
+        RecordScreen,
+        NoticeScreen,
+        EmptyScreen {}

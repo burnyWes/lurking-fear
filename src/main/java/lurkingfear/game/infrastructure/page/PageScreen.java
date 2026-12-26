@@ -10,6 +10,7 @@ import lurkingfear.game.domain.RecordRow;
 import lurkingfear.game.domain.RecordScreen;
 import lurkingfear.game.domain.ResultScreen;
 import lurkingfear.game.domain.Screen;
+import lurkingfear.game.domain.SplashScreen;
 import lurkingfear.game.domain.TitleScreen;
 import lurkingfear.game.domain.Turn;
 import org.teavm.jso.JSBody;
@@ -21,6 +22,7 @@ public final class PageScreen {
   static final String HEADING_ID = "heading";
   static final String CONTENT_ID = "content";
   static final String TITLE_CLASS = "title";
+  static final String SPLASH_CLASS = "title splash";
   static final String HEADING_CLASS = "heading";
   static final String SLOT_CLASS = "slot";
   static final String BUTTON_CLASS = "button";
@@ -76,6 +78,7 @@ public final class PageScreen {
 
   private void showHeadingOf(Screen screen) {
     switch (screen) {
+      case SplashScreen splash -> showHeading(TITLE, SPLASH_CLASS);
       case TitleScreen title -> showHeading(TITLE, TITLE_CLASS);
       case MenuScreen menu -> showHeading(menu.heading(), HEADING_CLASS);
       case ResultScreen result -> showHeading(result.heading(), HEADING_CLASS);
@@ -87,6 +90,7 @@ public final class PageScreen {
 
   private Optional<HTMLElement> slotOf(Screen screen) {
     return switch (screen) {
+      case SplashScreen splash -> Optional.empty();
       case TitleScreen title -> title.button().map(this::slotWith);
       case MenuScreen menu -> menu.button().map(this::slotWith);
       case RecordScreen record -> Optional.of(slotWith(record.rows()));

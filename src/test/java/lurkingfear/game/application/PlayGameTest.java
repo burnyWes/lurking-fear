@@ -33,6 +33,7 @@ import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SpeechRate;
+import lurkingfear.game.domain.SplashScreen;
 import lurkingfear.game.domain.TitleScreen;
 import lurkingfear.game.domain.TouchSample;
 import lurkingfear.game.domain.TouchTrace;
@@ -2497,10 +2498,10 @@ class PlayGameTest {
   }
 
   @Test
-  void the_title_is_shown_when_the_game_begins() {
+  void the_splash_is_shown_when_the_game_begins() {
     game.begin();
 
-    assertThat(display.lastScreen()).isEqualTo(new TitleScreen(Optional.empty()));
+    assertThat(display.lastScreen()).isEqualTo(new SplashScreen());
   }
 
   @Test

@@ -1,7 +1,6 @@
 package lurkingfear.game.application;
 
 import java.util.List;
-import java.util.Optional;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Button;
 import lurkingfear.game.domain.Calendar;
@@ -39,6 +38,7 @@ import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
+import lurkingfear.game.domain.SplashScreen;
 import lurkingfear.game.domain.TitleScreen;
 import lurkingfear.game.domain.TouchTrace;
 
@@ -131,7 +131,7 @@ public final class PlayGame {
   public void begin() {
     options.restoreSettings();
     awaitingInformation = howToOpenMenu;
-    display.show(new TitleScreen(Optional.empty()));
+    display.show(new SplashScreen());
     speaker.say(awaitingInformation);
   }
 
