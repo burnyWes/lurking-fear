@@ -2,6 +2,7 @@ package lurkingfear.game.application;
 
 import java.util.List;
 import java.util.Optional;
+import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.Highscore;
 import lurkingfear.game.domain.HighscoreItem;
@@ -33,28 +34,26 @@ final class SpokenHighscore {
 
   private SpokenHighscore() {}
 
-  static String nameOf(HighscoreItem item, Optional<Highscore> highscore, Mood mood) {
+  static Announcement nameOf(HighscoreItem item, Optional<Highscore> highscore, Mood mood) {
     return switch (item) {
-      case BACK -> BACK;
+      case BACK -> new Announcement(BACK);
       case RECORD -> recordOf(highscore, mood);
     };
   }
 
-  static String describe(HighscoreItem item, Optional<Highscore> highscore, Mood mood) {
+  static Announcement describe(HighscoreItem item, Optional<Highscore> highscore, Mood mood) {
     return switch (item) {
-      case BACK -> "Zurück. Tippe, um zum Hauptmenü zurückzukehren.";
+      case BACK -> new Announcement("Zurück. Tippe, um zum Hauptmenü zurückzukehren.");
       case RECORD -> recordOf(highscore, mood);
     };
   }
 
-  static String recordOf(Optional<Highscore> highscore, Mood mood) {
+  static Announcement recordOf(Optional<Highscore> highscore, Mood mood) {
     return highscore
         .map(best ->
             SpokenStatistics.summaryOf(best.round(), mood)
-                + " Erzielt am "
-                + spokenDate(best.achievedOn())
-                + ".")
-        .orElse(NO_HIGHSCORE);
+                .then("Erzielt am " + spokenDate(best.achievedOn()) + "."))
+        .orElse(new Announcement(NO_HIGHSCORE));
   }
 
   private static String spokenDate(CalendarDate date) {

@@ -10,6 +10,7 @@ import lurkingfear.game.domain.Volume;
 final class RecordingSpeaker implements Speaker {
 
   private final List<String> spoken = new ArrayList<>();
+  private List<String> phrasesOfLastSpoken = List.of();
   private Volume volume;
   private Volume volumeOfLastSpoken;
   private SpeechRate speechRate;
@@ -18,6 +19,7 @@ final class RecordingSpeaker implements Speaker {
   @Override
   public void say(Announcement announcement) {
     spoken.add(announcement.text());
+    phrasesOfLastSpoken = announcement.phrases();
     volumeOfLastSpoken = volume;
     speechRateOfLastSpoken = speechRate;
   }
@@ -38,6 +40,10 @@ final class RecordingSpeaker implements Speaker {
 
   String lastSpoken() {
     return spoken.getLast();
+  }
+
+  List<String> phrasesOfLastSpoken() {
+    return phrasesOfLastSpoken;
   }
 
   Volume volume() {

@@ -32,6 +32,8 @@ import lurkingfear.game.domain.Volume;
 
 final class OptionsScreen {
 
+  private static final Announcement TITLE = new Announcement(SpokenOptions.TITLE);
+
   private static final Milliseconds GAP_BETWEEN_SAMPLES = new Milliseconds(150);
 
   private final Speaker speaker;
@@ -74,12 +76,10 @@ final class OptionsScreen {
     menu.open();
     explained.clear();
     showSelection();
-    say(
-        SpokenOptions.TITLE
-            + " "
-            + SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT
-            + " "
-            + SpokenOptions.stateOf(OptionsItem.BACK, settings));
+    speaker.say(
+        TITLE
+            .then(SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT)
+            .then(SpokenOptions.stateOf(OptionsItem.BACK, settings)));
   }
 
   void close() {
@@ -116,15 +116,11 @@ final class OptionsScreen {
   }
 
   void describe() {
-    say(
-        SpokenOptions.TITLE
-            + " "
-            + menu.selected()
-                .map(item ->
-                    SpokenOptions.stateOf(item, settings)
-                        + " "
-                        + SpokenOptions.hintFor(item, origin))
-                .orElse(SpokenMenu.NOTHING_SELECTED));
+    speaker.say(
+        TITLE.then(
+            menu.selected()
+                .map(this::stateAndHintOf)
+                .orElse(new Announcement(SpokenMenu.NOTHING_SELECTED))));
   }
 
   void respondTo(Gesture gesture) {
@@ -173,8 +169,10 @@ final class OptionsScreen {
     if (change instanceof MenuChange.Selected<OptionsItem> selected) {
       stage.play(SoundCue.atListener(Sound.MENU_SELECT));
       OptionsItem item = selected.item();
-      String state = SpokenOptions.stateOf(item, settings);
-      say(explained.add(item) ? state + " " + SpokenOptions.hintFor(item, origin) : state);
+      speaker.say(
+          explained.add(item)
+              ? stateAndHintOf(item)
+              : new Announcement(SpokenOptions.stateOf(item, settings)));
     } else {
       stage.play(SoundCue.atListener(Sound.MENU_UNSELECT));
     }
@@ -318,6 +316,11 @@ final class OptionsScreen {
     music.tune(settings.mood());
     stage.tune(settings.mood());
     display.show(settings.colors());
+  }
+
+  private Announcement stateAndHintOf(OptionsItem item) {
+    return new Announcement(SpokenOptions.stateOf(item, settings))
+        .then(SpokenOptions.hintFor(item, origin));
   }
 
   private void say(String text) {

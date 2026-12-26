@@ -23,6 +23,10 @@ import lurkingfear.game.domain.Speaker;
 
 final class HighscoreScreen {
 
+  private static final Announcement TITLE = new Announcement(SpokenHighscore.TITLE);
+  private static final Announcement NOTHING_SELECTED =
+      new Announcement(SpokenMenu.NOTHING_SELECTED);
+
   private final Speaker speaker;
   private final SoundStage stage;
   private final HighscoreStore store;
@@ -43,12 +47,7 @@ final class HighscoreScreen {
     highscore = store.load();
     menu.open();
     showSelection();
-    say(
-        SpokenHighscore.TITLE
-            + " "
-            + SpokenHighscore.recordOf(highscore, mood)
-            + " "
-            + SpokenHighscore.HOW_TO_RETURN);
+    say(TITLE.then(SpokenHighscore.recordOf(highscore, mood)).then(SpokenHighscore.HOW_TO_RETURN));
   }
 
   boolean isBackSelected() {
@@ -61,11 +60,10 @@ final class HighscoreScreen {
 
   void describe() {
     say(
-        SpokenHighscore.TITLE
-            + " "
-            + menu.selected()
+        TITLE.then(
+            menu.selected()
                 .map(item -> SpokenHighscore.describe(item, highscore, mood))
-                .orElse(SpokenMenu.NOTHING_SELECTED));
+                .orElse(NOTHING_SELECTED)));
   }
 
   void respondTo(Gesture gesture) {
@@ -73,7 +71,7 @@ final class HighscoreScreen {
       say(
           menu.selected()
               .map(item -> SpokenHighscore.nameOf(item, highscore, mood))
-              .orElse(SpokenMenu.NOTHING_SELECTED));
+              .orElse(NOTHING_SELECTED));
     }
   }
 
@@ -113,7 +111,7 @@ final class HighscoreScreen {
     return new MenuScreen(ShownRecord.HEADING, Optional.empty());
   }
 
-  private void say(String text) {
-    speaker.say(new Announcement(text));
+  private void say(Announcement announcement) {
+    speaker.say(announcement);
   }
 }

@@ -16,6 +16,8 @@ import lurkingfear.game.domain.Speaker;
 
 final class PauseScreen {
 
+  private static final Announcement TITLE = new Announcement(SpokenPause.TITLE);
+
   private final Speaker speaker;
   private final SoundStage stage;
   private final Display display;
@@ -31,22 +33,17 @@ final class PauseScreen {
     menu.open();
     showSelection();
     stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
-    say(
-        SpokenPause.TITLE
-            + " "
-            + SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT
-            + " "
-            + SpokenPause.nameOf(PauseMenuItem.CONTINUE)
-            + ".");
+    speaker.say(
+        TITLE
+            .then(SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT)
+            .then(SpokenPause.nameOf(PauseMenuItem.CONTINUE) + "."));
   }
 
   void resumeAt(Heading heading) {
     menu.resumeAt(heading);
     showSelection();
-    say(
-        SpokenPause.TITLE
-            + " "
-            + menu.selected().map(SpokenPause::nameOf).orElse(SpokenMenu.NOTHING_SELECTED));
+    speaker.say(
+        TITLE.then(menu.selected().map(SpokenPause::nameOf).orElse(SpokenMenu.NOTHING_SELECTED)));
   }
 
   Optional<PauseMenuItem> selected() {
@@ -57,15 +54,16 @@ final class PauseScreen {
     menu.turnTo(heading).ifPresent(this::announce);
   }
 
-  void describe(String roundStatus) {
-    say(
-        SpokenPause.TITLE
-            + " "
-            + menu.selected()
-                .map(item -> SpokenPause.nameOf(item) + ". " + SpokenMenu.HOW_TO_CHOOSE + ".")
-                .orElse(SpokenMenu.NOTHING_SELECTED)
-            + " "
-            + roundStatus);
+  void describe(Announcement roundStatus) {
+    speaker.say(
+        TITLE
+            .then(
+                menu.selected()
+                    .map(item ->
+                        new Announcement(SpokenPause.nameOf(item) + ".")
+                            .then(SpokenMenu.HOW_TO_CHOOSE))
+                    .orElse(new Announcement(SpokenMenu.NOTHING_SELECTED)))
+            .then(roundStatus));
   }
 
   private void announce(MenuChange<PauseMenuItem> change) {

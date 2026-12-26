@@ -2,6 +2,7 @@ package lurkingfear.game.application;
 
 import lurkingfear.game.domain.AimAssistLevel;
 import lurkingfear.game.domain.AimAssistSetting;
+import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.ChannelSetting;
@@ -18,8 +19,9 @@ final class SpokenOptions {
   static final String SPEECH_ALWAYS_ON = "Die Sprache lässt sich nicht ausschalten.";
 
   private static final String HOW_TO_SWITCH = "Tippe zum Ein- und Ausschalten.";
-  private static final String HOW_TO_CHANGE_VOLUME =
-      "Wische nach rechts für lauter, nach links für leiser.";
+  private static final String HOW_TO_TOGGLE = "Tippe zum Umschalten.";
+  private static final Announcement HOW_TO_CHANGE_VOLUME =
+      Announcement.of("Wische nach rechts für lauter,", "nach links für leiser.");
 
   private SpokenOptions() {}
 
@@ -52,25 +54,31 @@ final class SpokenOptions {
     };
   }
 
-  static String hintFor(OptionsItem item, OptionsOrigin origin) {
+  static Announcement hintFor(OptionsItem item, OptionsOrigin origin) {
     return switch (item) {
-      case BACK -> howToReturnTo(origin);
+      case BACK -> new Announcement(howToReturnTo(origin));
       case SPEECH_RATE ->
-          "Tippe, um auf 100 Prozent zurückzusetzen. Wische nach rechts für schneller, nach"
-              + " links für langsamer.";
-      case MUSIC, EFFECTS -> HOW_TO_SWITCH + " " + HOW_TO_CHANGE_VOLUME;
-      case VIBRATION -> HOW_TO_SWITCH;
+          Announcement.of(
+              "Tippe, um auf 100 Prozent zurückzusetzen.",
+              "Wische nach rechts für schneller,",
+              "nach links für langsamer.");
+      case MUSIC, EFFECTS -> new Announcement(HOW_TO_SWITCH).then(HOW_TO_CHANGE_VOLUME);
+      case VIBRATION -> new Announcement(HOW_TO_SWITCH);
       case AIM_ASSIST ->
-          HOW_TO_SWITCH
-              + " Wische nach rechts für mehr, nach links für weniger Zielhilfe. Bei Treffer"
-              + " hörst du einen tiefen Ton, sobald dein Schuss treffen würde, bei kritisch einen"
-              + " hohen, sobald er kritisch treffen würde. Verlässt du das Ziel, folgt jeweils ein"
-              + " zweiter Ton.";
+          Announcement.of(
+              HOW_TO_SWITCH,
+              "Wische nach rechts für mehr,",
+              "nach links für weniger Zielhilfe.",
+              "Bei Treffer hörst du einen tiefen Ton, sobald dein Schuss treffen würde,",
+              "bei kritisch einen hohen, sobald er kritisch treffen würde.",
+              "Verlässt du das Ziel, folgt jeweils ein zweiter Ton.");
       case SPEECH -> HOW_TO_CHANGE_VOLUME;
       case COLORS ->
-          "Tippe zum Umschalten. Wische nach links für invertiert, nach rechts für normal.";
+          Announcement.of(
+              HOW_TO_TOGGLE, "Wische nach links für invertiert,", "nach rechts für normal.");
       case MOOD ->
-          "Tippe zum Umschalten. Wische nach links für niedlich, nach rechts für gruselig.";
+          Announcement.of(
+              HOW_TO_TOGGLE, "Wische nach links für niedlich,", "nach rechts für gruselig.");
     };
   }
 

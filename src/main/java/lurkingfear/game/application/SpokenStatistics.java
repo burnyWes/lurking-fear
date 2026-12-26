@@ -1,6 +1,8 @@
 package lurkingfear.game.application;
 
+import java.util.ArrayList;
 import java.util.List;
+import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.Milliseconds;
@@ -15,27 +17,23 @@ final class SpokenStatistics {
 
   private SpokenStatistics() {}
 
-  private static final String NEW_HIGHSCORE = "Neuer Highscore! ";
+  private static final String NEW_HIGHSCORE = "Neuer Highscore!";
+  private static final String HOW_TO_OPEN_MAIN_MENU = "Tippe, um das Hauptmenü zu öffnen.";
   private static final String NO_ENEMIES = "Keine " + EnemyNames.ALL_ENEMIES;
 
-  static String of(RoundStatistics statistics, boolean newHighscore, Mood mood) {
-    return openingFor(statistics.ending(), mood)
-        + (newHighscore ? NEW_HIGHSCORE : "")
-        + summaryOf(statistics, mood)
-        + " Tippe, um das Hauptmenü zu öffnen.";
+  static Announcement of(RoundStatistics statistics, boolean newHighscore, Mood mood) {
+    Announcement opening = new Announcement(openingFor(statistics.ending(), mood));
+    return (newHighscore ? opening.then(NEW_HIGHSCORE) : opening)
+        .then(summaryOf(statistics, mood))
+        .then(HOW_TO_OPEN_MAIN_MENU);
   }
 
-  static String summaryOf(RoundStatistics statistics, Mood mood) {
-    return countedEnemies(statistics.kills(), mood)
-        + " in "
-        + spokenDuration(statistics.duration())
-        + ". "
-        + counted(statistics.shotsFired(), "Schuss", "Schüsse")
-        + ", "
-        + counted(statistics.hits(), "Treffer", "Treffer")
-        + ", davon "
-        + countedHeadshots(statistics.headshots(), mood)
-        + ".";
+  static Announcement summaryOf(RoundStatistics statistics, Mood mood) {
+    return new Announcement(countedEnemies(statistics.kills(), mood))
+        .then("in " + spokenDuration(statistics.duration()) + ".")
+        .then(counted(statistics.shotsFired(), "Schuss", "Schüsse") + ",")
+        .then(counted(statistics.hits(), "Treffer", "Treffer") + ",")
+        .then("davon " + countedHeadshots(statistics.headshots(), mood) + ".");
   }
 
   private static String openingFor(RoundEnding ending, Mood mood) {
@@ -49,17 +47,23 @@ final class SpokenStatistics {
     };
   }
 
-  private static String countedEnemies(Kills kills, Mood mood) {
+  private static List<String> countedEnemies(Kills kills, Mood mood) {
     List<String> perKind =
         kills.countedKinds().stream().map(kind -> countedKind(kills, kind, mood)).toList();
     if (perKind.isEmpty()) {
-      return NO_ENEMIES;
+      return List.of(NO_ENEMIES);
     }
     if (perKind.size() == 1) {
-      return perKind.getFirst();
+      return perKind;
     }
-    String allButLast = String.join(", ", perKind.subList(0, perKind.size() - 1));
-    return allButLast + " und " + perKind.getLast();
+    int lastIndex = perKind.size() - 1;
+    List<String> listed = new ArrayList<>();
+    for (int index = 0; index < lastIndex - 1; index++) {
+      listed.add(perKind.get(index) + ",");
+    }
+    listed.add(perKind.get(lastIndex - 1));
+    listed.add("und " + perKind.get(lastIndex));
+    return List.copyOf(listed);
   }
 
   private static String countedKind(Kills kills, EnemyKind kind, Mood mood) {

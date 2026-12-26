@@ -11,10 +11,12 @@ import org.teavm.jso.JSObject;
 public final class SpeechSynthesisSpeaker implements Speaker {
 
   private static final String GERMAN = "de-DE";
+  private static final double PAUSE_BETWEEN_PHRASES_MILLIS = 350;
 
   private Volume volume = Volume.FULL;
   private SpeechRate rate = SpeechRate.NORMAL;
   private JSObject germanVoice;
+  private JSObject phrasesBeingSpoken;
 
   public SpeechSynthesisSpeaker() {
     if (isSupported()) {
@@ -28,7 +30,15 @@ public final class SpeechSynthesisSpeaker implements Speaker {
     if (!isSupported()) {
       throw new IllegalStateException("Sprachausgabe wird nicht unterstützt");
     }
-    interruptAndSpeak(announcement.text(), GERMAN, germanVoice, rate.factor(), volume.fraction());
+    phrasesBeingSpoken =
+        interruptAndSpeak(
+            phrasesBeingSpoken,
+            announcement.phrases().toArray(String[]::new),
+            GERMAN,
+            germanVoice,
+            rate.factor(),
+            volume.fraction(),
+            PAUSE_BETWEEN_PHRASES_MILLIS / rate.factor());
   }
 
   @Override
@@ -71,19 +81,43 @@ public final class SpeechSynthesisSpeaker implements Speaker {
   private static native JSObject voiceFor(String language);
 
   @JSBody(
-      params = {"text", "language", "voice", "rate", "volume"},
+      params = {"interrupted", "phrases", "language", "voice", "rate", "volume", "pauseMillis"},
       script =
           """
-          var utterance = new SpeechSynthesisUtterance(text);
-          utterance.lang = language;
-          utterance.rate = rate;
-          utterance.volume = volume;
-          if (voice) {
-            utterance.voice = voice;
+          if (interrupted) {
+            interrupted.cancelled = true;
+            clearTimeout(interrupted.pendingPause);
           }
           speechSynthesis.cancel();
-          speechSynthesis.speak(utterance);
+          var spoken = { cancelled: false, pendingPause: null, utterance: null };
+          function speakFrom(index) {
+            if (spoken.cancelled || index >= phrases.length) {
+              return;
+            }
+            var utterance = new SpeechSynthesisUtterance(phrases[index]);
+            utterance.lang = language;
+            utterance.rate = rate;
+            utterance.volume = volume;
+            if (voice) {
+              utterance.voice = voice;
+            }
+            utterance.onend = function () {
+              if (!spoken.cancelled) {
+                spoken.pendingPause = setTimeout(function () { speakFrom(index + 1); }, pauseMillis);
+              }
+            };
+            spoken.utterance = utterance;
+            speechSynthesis.speak(utterance);
+          }
+          speakFrom(0);
+          return spoken;
           """)
-  private static native void interruptAndSpeak(
-      String text, String language, JSObject voice, double rate, double volume);
+  private static native JSObject interruptAndSpeak(
+      JSObject interrupted,
+      String[] phrases,
+      String language,
+      JSObject voice,
+      double rate,
+      double volume,
+      double pauseMillis);
 }

@@ -282,6 +282,33 @@ class PlayGameTest {
   }
 
   @Test
+  void the_tutorial_lists_each_gesture_as_a_separate_phrase() {
+    startRound();
+
+    assertThat(speaker.phrasesOfLastSpoken())
+        .containsExactly(
+            "Vor dir steht ein Zombie.",
+            "Nach unten wischen schießt,",
+            "nach rechts wischen lädt nach,",
+            "nach links wischen wechselt die Waffe,",
+            "nach oben wischen sagt den Status an,",
+            "unten tippen pausiert.");
+  }
+
+  @Test
+  void the_main_menu_lists_each_way_to_choose_as_a_separate_phrase() {
+    openMenu();
+
+    assertThat(speaker.phrasesOfLastSpoken())
+        .containsExactly(
+            "Hauptmenü.",
+            "Dreh dich, um zu wählen,",
+            "tippe zum Bestätigen,",
+            "nach oben wischen wiederholt.",
+            "Tutorial");
+  }
+
+  @Test
   void a_tap_without_selection_asks_to_turn_back() {
     openMenu();
     heading.turnTo(FRONT - 40);
@@ -865,6 +892,24 @@ class PlayGameTest {
 
     assertThat(speaker.lastSpoken()).isEqualTo("Highscore. " + RECORD_READ + " " + HOW_TO_RETURN);
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CONFIRM));
+  }
+
+  @Test
+  void the_highscore_lists_each_figure_of_the_record_as_a_separate_phrase() {
+    highscores.save(RECORD);
+
+    openHighscore();
+
+    assertThat(speaker.phrasesOfLastSpoken())
+        .containsExactly(
+            "Highscore.",
+            "23 Zombies",
+            "in 4 Minuten 12.",
+            "80 Schüsse,",
+            "60 Treffer,",
+            "davon 9 Kopfschüsse.",
+            "Erzielt am 23. Dezember 2026.",
+            HOW_TO_RETURN);
   }
 
   @Test
@@ -1814,6 +1859,20 @@ class PlayGameTest {
     turnToOption(180);
     turnToOption(210);
     assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig.");
+  }
+
+  @Test
+  void the_options_list_each_way_to_change_the_mood_as_a_separate_phrase() {
+    openOptions();
+
+    turnToOption(210);
+
+    assertThat(speaker.phrasesOfLastSpoken())
+        .containsExactly(
+            "Stimmung gruselig.",
+            "Tippe zum Umschalten.",
+            "Wische nach links für niedlich,",
+            "nach rechts für gruselig.");
   }
 
   @Test

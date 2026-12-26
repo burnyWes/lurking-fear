@@ -52,10 +52,14 @@ public final class PlayGame {
       new Announcement(
           "TalkBack jetzt ausschalten, dazu beide Lautstärketasten drei Sekunden gedrückt"
               + " halten. Halte das Handy vor dich und tippe, um das Hauptmenü zu öffnen.");
-  private static final String MAIN_MENU = "Hauptmenü. ";
-  private static final String GESTURES =
-      "Nach unten wischen schießt, nach rechts wischen lädt nach, nach links wischen wechselt"
-          + " die Waffe, nach oben wischen sagt den Status an, unten tippen pausiert.";
+  private static final Announcement MAIN_MENU = new Announcement("Hauptmenü.");
+  private static final Announcement GESTURES =
+      Announcement.of(
+          "Nach unten wischen schießt,",
+          "nach rechts wischen lädt nach,",
+          "nach links wischen wechselt die Waffe,",
+          "nach oben wischen sagt den Status an,",
+          "unten tippen pausiert.");
   private static final Announcement ARCADE_STARTED = new Announcement("Arcade-Modus");
 
   private enum Phase {
@@ -306,20 +310,19 @@ public final class PlayGame {
   }
 
   private Announcement describeMainMenu() {
-    return new Announcement(
-        MAIN_MENU
-            + mainMenu
-                .selected()
-                .map(item -> nameOf(item) + ". " + SpokenMenu.HOW_TO_CHOOSE + ".")
-                .orElse(SpokenMenu.NOTHING_SELECTED));
+    return MAIN_MENU.then(
+        mainMenu
+            .selected()
+            .map(item -> new Announcement(nameOf(item) + ".").then(SpokenMenu.HOW_TO_CHOOSE))
+            .orElse(new Announcement(SpokenMenu.NOTHING_SELECTED)));
   }
 
   private Announcement describeRound() {
-    String status = roundStatus();
-    return new Announcement(level == Level.TUTORIAL ? GESTURES + " " + status : status);
+    Announcement status = roundStatus();
+    return level == Level.TUTORIAL ? GESTURES.then(status) : status;
   }
 
-  private String roundStatus() {
+  private Announcement roundStatus() {
     return SpokenStatus.of(round.status(roundNow()), options.mood());
   }
 
@@ -340,8 +343,7 @@ public final class PlayGame {
     phase = Phase.IN_MENU;
     music.play(Music.MENU);
     speaker.say(
-        new Announcement(
-            MAIN_MENU + SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT + " " + nameOf(MainMenuItem.TUTORIAL)));
+        MAIN_MENU.then(SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT).then(nameOf(MainMenuItem.TUTORIAL)));
   }
 
   private void showMainMenu() {
@@ -392,9 +394,8 @@ public final class PlayGame {
     showMainMenu();
     phase = Phase.IN_MENU;
     speaker.say(
-        new Announcement(
-            MAIN_MENU
-                + mainMenu.selected().map(PlayGame::nameOf).orElse(SpokenMenu.NOTHING_SELECTED)));
+        MAIN_MENU.then(
+            mainMenu.selected().map(PlayGame::nameOf).orElse(SpokenMenu.NOTHING_SELECTED)));
   }
 
   private void startRound(Level chosen) {
@@ -426,8 +427,7 @@ public final class PlayGame {
     if (round.statisticsDue(roundNow())) {
       RoundStatistics statistics = round.statistics();
       awaitingInformation =
-          new Announcement(
-              SpokenStatistics.of(statistics, isNewHighscore(statistics), options.mood()));
+          SpokenStatistics.of(statistics, isNewHighscore(statistics), options.mood());
       display.show(new ResultScreen(ShownResult.headingOf(statistics.ending())));
       speaker.say(awaitingInformation);
       phase = Phase.AWAITING_MENU;
@@ -466,7 +466,7 @@ public final class PlayGame {
 
   private Announcement introductionTo(Level level) {
     return switch (level) {
-      case TUTORIAL -> new Announcement(firstEnemyFor(options.mood()) + " " + GESTURES);
+      case TUTORIAL -> new Announcement(firstEnemyFor(options.mood())).then(GESTURES);
       case ARCADE -> ARCADE_STARTED;
     };
   }

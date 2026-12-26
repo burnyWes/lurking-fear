@@ -1,5 +1,6 @@
 package lurkingfear.game.application;
 
+import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.PlayerHealth;
 import lurkingfear.game.domain.PlayerStatus;
@@ -10,8 +11,10 @@ final class SpokenStatus {
 
   private SpokenStatus() {}
 
-  static String of(PlayerStatus status, Mood mood) {
-    return weapon(status.weapon(), mood) + " " + health(status.health());
+  static Announcement of(PlayerStatus status, Mood mood) {
+    WeaponStatus weapon = status.weapon();
+    return Announcement.of(
+        nameOf(weapon.kind(), mood) + ",", magazine(weapon) + ".", health(status.health()));
   }
 
   private static String nameOf(WeaponKind weapon, Mood mood) {
@@ -29,12 +32,10 @@ final class SpokenStatus {
     };
   }
 
-  private static String weapon(WeaponStatus weapon, Mood mood) {
-    String magazine =
-        weapon.reloading()
-            ? "lädt nach"
-            : weapon.roundsInMagazine() + " von " + weapon.kind().magazineCapacity() + " Schuss";
-    return nameOf(weapon.kind(), mood) + ", " + magazine + ".";
+  private static String magazine(WeaponStatus weapon) {
+    return weapon.reloading()
+        ? "lädt nach"
+        : weapon.roundsInMagazine() + " von " + weapon.kind().magazineCapacity() + " Schuss";
   }
 
   private static String health(PlayerHealth health) {
