@@ -151,6 +151,10 @@ x startbildschirm level 2:
    ein paar sekunden erklingen Geräusche von schleifendem Metal auf MEtal. Der Fahrstuhl bleibt abrupt stehen. Die Türen
     öffnen sich. Du bist im 11 Stock. Du weist, dass der 11. Stock voller Lagerräume ist und dass es hier noch einen
     weiteren Fahrstuhl gibt. VErsuche ihn zu erreichen ebenfalls evtl ausschmücken.
+x Gegnerbewegung grundsätzlich überdenken, sobald Spielerbewegung und Wände dazukommen (bisher laufen Gegner
+  gerade auf den Spieler zu; mit Wänden braucht es z. B. Wegfindung um Hindernisse).
+x Raumgeräusche, offene Fenster mit heulendem Wind, blinkende Neonröhren, etc.
+x Wand-Dotz-Sound nur, wenn der Winkel frontal <= 45° ist.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -193,12 +197,15 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   - Bewegung des Spielers (später): flüssig, nicht springend von Kachel zu Kachel. Positionen sind deshalb
   nicht an Kachelmitten gebunden.
 - Android (LF-011): Richtungshören (M1) und Zielgenauigkeit (M4) auf einem echten Android-Gerät prüfen.
-- Gegnerbewegung grundsätzlich überdenken, sobald Spielerbewegung und Wände dazukommen (bisher laufen Gegner
-  gerade auf den Spieler zu; mit Wänden braucht es z. B. Wegfindung um Hindernisse).
 - Karte im Pausemenü.
 - Wände in Draufsicht im Spiel.
-- Raumgeräusche, offene Fenster mit heulendem Wind, blinkende Neonröhren, etc.
-- Wand-Dotz-Sound nur, wenn der Winkel frontal <= 45° ist.
 - Raumklänge im niedlichen Modus eventuell anpassen.
 m Musik für Startscreens ändern.
 - Randomize-Modus einbauen: Levelgröße und Anzahl der Gegner wählbar machen.
+- Wegfindung für den Hund durchdenken: Bisher ist sie nur für Zombies gelöst (LF-028). Wie verhalten sich Anlauf,
+  Kreisen und Umkehren des Hundes, wenn Wände im Weg sind?
+- Grill-me-Session über Spielideen für den Storymodus.
+- Level 3: Erdgeschoss mit großer Eingangshalle und vielen Zombies, weil im Haus eine Party war. Sind alle Zombies
+  tot, kommt der erste Hund als Endgegner, vielleicht etwas stärker als normale Hunde.
+- Level 4: Keller, weil der Haupteingang versperrt ist. Hier vielleicht die Geräuschkulisse ändern, da es keine
+  Fenster mehr gibt.
