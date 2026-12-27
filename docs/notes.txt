@@ -129,3 +129,40 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Android (LF-011): Richtungshören (M1) und Zielgenauigkeit (M4) auf einem echten Android-Gerät prüfen.
 - Gegnerbewegung grundsätzlich überdenken, sobald Spielerbewegung und Wände dazukommen (bisher laufen Gegner
   gerade auf den Spieler zu; mit Wänden braucht es z. B. Wegfindung um Hindernisse).
+
+- Storymodus:
+  - Level1:
+
+  00000000ZE
+  0
+  0
+  0
+  0
+  0
+  0
+  000
+  000
+  0P0
+
+  - E = Ende
+  - besteht erstmal nur aus diesem einen level
+  - Wände machen tiefen Summton zur Orientierung
+  - Summlautstärke:
+    - W = Wand
+    - WP0: linke Wand sehr gut hörbar
+    - W0P: Wand leise hörbar
+    - W00P: Stille
+  - Musik im Level mit Arcademodus identisch
+  - Steuerung:
+    - Bildschirm oben getippt halten läuft gerade aus in Blickrichtung 1m/s
+    - laufgeräusche liefere ich
+    - 10cm vor der wand ist schluss, weiter in richtung wnad nicht möglich
+  - Endpunkt gibt ein Ping-geräusch von sich alle 3 sekunden
+   - klingt dumpf, wenn wände zwischen spieler und endpunkt sind
+  - wird die E-Kachel betreten, ist das level geschafft -> score-bildschirm mit zeit und erledigten gegener, kopfschüsse
+   und schüsse generell -> tip auf bildschirm wieder ins hauptmenü.
+ - menüpunkt Storymodus zwischen Tutorial und Arcade (ist das neue vorne)
+ - zombie beginnt erst loszulaufen, wenn line of sight (LOS), also wenn keine Wände zwischen Z und P. bis dahin nur
+ stöhnen, keine laufgeräusche. wenn einmal losgelaufen, dann bleibt er nicht mehr stehen. er bewegt sich auf dem
+ kürzesten eg richtung spieler, kann aber nicht durch wände gehen.
+ - zombiestöhnen auch gedämpft, wenn wände dazwischen. 
