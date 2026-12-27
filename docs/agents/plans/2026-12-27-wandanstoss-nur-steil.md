@@ -5,7 +5,7 @@ branch: main
 story: LF-030
 topic: "Wandanstoß nur bei steilem Auflaufen (±45°)"
 tags: [plan, story, arena, round, sound, walking, wall-bump]
-status: ready
+status: done
 ---
 
 # PLAN: LF-030 — Wandanstoß nur bei steilem Auflaufen
@@ -168,10 +168,10 @@ Der Anstoß erklingt nur noch beim steilen Auflaufen auf eine Wand.
 - [x] `gradlew build` läuft durch (Spotless, Architekturtest, TeaVM)
 
 **Manuelle Verifikation**:
-- [ ] Im Storymodus schräg und flach durch den Gang laufen: kein Anstoß-Sound
-- [ ] Frontal und leicht schräg gegen eine Wand laufen und weiterdrücken: sofort ein Anstoß,
+- [x] Im Storymodus schräg und flach durch den Gang laufen: kein Anstoß-Sound
+- [x] Frontal und leicht schräg gegen eine Wand laufen und weiterdrücken: sofort ein Anstoß,
   dann einer zu jedem Schritt
-- [ ] Flach an der Wand entlanggleiten und dann im Gehen eindrehen: Anstoß ab dem nächsten
+- [x] Flach an der Wand entlanggleiten und dann im Gehen eindrehen: Anstoß ab dem nächsten
   Schritt; im Stehen drehen: kein Ton
 
 ## Notizen zur Umsetzung
