@@ -16,11 +16,6 @@ class ScreenTest {
   }
 
   @Test
-  void a_result_screen_needs_a_heading() {
-    assertThatIllegalArgumentException().isThrownBy(() -> new ResultScreen(""));
-  }
-
-  @Test
   void a_notice_screen_needs_a_heading_and_a_notice() {
     assertThatIllegalArgumentException().isThrownBy(() -> new NoticeScreen(" ", "Hinweis"));
     assertThatIllegalArgumentException().isThrownBy(() -> new NoticeScreen("Highscore", " "));

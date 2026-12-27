@@ -28,7 +28,6 @@ import lurkingfear.game.domain.PlayerStatus;
 import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.RecordRow;
 import lurkingfear.game.domain.RecordScreen;
-import lurkingfear.game.domain.ResultScreen;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.RoundStatistics;
@@ -2901,16 +2900,28 @@ class PlayGameTest {
     clock.advance(3000);
     game.onFrame();
 
-    assertThat(display.lastScreen()).isEqualTo(new ResultScreen("Game over"));
+    RecordScreen result = (RecordScreen) display.lastScreen();
+    assertThat(result.heading()).isEqualTo("Game over");
+    assertThat(result.rows())
+        .containsExactly(
+            new RecordRow("Gegner", "0"),
+            new RecordRow("Dauer", "0:34"),
+            new RecordRow("Schüsse", "0"),
+            new RecordRow("Treffer", "0"),
+            new RecordRow("Kopfschüsse", "0"));
   }
 
   @Test
-  void clearing_the_tutorial_shows_tutorial_cleared() {
+  void clearing_the_tutorial_shows_tutorial_cleared_with_the_statistics() {
     startRound();
 
     killFiveZombies();
 
-    assertThat(display.lastScreen()).isEqualTo(new ResultScreen("Tutorial geschafft"));
+    RecordScreen result = (RecordScreen) display.lastScreen();
+    assertThat(result.heading()).isEqualTo("Tutorial geschafft");
+    assertThat(result.rows())
+        .startsWith(new RecordRow("Gegner", "5"), new RecordRow("Zombies", "5"))
+        .contains(new RecordRow("Schüsse", "5"), new RecordRow("Treffer", "5"));
   }
 
   @Test
@@ -2922,7 +2933,9 @@ class PlayGameTest {
     clock.advance(3000);
     game.onFrame();
 
-    assertThat(display.lastScreen()).isEqualTo(new ResultScreen("Game over"));
+    RecordScreen result = (RecordScreen) display.lastScreen();
+    assertThat(result.heading()).isEqualTo("Game over");
+    assertThat(result.rows()).extracting(RecordRow::label).contains("Herztreffer");
   }
 
   @Test

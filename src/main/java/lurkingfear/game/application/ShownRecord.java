@@ -20,13 +20,17 @@ final class ShownRecord {
   private ShownRecord() {}
 
   static List<RecordRow> rowsOf(Highscore highscore, Mood mood) {
-    RoundStatistics round = highscore.round();
+    List<RecordRow> rows = new ArrayList<>(rowsOf(highscore.round(), mood));
+    rows.add(new RecordRow("Datum", dateOf(highscore.achievedOn())));
+    return List.copyOf(rows);
+  }
+
+  static List<RecordRow> rowsOf(RoundStatistics round, Mood mood) {
     List<RecordRow> rows = new ArrayList<>(killRowsOf(round.kills(), mood));
     rows.add(new RecordRow("Dauer", durationOf(round.duration())));
     rows.add(new RecordRow("Schüsse", String.valueOf(round.shotsFired())));
     rows.add(new RecordRow("Treffer", String.valueOf(round.hits())));
     rows.add(new RecordRow(headshotsOf(mood), String.valueOf(round.headshots())));
-    rows.add(new RecordRow("Datum", dateOf(highscore.achievedOn())));
     return List.copyOf(rows);
   }
 

@@ -8,7 +8,6 @@ import lurkingfear.game.domain.NoticeScreen;
 import lurkingfear.game.domain.PlayerStatus;
 import lurkingfear.game.domain.RecordRow;
 import lurkingfear.game.domain.RecordScreen;
-import lurkingfear.game.domain.ResultScreen;
 import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.Screen;
 import lurkingfear.game.domain.SplashScreen;
@@ -152,7 +151,6 @@ public final class PageScreen {
       case SplashScreen splash -> showHeading(TITLE, SPLASH_CLASS);
       case TitleScreen title -> showHeading(TITLE, TITLE_CLASS);
       case MenuScreen menu -> showHeading(menu.heading(), HEADING_CLASS);
-      case ResultScreen result -> showHeading(result.heading(), HEADING_CLASS);
       case RecordScreen record -> showHeading(record.heading(), HEADING_CLASS);
       case NoticeScreen notice -> showHeading(notice.heading(), HEADING_CLASS);
       case RoundScreen round -> hideHeading();
@@ -172,7 +170,6 @@ public final class PageScreen {
                       "p",
                       paragraph ->
                           paragraph.withAttr("class", NOTICE_CLASS).withText(notice.notice())));
-      case ResultScreen result -> Optional.empty();
       case RoundScreen round -> Optional.empty();
     };
   }

@@ -2,12 +2,15 @@ package lurkingfear.game.infrastructure.page;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 class PageLayoutTest {
@@ -16,6 +19,7 @@ class PageLayoutTest {
   private static final byte[] PNG_SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'};
   private static final int COLOR_TYPE_OFFSET = 25;
   private static final byte RGBA_COLOR_TYPE = 6;
+  private static final int TRANSPARENT = 0;
 
   @Test
   void the_surface_holds_heading_content_and_announcement() throws IOException {
@@ -64,9 +68,27 @@ class PageLayoutTest {
           .as(mask.group(1))
           .isEqualTo(PNG_SIGNATURE);
       assertThat(image[COLOR_TYPE_OFFSET]).as(mask.group(1)).isEqualTo(RGBA_COLOR_TYPE);
+      assertThat(cornerAlphasOf(PAGE.resolveSibling(mask.group(1))))
+          .as(mask.group(1) + " is cut out")
+          .containsOnly(TRANSPARENT);
     }
 
     assertThat(masks).isEqualTo(2);
+  }
+
+  private static List<Integer> cornerAlphasOf(Path file) throws IOException {
+    BufferedImage image = ImageIO.read(file.toFile());
+    int right = image.getWidth() - 1;
+    int bottom = image.getHeight() - 1;
+    return List.of(
+        alphaAt(image, 0, 0),
+        alphaAt(image, right, 0),
+        alphaAt(image, 0, bottom),
+        alphaAt(image, right, bottom));
+  }
+
+  private static int alphaAt(BufferedImage image, int x, int y) {
+    return image.getRGB(x, y) >>> 24;
   }
 
   @Test

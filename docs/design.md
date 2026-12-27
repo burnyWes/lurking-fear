@@ -894,7 +894,7 @@ Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
   irgendwo auf der Fläche.
 - `PlayGame`, `PauseScreen`, `OptionsScreen` und `HighscoreScreen` geben über den Port
   `Display` einen fertigen `Screen` aus: `TitleScreen`, `MenuScreen`, `RecordScreen`,
-  `NoticeScreen`, `ResultScreen` oder `RoundScreen`. `PageScreen` zeichnet ihn in
+  `NoticeScreen` oder `RoundScreen`. `PageScreen` zeichnet ihn in
   `#heading` und `#content`, den `RoundScreen` in das HUD.
 
 ### Bildschirme
@@ -914,7 +914,8 @@ Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
 - Runde: HUD oben und unten rechts, Ansagetext unten links, auch solange sie im
   Hintergrund ruht.
 - Nach der Runde, zusammen mit der Statistik: GAME OVER nach dem Tod, TUTORIAL GESCHAFFT
-  nach dem Tutorial, in beiden Stimmungen gleich.
+  nach dem Tutorial, in beiden Stimmungen gleich. Darunter steht die Statistik der Runde
+  als Tabelle wie beim Highscore, nur ohne Datum (`RecordScreen`, seit LF-026).
 
 ### HUD
 
@@ -927,7 +928,8 @@ Plan LF-026 (`docs/agents/plans/2026-12-27-hud.md`).
 - Die Waffen sind einfarbige Silhouetten in `--ink`: `beretta.png` und `shotgun.png` dienen
   nur als CSS-Maske (`mask-image`, für Safari zusätzlich `-webkit-mask-image`). Beide
   Bilder sind PNG mit Alphakanal, `shotgun.png` wurde dafür einmal vom weißen Hintergrund
-  freigestellt. `PageLayoutTest` prüft Signatur und Farbtyp.
+  freigestellt, `beretta.png` war zwar RGBA, aber voll deckend und wurde ebenso
+  freigestellt. `PageLayoutTest` prüft Signatur, Farbtyp und durchsichtige Ecken.
 - Das Kreuz zeichnet `.cross` mit zwei Verläufen in `--accent`, ohne Bild und ohne
   Schriftzeichen.
 - Bei 0 Schuss bzw. 0 Leben steht die Zahl in `--accent`. Während des Nachladens blinkt

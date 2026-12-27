@@ -33,6 +33,20 @@ class ShownRecordTest {
   }
 
   @Test
+  void shows_a_finished_round_like_the_record_without_a_date() {
+    RoundStatistics round = recordLasting(204_000, CHRISTMAS_EVE).round();
+
+    assertThat(ShownRecord.rowsOf(round, Mood.SCARY))
+        .containsExactly(
+            new RecordRow("Gegner", "12"),
+            new RecordRow("Zombies", "12"),
+            new RecordRow("Dauer", "3:24"),
+            new RecordRow("Schüsse", "31"),
+            new RecordRow("Treffer", "20"),
+            new RecordRow("Kopfschüsse", "4"));
+  }
+
+  @Test
   void names_the_enemies_and_headshots_by_mood() {
     List<RecordRow> rows = ShownRecord.rowsOf(recordLasting(204_000, CHRISTMAS_EVE), Mood.CUTE);
 

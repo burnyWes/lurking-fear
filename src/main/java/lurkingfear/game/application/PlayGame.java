@@ -28,7 +28,7 @@ import lurkingfear.game.domain.MusicPlayer;
 import lurkingfear.game.domain.PauseMenuItem;
 import lurkingfear.game.domain.PlayerStatus;
 import lurkingfear.game.domain.Randomness;
-import lurkingfear.game.domain.ResultScreen;
+import lurkingfear.game.domain.RecordScreen;
 import lurkingfear.game.domain.Round;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundScreen;
@@ -442,7 +442,10 @@ public final class PlayGame {
       RoundStatistics statistics = round.statistics();
       awaitingInformation =
           SpokenStatistics.of(statistics, isNewHighscore(statistics), options.mood());
-      display.show(new ResultScreen(ShownResult.headingOf(statistics.ending())));
+      display.show(
+          new RecordScreen(
+              ShownResult.headingOf(statistics.ending()),
+              ShownRecord.rowsOf(statistics, options.mood())));
       speaker.say(awaitingInformation);
       phase = Phase.AWAITING_MENU;
     }
