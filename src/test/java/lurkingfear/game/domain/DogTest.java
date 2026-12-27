@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
@@ -20,8 +22,17 @@ class DogTest {
   private static final Damage ONE_LIFE_POINT = new Damage(1);
   private static final double CIRCLING_SECONDS = 3 * Math.toRadians(100) / 2;
 
+  private static final double TURNING_RADIUS_METERS = 4.6;
+  private static final double TURNAROUND_DEGREES = 80;
+  private static final double TURNING_SWEEP_DEGREES = 340;
+  private static final double TURNING_CIRCLING_SECONDS =
+      TURNING_RADIUS_METERS * Math.toRadians(TURNAROUND_DEGREES + TURNING_SWEEP_DEGREES) / 2;
+  private static final long TURNING_GROWL_PAUSE = 2700;
+
   private final FixedRandomness randomness = new FixedRandomness(0);
   private final Dog dog = Dog.appear(EDGE, DogKind.arcade(), START, randomness);
+  private final FixedRandomness turningRandomness = new FixedRandomness(0.8);
+  private final Dog turningDog = Dog.appear(EDGE, DogKind.arcade(), START, turningRandomness);
   private Moment now = START;
 
   @Test
@@ -97,6 +108,66 @@ class DogTest {
     assertThat(dog.position().distanceTo(PLAYER).meters()).isCloseTo(3, within(1e-6));
     double bearingAtEnd = PLAYER.bearingTo(dog.position()).degrees();
     assertThat(new Angle(bearingAtStart - bearingAtEnd).degrees()).isCloseTo(100, within(1e-6));
+  }
+
+  @Test
+  void circles_to_its_turnaround_then_back_its_whole_sweep_before_attacking() {
+    huntUntil(turningDog, phaseIs(DogPhase.CIRCLING));
+    Moment circlingSince = now;
+    double bearingAtStart = PLAYER.bearingTo(turningDog.position()).degrees();
+
+    huntUntil(turningDog, circlesTo(Turn.LEFT));
+    double bearingAtTurnaround = PLAYER.bearingTo(turningDog.position()).degrees();
+    huntUntil(turningDog, phaseIs(DogPhase.APPROACHING));
+
+    assertThat(new Angle(bearingAtTurnaround - bearingAtStart).degrees())
+        .isCloseTo(TURNAROUND_DEGREES, within(1e-6));
+    double bearingAtEnd = PLAYER.bearingTo(turningDog.position()).degrees();
+    assertThat(new Angle(bearingAtTurnaround - bearingAtEnd).degrees())
+        .isCloseTo(new Angle(TURNING_SWEEP_DEGREES).degrees(), within(1e-6));
+    double secondsCircled = now.since(circlingSince).value() / 1000.0;
+    assertThat(secondsCircled).isCloseTo(TURNING_CIRCLING_SECONDS, within(0.021));
+  }
+
+  @Test
+  void growls_the_moment_it_turns_around_and_restarts_its_growl_rhythm() {
+    turningDog.soundsDue(START, turningRandomness);
+    huntUntil(turningDog, phaseIs(DogPhase.CIRCLING));
+    List<SoundCue> heard = huntHearingUntil(circlesTo(Turn.LEFT));
+
+    assertThat(heard).contains(SoundCue.at(Sound.DOG_GROWL_3, turningDog.position()));
+    Moment turnedAt = now;
+    List<SoundCue> heardAfter =
+        huntHearingUntil(dog -> now.since(turnedAt).value() >= TURNING_GROWL_PAUSE - 10);
+    assertThat(heardAfter)
+        .extracting(SoundCue::sound)
+        .doesNotContainAnyElementsOf(Sound.DOG_GROWLS);
+  }
+
+  @Test
+  void a_dog_dazed_before_its_turnaround_still_turns_around() {
+    huntUntil(turningDog, phaseIs(DogPhase.CIRCLING));
+    huntFrames(turningDog, 50);
+
+    turningDog.stagger(turningDog.position(), now);
+    now = now.plus(DAZE);
+    turningDog.hunt(PLAYER, now);
+
+    assertThat(turningDog.phase()).isEqualTo(DogPhase.REACHING_ORBIT);
+    assertThat(turningDog.orbit().direction()).isEqualTo(Turn.RIGHT);
+    huntUntil(turningDog, circlesTo(Turn.LEFT));
+  }
+
+  @Test
+  void a_dog_dazed_after_its_turnaround_does_not_turn_again() {
+    huntUntil(turningDog, circlesTo(Turn.LEFT));
+
+    turningDog.stagger(turningDog.position(), now);
+    now = now.plus(DAZE);
+    turningDog.hunt(PLAYER, now);
+
+    huntUntil(turningDog, circlesTo(Turn.RIGHT).or(phaseIs(DogPhase.APPROACHING)));
+    assertThat(turningDog.phase()).isEqualTo(DogPhase.APPROACHING);
   }
 
   @Test
@@ -256,14 +327,42 @@ class DogTest {
   }
 
   private void huntUntil(Predicate<Dog> reached) {
+    huntUntil(dog, reached);
+  }
+
+  private void huntUntil(Dog hunter, Predicate<Dog> reached) {
     for (int frame = 0; frame < 5000; frame++) {
       now = now.plus(FRAME);
-      dog.hunt(PLAYER, now);
-      if (reached.test(dog)) {
+      hunter.hunt(PLAYER, now);
+      if (reached.test(hunter)) {
         return;
       }
     }
     throw new AssertionError("the dog never got there");
+  }
+
+  private void huntFrames(Dog hunter, int frames) {
+    for (int frame = 0; frame < frames; frame++) {
+      now = now.plus(FRAME);
+      hunter.hunt(PLAYER, now);
+    }
+  }
+
+  private List<SoundCue> huntHearingUntil(Predicate<Dog> reached) {
+    List<SoundCue> heard = new ArrayList<>();
+    for (int frame = 0; frame < 5000; frame++) {
+      now = now.plus(FRAME);
+      turningDog.hunt(PLAYER, now);
+      heard.addAll(turningDog.soundsDue(now, turningRandomness));
+      if (reached.test(turningDog)) {
+        return heard;
+      }
+    }
+    throw new AssertionError("the dog never got there");
+  }
+
+  private static Predicate<Dog> circlesTo(Turn direction) {
+    return dog -> dog.phase() == DogPhase.CIRCLING && dog.orbit().direction() == direction;
   }
 
   private static Predicate<Dog> phaseIs(DogPhase phase) {

@@ -233,6 +233,10 @@ Plan LF-023 (`docs/agents/plans/2026-12-25-zombiehund.md`).
     erreicht.
   - `CIRCLING`: umkreist den Spieler im zufälligen Radius von 3 bis 5 m, zufällig links-
     oder rechtsherum, 100° bis 400° weit (`Orbit`). Danach greift er erneut an.
+    Mit 25 % kehrt er auf einer Kreisbahn einmal um (LF-027,
+    `docs/agents/plans/2026-12-27-hund-kehrt-um.md`): erst 0° bis 100° in die
+    gewürfelte Richtung, dann knurrt er sofort und kreist seine volle Weite in die
+    Gegenrichtung. Ein ausstehendes Umkehren überdauert die Benommenheit.
   - `DAZED`: nach einem Rückstoß 2 s benommen, ohne Pfoten und Knurren. Danach läuft er
     radial zurück auf seinen Radius (`REACHING_ORBIT`) und kreist weiter. Kam der Treffer
     im Sprung, würfelt er die Umkreisung neu. Benommen auf dem Anlauf läuft er danach

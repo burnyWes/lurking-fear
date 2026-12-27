@@ -40,6 +40,7 @@ public final class Dog implements Enemy {
   private Orbit orbit;
   private int lifePoints;
   private boolean barkDue = true;
+  private boolean growlDue;
   private Moment nextPaw;
   private Moment nextGrowl;
   private Sound nextPawSound = Sound.DOG_PAWS_1;
@@ -172,6 +173,11 @@ public final class Dog implements Enemy {
     if (barkDue) {
       due.add(SoundCue.at(Sound.DOG_BARK, position));
       barkDue = false;
+    }
+    if (growlDue) {
+      due.add(SoundCue.at(timing.oneOf(Sound.DOG_GROWLS), position));
+      nextGrowl = now.plus(timing.durationBetween(SHORTEST_GROWL_PAUSE, LONGEST_GROWL_PAUSE));
+      growlDue = false;
     }
     if (!phase.isRunning()) {
       return due;
@@ -308,9 +314,13 @@ public final class Dog implements Enemy {
 
   private void circle(Position prey, Distance step) {
     double degrees = Math.toDegrees(step.meters() / orbit.radius().meters());
-    double turned = Math.min(degrees, orbit.degreesLeft());
+    double turned = Math.min(degrees, orbit.degreesUntilNextStop());
     position = position.aroundBy(prey, orbit.turnedBy(turned));
     orbit = orbit.advancedBy(turned);
+    if (orbit.isTurnaroundDue()) {
+      orbit = orbit.turnedAround();
+      growlDue = true;
+    }
     heading = tangentAround(prey);
     if (orbit.isComplete()) {
       phase = DogPhase.APPROACHING;
