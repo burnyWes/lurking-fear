@@ -153,7 +153,22 @@ Umgebungskarte und Legende in `docs/levels/` gezeichnet (`tutorial.md`, `arcade.
 - Drei Arcade-Zombies, je einer auf jedem Z-Feld. Jeder schläft, bis er den Spieler sieht.
   Weitere Gegner erscheinen nicht.
 - Musik, Ausgang, Laufen, Wandsummen und Raumklänge wie in Level 1.
-- Startansage, in beiden Stimmungen gleich: „Level 2. Finde den Ausgang.“
+- Startansage, in beiden Stimmungen gleich: „Level 2. Finde den Ausgang. Waffen und
+  Gesundheit hast du aus Level 1 mitgenommen.“
+
+### Mitgenommene Ausrüstung
+
+- Level 2 beginnt mit dem Stand vom Ende von Level 1 (`Loadout`): gezogene Waffe, Schuss
+  im Magazin von Pistole und Schrotflinte und verbleibende Bisse. `Round.loadout` liefert
+  ihn beim Ausgang, `PlayGame` reicht ihn an die nächste Runde weiter.
+- Ein Nachladen, das beim Betreten des Ausgangs noch läuft, zählt als fertig
+  (`Firearm.roundsOnceReloaded`), die Waffe startet dann mit vollem Magazin.
+- Bleibt nur noch 1 Biss, schlägt das Herz sofort beim Start und dann wie gewohnt alle
+  800 ms.
+- Status, Bildschirmanzeige und Wisch nach oben zeigen von Anfang an den mitgenommenen
+  Stand.
+- Der Menüpunkt Storymodus beginnt immer mit voller Ausrüstung (`Loadout.fresh`), auch
+  nach einem Durchlauf mit Verlusten. Tutorial und Arcade ebenso.
 
 ### Laufen
 

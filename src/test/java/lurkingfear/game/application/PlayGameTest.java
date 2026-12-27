@@ -3494,8 +3494,54 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken()).isEqualTo(STORY_STARTED);
   }
 
-  private static final String LEVEL_TWO_STARTED = "Level 2. Finde den Ausgang.";
+  private static final String LEVEL_TWO_STARTED =
+      "Level 2. Finde den Ausgang. Waffen und Gesundheit hast du aus Level 1 mitgenommen.";
   private static final Position LEVEL_TWO_START = new Position(1.5, 0.5);
+
+  @Test
+  void level_two_starts_with_the_weapon_magazine_and_health_left_at_the_end_of_level_one() {
+    startStory();
+    finishLevelOneWithSixRoundsAndOneBiteLeft();
+    stage.takePlayed();
+
+    startLevelTwo();
+
+    assertThat(speaker.lastSpoken()).isEqualTo(LEVEL_TWO_STARTED);
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 6, false, 1));
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.HEARTBEAT);
+    game.onTouch(swipeUp(), SCREEN);
+    assertThat(speaker.lastSpoken()).endsWith("Pistole, 6 von 15 Schuss. 1 von 3 Leben.");
+  }
+
+  @Test
+  void a_new_story_from_the_main_menu_starts_with_the_full_loadout_after_losses() {
+    startStory();
+    finishLevelOneWithSixRoundsAndOneBiteLeft();
+    startLevelTwo();
+
+    game.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT + 60);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo(STORY_STARTED);
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 15, false, 3));
+  }
+
+  private void finishLevelOneWithSixRoundsAndOneBiteLeft() {
+    walkFacing(-90, 1000);
+    walkFacing(0, 9000);
+    playUntilHeard(Sound.PLAYER_HURT);
+    playUntilHeard(Sound.PLAYER_HURT);
+    shootUntilHeard(90, Sound.ZOMBIE_DEATH, Sound.UNICORN_SNORT);
+    while (!display.lastScreen().equals(roundScreen(WeaponKind.PISTOL, 6, false, 1))) {
+      game.onTouch(swipeDown(), SCREEN);
+      walkFrames(1);
+    }
+    walkFacing(90, 9000);
+    assertThat(speaker.lastSpoken()).endsWith("Tippe, um Level 2 zu starten.");
+  }
 
   private void startLevelTwo() {
     heading.turnTo(FRONT);

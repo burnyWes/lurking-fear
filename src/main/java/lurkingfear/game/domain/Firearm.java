@@ -10,8 +10,15 @@ public final class Firearm {
   private Optional<Moment> cycleDone = Optional.empty();
 
   public Firearm(WeaponKind kind) {
+    this(kind, kind.magazineCapacity());
+  }
+
+  public Firearm(WeaponKind kind, int roundsInMagazine) {
+    if (roundsInMagazine < 0 || roundsInMagazine > kind.magazineCapacity()) {
+      throw new IllegalArgumentException("the magazine cannot hold " + roundsInMagazine);
+    }
     this.kind = kind;
-    this.roundsInMagazine = kind.magazineCapacity();
+    this.roundsInMagazine = roundsInMagazine;
   }
 
   public WeaponKind kind() {
@@ -21,6 +28,10 @@ public final class Firearm {
   public int roundsInMagazine(Moment now) {
     finishReloadIfDone(now);
     return roundsInMagazine;
+  }
+
+  public int roundsOnceReloaded(Moment now) {
+    return isReloading(now) ? kind.magazineCapacity() : roundsInMagazine;
   }
 
   public boolean isReloading(Moment now) {

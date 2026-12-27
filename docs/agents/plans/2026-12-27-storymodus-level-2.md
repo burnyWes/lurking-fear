@@ -270,42 +270,42 @@ Abhängigkeiten: Phase 1
 Level 2 beginnt mit Gesundheit, gezogener Waffe und Munition vom Ende von Level 1.
 
 **Aufgaben**:
-- [ ] `LoadoutTest`: `Loadout.fresh()` hat die Pistole gezogen, beide Magazine voll und
+- [x] `LoadoutTest`: `Loadout.fresh()` hat die Pistole gezogen, beide Magazine voll und
   3 Bisse. Negative oder zu große Schusszahlen und tote Gesundheit werden abgelehnt.
-- [ ] `Loadout` umsetzen.
-- [ ] `FirearmTest`: Eine Waffe mit vorgegebener Schusszahl beginnt damit.
+- [x] `Loadout` umsetzen.
+- [x] `FirearmTest`: Eine Waffe mit vorgegebener Schusszahl beginnt damit.
   `roundsOnceReloaded` liefert während des Nachladens die volle Magazingröße, sonst den
   aktuellen Stand.
-- [ ] `ArsenalTest`: `new Arsenal(loadout)` zieht die vorgegebene Waffe und übernimmt
+- [x] `ArsenalTest`: `new Arsenal(loadout)` zieht die vorgegebene Waffe und übernimmt
   beide Schusszahlen. `loadout(now, health)` gibt den Stand zurück, ein laufendes
   Nachladen zählt als fertig.
-- [ ] `Firearm` und `Arsenal` umsetzen. Bisherige Aufrufe von `new Arsenal()` stellen
+- [x] `Firearm` und `Arsenal` umsetzen. Bisherige Aufrufe von `new Arsenal()` stellen
   auf `Loadout.fresh()` um.
-- [ ] `StoryRoundTest`: Eine Runde mit Ausrüstung (Schrotflinte gezogen, 6 Schuss
+- [x] `StoryRoundTest`: Eine Runde mit Ausrüstung (Schrotflinte gezogen, 6 Schuss
   Pistole, 2 Schuss Schrotflinte, 1 Biss) meldet diesen Stand in `status`. Nach einem
   Waffenwechsel hat die Pistole 6 Schuss.
-- [ ] `StoryRoundTest`: Mit 1 verbleibenden Biss erklingt `HEARTBEAT` beim ersten
+- [x] `StoryRoundTest`: Mit 1 verbleibenden Biss erklingt `HEARTBEAT` beim ersten
   `advance` und dann alle 800 ms. Mit voller Gesundheit erklingt er nicht.
-- [ ] `StoryRoundTest`: `loadout(now)` nach dem Ausgang gibt Waffe, Schusszahlen und
+- [x] `StoryRoundTest`: `loadout(now)` nach dem Ausgang gibt Waffe, Schusszahlen und
   Gesundheit zurück. Ein laufendes Nachladen zählt dabei als volles Magazin.
-- [ ] `Round` umsetzen: `under(rules, now, randomness, loadout)`,
+- [x] `Round` umsetzen: `under(rules, now, randomness, loadout)`,
   `story(level, now, randomness, loadout)`, `loadout(now)`, Herzschlag beim Start.
-- [ ] `PlayGameTest`: Wer Level 1 mit 6 Schuss in der Pistole und 1 Biss beendet, sieht
+- [x] `PlayGameTest`: Wer Level 1 mit 6 Schuss in der Pistole und 1 Biss beendet, sieht
   und hört in Level 2 von Anfang an diesen Stand, über `RoundScreen` und den Wisch nach
   oben. Die gezogene Waffe bleibt gezogen.
-- [ ] `PlayGameTest`: Die Startansage von Level 2 lautet „Level 2. Finde den Ausgang.
+- [x] `PlayGameTest`: Die Startansage von Level 2 lautet „Level 2. Finde den Ausgang.
   Waffen und Gesundheit hast du aus Level 1 mitgenommen.“
-- [ ] `PlayGameTest`: Ein neuer Storymodus aus dem Hauptmenü beginnt mit voller
+- [x] `PlayGameTest`: Ein neuer Storymodus aus dem Hauptmenü beginnt mit voller
   Ausrüstung, auch nach einem Durchlauf mit Verlusten.
-- [ ] `PlayGame` umsetzen: Ausrüstung beim Erreichen des Ausgangs merken und an
+- [x] `PlayGame` umsetzen: Ausrüstung beim Erreichen des Ausgangs merken und an
   `startRound` geben, Startansage ergänzen.
-- [ ] `docs/design.md`, Abschnitt „Storymodus“: mitgenommene Ausrüstung und Herzschlag
+- [x] `docs/design.md`, Abschnitt „Storymodus“: mitgenommene Ausrüstung und Herzschlag
   beim Start beschreiben.
 
 **Automatisierte Verifikation**:
-- [ ] Neue Fälle in `LoadoutTest`, `FirearmTest`, `ArsenalTest`, `StoryRoundTest` und
+- [x] Neue Fälle in `LoadoutTest`, `FirearmTest`, `ArsenalTest`, `StoryRoundTest` und
   `PlayGameTest` laufen grün.
-- [ ] `gradlew build` läuft durch.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Level 1 mit angebrochenem Magazin und einem Biss beenden: Level 2 beginnt mit

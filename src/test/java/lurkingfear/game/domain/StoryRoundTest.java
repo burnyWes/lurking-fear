@@ -519,6 +519,57 @@ class StoryRoundTest {
         .containsExactlyInAnyOrder(spots.get(0), spots.get(1));
   }
 
+  private static final Loadout CARRIED = new Loadout(WeaponKind.SHOTGUN, 6, 2, new PlayerHealth(1));
+
+  @Test
+  void a_round_starts_with_the_loadout_carried_in() {
+    Round level = Round.story(StoryLevel.TWO, START, new FixedRandomness(0), CARRIED);
+
+    assertThat(level.status(START))
+        .isEqualTo(
+            new PlayerStatus(new WeaponStatus(WeaponKind.SHOTGUN, 2, false), new PlayerHealth(1)));
+
+    level.switchWeapon(START);
+
+    assertThat(level.status(new Moment(500)).weapon())
+        .isEqualTo(new WeaponStatus(WeaponKind.PISTOL, 6, false));
+  }
+
+  @Test
+  void with_one_bite_left_the_heart_beats_at_once_and_then_every_eight_hundred_milliseconds() {
+    Round level = Round.story(StoryLevel.TWO, START, new FixedRandomness(0), CARRIED);
+
+    assertThat(sounds(level.advance(START, NORTH))).contains(Sound.HEARTBEAT);
+    assertThat(sounds(advanceInSteps(level, new Moment(100), new Moment(700), NORTH)))
+        .doesNotContain(Sound.HEARTBEAT);
+    assertThat(sounds(level.advance(new Moment(800), NORTH))).contains(Sound.HEARTBEAT);
+  }
+
+  @Test
+  void with_full_health_the_heart_stays_quiet_at_the_start() {
+    assertThat(sounds(advanceInSteps(story, START, new Moment(5000), NORTH)))
+        .doesNotContain(Sound.HEARTBEAT);
+  }
+
+  @Test
+  void the_loadout_at_the_exit_counts_a_running_reload_as_a_full_magazine() {
+    Round nearTheExit =
+        Round.under(
+            withoutEnemies(placedAt(new Position(7.5, 9.5))),
+            START,
+            new FixedRandomness(0),
+            new Loadout(WeaponKind.PISTOL, 4, 3, new PlayerHealth(2)));
+    nearTheExit.advance(START, EAST);
+    nearTheExit.reload(START);
+    nearTheExit.startWalking(START);
+
+    advanceInSteps(nearTheExit, START, new Moment(1600), EAST);
+
+    assertThat(nearTheExit.ending()).contains(RoundEnding.EXIT_REACHED);
+    assertThat(nearTheExit.loadout(new Moment(1600)))
+        .isEqualTo(new Loadout(WeaponKind.PISTOL, 15, 3, new PlayerHealth(2)));
+  }
+
   private static List<Position> levelTwoZombieSpots() {
     Arena arena = Arena.storyLevelTwo();
     return arena.tilesMarked(TileMark.ZOMBIE).stream().map(arena::centerOf).toList();

@@ -23,7 +23,7 @@ public final class Round {
   private final Randomness randomness;
   private final Moment started;
   private Position player;
-  private final Arsenal arsenal = new Arsenal();
+  private final Arsenal arsenal;
   private final AimAssist aimAssist = new AimAssist();
   private final List<Bullet> bulletsInFlight = new ArrayList<>();
   private final List<Enemy> enemies = new ArrayList<>();
@@ -32,7 +32,7 @@ public final class Round {
   private Optional<Moment> nextSpawn = Optional.empty();
   private Optional<Moment> nextHeartbeat = Optional.empty();
   private Optional<Moment> protectedFromBitesUntil = Optional.empty();
-  private PlayerHealth health = PlayerHealth.full();
+  private PlayerHealth health;
   private Optional<Moment> finished = Optional.empty();
   private RoundEnding ending = RoundEnding.CLEARED;
   private boolean aimNeedsSettling = true;
@@ -48,10 +48,15 @@ public final class Round {
   private Optional<Moment> nextExitPing;
   private final Map<Fixture, Moment> nextFixtureSounds = new LinkedHashMap<>();
 
-  private Round(RoundRules rules, Moment started, Randomness randomness) {
+  private Round(RoundRules rules, Moment started, Randomness randomness, Loadout loadout) {
     this.rules = rules;
     this.randomness = randomness;
     this.started = started;
+    this.arsenal = new Arsenal(loadout);
+    this.health = loadout.health();
+    if (health.isOnTheBrink()) {
+      nextHeartbeat = Optional.of(started);
+    }
     this.player = rules.player();
     this.lastWalked = started;
     this.nextStep = started;
@@ -61,7 +66,11 @@ public final class Round {
   }
 
   public static Round under(RoundRules rules, Moment now, Randomness randomness) {
-    return new Round(rules, now, randomness);
+    return under(rules, now, randomness, Loadout.fresh());
+  }
+
+  public static Round under(RoundRules rules, Moment now, Randomness randomness, Loadout loadout) {
+    return new Round(rules, now, randomness, loadout);
   }
 
   public static Round tutorial(Moment now, Randomness randomness) {
@@ -73,7 +82,11 @@ public final class Round {
   }
 
   public static Round story(StoryLevel level, Moment now, Randomness randomness) {
-    return under(RoundRules.story(level), now, randomness);
+    return story(level, now, randomness, Loadout.fresh());
+  }
+
+  public static Round story(StoryLevel level, Moment now, Randomness randomness, Loadout loadout) {
+    return under(RoundRules.story(level), now, randomness, loadout);
   }
 
   public boolean allowsWalking() {
@@ -196,6 +209,10 @@ public final class Round {
 
   public PlayerStatus status(Moment now) {
     return new PlayerStatus(arsenal.status(now), health);
+  }
+
+  public Loadout loadout(Moment now) {
+    return arsenal.loadout(now, health);
   }
 
   public WeaponKind drawnWeapon() {

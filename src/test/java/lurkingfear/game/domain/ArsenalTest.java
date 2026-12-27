@@ -8,7 +8,7 @@ class ArsenalTest {
 
   private static final Moment NOW = new Moment(1000);
 
-  private final Arsenal arsenal = new Arsenal();
+  private final Arsenal arsenal = new Arsenal(Loadout.fresh());
 
   @Test
   void starts_with_the_pistol_drawn() {
@@ -101,6 +101,33 @@ class ArsenalTest {
 
     assertThat(arsenal.status(after(100)))
         .isEqualTo(new WeaponStatus(WeaponKind.SHOTGUN, 6, false));
+  }
+
+  @Test
+  void takes_over_the_drawn_weapon_and_both_magazines_of_a_loadout() {
+    Arsenal carried = new Arsenal(new Loadout(WeaponKind.SHOTGUN, 6, 2, PlayerHealth.full()));
+
+    assertThat(carried.status(NOW)).isEqualTo(new WeaponStatus(WeaponKind.SHOTGUN, 2, false));
+    carried.switchWeapon(NOW);
+    assertThat(carried.status(after(500))).isEqualTo(new WeaponStatus(WeaponKind.PISTOL, 6, false));
+  }
+
+  @Test
+  void hands_back_its_loadout_with_the_health_given() {
+    fire(3, NOW);
+    arsenal.switchWeapon(NOW);
+
+    assertThat(arsenal.loadout(after(500), new PlayerHealth(1)))
+        .isEqualTo(new Loadout(WeaponKind.SHOTGUN, 12, 6, new PlayerHealth(1)));
+  }
+
+  @Test
+  void counts_a_running_reload_as_done_in_the_loadout() {
+    fire(3, NOW);
+    arsenal.reload(NOW);
+
+    assertThat(arsenal.loadout(after(100), PlayerHealth.full()))
+        .isEqualTo(new Loadout(WeaponKind.PISTOL, 15, 6, PlayerHealth.full()));
   }
 
   private void fire(int rounds, Moment when) {

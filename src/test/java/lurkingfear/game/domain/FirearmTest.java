@@ -1,6 +1,7 @@
 package lurkingfear.game.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 
@@ -149,6 +150,31 @@ class FirearmTest {
     assertThat(pistol.isReloading(after(3099))).isTrue();
     assertThat(pistol.isReloading(after(3100))).isFalse();
     assertThat(pistol.roundsInMagazine(after(3100))).isEqualTo(15);
+  }
+
+  @Test
+  void starts_with_the_rounds_it_is_given() {
+    Firearm halfEmpty = new Firearm(WeaponKind.PISTOL, 6);
+
+    assertThat(halfEmpty.roundsInMagazine(NOW)).isEqualTo(6);
+    assertThat(halfEmpty.reload(NOW)).isEqualTo(ReloadAttempt.STARTED);
+  }
+
+  @Test
+  void rejects_more_rounds_than_the_magazine_holds() {
+    assertThatThrownBy(() -> new Firearm(WeaponKind.SHOTGUN, 7))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void counts_a_running_reload_as_done_once_reloaded() {
+    emptyMagazine(pistol, 3);
+    assertThat(pistol.roundsOnceReloaded(NOW)).isEqualTo(12);
+
+    pistol.reload(NOW);
+
+    assertThat(pistol.roundsOnceReloaded(after(1))).isEqualTo(15);
+    assertThat(pistol.roundsInMagazine(after(1))).isEqualTo(12);
   }
 
   private static void emptyMagazine(Firearm firearm, int rounds) {

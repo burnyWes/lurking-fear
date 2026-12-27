@@ -6,10 +6,20 @@ public final class Arsenal {
 
   private static final Milliseconds SWITCH_DURATION = new Milliseconds(500);
 
-  private final Firearm pistol = new Firearm(WeaponKind.PISTOL);
-  private final Firearm shotgun = new Firearm(WeaponKind.SHOTGUN);
-  private Firearm drawn = pistol;
+  private final Firearm pistol;
+  private final Firearm shotgun;
+  private Firearm drawn;
   private Optional<Moment> switchDone = Optional.empty();
+
+  public Arsenal(Loadout loadout) {
+    pistol = new Firearm(WeaponKind.PISTOL, loadout.pistolRounds());
+    shotgun = new Firearm(WeaponKind.SHOTGUN, loadout.shotgunRounds());
+    drawn =
+        switch (loadout.drawn()) {
+          case PISTOL -> pistol;
+          case SHOTGUN -> shotgun;
+        };
+  }
 
   public WeaponKind drawn() {
     return drawn.kind();
@@ -17,6 +27,11 @@ public final class Arsenal {
 
   public WeaponStatus status(Moment now) {
     return new WeaponStatus(drawn.kind(), drawn.roundsInMagazine(now), drawn.isReloading(now));
+  }
+
+  public Loadout loadout(Moment now, PlayerHealth health) {
+    return new Loadout(
+        drawn.kind(), pistol.roundsOnceReloaded(now), shotgun.roundsOnceReloaded(now), health);
   }
 
   public WeaponKind switchWeapon(Moment now) {
