@@ -163,24 +163,25 @@ Plan LF-029 (`docs/agents/plans/2026-12-27-raumklaenge-level-1.md`).
   hat welche, Tutorial und Arcade keine:
 
   ```
-             F   F   F   F   F
-  Zeile 9   T N 0 N 0 N 0 N Z E(N)
-  Zeile 8 F 0
-  Zeile 7   N
+                F       F
+  Zeile 9   T 0 0 0 N 0 0 0 Z E(N)
+  Zeile 8   0
+  Zeile 7   0
   Zeile 6 F 0
-  Zeile 5   N
-  Zeile 4 F 0
-  Zeile 3   N
+  Zeile 5   0
+  Zeile 4   N
+  Zeile 3   0
   Zeile 2 F 0 0 0
   Zeile 1   N 0 N
-  Zeile 0 F 0 P 0
+  Zeile 0   0 P 0
+              F
   ```
 
-  - Fenster (F) liegen in der Mitte der Wandkante: Nordwand über (0, 9), (2, 9), (4, 9),
-    (6, 9), (8, 9), Westwand neben (0, 8), (0, 6), (0, 4), (0, 2), (0, 0). Ein Fenster muss
-    zwischen Boden und Wand liegen, sonst lehnt `Arena.withFixtures` es ab.
-  - Neonröhren (N) hängen über der Kachelmitte von (1, 9), (3, 9), (5, 9), (7, 9), (9, 9),
-    (0, 7), (0, 5), (0, 3), (0, 1) und (2, 1), 1,2 m über Ohrhöhe.
+  - Fenster (F) liegen in der Mitte der Wandkante: Nordwand über (2, 9) und (6, 9),
+    Westwand neben (0, 6) und (0, 2), Südwand unter (1, 0). Ein Fenster muss zwischen Boden
+    und Wand liegen, sonst lehnt `Arena.withFixtures` es ab.
+  - Neonröhren (N) hängen über der Kachelmitte von (4, 9), (9, 9), (0, 4), (0, 1) und
+    (2, 1), 1,2 m über Ohrhöhe.
   - Die Tropfstelle (T) liegt in der Mitte von (0, 9), auf Ohrhöhe.
 - Reichweite: voll an der Quelle, linear leiser mit dem Abstand am Boden, still ab 8 m
   (`Fixture.loudnessFor`), bei 4 m also halb so laut. Die Deckenhöhe zählt nicht mit.

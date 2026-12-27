@@ -124,17 +124,18 @@ x Storymodus:
 x Wandrauschen noch etwas leiser.
 x Tropfendes Wasser zusätzlich als Orientierungssound wie Neonröhren und Fenster.
 x umgebung level 1:
-  -  F F F F F
-     TN0N0N0N0N
+  -    F   F
+     T000N0000N
+     0
+     0
     F0
+     0
      N
-    F0
-     N
-    F0
-     N
+     0
     F000
      N0N
-    F000
+     000
+      F
 
   - F = Fenster
     N = Neonröhre

@@ -20,6 +20,7 @@ class StoryRoundTest {
   private static final Position ZOMBIE_SPOT = new Position(8.5, 9.5);
   private static final Position EXIT_CENTER = new Position(9.5, 9.5);
   private static final Position TOP_LEFT_CORNER = new Position(0.5, 9.5);
+  private static final Position HIGH_IN_THE_CORRIDOR = new Position(0.5, 8.5);
   private static final Angle TOWARDS_THE_ZOMBIE = START_SPOT.bearingTo(ZOMBIE_SPOT);
 
   private final Round story = Round.story(START, new FixedRandomness(0));
@@ -147,15 +148,12 @@ class StoryRoundTest {
     assertThat(ambience)
         .extracting(AmbientSound::fixture)
         .containsExactlyInAnyOrder(
-            Fixture.window(new Tile(0, 0), WallFace.Side.WEST),
+            Fixture.window(new Tile(1, 0), WallFace.Side.SOUTH),
             Fixture.window(new Tile(0, 2), WallFace.Side.WEST),
-            Fixture.window(new Tile(0, 4), WallFace.Side.WEST),
             Fixture.window(new Tile(0, 6), WallFace.Side.WEST),
             Fixture.neonTube(new Tile(0, 1)),
             Fixture.neonTube(new Tile(2, 1)),
-            Fixture.neonTube(new Tile(0, 3)),
-            Fixture.neonTube(new Tile(0, 5)),
-            Fixture.neonTube(new Tile(0, 7)));
+            Fixture.neonTube(new Tile(0, 4)));
     assertThat(ambience)
         .allSatisfy(sound ->
             assertThat(sound.loudness()).isEqualTo(sound.fixture().loudnessFor(START_SPOT)));
@@ -163,16 +161,15 @@ class StoryRoundTest {
 
   @Test
   void a_fixture_behind_a_wall_sounds_muffled_and_one_in_sight_clear() {
-    assertThat(story.ambience())
+    Round inTheCorridor =
+        Round.under(placedAt(HIGH_IN_THE_CORRIDOR), START, new FixedRandomness(0));
+    Fixture tubeInTheHall = Fixture.neonTube(new Tile(4, 9));
+    Fixture windowAside = Fixture.window(new Tile(0, 6), WallFace.Side.WEST);
+
+    assertThat(inTheCorridor.ambience())
         .contains(
-            new AmbientSound(
-                Fixture.neonTube(new Tile(0, 7)),
-                Fixture.neonTube(new Tile(0, 7)).loudnessFor(START_SPOT),
-                true),
-            new AmbientSound(
-                Fixture.window(new Tile(0, 0), WallFace.Side.WEST),
-                Fixture.window(new Tile(0, 0), WallFace.Side.WEST).loudnessFor(START_SPOT),
-                false));
+            new AmbientSound(tubeInTheHall, tubeInTheHall.loudnessFor(HIGH_IN_THE_CORRIDOR), true),
+            new AmbientSound(windowAside, windowAside.loudnessFor(HIGH_IN_THE_CORRIDOR), false));
   }
 
   @Test
@@ -188,17 +185,16 @@ class StoryRoundTest {
     assertThat(ambience)
         .extracting(AmbientSound::fixture)
         .contains(
-            Fixture.window(new Tile(0, 9), WallFace.Side.NORTH), Fixture.neonTube(new Tile(1, 9)))
+            Fixture.window(new Tile(2, 9), WallFace.Side.NORTH), Fixture.neonTube(new Tile(4, 9)))
         .doesNotContain(Fixture.neonTube(new Tile(9, 9)), Fixture.drip(new Tile(0, 9)));
     assertThat(ambience)
-        .filteredOn(
-            sound -> sound.fixture().equals(Fixture.window(new Tile(0, 9), WallFace.Side.NORTH)))
+        .filteredOn(sound -> sound.fixture().equals(Fixture.neonTube(new Tile(0, 4))))
         .singleElement()
         .extracting(AmbientSound::muffled)
         .isEqualTo(false);
     assertThat(ambience)
         .filteredOn(
-            sound -> sound.fixture().equals(Fixture.window(new Tile(4, 9), WallFace.Side.NORTH)))
+            sound -> sound.fixture().equals(Fixture.window(new Tile(6, 9), WallFace.Side.NORTH)))
         .singleElement()
         .extracting(AmbientSound::muffled)
         .isEqualTo(true);
@@ -243,12 +239,14 @@ class StoryRoundTest {
 
   @Test
   void a_flicker_behind_a_wall_sounds_muffled() {
-    Fixture tube = Fixture.neonTube(new Tile(0, 7));
+    Round inTheCorridor =
+        Round.under(placedAt(HIGH_IN_THE_CORRIDOR), START, new FixedRandomness(0));
+    Fixture tube = Fixture.neonTube(new Tile(4, 9));
 
-    assertThat(advanceInSteps(story, START, new Moment(4000), NORTH))
+    assertThat(advanceInSteps(inTheCorridor, START, new Moment(4000), NORTH))
         .contains(
             SoundCue.at(Sound.NEON_FLICKER_1, tube.spot())
-                .quieter(tube.loudnessFor(START_SPOT))
+                .quieter(tube.loudnessFor(HIGH_IN_THE_CORRIDOR))
                 .behindWall());
   }
 
