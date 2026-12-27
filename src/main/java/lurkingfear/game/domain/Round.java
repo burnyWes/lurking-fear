@@ -229,11 +229,12 @@ public final class Round {
     lastWalked = now;
     player = stride.reached();
     List<SoundCue> cues = new ArrayList<>();
-    if (now.hasReached(nextStep)) {
+    boolean stepDue = now.hasReached(nextStep);
+    if (stepDue) {
       cues.add(SoundCue.atListener(randomness.oneOf(Sound.PLAYER_STEPS)));
       nextStep = now.plus(STEP_INTERVAL);
     }
-    if (stride.headOn() && !leaningOnWall) {
+    if (stride.headOn() && (stepDue || !leaningOnWall)) {
       cues.add(SoundCue.atListener(Sound.WALL_BUMP));
     }
     leaningOnWall = stride.blocked();

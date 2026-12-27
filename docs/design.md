@@ -143,9 +143,12 @@ Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`).
   Android mit 30 ms Vibration. Der dumpfe Schlag (Ton um 95 Hz, der auf 50 Hz fällt, plus
   ein kurzer tiefer Rauschknacks, 0,22 s, mono) ist selbst synthetisiert und damit frei.
   Eine passende CC0-Aufnahme war ohne Konto nicht herunterzuladen.
-- Flacheres Auflaufen gleitet still an der Wand entlang. Wer an der Wand lehnt und sich
-  dann zu ihr eindreht, hört ebenfalls nichts; erst nach einem Frame ohne Kappung zählt die
-  nächste Berührung wieder als neu (`Stride.headOn`).
+- Solange man weiter steil gegen die Wand geht, kommt zu jedem Schritt (alle 500 ms)
+  zusätzlich ein Anstoß. Fällt die erste Berührung auf einen Schritt, erklingt nur einer.
+- Flacheres Auflaufen gleitet still an der Wand entlang (`Stride.headOn`). Wer beim Gehen
+  von flach auf steil eindreht, hört keinen sofortigen Knall, aber ab dem nächsten Schritt
+  den Anstoß im Takt. Im Stehen geschieht nichts; nach einem Frame ohne Kappung oder neuem
+  Loslaufen gilt die nächste steile Berührung wieder als neu und knallt sofort.
 
 ### Wandsummen
 

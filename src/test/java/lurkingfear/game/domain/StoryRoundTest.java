@@ -89,13 +89,37 @@ class StoryRoundTest {
   }
 
   @Test
-  void bumping_into_a_wall_sounds_once_however_long_the_player_presses_against_it() {
+  void pressing_head_on_against_a_wall_bumps_with_every_step() {
     story.startWalking(START);
+    List<Sound> approach = sounds(advanceInSteps(story, START, new Moment(2400), NORTH));
 
-    List<Sound> heard = sounds(advanceInSteps(story, START, new Moment(5000), NORTH));
+    List<Sound> pressing = sounds(advanceInSteps(story, new Moment(2500), new Moment(5000), NORTH));
+
+    assertThat(approach).doesNotContain(Sound.WALL_BUMP);
+    assertThat(pressing).filteredOn(Sound.WALL_BUMP::equals).hasSize(6);
+    assertThat(pressing).filteredOn(Sound.PLAYER_STEPS::contains).hasSize(6);
+    assertThat(story.playerPosition().aheadMeters()).isCloseTo(2.9, within(1e-9));
+  }
+
+  @Test
+  void a_first_contact_on_a_step_bumps_only_once() {
+    story.startWalking(START);
+    advanceInSteps(story, START, new Moment(2400), NORTH);
+
+    List<Sound> heard = sounds(story.advance(new Moment(2500), NORTH));
 
     assertThat(heard).containsOnlyOnce(Sound.WALL_BUMP);
-    assertThat(story.playerPosition().aheadMeters()).isCloseTo(2.9, within(1e-9));
+    assertThat(heard).containsAnyElementsOf(Sound.PLAYER_STEPS);
+  }
+
+  @Test
+  void a_first_contact_between_steps_bumps_at_once() {
+    story.startWalking(START);
+    advanceInSteps(story, START, new Moment(1500), STEEP_TOWARDS_THE_WEST_WALL);
+
+    List<Sound> heard = sounds(story.advance(new Moment(1700), STEEP_TOWARDS_THE_WEST_WALL));
+
+    assertThat(heard).containsExactly(Sound.WALL_BUMP);
   }
 
   @Test
@@ -104,9 +128,11 @@ class StoryRoundTest {
     advanceInSteps(story, START, new Moment(3000), NORTH);
 
     story.advance(new Moment(3100), SOUTH);
-    List<Sound> heard = sounds(advanceInSteps(story, new Moment(3200), new Moment(3500), NORTH));
 
-    assertThat(heard).containsOnlyOnce(Sound.WALL_BUMP);
+    story.advance(new Moment(3200), NORTH);
+
+    assertThat(story.advance(new Moment(3300), NORTH))
+        .contains(SoundCue.atListener(Sound.WALL_BUMP));
   }
 
   @Test
@@ -133,24 +159,26 @@ class StoryRoundTest {
   }
 
   @Test
-  void turning_towards_the_wall_while_sliding_along_it_makes_no_bump() {
+  void turning_towards_the_wall_while_sliding_along_it_bumps_from_the_next_step_on() {
     story.startWalking(START);
     advanceInSteps(story, START, new Moment(5000), SHALLOW_ALONG_THE_WEST_WALL);
 
-    List<Sound> heard = sounds(advanceInSteps(story, new Moment(5100), new Moment(6000), WEST));
+    List<Sound> turning = sounds(advanceInSteps(story, new Moment(5100), new Moment(5400), WEST));
+    List<Sound> pressing = sounds(story.advance(new Moment(5500), WEST));
 
-    assertThat(heard).doesNotContain(Sound.WALL_BUMP);
+    assertThat(turning).doesNotContain(Sound.WALL_BUMP);
+    assertThat(pressing).containsOnlyOnce(Sound.WALL_BUMP);
   }
 
   @Test
-  void running_into_a_wall_at_a_steep_slant_bumps_once() {
+  void running_into_a_wall_at_a_steep_slant_bumps_at_once_and_with_every_further_step() {
     story.startWalking(START);
 
     List<Sound> heard =
         sounds(advanceInSteps(story, START, new Moment(3000), STEEP_TOWARDS_THE_WEST_WALL));
 
     assertThat(story.playerPosition().rightMeters()).isCloseTo(0.1, within(1e-9));
-    assertThat(heard).containsOnlyOnce(Sound.WALL_BUMP);
+    assertThat(heard).filteredOn(Sound.WALL_BUMP::equals).hasSize(4);
   }
 
   @Test

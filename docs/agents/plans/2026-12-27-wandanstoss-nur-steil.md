@@ -23,9 +23,12 @@ läuft. Flachere Winkel bleiben still. Grundlage ist das Gespräch vom 27.12.202
 - Flachere Winkel als 45° lösen keinen Ton aus; der Spieler gleitet still an der Wand
   entlang.
 - In einer Ecke, in der beide Bewegungsanteile gekappt werden, erklingt der Anstoß immer.
-- Dreht sich der Spieler an der Wand von flach auf steil ein, ohne sich zu lösen, kommt
-  kein Ton.
-- Langes Drücken gegen die Wand ergibt weiterhin nur einen Anstoß.
+- Dreht sich der Spieler beim Gehen an der Wand von flach auf steil ein, kommt kein
+  sofortiger Knall, aber ab dem nächsten Schritt der Anstoß im Takt. Drehen im Stehen
+  ergibt keinen Ton.
+- Solange der Spieler weiter steil gegen die Wand geht, erklingt zu jedem Schritt
+  (alle 500 ms) zusätzlich ein Anstoß. Fällt die erste Berührung auf einen Schritt,
+  erklingt nur ein Anstoß.
 - Ein Frame ohne Kappung, Stehenbleiben und erneutes Loslaufen machen die nächste
   Berührung wieder neu.
 - Der Anstoß weggestoßener Gegner (`Round.scheduleWallBumpAfter`) bleibt unverändert.
@@ -40,11 +43,14 @@ läuft. Flachere Winkel bleiben still. Grundlage ist das Gespräch vom 27.12.202
      Wandsenkrechten.
    - Auswirkung: `Stride` bekommt `headOn` neben `blocked`. Die Entscheidung liegt in der
      Domäne, die Infrastruktur bleibt unberührt.
-2. **Merker zählt jede Berührung:** `leaningOnWall = stride.blocked()` bleibt, der Anstoß
-   verlangt zusätzlich `stride.headOn()`.
-   - Warum: Eindrehen an der Wand soll still bleiben.
-   - Auswirkung: Wer flach an die Wand kommt, „lehnt“ schon und hört beim Eindrehen
-     nichts.
+2. **Merker zählt jede Berührung, Wiederholung im Schritttakt:**
+   `leaningOnWall = stride.blocked()` bleibt. Ein Anstoß erklingt bei
+   `stride.headOn() && (stepDue || !leaningOnWall)`.
+   - Warum: Die erste steile Berührung soll sofort knallen, weiteres Drücken im
+     Schritttakt, zusätzlich zum Schritt (Nachtrag nach dem ersten Test des Nutzers).
+     Eindrehen beim Gehen löst keinen sofortigen Knall aus.
+   - Auswirkung: Wer flach an die Wand kommt und eindreht, hört den Anstoß erst mit dem
+     nächsten Schritt.
 3. **Ein Frame Abstand genügt:** keine Hysterese.
    - Warum: Die 45°-Regel nimmt bereits den Großteil der überflüssigen Anstöße weg.
    - Auswirkung: `StoryRoundTest.the_bump_sounds_again_after_a_frame_off_the_wall`
@@ -78,7 +84,7 @@ moveKeepingClear
          || (aheadCapped && |ahead| >= |rightward|)
 
 Round.walk
-  stride.headOn() && !leaningOnWall → WALL_BUMP
+  stride.headOn() && (stepDue || !leaningOnWall) → WALL_BUMP
   leaningOnWall = stride.blocked()
 ```
 
@@ -163,10 +169,20 @@ Der Anstoß erklingt nur noch beim steilen Auflaufen auf eine Wand.
 
 **Manuelle Verifikation**:
 - [ ] Im Storymodus schräg und flach durch den Gang laufen: kein Anstoß-Sound
-- [ ] Frontal und leicht schräg gegen eine Wand laufen: genau ein Anstoß
-- [ ] Flach an der Wand entlanggleiten und dann zur Wand eindrehen: kein Anstoß
+- [ ] Frontal und leicht schräg gegen eine Wand laufen und weiterdrücken: sofort ein Anstoß,
+  dann einer zu jedem Schritt
+- [ ] Flach an der Wand entlanggleiten und dann im Gehen eindrehen: Anstoß ab dem nächsten
+  Schritt; im Stehen drehen: kein Ton
 
 ## Notizen zur Umsetzung
+
+- Nachtrag nach dem ersten manuellen Test: Ein einziger Anstoß beim Dauerdrücken war zu
+  wenig. Er wiederholt sich jetzt mit jedem Schritt (`Round.walk`, `stepDue`). Die Tests
+  `pressing_head_on_against_a_wall_bumps_with_every_step`,
+  `a_first_contact_on_a_step_bumps_only_once`,
+  `a_first_contact_between_steps_bumps_at_once` und
+  `turning_towards_the_wall_while_sliding_along_it_bumps_from_the_next_step_on` halten das
+  fest.
 
 - Der 45°-Fall nach Westen startet bei (2,5 | 2), weil man von (1,5 | 2) aus in den offenen
   Gang läuft und gar nicht anstößt.
