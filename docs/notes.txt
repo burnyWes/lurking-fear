@@ -165,3 +165,5 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Android (LF-011): Richtungshören (M1) und Zielgenauigkeit (M4) auf einem echten Android-Gerät prüfen.
 - Gegnerbewegung grundsätzlich überdenken, sobald Spielerbewegung und Wände dazukommen (bisher laufen Gegner
   gerade auf den Spieler zu; mit Wänden braucht es z. B. Wegfindung um Hindernisse).
+- Karte im Pausemenü.
+- Wände in Draufsicht im Spiel.
