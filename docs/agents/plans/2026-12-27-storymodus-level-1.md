@@ -5,7 +5,7 @@ branch: main
 story: LF-028
 topic: "Storymodus mit Level 1: Laufen, Wände, Ausgang und wachender Zombie"
 tags: [plan, story, arena, walking, touch, sound, wall-hum, exit, zombie, pathfinding, menu]
-status: implemented
+status: done
 ---
 
 # PLAN: LF-028 — Storymodus mit Level 1
@@ -384,12 +384,12 @@ Wandsummen. Schüsse enden an inneren Wänden.
 - [x] `gradlew build` läuft durch (Tests, Lint, Architekturtest, TeaVM).
 
 **Manuelle Verifikation**:
-- [ ] Hauptmenü: Storymodus liegt vorne, Tutorial links davon, Arcade rechts davon.
-- [ ] Im Level hört man direkt neben einer Wand deutlich das Summen aus ihrer Richtung,
+- [x] Hauptmenü: Storymodus liegt vorne, Tutorial links davon, Arcade rechts davon.
+- [x] Im Level hört man direkt neben einer Wand deutlich das Summen aus ihrer Richtung,
   eine Kachel entfernt leise, zwei Kacheln entfernt nichts.
-- [ ] Laufen durch den Gang bis nach oben gelingt durch Gleiten auch bei leicht
+- [x] Laufen durch den Gang bis nach oben gelingt durch Gleiten auch bei leicht
   schrägem Blick. Der Anstoßklang kommt einmal je Wandkontakt.
-- [ ] Schritte klingen natürlich im Wechsel, ein Wisch beginnt nicht versehentlich das
+- [x] Schritte klingen natürlich im Wechsel, ein Wisch beginnt nicht versehentlich das
   Laufen.
 
 ### Phase 2: Ausgang
@@ -430,9 +430,9 @@ eigener Ergebnisanzeige und Ansage.
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Am Start ist der Ping klar hörbar, dumpf und aus der Richtung des Ausgangs.
-- [ ] Oben im Gang mit freier Sicht klingt er hell.
-- [ ] Betreten von E beendet das Level mit „Level geschafft“ und der Ansage, Tippen
+- [x] Am Start ist der Ping klar hörbar, dumpf und aus der Richtung des Ausgangs.
+- [x] Oben im Gang mit freier Sicht klingt er hell.
+- [x] Betreten von E beendet das Level mit „Level geschafft“ und der Ansage, Tippen
   führt ins Hauptmenü.
 
 ### Phase 3: Zombie mit Sichtlinie und Wegfindung
@@ -486,10 +486,10 @@ Rückstoß, Treffer und Zielhilfe beachten Wände.
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Der Zombie stöhnt aus Richtung Ausgang, schlurft aber erst, wenn man oben um die
+- [x] Der Zombie stöhnt aus Richtung Ausgang, schlurft aber erst, wenn man oben um die
   Ecke kommt.
-- [ ] Weicht man in den Gang zurück, folgt er um die Ecke.
-- [ ] Das ganze Level ist bis zum Ausgang spielbar, auch im niedlichen Modus.
+- [x] Weicht man in den Gang zurück, folgt er um die Ecke.
+- [x] Das ganze Level ist bis zum Ausgang spielbar, auch im niedlichen Modus.
 
 ## Notizen zur Umsetzung
 
