@@ -5,7 +5,7 @@ branch: main
 story: LF-031
 topic: "Storymodus Level 2: drei Zombies, Weiterspielen nach Level 1 und mitgenommene Ausrüstung"
 tags: [plan, story, arena, level, loadout, zombie, round, spoken-statistics, docs]
-status: ready
+status: done
 ---
 
 # PLAN: LF-031 — Storymodus Level 2
@@ -256,11 +256,11 @@ Hauptmenü. In dieser Phase beginnt Level 2 noch mit voller Ausrüstung.
 - [x] `gradlew build` läuft durch (Tests, Lint, Architekturtest, TeaVM).
 
 **Manuelle Verifikation**:
-- [ ] Nach Level 1 sagt die Ansage „Tippe, um Level 2 zu starten.“, und ein Tippen
+- [x] Nach Level 1 sagt die Ansage „Tippe, um Level 2 zu starten.“, und ein Tippen
   startet Level 2.
-- [ ] In Level 2 hört man mehrere Zombies stöhnen, hinter Wänden dumpf, und kann sie
+- [x] In Level 2 hört man mehrere Zombies stöhnen, hinter Wänden dumpf, und kann sie
   auseinanderhalten.
-- [ ] Level 2 lässt sich nur mit Gehör bis zum Ausgang durchspielen, auch im niedlichen
+- [x] Level 2 lässt sich nur mit Gehör bis zum Ausgang durchspielen, auch im niedlichen
   Modus.
 
 ### Phase 2: Ausrüstung mitnehmen
@@ -308,9 +308,9 @@ Level 2 beginnt mit Gesundheit, gezogener Waffe und Munition vom Ende von Level 
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Level 1 mit angebrochenem Magazin und einem Biss beenden: Level 2 beginnt mit
+- [x] Level 1 mit angebrochenem Magazin und einem Biss beenden: Level 2 beginnt mit
   derselben Waffe, demselben Magazinstand und sofortigem Herzschlag.
-- [ ] Nach einem Tod in Level 2 startet der Storymodus aus dem Hauptmenü wieder mit voller
+- [x] Nach einem Tod in Level 2 startet der Storymodus aus dem Hauptmenü wieder mit voller
   Ausrüstung bei Level 1.
 
 ## Notizen zur Umsetzung
