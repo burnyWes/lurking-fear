@@ -15,11 +15,11 @@ final class SoundMix {
   private static final float WALL_IMPACT = 3;
   private static final float ZOMBIE_LANDING = 3.5f;
   private static final float DOG_BARK = 3;
-  private static final float WALL_HUM = 0.07f;
-  private static final float RAIN_ON_WINDOW = 0.6f;
-  private static final float NEON_HUM = 0.015f;
-  private static final float NEON_FLICKER = 0.5f;
-  private static final float DRIP = 0.8f;
+  private static final float WALL_HUM = 0.035f;
+  private static final float RAIN_ON_WINDOW = 0.3f;
+  private static final float NEON_HUM = 0.0075f;
+  private static final float NEON_FLICKER = 0.25f;
+  private static final float DRIP = 0.4f;
   private static final float SAME_AS_ENEMIES = 1;
   private static final float HALF_AS_STEEP_AS_ENEMIES = 0.5f;
   private static final float UNLIMITED_METERS = Float.POSITIVE_INFINITY;

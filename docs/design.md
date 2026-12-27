@@ -153,7 +153,7 @@ Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`).
   Sinus 70 Hz darunter. Tiefe Frequenzen allein lassen sich kaum orten, das Band liegt
   dort, wo das Richtungshören am schärfsten ist. HRTF ohne Entfernungsdämpfung, an der
   Effektlautstärke (`SoundStage.hum`). In Pause und nach Rundenende verstummt es. Tutorial und Arcade summen nicht.
-- Gesamtlautstärke 0,07 (`SoundMix.WALL_HUM`, seit LF-029, vorher 0,1).
+- Gesamtlautstärke 0,035 (`SoundMix.WALL_HUM`, seit LF-029, vorher 0,1).
 
 ### Raumklänge
 
@@ -191,10 +191,10 @@ Plan LF-029 (`docs/agents/plans/2026-12-27-raumklaenge-level-1.md`).
   (`setTargetAtTime`, Zeitkonstante 0,07 s). Flacker- und Tropfklänge behalten Lautstärke
   und Klangfarbe ihres Einsatzes (`SoundCue.loudness`, `SoundCue.muffled`).
 - Schleifen (`SoundStage.ambience`, je Frame aus `Round.ambience`):
-  - Fenster: Regen, `sounds/ambience/rain-window.wav`, Grundlautstärke 0,6. 30 s aus
+  - Fenster: Regen, `sounds/ambience/rain-window.wav`, Grundlautstärke 0,3. 30 s aus
     BigSoundBank #1295 „Rain on car windshield“ (ab 10 s), das Ende über 1 s auf den
     Anfang überblendet, https://bigsoundbank.com/rain-on-car-windshield-s1295.html, CC0.
-  - Neonröhre: Brummen, `sounds/ambience/neon-hum.wav`, Grundlautstärke 0,015 (die Aufnahme ist mit −9 dB im Mittel
+  - Neonröhre: Brummen, `sounds/ambience/neon-hum.wav`, Grundlautstärke 0,0075 (die Aufnahme ist mit −9 dB im Mittel
     sehr laut). BigSoundBank
     #2118 „Neon or transformer 1“, Naht über 0,1 s überblendet,
     https://bigsoundbank.com/neon-or-transformer-1-s2118.html, CC0.
@@ -203,11 +203,11 @@ Plan LF-029 (`docs/agents/plans/2026-12-27-raumklaenge-level-1.md`).
 - Einzelklänge (`Recurrence`, geplant in `Round`):
   - Jede Röhre flackert für sich alle 4 bis 12 s, zufällig `neon-flicker-01.wav`
     (BigSoundBank #2143 „Flashing light bulb 1“) oder `neon-flicker-02.wav` (#2146
-    „Flashing light bulb 4“), Grundlautstärke 0,5, aus Deckenhöhe
+    „Flashing light bulb 4“), Grundlautstärke 0,25, aus Deckenhöhe
     (`Sound.comesFromCeiling`). https://bigsoundbank.com/flashing-light-bulb-1-s2143.html,
     https://bigsoundbank.com/flashing-light-bulb-4-s2146.html, CC0.
   - Die Tropfstelle tropft alle 1,5 bis 4 s mit einem von `drip-01.wav` bis `drip-04.wav`,
-    Grundlautstärke 0,8. Quelle: „Ambient Water Drips“ von der Blender Foundation
+    Grundlautstärke 0,4. Quelle: „Ambient Water Drips“ von der Blender Foundation
     (Yo Frankie!), https://opengameart.org/content/ambient-water-drips, **CC-BY 3.0**,
     umgewandelt nach WAV mono. Die Nennung steht auch in `sounds/CREDITS.txt`.
   - Der erste Klang kommt nach der ersten Zufallspause. Ist die Quelle 8 m oder weiter
