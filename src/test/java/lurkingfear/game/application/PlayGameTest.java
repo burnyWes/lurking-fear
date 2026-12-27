@@ -912,13 +912,40 @@ class PlayGameTest {
   }
 
   @Test
-  void the_cleared_tutorial_stops_the_music() {
+  void the_cleared_tutorial_stops_the_music_until_the_results_hum() {
     startRound();
     killFiveZombies();
     game.onFrame();
 
+    clock.advance(5000);
+    game.onFrame();
+
+    assertThat(display.lastScreen()).isInstanceOf(RecordScreen.class);
     assertThat(music.calls())
-        .containsExactly("play MENU", "play BRIEFING", "play TUTORIAL", "stop");
+        .containsExactly("play MENU", "play BRIEFING", "play TUTORIAL", "stop", "play BRIEFING");
+  }
+
+  @Test
+  void the_cute_results_stay_silent() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    startRound();
+    killFiveZombies();
+    clock.advance(5000);
+    game.onFrame();
+
+    assertThat(display.lastScreen()).isInstanceOf(RecordScreen.class);
+    assertThat(music.lastCall()).isEqualTo("stop");
+  }
+
+  @Test
+  void the_game_over_music_plays_on_through_the_results() {
+    startArcade();
+    biteToDeath();
+    clock.advance(5000);
+    game.onFrame();
+
+    assertThat(display.lastScreen()).isInstanceOf(RecordScreen.class);
+    assertThat(music.lastCall()).isEqualTo("play GAME_OVER");
   }
 
   @Test
@@ -3550,24 +3577,24 @@ class PlayGameTest {
   }
 
   @Test
-  void swipe_up_in_the_story_mode_explains_walking_first() {
+  void swipe_up_in_the_story_mode_tells_only_the_status() {
     startStory();
 
     game.onTouch(swipeUp(), SCREEN);
 
-    assertThat(speaker.lastSpoken())
-        .startsWith("Oberen Rand gedrückt halten läuft, " + GESTURES + " Pistole");
+    assertThat(speaker.lastSpoken()).isEqualTo("Pistole, 15 von 15 Schuss. 3 von 3 Leben.");
   }
 
   @Test
-  void reaching_the_exit_stops_the_music_shows_the_result_and_saves_no_highscore() {
+  void reaching_the_exit_hums_on_the_result_and_saves_no_highscore() {
     startStory();
     walkFacing(-90, 1000);
     walkFacing(0, 9000);
     shootUntilHeard(90, Sound.ZOMBIE_DEATH, Sound.UNICORN_SNORT);
     walkFacing(90, 9000);
 
-    assertThat(music.calls()).containsExactly("play MENU", "play BRIEFING", "play ARCADE", "stop");
+    assertThat(music.calls())
+        .containsExactly("play MENU", "play BRIEFING", "play ARCADE", "stop", "play BRIEFING");
     assertThat(display.lastScreen()).isInstanceOf(RecordScreen.class);
     assertThat(((RecordScreen) display.lastScreen()).heading()).isEqualTo("Level geschafft");
     assertThat(speaker.lastSpoken()).startsWith("Level 1 geschafft. 1 Zombie in ");

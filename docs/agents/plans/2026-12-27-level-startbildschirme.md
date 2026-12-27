@@ -5,7 +5,7 @@ branch: main
 story: LF-032
 topic: "Startbildschirme für alle Level mit Geschichte, Tippen zum Start und Brummen"
 tags: [plan, briefing, screen, page, speaker, music, mood, play-game, docs]
-status: ready
+status: done
 ---
 
 # PLAN: LF-032 — Startbildschirme der Level
@@ -414,14 +414,14 @@ Die Musik bleibt in dieser Phase noch wie bisher.
   noch den Menünamen „Arcade-Modus“ in `nameOf`.
 
 **Manuelle Verifikation**:
-- [ ] Tutorial, Storymodus und Arcade zeigen nach dem Menü den Startbildschirm, der Text
+- [x] Tutorial, Storymodus und Arcade zeigen nach dem Menü den Startbildschirm, der Text
   wird ganz vorgelesen, und nichts vom Level ist zu hören.
-- [ ] Tippen mitten im Vorlesen: Die Stimme verstummt sofort, das Level läuft, und es
+- [x] Tippen mitten im Vorlesen: Die Stimme verstummt sofort, das Level läuft, und es
   kommt keine Einführungsansage.
-- [ ] Wisch nach oben auf dem Startbildschirm liest den Text erneut vor.
-- [ ] Nach Level 1 führt Tippen zum Startbildschirm von Level 2, ein weiteres Tippen
+- [x] Wisch nach oben auf dem Startbildschirm liest den Text erneut vor.
+- [x] Nach Level 1 führt Tippen zum Startbildschirm von Level 2, ein weiteres Tippen
   startet Level 2 mit der mitgenommenen Ausrüstung.
-- [ ] Im niedlichen Modus kommen die niedlichen Texte.
+- [x] Im niedlichen Modus kommen die niedlichen Texte.
 
 ### Phase 2: Langsames Scrollen
 
@@ -461,12 +461,12 @@ bis sein Ende sichtbar ist. Ein Wisch nach oben beginnt wieder von oben.
 - [x] `gradlew build` läuft grün, die TeaVM-Übersetzung gelingt.
 
 **Manuelle Verifikation**:
-- [ ] Auf dem iPhone im Hochformat: Der Text von Level 1 steht 2 s still, scrollt dann
+- [x] Auf dem iPhone im Hochformat: Der Text von Level 1 steht 2 s still, scrollt dann
   gleichmäßig und bleibt am Ende stehen. Der Tipp-Hinweis bleibt die ganze Zeit sichtbar.
-- [ ] Das Scrollen läuft ungefähr mit der Stimme mit. Bei schnellerem Sprechtempo scrollt
+- [x] Das Scrollen läuft ungefähr mit der Stimme mit. Bei schnellerem Sprechtempo scrollt
   es schneller.
-- [ ] Ein Wisch nach oben lässt den Text wieder von oben beginnen.
-- [ ] Der kurze Arcade-Text scrollt nicht, wenn er passt.
+- [x] Ein Wisch nach oben lässt den Text wieder von oben beginnen.
+- [x] Der kurze Arcade-Text scrollt nicht, wenn er passt.
 
 ### Phase 3: Musik der Startbildschirme
 
@@ -504,15 +504,15 @@ durch.
   Unterschied zwischen erstem und letztem Sample liegt unter 1 % des Vollausschlags.
 
 **Manuelle Verifikation**:
-- [ ] Gruselig: Auf dem Startbildschirm läuft ein tiefes, bedrohliches Brummen ohne
+- [x] Gruselig: Auf dem Startbildschirm läuft ein tiefes, bedrohliches Brummen ohne
   hörbaren Schleifenbruch. Mit dem Tippen beginnt die Levelmusik.
-- [ ] Niedlich: Das Stück läuft vom Menü über den Startbildschirm ins Level weiter, ohne
+- [x] Niedlich: Das Stück läuft vom Menü über den Startbildschirm ins Level weiter, ohne
   neu zu beginnen.
-- [ ] Nach dem Tod und neuem Start aus dem Menü beginnt das niedliche Stück wieder.
+- [x] Nach dem Tod und neuem Start aus dem Menü beginnt das niedliche Stück wieder.
 
 ### Abschluss
 
-- [ ] In `docs/notes.txt` nach manueller Verifikation `- Jedes Level soll einen
+- [x] In `docs/notes.txt` nach manueller Verifikation `- Jedes Level soll einen
   Startscreen mit Infos/Story bekommen.` sowie die beiden Einträge „Startbildschirm level
   1“ und „startbildschirm level 2“ auf `x` setzen und nach DONE verschieben. Die Notiz
   `m Musik für Startscreens ändern.` bleibt stehen.
@@ -529,6 +529,14 @@ durch.
 - `MoodMusic` merkt sich zusätzlich das erklingende Stück. Dadurch ruft es den Player
   niedlich nur einmal auf (`play CUTE`), statt sich auf `WebAudioMusicPlayer.play` zu
   verlassen, das ein laufendes Stück ohnehin überspringt (geprüft, Zeile 51).
+- Nach der manuellen Prüfung (2026-12-27) zwei Wünsche des Nutzers umgesetzt:
+  - Auf der Ergebnisanzeige nach einem geschafften Tutorial oder Level brummt es wie auf
+    den Startbildschirmen. `PlayGame` fordert dafür `Music.RESULTS` an, das gruselig als
+    `BRIEFING` erklingt und niedlich still bleibt. So läuft das Brummen nach Level 1 ohne
+    Neustart in den Startbildschirm von Level 2. Nach dem Tod bleibt die Game-over-Musik
+    (48 s), die bewusst über die Statistik läuft.
+  - Der Wisch nach oben im Storymodus nennt nur noch den Status, wie im Arcade.
+    `HOW_TO_WALK` entfällt. Das ändert das Akzeptanzkriterium zum Wisch nach oben im Level.
 
 ## Verweise
 

@@ -92,9 +92,19 @@ class MoodTest {
   }
 
   @ParameterizedTest
-  @EnumSource(Music.class)
+  @EnumSource(value = Music.class, mode = EnumSource.Mode.EXCLUDE, names = "RESULTS")
   void the_scary_mood_plays_the_requested_music(Music requested) {
     assertThat(Mood.SCARY.musicFor(requested)).contains(requested);
+  }
+
+  @Test
+  void the_scary_mood_hums_the_briefing_drone_on_the_results() {
+    assertThat(Mood.SCARY.musicFor(Music.RESULTS)).contains(Music.BRIEFING);
+  }
+
+  @Test
+  void the_cute_mood_stays_silent_on_the_results() {
+    assertThat(Mood.CUTE.musicFor(Music.RESULTS)).isEmpty();
   }
 
   @ParameterizedTest

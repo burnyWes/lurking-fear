@@ -172,7 +172,8 @@ Umgebungskarte und Legende in `docs/levels/` gezeichnet (`tutorial.md`, `arcade.
 - Alles außer den Kacheln ist Wand. Der Spieler startet in der Mitte von P und blickt
   nach Norden, „vorne“ wird beim Start festgelegt. Musik wie im Arcade-Modus.
 - Startbildschirm „Level 1 — Der 13. Stock“ (siehe „Startbildschirme“). Ein Wisch nach
-  oben im Level nennt zuerst „Oberen Rand gedrückt halten läuft,“, dann Gesten und Status.
+  oben im Level nennt nur den Status, wie im Arcade (seit LF-032, davor zuerst „Oberen
+  Rand gedrückt halten läuft,“ und die Gesten).
 
 ### Level 2
 
@@ -630,7 +631,11 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
   Schleife.
 - Tod des Spielers: `music/menus/gameover.m4a` startet mit dem Todesschrei und läuft
   einmal durch, auch während der Statistik.
-- Tutorial geschafft: Die Musik verstummt bis zum nächsten Öffnen des Menüs.
+- Tutorial oder Level geschafft: Die Musik verstummt beim Ausgang bzw. letzten Abschuss.
+  Mit der Ergebnisanzeige beginnt das Brummen der Startbildschirme (`Music.RESULTS`, das
+  gruselig als `BRIEFING` erklingt, seit LF-032) und läuft nach Level 1 ohne Neustart in
+  den Startbildschirm von Level 2 weiter. Nach dem Tod bleibt es bei der
+  Game-over-Musik.
 - Alle Wechsel sind hart, ohne Überblendung.
 - Pause: Die Level-Musik läuft mit einem Viertel der eingestellten Lautstärke weiter
   (`MusicPlayer.muffle()`, Gain mal 0,25 in `WebAudioMusicPlayer`), nach „Weiter“ wieder
@@ -676,7 +681,7 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
     Bestätigen.“, ohne Auswahl „Hauptmenü. Kein Menüpunkt ausgewählt. Dreh dich zurück
     nach vorne.“
   - Optionen: „Optionen.“, der ausgewählte Punkt mit Zustand und seine Bedienung
-  - Arcade: „Pistole, 12 von 15 Schuss. 2 von 3 Leben.“, beim Nachladen „Pistole, lädt
+  - Arcade und Storymodus: „Pistole, 12 von 15 Schuss. 2 von 3 Leben.“, beim Nachladen „Pistole, lädt
     nach. 2 von 3 Leben.“
   - Tutorial: zuerst die Erklärung der Gesten, dann der Status
   - zwischen Tod und Statistik: nichts; nach der Statistik: die Statistik noch einmal
@@ -814,7 +819,8 @@ Plan LF-020 (`docs/agents/plans/2026-12-24-stimmung-niedlich.md`).
   Erst nach dem Verstummen (Tod, geschafftes Tutorial oder Level) beginnt es beim
   nächsten Menü von vorn. Davor begann es bei jedem Wechsel zwischen Menü und Level neu.
 - Beim Tod verstummt die Musik, es gibt kein Game-over-Stück. Nach dem geschafften
-  Tutorial verstummt sie wie bisher.
+  Tutorial oder Level verstummt sie wie bisher, auch auf der Ergebnisanzeige gibt es kein
+  Brummen (`Mood.musicFor(RESULTS)` ist leer).
 - Nach jedem Umschalten wechselt die laufende Musik sofort in die neue Stimmung und
   beginnt von vorn. Aus der Pause bleibt sie gedämpft.
 - Umsetzung: `MoodMusic` umhüllt den `MusicPlayer`, merkt sich das angeforderte und das

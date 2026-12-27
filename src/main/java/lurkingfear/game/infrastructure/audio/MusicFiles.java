@@ -11,7 +11,7 @@ final class MusicFiles {
   static String fileOf(Music music) {
     return switch (music) {
       case MENU -> "menus/startmenu.wav";
-      case BRIEFING -> "levels/briefing.wav";
+      case BRIEFING, RESULTS -> "levels/briefing.wav";
       case TUTORIAL -> "levels/tutorial.m4a";
       case ARCADE -> "levels/arcade.m4a";
       case GAME_OVER -> "menus/gameover.m4a";

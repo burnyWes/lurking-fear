@@ -23,9 +23,11 @@ public enum Mood {
 
   public Optional<Music> musicFor(Music requested) {
     if (this == SCARY) {
-      return Optional.of(requested);
+      return Optional.of(requested == Music.RESULTS ? Music.BRIEFING : requested);
     }
-    return requested == Music.GAME_OVER ? Optional.empty() : Optional.of(Music.CUTE);
+    return requested == Music.GAME_OVER || requested == Music.RESULTS
+        ? Optional.empty()
+        : Optional.of(Music.CUTE);
   }
 
   private static Sound cuteVoiceOf(Sound sound) {

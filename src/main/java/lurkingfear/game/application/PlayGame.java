@@ -64,8 +64,6 @@ public final class PlayGame {
           "nach links wischen wechselt die Waffe,",
           "nach oben wischen sagt den Status an,",
           "unten tippen pausiert.");
-  private static final Announcement HOW_TO_WALK =
-      new Announcement("Oberen Rand gedrückt halten läuft,");
 
   private enum Phase {
     AWAITING_MENU,
@@ -381,8 +379,7 @@ public final class PlayGame {
     Announcement status = roundStatus();
     return switch (level) {
       case TUTORIAL -> GESTURES.then(status);
-      case STORY -> HOW_TO_WALK.then(GESTURES).then(status);
-      case ARCADE -> status;
+      case STORY, ARCADE -> status;
     };
   }
 
@@ -523,6 +520,7 @@ public final class PlayGame {
               ShownResult.headingOf(statistics.ending()),
               ShownRecord.rowsOf(statistics, options.mood())));
       speaker.say(awaitingInformation);
+      playResultMusicAfter(statistics.ending());
       nextStoryLevel = storyLevelAfter(statistics.ending());
       if (nextStoryLevel.isPresent()) {
         carriedLoadout = round.loadout(roundNow());
@@ -565,6 +563,13 @@ public final class PlayGame {
     switch (ending) {
       case PLAYER_KILLED -> music.play(Music.GAME_OVER);
       case CLEARED, EXIT_REACHED -> music.stop();
+    }
+  }
+
+  private void playResultMusicAfter(RoundEnding ending) {
+    switch (ending) {
+      case PLAYER_KILLED -> {}
+      case CLEARED, EXIT_REACHED -> music.play(Music.RESULTS);
     }
   }
 

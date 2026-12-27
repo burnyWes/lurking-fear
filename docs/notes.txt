@@ -142,6 +142,15 @@ x umgebung level 1:
     T = Tropfen
 x Checken, was passiert, wenn man mit voller Waffe nachlädt. Am besten Magazin-rein-Sound spielen und ohne
   Zeitverzögerung direkt weiterschießen können.
+x Jedes Level soll einen Startscreen mit Infos/Story bekommen.
+x Startbildschirm level 1:
+  - Du bist eine blinde Person im 13. Stock deines Apartments. Es gab einen Zombieausbruch. Du musst versuchen, das
+  Gebäude zu verlassen. (weiter ausschmücken) Versuche zum Fahrstuhl zu gelangen.
+x startbildschirm level 2:
+  - Du hast es in dne Fahrstuhl geschaft und dtückst auf die Tast für das Erdgeschoss. Der Fahrstuhl fährt los aber nach
+   ein paar sekunden erklingen Geräusche von schleifendem Metal auf MEtal. Der Fahrstuhl bleibt abrupt stehen. Die Türen
+    öffnen sich. Du bist im 11 Stock. Du weist, dass der 11. Stock voller Lagerräume ist und dass es hier noch einen
+    weiteren Fahrstuhl gibt. VErsuche ihn zu erreichen ebenfalls evtl ausschmücken.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -191,14 +200,4 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Raumgeräusche, offene Fenster mit heulendem Wind, blinkende Neonröhren, etc.
 - Wand-Dotz-Sound nur, wenn der Winkel frontal <= 45° ist.
 - Raumklänge im niedlichen Modus eventuell anpassen.
-- Jedes Level soll einen Startscreen mit Infos/Story bekommen.
-
-- Startbildschirm level 1:
-  - Du bist eine blinde Person im 13. Stock deines Apartments. Es gab einen Zombieausbruch. Du musst versuchen, das
-  Gebäude zu verlassen. (weiter ausschmücken) Versuche zum Fahrstuhl zu gelangen.
-- startbildschirm level 2:
-  - Du hast es in dne Fahrstuhl geschaft und dtückst auf die Tast für das Erdgeschoss. Der Fahrstuhl fährt los aber nach
-   ein paar sekunden erklingen Geräusche von schleifendem Metal auf MEtal. Der Fahrstuhl bleibt abrupt stehen. Die Türen
-    öffnen sich. Du bist im 11 Stock. Du weist, dass der 11. Stock voller Lagerräume ist und dass es hier noch einen
-    weiteren Fahrstuhl gibt. VErsuche ihn zu erreichen ebenfalls evtl ausschmücken. 
 m Musik für Startscreens ändern.

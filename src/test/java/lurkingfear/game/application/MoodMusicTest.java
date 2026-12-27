@@ -60,6 +60,15 @@ class MoodMusicTest {
   }
 
   @Test
+  void the_drone_hums_on_from_the_results_into_the_next_briefing() {
+    music.play(Music.ARCADE);
+    music.play(Music.RESULTS);
+    music.play(Music.BRIEFING);
+
+    assertThat(heard.calls()).containsExactly("play ARCADE", "play BRIEFING");
+  }
+
+  @Test
   void the_cute_mood_starts_anew_after_falling_silent() {
     music.tune(Mood.CUTE);
 
