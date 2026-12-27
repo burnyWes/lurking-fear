@@ -33,9 +33,10 @@ public final class WebAudioSoundStage implements SoundStage {
   private static final double PING_FADE_SECONDS = 0.6;
   private static final float INAUDIBLE = 0.0001f;
   private static final float HUM_HERTZ = 70;
-  private static final float HUM_NOISE_BELOW_HERTZ = 180;
-  private static final float HUM_TONE_SHARE = 0.8f;
-  private static final float HUM_NOISE_SHARE = 0.25f;
+  private static final float HUM_NOISE_AROUND_HERTZ = 1800;
+  private static final float HUM_NOISE_BANDWIDTH_Q = 1.2f;
+  private static final float HUM_TONE_SHARE = 0.25f;
+  private static final float HUM_NOISE_SHARE = 1.2f;
   private static final float HUM_GLIDE_SECONDS = 0.05f;
   private static final double NOISE_SECONDS = 2;
 
@@ -186,13 +187,14 @@ public final class WebAudioSoundStage implements SoundStage {
     AudioBufferSourceNode rustle = audio.createBufferSource();
     rustle.setBuffer(noise());
     rustle.setLoop(true);
-    BiquadFilterNode lowPass = audio.createBiquadFilter();
-    lowPass.setType("lowpass");
-    lowPass.getFrequency().setValue(HUM_NOISE_BELOW_HERTZ);
+    BiquadFilterNode bandPass = audio.createBiquadFilter();
+    bandPass.setType("bandpass");
+    bandPass.getFrequency().setValue(HUM_NOISE_AROUND_HERTZ);
+    bandPass.getQ().setValue(HUM_NOISE_BANDWIDTH_Q);
     GainNode noiseShare = audio.createGain();
     noiseShare.getGain().setValue(HUM_NOISE_SHARE);
-    rustle.connect(lowPass);
-    lowPass.connect(noiseShare);
+    rustle.connect(bandPass);
+    bandPass.connect(noiseShare);
     noiseShare.connect(volume);
     tone.start();
     rustle.start();

@@ -149,9 +149,10 @@ Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`).
   Spieler ihn sieht. Lautstärke voll bei 0,1 m, quadratisch fallend auf still bei 1 m:
   neben der Wand in Kachelmitte (0,5 m) etwa 30 %, eine Kachel weiter still. So bleibt
   der einen Meter breite Gang leise und nur die Wand, auf die man zuläuft, wird deutlich.
-- Erzeugt über Web Audio, ohne Datei: Sinus 70 Hz plus Rauschen unter 180 Hz, HRTF ohne
-  Entfernungsdämpfung, an der Effektlautstärke (`SoundStage.hum`). In Pause und nach
-  Rundenende verstummt es. Tutorial und Arcade summen nicht.
+- Erzeugt über Web Audio, ohne Datei: Rauschen im Band um 1,8 kHz (Q 1,2) mit leisem
+  Sinus 70 Hz darunter. Tiefe Frequenzen allein lassen sich kaum orten, das Band liegt
+  dort, wo das Richtungshören am schärfsten ist. HRTF ohne Entfernungsdämpfung, an der
+  Effektlautstärke (`SoundStage.hum`). In Pause und nach Rundenende verstummt es. Tutorial und Arcade summen nicht.
 
 ### Ausgang
 
