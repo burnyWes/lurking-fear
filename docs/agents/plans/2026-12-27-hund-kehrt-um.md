@@ -5,7 +5,7 @@ branch: main
 story: LF-027
 topic: "Hund kehrt beim Kreisen gelegentlich um"
 tags: [plan, enemy, dog, orbit, sound]
-status: ready
+status: done
 ---
 
 # PLAN: LF-027 — Hund kehrt beim Kreisen gelegentlich um
@@ -160,10 +160,10 @@ Test-getrieben: erst der fehlschlagende Test, dann der Code.
 - [x] `gradlew build` läuft durch (Tests, Lint, Architekturtest).
 
 **Manuelle Verifikation**:
-- [ ] Im Arcade-Modus mit einem Hund im Spiel ist gelegentlich ein Knurren zu hören,
+- [x] Im Arcade-Modus mit einem Hund im Spiel ist gelegentlich ein Knurren zu hören,
   nach dem der Hund in die Gegenrichtung kreist. Die Richtung der Pfotenschritte
   wechselt hörbar.
-- [ ] Ohne Umkehren kreist und greift der Hund an wie bisher.
+- [x] Ohne Umkehren kreist und greift der Hund an wie bisher.
 
 ## Notizen zur Umsetzung
 
