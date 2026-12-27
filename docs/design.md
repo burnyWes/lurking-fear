@@ -194,7 +194,8 @@ Plan LF-029 (`docs/agents/plans/2026-12-27-raumklaenge-level-1.md`).
   - Fenster: Regen, `sounds/ambience/rain-window.wav`, Grundlautstärke 0,6. 30 s aus
     BigSoundBank #1295 „Rain on car windshield“ (ab 10 s), das Ende über 1 s auf den
     Anfang überblendet, https://bigsoundbank.com/rain-on-car-windshield-s1295.html, CC0.
-  - Neonröhre: Brummen, `sounds/ambience/neon-hum.wav`, Grundlautstärke 0,15. BigSoundBank
+  - Neonröhre: Brummen, `sounds/ambience/neon-hum.wav`, Grundlautstärke 0,015 (die Aufnahme ist mit −9 dB im Mittel
+    sehr laut). BigSoundBank
     #2118 „Neon or transformer 1“, Naht über 0,1 s überblendet,
     https://bigsoundbank.com/neon-or-transformer-1-s2118.html, CC0.
   - Jede Quelle hat eine eigene Stimme, die an zufälliger Stelle der Schleife beginnt. Sie

@@ -17,7 +17,7 @@ final class SoundMix {
   private static final float DOG_BARK = 3;
   private static final float WALL_HUM = 0.07f;
   private static final float RAIN_ON_WINDOW = 0.6f;
-  private static final float NEON_HUM = 0.15f;
+  private static final float NEON_HUM = 0.015f;
   private static final float NEON_FLICKER = 0.5f;
   private static final float DRIP = 0.8f;
   private static final float SAME_AS_ENEMIES = 1;
