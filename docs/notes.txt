@@ -201,3 +201,4 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Wand-Dotz-Sound nur, wenn der Winkel frontal <= 45° ist.
 - Raumklänge im niedlichen Modus eventuell anpassen.
 m Musik für Startscreens ändern.
+- Randomize-Modus einbauen: Levelgröße und Anzahl der Gegner wählbar machen.
