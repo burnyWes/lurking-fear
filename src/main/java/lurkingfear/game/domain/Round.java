@@ -194,7 +194,7 @@ public final class Round {
     WeaponKind weapon = arsenal.drawn();
     return switch (arsenal.reload(now)) {
       case STARTED -> startReloading(weapon, now);
-      case MAGAZINE_ALREADY_FULL -> List.of(SoundCue.atListener(weapon.emptySound()));
+      case MAGAZINE_ALREADY_FULL -> List.of(SoundCue.atListener(weapon.magazineInSound()));
       case ALREADY_RELOADING, NOT_READY -> List.of();
     };
   }

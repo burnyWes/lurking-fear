@@ -330,8 +330,9 @@ class RoundTest {
   }
 
   @Test
-  void reloading_a_full_magazine_only_clicks() {
-    assertThat(round.reload(START)).containsExactly(SoundCue.atListener(Sound.PISTOL_EMPTY));
+  void reloading_a_full_magazine_only_seats_it_and_keeps_the_pistol_ready() {
+    assertThat(round.reload(START)).containsExactly(SoundCue.atListener(Sound.PISTOL_MAGAZINE_IN));
+    assertThat(round.shoot(FAR_OFF, START)).extracting(SoundCue::sound).contains(Sound.PISTOL_SHOT);
   }
 
   @Test
@@ -885,11 +886,14 @@ class RoundTest {
   }
 
   @Test
-  void reloading_a_full_shotgun_only_clicks() {
+  void reloading_a_full_shotgun_only_seats_the_magazine_and_keeps_it_ready() {
     round.switchWeapon(START);
 
     assertThat(round.reload(SHOTGUN_READY))
-        .containsExactly(SoundCue.atListener(Sound.SHOTGUN_EMPTY));
+        .containsExactly(SoundCue.atListener(Sound.SHOTGUN_MAGAZINE_IN));
+    assertThat(round.shoot(FAR_OFF, SHOTGUN_READY))
+        .extracting(SoundCue::sound)
+        .contains(Sound.SHOTGUN_SHOT);
   }
 
   @Test
