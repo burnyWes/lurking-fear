@@ -3,16 +3,19 @@ package lurkingfear.game.infrastructure.page;
 import java.util.List;
 import java.util.Optional;
 import lurkingfear.game.domain.Button;
-import lurkingfear.game.domain.EmptyScreen;
 import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.NoticeScreen;
+import lurkingfear.game.domain.PlayerStatus;
 import lurkingfear.game.domain.RecordRow;
 import lurkingfear.game.domain.RecordScreen;
 import lurkingfear.game.domain.ResultScreen;
+import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.Screen;
 import lurkingfear.game.domain.SplashScreen;
 import lurkingfear.game.domain.TitleScreen;
 import lurkingfear.game.domain.Turn;
+import lurkingfear.game.domain.WeaponKind;
+import lurkingfear.game.domain.WeaponStatus;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.dom.html.HTMLDocument;
 import org.teavm.jso.dom.html.HTMLElement;
@@ -21,6 +24,21 @@ public final class PageScreen {
 
   static final String HEADING_ID = "heading";
   static final String CONTENT_ID = "content";
+  static final String SURFACE_ID = "surface";
+  static final String AMMO_ID = "ammo";
+  static final String WEAPON_ID = "weapon";
+  static final String ROUNDS_ID = "rounds";
+  static final String LIVES_ID = "lives";
+  static final String LIVES_LEFT_ID = "lives-left";
+  static final String HUD_CLASS = "hud";
+  static final String WEAPON_CLASS = "weapon";
+  static final String CROSS_CLASS = "cross";
+  static final String EMPTY_CLASS = "empty";
+  static final String RELOADING_CLASS = "reloading";
+  static final String PISTOL_CLASS = "pistol";
+  static final String SHOTGUN_CLASS = "shotgun";
+  static final String SCREEN_ATTRIBUTE = "data-screen";
+  static final String ROUND_SCREEN = "round";
   static final String TITLE_CLASS = "title";
   static final String SPLASH_CLASS = "title splash";
   static final String HEADING_CLASS = "heading";
@@ -38,28 +56,81 @@ public final class PageScreen {
   private final HTMLDocument document;
   private final HTMLElement heading;
   private final HTMLElement content;
+  private final HTMLElement surface;
+  private final HTMLElement ammo;
+  private final HTMLElement weapon;
+  private final HTMLElement rounds;
+  private final HTMLElement lives;
+  private final HTMLElement livesLeft;
   private Optional<HTMLElement> shownSlot = Optional.empty();
 
-  private PageScreen(HTMLDocument document, HTMLElement heading, HTMLElement content) {
+  private PageScreen(HTMLDocument document) {
     this.document = document;
-    this.heading = heading;
-    this.content = content;
+    this.heading = document.getElementById(HEADING_ID);
+    this.content = document.getElementById(CONTENT_ID);
+    this.surface = document.getElementById(SURFACE_ID);
+    this.ammo = document.getElementById(AMMO_ID);
+    this.weapon = document.getElementById(WEAPON_ID);
+    this.rounds = document.getElementById(ROUNDS_ID);
+    this.lives = document.getElementById(LIVES_ID);
+    this.livesLeft = document.getElementById(LIVES_LEFT_ID);
   }
 
   public static PageScreen current() {
-    HTMLDocument document = HTMLDocument.current();
-    return new PageScreen(
-        document, document.getElementById(HEADING_ID), document.getElementById(CONTENT_ID));
+    return new PageScreen(HTMLDocument.current());
   }
 
   public void show(Screen screen) {
+    if (screen instanceof RoundScreen round) {
+      showRound(round.status());
+      return;
+    }
+    hideHud();
     content.clear();
     showHeadingOf(screen);
     shownSlot = slotOf(screen);
     shownSlot.ifPresent(content::appendChild);
   }
 
+  private void showRound(PlayerStatus status) {
+    if (!surface.hasAttribute(SCREEN_ATTRIBUTE)) {
+      content.clear();
+      shownSlot = Optional.empty();
+      hideHeading();
+      surface.setAttribute(SCREEN_ATTRIBUTE, ROUND_SCREEN);
+      ammo.setHidden(false);
+      lives.setHidden(false);
+    }
+    WeaponStatus shownWeapon = status.weapon();
+    weapon.setClassName(WEAPON_CLASS + " " + weaponClassOf(shownWeapon.kind()));
+    rounds.setTextContent(String.valueOf(shownWeapon.roundsInMagazine()));
+    rounds.setClassName(
+        classesOf(
+            shownWeapon.isEmpty() ? EMPTY_CLASS : "",
+            shownWeapon.reloading() ? RELOADING_CLASS : ""));
+    livesLeft.setTextContent(String.valueOf(status.health().bitesLeft()));
+    livesLeft.setClassName(status.health().isDead() ? EMPTY_CLASS : "");
+  }
+
+  private static String classesOf(String... classes) {
+    return String.join(" ", List.of(classes).stream().filter(name -> !name.isEmpty()).toList());
+  }
+
+  private static String weaponClassOf(WeaponKind kind) {
+    return switch (kind) {
+      case PISTOL -> PISTOL_CLASS;
+      case SHOTGUN -> SHOTGUN_CLASS;
+    };
+  }
+
+  private void hideHud() {
+    surface.removeAttribute(SCREEN_ATTRIBUTE);
+    ammo.setHidden(true);
+    lives.setHidden(true);
+  }
+
   public void slide(Screen screen, Turn turn) {
+    hideHud();
     shownSlot.ifPresent(leaving -> slideOut(leaving, exitOffsetFor(turn)));
     showHeadingOf(screen);
     shownSlot = slotOf(screen);
@@ -84,7 +155,7 @@ public final class PageScreen {
       case ResultScreen result -> showHeading(result.heading(), HEADING_CLASS);
       case RecordScreen record -> showHeading(record.heading(), HEADING_CLASS);
       case NoticeScreen notice -> showHeading(notice.heading(), HEADING_CLASS);
-      case EmptyScreen empty -> hideHeading();
+      case RoundScreen round -> hideHeading();
     }
   }
 
@@ -102,7 +173,7 @@ public final class PageScreen {
                       paragraph ->
                           paragraph.withAttr("class", NOTICE_CLASS).withText(notice.notice())));
       case ResultScreen result -> Optional.empty();
-      case EmptyScreen empty -> Optional.empty();
+      case RoundScreen round -> Optional.empty();
     };
   }
 

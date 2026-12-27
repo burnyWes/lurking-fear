@@ -7,4 +7,6 @@ public interface Display {
   void show(Screen screen);
 
   void slide(Screen screen, Turn turn);
+
+  void flash(Flash flash);
 }

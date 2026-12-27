@@ -47,7 +47,24 @@
     .record th { text-align: left; font-weight: 400; color: var(--ink); padding: 0.2em 1em 0.2em 0; }
     .record td { text-align: right; font-weight: 700; color: var(--accent); }
     .notice { margin: auto; font-size: clamp(1.5rem, 8vw, 3rem); }
-    #announcement { grid-row: 3; align-self: end; margin: 0; font-size: 1rem; }
+    #announcement { margin: 0; font-size: 1rem; }
+    #ammo { grid-row: 1; justify-self: end; align-self: start; }
+    #footer { grid-row: 3; align-self: end; display: flex; align-items: flex-end; justify-content: center; gap: 1rem; }
+    #footer #announcement { flex: 1; min-width: 0; }
+    #surface[data-screen='round'] #announcement { text-align: left; }
+    .hud { display: flex; align-items: center; gap: 0.3em; font-size: 3rem; font-weight: 900; line-height: 1; white-space: nowrap; }
+    .hud[hidden] { display: none; }
+    .hud .empty { color: var(--accent); }
+    .hud .reloading { animation: reloading 1s ease-in-out infinite alternate; }
+    @keyframes reloading { from { opacity: 1; } to { opacity: 0.25; } }
+    .weapon { height: 1em; background: var(--ink); mask: center / contain no-repeat; -webkit-mask: center / contain no-repeat; }
+    .weapon.pistol { aspect-ratio: 1; mask-image: url('images/beretta.png'); -webkit-mask-image: url('images/beretta.png'); }
+    .weapon.shotgun { aspect-ratio: 19 / 7; mask-image: url('images/shotgun.png'); -webkit-mask-image: url('images/shotgun.png'); }
+    #surface > .effect { position: absolute; inset: 0; grid-area: auto; pointer-events: none; opacity: 0; }
+    #pulse { background: var(--accent); }
+    #vignette { background: radial-gradient(ellipse at center, transparent 45%, var(--accent) 100%); }
+    #surface > :not(.effect) { position: relative; }
+    .cross { width: 0.8em; height: 0.8em; background: linear-gradient(var(--accent), var(--accent)) center / 34% 100% no-repeat, linear-gradient(var(--accent), var(--accent)) center / 100% 34% no-repeat; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   </style>
   <script>
@@ -70,9 +87,18 @@
     <p id="update-announcement" class="visually-hidden" role="status" aria-live="polite"></p>
   </main>
   <div id="surface" hidden>
+    <div id="pulse" class="effect"></div>
+    <div id="vignette" class="effect"></div>
     <h2 id="heading" class="heading"></h2>
+    <div id="ammo" class="hud" hidden>
+      <span id="weapon" class="weapon"></span>
+      <span id="rounds"></span><span class="hud-separator"> / ∞</span>
+    </div>
     <div id="content"></div>
-    <p id="announcement"></p>
+    <div id="footer">
+      <p id="announcement"></p>
+      <div id="lives" class="hud" hidden><span class="cross"></span><span id="lives-left"></span></div>
+    </div>
   </div>
   <script type="module">
     import { main } from "./js/lurking-fear.js?v=@VERSION@";

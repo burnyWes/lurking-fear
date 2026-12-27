@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,9 @@ import org.junit.jupiter.api.Test;
 class PageLayoutTest {
 
   private static final Path PAGE = Path.of("src/main/webapp/index.html");
+  private static final byte[] PNG_SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'};
+  private static final int COLOR_TYPE_OFFSET = 25;
+  private static final byte RGBA_COLOR_TYPE = 6;
 
   @Test
   void the_surface_holds_heading_content_and_announcement() throws IOException {
@@ -22,6 +26,47 @@ class PageLayoutTest {
             "id=\"" + PageScreen.HEADING_ID + "\"",
             "id=\"" + PageScreen.CONTENT_ID + "\"",
             "id=\"announcement\"");
+  }
+
+  @Test
+  void the_surface_holds_the_hud() throws IOException {
+    String page = Files.readString(PAGE);
+
+    assertThat(page)
+        .contains(
+            "id=\"" + PageScreen.SURFACE_ID + "\"",
+            "id=\"" + PageScreen.AMMO_ID + "\"",
+            "id=\"" + PageScreen.WEAPON_ID + "\"",
+            "id=\"" + PageScreen.ROUNDS_ID + "\"",
+            "id=\"" + PageScreen.LIVES_ID + "\"",
+            "id=\"" + PageScreen.LIVES_LEFT_ID + "\"");
+  }
+
+  @Test
+  void the_surface_holds_the_effects() throws IOException {
+    String page = Files.readString(PAGE);
+
+    assertThat(page)
+        .contains("id=\"" + PageEffects.PULSE_ID + "\"", "id=\"" + PageEffects.VIGNETTE_ID + "\"");
+  }
+
+  @Test
+  void the_weapon_masks_point_to_png_images_with_transparency() throws IOException {
+    Matcher mask =
+        Pattern.compile("(?<!-webkit-)mask-image:\\s*url\\('([^']+)'\\)")
+            .matcher(Files.readString(PAGE));
+    int masks = 0;
+
+    while (mask.find()) {
+      masks++;
+      byte[] image = Files.readAllBytes(PAGE.resolveSibling(mask.group(1)));
+      assertThat(Arrays.copyOfRange(image, 0, PNG_SIGNATURE.length))
+          .as(mask.group(1))
+          .isEqualTo(PNG_SIGNATURE);
+      assertThat(image[COLOR_TYPE_OFFSET]).as(mask.group(1)).isEqualTo(RGBA_COLOR_TYPE);
+    }
+
+    assertThat(masks).isEqualTo(2);
   }
 
   @Test
@@ -37,7 +82,15 @@ class PageLayoutTest {
           PageScreen.BUTTON_LABEL_CLASS,
           PageScreen.BUTTON_VALUE_CLASS,
           PageScreen.RECORD_CLASS,
-          PageScreen.NOTICE_CLASS
+          PageScreen.NOTICE_CLASS,
+          PageScreen.HUD_CLASS,
+          PageScreen.WEAPON_CLASS,
+          PageScreen.CROSS_CLASS,
+          PageScreen.EMPTY_CLASS,
+          PageScreen.RELOADING_CLASS,
+          PageScreen.PISTOL_CLASS,
+          PageScreen.SHOTGUN_CLASS,
+          PageEffects.EFFECT_CLASS
         }) {
       assertThat(Pattern.compile("\\." + styleClass + "\\b[^{]*\\{").matcher(page).find())
           .as(styleClass)

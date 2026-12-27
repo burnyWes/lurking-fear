@@ -1,6 +1,7 @@
 package lurkingfear.game.application;
 
 import java.util.List;
+import java.util.Optional;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Button;
 import lurkingfear.game.domain.Calendar;
@@ -8,7 +9,6 @@ import lurkingfear.game.domain.Clock;
 import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.DialMenu;
 import lurkingfear.game.domain.Display;
-import lurkingfear.game.domain.EmptyScreen;
 import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.GestureRecognizer;
 import lurkingfear.game.domain.GestureThresholds;
@@ -26,10 +26,12 @@ import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.Music;
 import lurkingfear.game.domain.MusicPlayer;
 import lurkingfear.game.domain.PauseMenuItem;
+import lurkingfear.game.domain.PlayerStatus;
 import lurkingfear.game.domain.Randomness;
 import lurkingfear.game.domain.ResultScreen;
 import lurkingfear.game.domain.Round;
 import lurkingfear.game.domain.RoundEnding;
+import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.RoundStatistics;
 import lurkingfear.game.domain.RoundTime;
 import lurkingfear.game.domain.ScreenSize;
@@ -74,7 +76,7 @@ public final class PlayGame {
 
   private final Speaker speaker;
   private final Display display;
-  private final FeltSoundStage stage;
+  private final SoundStage stage;
   private final MusicPlayer music;
   private final HeadingSource headingSource;
   private final Clock clock;
@@ -96,6 +98,7 @@ public final class PlayGame {
   private HeadingReference mainMenuFront;
   private HeadingReference pauseFront;
   private Announcement awaitingInformation;
+  private Optional<PlayerStatus> shownStatus = Optional.empty();
 
   public PlayGame(
       Speaker speaker,
@@ -112,7 +115,8 @@ public final class PlayGame {
       DevicePlatform platform) {
     this.speaker = speaker;
     this.display = display;
-    this.stage = new FeltSoundStage(stage, haptics, clock);
+    FeltSoundStage felt = new FeltSoundStage(stage, haptics, clock);
+    this.stage = new SeenSoundStage(felt, display);
     MoodMusic moodMusic = new MoodMusic(music);
     this.music = moodMusic;
     this.headingSource = headingSource;
@@ -123,9 +127,9 @@ public final class PlayGame {
     this.howToOpenMenu = howToOpenMenuOn(platform);
     this.awaitingInformation = howToOpenMenu;
     this.options =
-        new OptionsScreen(speaker, this.stage, moodMusic, display, settingsStore, clock, platform);
-    this.highscoreScreen = new HighscoreScreen(speaker, this.stage, highscores, display);
-    this.pauseScreen = new PauseScreen(speaker, this.stage, display);
+        new OptionsScreen(speaker, felt, moodMusic, display, settingsStore, clock, platform);
+    this.highscoreScreen = new HighscoreScreen(speaker, felt, highscores, display);
+    this.pauseScreen = new PauseScreen(speaker, felt, display);
   }
 
   public void begin() {
@@ -219,9 +223,18 @@ public final class PlayGame {
       return;
     }
     switch (gesture) {
-      case SWIPE_DOWN -> play(round.shoot(currentHeading().direction(), roundNow()));
-      case SWIPE_RIGHT -> play(round.reload(roundNow()));
-      case SWIPE_LEFT -> play(round.switchWeapon(roundNow()));
+      case SWIPE_DOWN -> {
+        play(round.shoot(currentHeading().direction(), roundNow()));
+        showRoundIfChanged();
+      }
+      case SWIPE_RIGHT -> {
+        play(round.reload(roundNow()));
+        showRoundIfChanged();
+      }
+      case SWIPE_LEFT -> {
+        play(round.switchWeapon(roundNow()));
+        showRoundIfChanged();
+      }
       case TAP_BOTTOM -> pause();
       case SWIPE_UP, TAP_TOP -> {}
     }
@@ -289,7 +302,7 @@ public final class PlayGame {
     front = roundFront;
     round.settleAim();
     phase = Phase.IN_ROUND;
-    display.show(new EmptyScreen());
+    showRound();
     speaker.say(new Announcement(SpokenPause.CONTINUED));
   }
 
@@ -408,7 +421,7 @@ public final class PlayGame {
           case ARCADE -> Round.arcade(roundNow(), randomness);
         };
     phase = Phase.IN_ROUND;
-    display.show(new EmptyScreen());
+    showRound();
     music.play(musicOf(chosen));
     stage.placeListener(round.playerPosition());
     stage.face(currentHeading());
@@ -421,6 +434,7 @@ public final class PlayGame {
     boolean wasRunning = !round.isOver();
     play(round.advance(roundNow(), currentHeading().direction()));
     round.emitterPositions().forEach(stage::follow);
+    showRoundIfChanged();
     if (wasRunning) {
       round.ending().ifPresent(this::playMusicFor);
     }
@@ -431,6 +445,18 @@ public final class PlayGame {
       display.show(new ResultScreen(ShownResult.headingOf(statistics.ending())));
       speaker.say(awaitingInformation);
       phase = Phase.AWAITING_MENU;
+    }
+  }
+
+  private void showRound() {
+    PlayerStatus status = round.status(roundNow());
+    shownStatus = Optional.of(status);
+    display.show(new RoundScreen(status));
+  }
+
+  private void showRoundIfChanged() {
+    if (!shownStatus.equals(Optional.of(round.status(roundNow())))) {
+      showRound();
     }
   }
 

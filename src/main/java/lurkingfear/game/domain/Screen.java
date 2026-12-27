@@ -7,4 +7,4 @@ public sealed interface Screen
         ResultScreen,
         RecordScreen,
         NoticeScreen,
-        EmptyScreen {}
+        RoundScreen {}

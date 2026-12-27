@@ -894,8 +894,8 @@ Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
   irgendwo auf der Fläche.
 - `PlayGame`, `PauseScreen`, `OptionsScreen` und `HighscoreScreen` geben über den Port
   `Display` einen fertigen `Screen` aus: `TitleScreen`, `MenuScreen`, `RecordScreen`,
-  `NoticeScreen`, `ResultScreen` oder `EmptyScreen`. `PageScreen` zeichnet ihn in
-  `#heading` und `#content`.
+  `NoticeScreen`, `ResultScreen` oder `RoundScreen`. `PageScreen` zeichnet ihn in
+  `#heading` und `#content`, den `RoundScreen` in das HUD.
 
 ### Bildschirme
 
@@ -911,6 +911,42 @@ Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
   „Welpen“ und „Einhörner“), dann Dauer „3:24“, Schüsse, Treffer, Kopfschüsse (niedlich Herztreffer) und Datum
   „24.12.2026“. Bezeichnungen in `--ink`, Werte in `--accent`. Ohne Rekord „Noch kein
   Highscore.“
-- Runde: schwarz, nur unten der Ansagetext, auch solange sie im Hintergrund ruht.
+- Runde: HUD oben und unten rechts, Ansagetext unten links, auch solange sie im
+  Hintergrund ruht.
 - Nach der Runde, zusammen mit der Statistik: GAME OVER nach dem Tod, TUTORIAL GESCHAFFT
   nach dem Tutorial, in beiden Stimmungen gleich.
+
+### HUD
+
+Plan LF-026 (`docs/agents/plans/2026-12-27-hud.md`).
+
+- Oben rechts `#ammo`: Silhouette der gezogenen Waffe, Schuss im Magazin und „/ ∞“, fett,
+  `3rem`. Unten rechts `#lives`: ein Kreuz und die verbleibenden Leben, gleich groß. Der
+  Ansagetext steht in der Runde links daneben (`data-screen="round"` auf `#surface`) und
+  bricht vor den Leben um. In den Menüs bleibt er mittig.
+- Die Waffen sind einfarbige Silhouetten in `--ink`: `beretta.png` und `shotgun.png` dienen
+  nur als CSS-Maske (`mask-image`, für Safari zusätzlich `-webkit-mask-image`). Beide
+  Bilder sind PNG mit Alphakanal, `shotgun.png` wurde dafür einmal vom weißen Hintergrund
+  freigestellt. `PageLayoutTest` prüft Signatur und Farbtyp.
+- Das Kreuz zeichnet `.cross` mit zwei Verläufen in `--accent`, ohne Bild und ohne
+  Schriftzeichen.
+- Bei 0 Schuss bzw. 0 Leben steht die Zahl in `--accent`. Während des Nachladens blinkt
+  die Zahl langsam (`.reloading`), angezeigt bleibt der alte Stand, bis das Magazin voll
+  ist.
+- Sichtbar ist das HUD, solange der letzte Bildschirm ein `RoundScreen` ist: von
+  Rundenstart bis GAME OVER bzw. TUTORIAL GESCHAFFT, auch nach dem tödlichen Biss mit
+  roter 0. Pause und Optionen sind andere Bildschirme und verbergen es. `PlayGame` zeigt
+  einen neuen `RoundScreen` nur, wenn sich der `PlayerStatus` ändert, und `PageScreen`
+  aktualisiert dann nur die Werte im HUD.
+- Bei 1 Leben pulsiert die ganze Fläche mit jedem Herzschlag in `--accent` (`#pulse`): in
+  100 ms auf 35 % Deckkraft, in 400 ms zurück auf 0. Ein Biss blendet eine Vignette auf
+  (`#vignette`, radialer Verlauf von durchsichtig in der Mitte zu `--accent` am Rand), die
+  in 1 s ausblendet. Beim tödlichen Biss bleibt sie stehen, bis ein Bildschirm kommt, der
+  kein `RoundScreen` ist. Dann entfernt `PageDisplay` alle Effekte.
+- Die Effekte hängen an den Klängen: `SeenSoundStage` liegt vor `FeltSoundStage` und
+  setzt `HEARTBEAT`, `PLAYER_HURT` und `PLAYER_DEATH` in `Display.flash` um, bevor die
+  Stimmung den Klang umsetzt. Deshalb laufen Bild und Klang im selben Takt, das Pulsieren
+  endet mit dem Herzschlag (Pause, Tod), und die Vignette erscheint auch in der niedlichen
+  Stimmung, in der `PLAYER_HURT` stumm ist.
+- Die Effektebenen liegen hinter HUD und Ansagetext und fangen keine Berührungen ab
+  (`pointer-events: none`).

@@ -2,6 +2,8 @@ package lurkingfear.game.infrastructure.page;
 
 import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.Display;
+import lurkingfear.game.domain.Flash;
+import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.Screen;
 import lurkingfear.game.domain.Turn;
 
@@ -9,10 +11,12 @@ public final class PageDisplay implements Display {
 
   private final PageColors colors;
   private final PageScreen screen;
+  private final PageEffects effects;
 
-  public PageDisplay(PageColors colors, PageScreen screen) {
+  public PageDisplay(PageColors colors, PageScreen screen, PageEffects effects) {
     this.colors = colors;
     this.screen = screen;
+    this.effects = effects;
   }
 
   @Override
@@ -22,11 +26,24 @@ public final class PageDisplay implements Display {
 
   @Override
   public void show(Screen shown) {
+    clearEffectsLeaving(shown);
     screen.show(shown);
   }
 
   @Override
   public void slide(Screen shown, Turn turn) {
+    clearEffectsLeaving(shown);
     screen.slide(shown, turn);
+  }
+
+  @Override
+  public void flash(Flash flash) {
+    effects.flash(flash);
+  }
+
+  private void clearEffectsLeaving(Screen shown) {
+    if (!(shown instanceof RoundScreen)) {
+      effects.clear();
+    }
   }
 }

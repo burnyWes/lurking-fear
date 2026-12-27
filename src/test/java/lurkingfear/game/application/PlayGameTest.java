@@ -13,9 +13,9 @@ import lurkingfear.game.domain.Button;
 import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.DevicePlatform;
-import lurkingfear.game.domain.EmptyScreen;
 import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.FixedRandomness;
+import lurkingfear.game.domain.Flash;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Highscore;
 import lurkingfear.game.domain.Kills;
@@ -23,11 +23,14 @@ import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.NoticeScreen;
+import lurkingfear.game.domain.PlayerHealth;
+import lurkingfear.game.domain.PlayerStatus;
 import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.RecordRow;
 import lurkingfear.game.domain.RecordScreen;
 import lurkingfear.game.domain.ResultScreen;
 import lurkingfear.game.domain.RoundEnding;
+import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.RoundStatistics;
 import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.Sound;
@@ -40,6 +43,8 @@ import lurkingfear.game.domain.TouchTrace;
 import lurkingfear.game.domain.Turn;
 import lurkingfear.game.domain.Vibration;
 import lurkingfear.game.domain.Volume;
+import lurkingfear.game.domain.WeaponKind;
+import lurkingfear.game.domain.WeaponStatus;
 import org.junit.jupiter.api.Test;
 
 class PlayGameTest {
@@ -2544,21 +2549,151 @@ class PlayGameTest {
   }
 
   @Test
-  void a_round_is_shown_empty() {
+  void a_round_shows_the_full_pistol_and_all_lives() {
     startRound();
 
-    assertThat(display.lastScreen()).isEqualTo(new EmptyScreen());
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 15, false, 3));
   }
 
   @Test
-  void a_suspended_round_stays_empty() {
+  void a_suspended_round_keeps_its_screen() {
     startArcade();
     int screensBefore = display.screens().size();
 
     game.onHidden();
 
     assertThat(display.screens()).hasSize(screensBefore);
-    assertThat(display.lastScreen()).isEqualTo(new EmptyScreen());
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 15, false, 3));
+  }
+
+  @Test
+  void shooting_shows_one_round_less() {
+    startRound();
+
+    game.onTouch(swipeDown(), SCREEN);
+
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 14, false, 3));
+  }
+
+  @Test
+  void switching_the_weapon_shows_the_shotgun() {
+    startRound();
+
+    game.onTouch(swipeLeft(), SCREEN);
+
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.SHOTGUN, 6, false, 3));
+  }
+
+  @Test
+  void reloading_is_shown_until_the_magazine_is_full() {
+    startRound();
+    game.onTouch(swipeDown(), SCREEN);
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 14, true, 3));
+
+    clock.advance(3100);
+    game.onFrame();
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 15, false, 3));
+  }
+
+  @Test
+  void a_bite_shows_one_life_less() {
+    startArcade();
+
+    playUntilHeard(Sound.PLAYER_HURT);
+
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 15, false, 2));
+  }
+
+  @Test
+  void a_bite_flashes_the_vignette() {
+    startArcade();
+
+    playUntilHeard(Sound.PLAYER_HURT);
+
+    assertThat(display.flashes()).containsExactly(Flash.HIT);
+  }
+
+  @Test
+  void a_bite_flashes_the_vignette_in_the_cute_mood_too() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    startArcade();
+
+    playUntilHeard(Sound.UNICORN_KISS);
+
+    assertThat(display.flashes()).containsExactly(Flash.HIT);
+  }
+
+  @Test
+  void the_screen_pulses_with_every_heartbeat() {
+    startArcade();
+    playUntilHeard(Sound.PLAYER_HURT);
+    playUntilHeard(Sound.PLAYER_HURT);
+    int flashesBefore = display.flashes().size();
+    stage.takePlayed();
+    long heartbeatsHeard = 0;
+
+    for (int frame = 0; frame < 16; frame++) {
+      clock.advance(ARCADE_FRAME);
+      game.onFrame();
+      heartbeatsHeard +=
+          stage.takePlayed().stream().filter(cue -> cue.sound() == Sound.HEARTBEAT).count();
+      assertThat(display.flashes().stream().skip(flashesBefore).count()).isEqualTo(heartbeatsHeard);
+    }
+
+    assertThat(display.flashes().stream().skip(flashesBefore))
+        .containsExactly(Flash.HEARTBEAT, Flash.HEARTBEAT);
+  }
+
+  @Test
+  void the_pulse_stops_in_the_pause() {
+    startArcade();
+    playUntilHeard(Sound.PLAYER_HURT);
+    playUntilHeard(Sound.PLAYER_HURT);
+    game.onTouch(tap(), SCREEN);
+    int flashesBefore = display.flashes().size();
+
+    for (int frame = 0; frame < 20; frame++) {
+      clock.advance(ARCADE_FRAME);
+      game.onFrame();
+    }
+
+    assertThat(display.flashes()).hasSize(flashesBefore);
+  }
+
+  @Test
+  void the_deadly_bite_flashes_death() {
+    startArcade();
+
+    biteToDeath();
+
+    assertThat(display.flashes().stream().filter(flash -> flash != Flash.HEARTBEAT))
+        .containsExactly(Flash.HIT, Flash.HIT, Flash.DEATH);
+  }
+
+  @Test
+  void menu_sounds_flash_nothing() {
+    openMenu();
+    heading.turnTo(FRONT + 90);
+    game.onFrame();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(display.flashes()).isEmpty();
+  }
+
+  @Test
+  void an_unchanged_status_shows_no_new_screen() {
+    startArcade();
+    int screensBefore = display.screens().size();
+
+    for (int frame = 0; frame < 5; frame++) {
+      clock.advance(ARCADE_FRAME);
+      game.onFrame();
+    }
+
+    assertThat(display.screens()).hasSize(screensBefore);
   }
 
   @Test
@@ -2599,13 +2734,14 @@ class PlayGameTest {
   }
 
   @Test
-  void continuing_shows_the_round_empty_again() {
+  void continuing_shows_the_round_again() {
     startRound();
+    game.onTouch(swipeDown(), SCREEN);
     game.onTouch(tap(), SCREEN);
 
     game.onTouch(tapTop(), SCREEN);
 
-    assertThat(display.lastScreen()).isEqualTo(new EmptyScreen());
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 14, false, 3));
   }
 
   @Test
@@ -2760,7 +2896,7 @@ class PlayGameTest {
   void dying_shows_game_over_with_the_statistics() {
     startArcade();
     biteToDeath();
-    assertThat(display.lastScreen()).isEqualTo(new EmptyScreen());
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 15, false, 0));
 
     clock.advance(3000);
     game.onFrame();
@@ -2875,6 +3011,12 @@ class PlayGameTest {
 
   private static TitleScreen titleWith(String label) {
     return new TitleScreen(Optional.of(button(label)));
+  }
+
+  private static RoundScreen roundScreen(
+      WeaponKind kind, int rounds, boolean reloading, int lives) {
+    return new RoundScreen(
+        new PlayerStatus(new WeaponStatus(kind, rounds, reloading), new PlayerHealth(lives)));
   }
 
   private static MenuScreen menuWith(String heading, Button button) {
