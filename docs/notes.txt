@@ -190,3 +190,5 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Wand-Dotz-Sound nur, wenn der Winkel frontal <= 45° ist.
 - Raumklänge im niedlichen Modus eventuell anpassen.
 - Jedes Level soll einen Startscreen mit Infos/Story bekommen.
+- Checken, was passiert, wenn man mit voller Waffe nachlädt. Am besten Magazin-rein-Sound spielen und ohne
+  Zeitverzögerung direkt weiterschießen können.

@@ -204,45 +204,45 @@ Hauptmenü. In dieser Phase beginnt Level 2 noch mit voller Ausrüstung.
 **Aufgaben**:
 - [x] `docs/levels/tutorial.md`, `arcade.md`, `level-1.md` und `level-2.md` anlegen
   (bei der Planung erledigt).
-- [ ] `ArenaTest`: `Arena.drawn` erlaubt mehrere `Z` und liefert sie über
+- [x] `ArenaTest`: `Arena.drawn` erlaubt mehrere `Z` und liefert sie über
   `tilesMarked(ZOMBIE)` in Lesereihenfolge. Ein doppeltes `P` oder `E` wirft weiterhin,
   `tileMarked(ZOMBIE)` bei mehreren Z ebenfalls.
-- [ ] `ArenaTest`: `storyLevelOne().tilesMarked(ZOMBIE)` ist genau das bisherige Z-Feld
+- [x] `ArenaTest`: `storyLevelOne().tilesMarked(ZOMBIE)` ist genau das bisherige Z-Feld
   (der bestehende Test wird von `tileMarked` auf `tilesMarked` umgestellt).
-- [ ] `ArenaTest`: `Arena.storyLevelTwo()` hat genau die Kacheln, die Marken P, E und
+- [x] `ArenaTest`: `Arena.storyLevelTwo()` hat genau die Kacheln, die Marken P, E und
   die drei Z sowie die Raumelemente aus `docs/levels/level-2.md`. Jede Kachel ist vom
   Start aus erreichbar, geprüft per Breitensuche über `contains` im Test.
-- [ ] `TileMark.allowsSeveral`, `Arena.drawn`, `Arena.tilesMarked` und
+- [x] `TileMark.allowsSeveral`, `Arena.drawn`, `Arena.tilesMarked` und
   `Arena.storyLevelTwo` umsetzen. Die Kachelzeilen und Raumelemente stammen aus
   `docs/levels/level-2.md`.
-- [ ] `StoryLevel` mit `number`, `arena` und `next` anlegen und mit einem kleinen
+- [x] `StoryLevel` mit `number`, `arena` und `next` anlegen und mit einem kleinen
   `StoryLevelTest` absichern (`ONE.next()` ist `TWO`, `TWO.next()` ist leer).
-- [ ] `RoundRulesTest`: `RoundRules.story(StoryLevel.ONE)` entspricht dem bisherigen
+- [x] `RoundRulesTest`: `RoundRules.story(StoryLevel.ONE)` entspricht dem bisherigen
   `story()`. `story(TWO)` hat die Arena von Level 2, den Start auf P, den Ausgang auf E,
   ein Gegnerlimit von 3 und als Erscheinungsorte die Mitten der drei Z in Lesereihenfolge.
-- [ ] `RoundRules.story(StoryLevel)` umsetzen, `story()` entfernen und die Aufrufer
+- [x] `RoundRules.story(StoryLevel)` umsetzen, `story()` entfernen und die Aufrufer
   anpassen.
-- [ ] `StoryRoundTest`: In Level 2 stehen nach den ersten Frames zum Startzeitpunkt
+- [x] `StoryRoundTest`: In Level 2 stehen nach den ersten Frames zum Startzeitpunkt
   genau drei schlafende Zombies auf den Z-Feldern. Danach erscheint keiner mehr, auch
   nicht nach dem Tod eines Zombies.
-- [ ] `StoryRoundTest`: Ein Zombie in Level 2 wacht erst auf, wenn er freie Sicht auf den
+- [x] `StoryRoundTest`: Ein Zombie in Level 2 wacht erst auf, wenn er freie Sicht auf den
   Spieler hat. Die anderen schlafen weiter.
-- [ ] `Round.story(StoryLevel, now, randomness)` umsetzen und die Aufrufer anpassen.
-- [ ] `SpokenStatisticsTest`: Nach Level 1 heißt es „Level 1 geschafft. … Tippe, um
+- [x] `Round.story(StoryLevel, now, randomness)` umsetzen und die Aufrufer anpassen.
+- [x] `SpokenStatisticsTest`: Nach Level 1 heißt es „Level 1 geschafft. … Tippe, um
   Level 2 zu starten.“, nach Level 2 „Level 2 geschafft. … Tippe, um das Hauptmenü zu
   öffnen.“ Tod, Tutorial und Arcade bleiben unverändert.
-- [ ] `SpokenStatistics.of(..., Optional<StoryLevel>)` umsetzen.
-- [ ] `PlayGameTest`: Nach „Level 1 geschafft“ startet ein Tippen Level 2 mit der
+- [x] `SpokenStatistics.of(..., Optional<StoryLevel>)` umsetzen.
+- [x] `PlayGameTest`: Nach „Level 1 geschafft“ startet ein Tippen Level 2 mit der
   Ansage „Level 2. Finde den Ausgang.“ und Arcade-Musik. Ein Wisch nach oben davor
   wiederholt die Ergebnisansage.
-- [ ] `PlayGameTest`: Nach „Level 2 geschafft“ öffnet ein Tippen das Hauptmenü. Ein
+- [x] `PlayGameTest`: Nach „Level 2 geschafft“ öffnet ein Tippen das Hauptmenü. Ein
   erneuter Storymodus startet Level 1.
-- [ ] `PlayGameTest`: Wer in Level 2 stirbt, kommt nach einem Tippen ins Hauptmenü.
+- [x] `PlayGameTest`: Wer in Level 2 stirbt, kommt nach einem Tippen ins Hauptmenü.
   Pause und dann Hauptmenü verlässt Level 2 ebenso.
-- [ ] `PlayGame` umsetzen: Feld für das laufende Story-Level, Phase
+- [x] `PlayGame` umsetzen: Feld für das laufende Story-Level, Phase
   `AWAITING_NEXT_LEVEL`, `startRound` mit Story-Level, Startansage für Level 2,
   `SpokenStatistics` mit Story-Level, Wisch nach oben in der neuen Phase.
-- [ ] `docs/design.md`, Abschnitt „Storymodus“:
+- [x] `docs/design.md`, Abschnitt „Storymodus“:
   - Levelfolge (Tippen startet Level 2, danach Hauptmenü) beschreiben.
   - Unter „Level 2“ nur einen Verweis auf `docs/levels/level-2.md`, drei Zombies und die
     Startansage eintragen, ohne Karte.
@@ -250,10 +250,10 @@ Hauptmenü. In dieser Phase beginnt Level 2 noch mit voller Ausrüstung.
   - Die neue Ergebnisansage eintragen.
 
 **Automatisierte Verifikation**:
-- [ ] Neue und angepasste Fälle in `ArenaTest`, `StoryLevelTest`, `RoundRulesTest`,
+- [x] Neue und angepasste Fälle in `ArenaTest`, `StoryLevelTest`, `RoundRulesTest`,
   `StoryRoundTest`, `SpokenStatisticsTest` und `PlayGameTest` laufen grün.
-- [ ] Bestehende Tests für Level 1, Tutorial und Arcade bleiben grün.
-- [ ] `gradlew build` läuft durch (Tests, Lint, Architekturtest, TeaVM).
+- [x] Bestehende Tests für Level 1, Tutorial und Arcade bleiben grün.
+- [x] `gradlew build` läuft durch (Tests, Lint, Architekturtest, TeaVM).
 
 **Manuelle Verifikation**:
 - [ ] Nach Level 1 sagt die Ansage „Tippe, um Level 2 zu starten.“, und ein Tippen

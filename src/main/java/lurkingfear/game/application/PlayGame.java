@@ -41,6 +41,7 @@ import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
 import lurkingfear.game.domain.SplashScreen;
+import lurkingfear.game.domain.StoryLevel;
 import lurkingfear.game.domain.TitleScreen;
 import lurkingfear.game.domain.TouchSample;
 import lurkingfear.game.domain.TouchTrace;
@@ -69,11 +70,14 @@ public final class PlayGame {
           "Storymodus, Level 1.",
           "Finde den Ausgang, er pingt alle drei Sekunden.",
           "Halte den oberen Rand gedrückt, um in Blickrichtung zu laufen.");
+  private static final Announcement LEVEL_TWO_STARTED =
+      Announcement.of("Level 2.", "Finde den Ausgang.");
   private static final Announcement HOW_TO_WALK =
       new Announcement("Oberen Rand gedrückt halten läuft,");
 
   private enum Phase {
     AWAITING_MENU,
+    AWAITING_NEXT_LEVEL,
     IN_MENU,
     IN_OPTIONS,
     IN_HIGHSCORE,
@@ -103,6 +107,8 @@ public final class PlayGame {
   private RoundTime roundTime;
   private HeadingReference roundFront;
   private Level level;
+  private Optional<StoryLevel> storyLevel = Optional.empty();
+  private Optional<StoryLevel> nextStoryLevel = Optional.empty();
   private HeadingReference front;
   private HeadingReference mainMenuFront;
   private HeadingReference pauseFront;
@@ -151,7 +157,7 @@ public final class PlayGame {
 
   public void onFrame() {
     switch (phase) {
-      case AWAITING_MENU -> {}
+      case AWAITING_MENU, AWAITING_NEXT_LEVEL -> {}
       case IN_MENU -> mainMenu.turnTo(currentHeading()).ifPresent(this::announce);
       case IN_OPTIONS -> {
         options.turnTo(currentHeading());
@@ -206,6 +212,11 @@ public final class PlayGame {
       case AWAITING_MENU -> {
         if (gesture.isTap()) {
           openMainMenu();
+        }
+      }
+      case AWAITING_NEXT_LEVEL -> {
+        if (gesture.isTap()) {
+          nextStoryLevel.ifPresent(this::startStory);
         }
       }
       case IN_MENU -> {
@@ -338,7 +349,7 @@ public final class PlayGame {
 
   private void inform() {
     switch (phase) {
-      case AWAITING_MENU -> speaker.say(awaitingInformation);
+      case AWAITING_MENU, AWAITING_NEXT_LEVEL -> speaker.say(awaitingInformation);
       case IN_MENU -> speaker.say(describeMainMenu());
       case IN_OPTIONS -> options.describe();
       case IN_HIGHSCORE -> highscoreScreen.describe();
@@ -412,7 +423,7 @@ public final class PlayGame {
     stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
     switch (item) {
       case TUTORIAL -> startRound(Level.TUTORIAL);
-      case STORY -> startRound(Level.STORY);
+      case STORY -> startStory(StoryLevel.ONE);
       case ARCADE -> startRound(Level.ARCADE);
       case HIGHSCORE -> openHighscore();
       case OPTIONS -> openOptions();
@@ -446,14 +457,24 @@ public final class PlayGame {
             mainMenu.selected().map(PlayGame::nameOf).orElse(SpokenMenu.NOTHING_SELECTED)));
   }
 
+  private void startStory(StoryLevel chosen) {
+    startRound(Level.STORY, Optional.of(chosen));
+  }
+
   private void startRound(Level chosen) {
+    startRound(chosen, Optional.empty());
+  }
+
+  private void startRound(Level chosen, Optional<StoryLevel> chosenStoryLevel) {
     fixFront();
     level = chosen;
+    storyLevel = chosenStoryLevel;
+    nextStoryLevel = Optional.empty();
     roundTime = RoundTime.startingAt(clock.now());
     round =
         switch (chosen) {
           case TUTORIAL -> Round.tutorial(roundNow(), randomness);
-          case STORY -> Round.story(roundNow(), randomness);
+          case STORY -> Round.story(chosenStoryLevel.orElseThrow(), roundNow(), randomness);
           case ARCADE -> Round.arcade(roundNow(), randomness);
         };
     phase = Phase.IN_ROUND;
@@ -481,14 +502,22 @@ public final class PlayGame {
     if (round.statisticsDue(roundNow())) {
       RoundStatistics statistics = round.statistics();
       awaitingInformation =
-          SpokenStatistics.of(statistics, isNewHighscore(statistics), options.mood());
+          SpokenStatistics.of(statistics, isNewHighscore(statistics), options.mood(), storyLevel);
       display.show(
           new RecordScreen(
               ShownResult.headingOf(statistics.ending()),
               ShownRecord.rowsOf(statistics, options.mood())));
       speaker.say(awaitingInformation);
-      phase = Phase.AWAITING_MENU;
+      nextStoryLevel = storyLevelAfter(statistics.ending());
+      phase = nextStoryLevel.isPresent() ? Phase.AWAITING_NEXT_LEVEL : Phase.AWAITING_MENU;
     }
+  }
+
+  private Optional<StoryLevel> storyLevelAfter(RoundEnding ending) {
+    if (ending != RoundEnding.EXIT_REACHED) {
+      return Optional.empty();
+    }
+    return storyLevel.flatMap(StoryLevel::next);
   }
 
   private void showRound() {
@@ -536,8 +565,15 @@ public final class PlayGame {
   private Announcement introductionTo(Level level) {
     return switch (level) {
       case TUTORIAL -> new Announcement(firstEnemyFor(options.mood())).then(GESTURES);
-      case STORY -> STORY_STARTED;
+      case STORY -> introductionTo(storyLevel.orElseThrow());
       case ARCADE -> ARCADE_STARTED;
+    };
+  }
+
+  private static Announcement introductionTo(StoryLevel chosen) {
+    return switch (chosen) {
+      case ONE -> STORY_STARTED;
+      case TWO -> LEVEL_TWO_STARTED;
     };
   }
 

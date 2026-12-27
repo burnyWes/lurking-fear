@@ -25,7 +25,7 @@ class StoryRoundTest {
   private static final Position HIGH_IN_THE_CORRIDOR = new Position(0.5, 8.5);
   private static final Angle TOWARDS_THE_ZOMBIE = START_SPOT.bearingTo(ZOMBIE_SPOT);
 
-  private final Round story = Round.story(START, new FixedRandomness(0));
+  private final Round story = Round.story(StoryLevel.ONE, START, new FixedRandomness(0));
 
   @Test
   void walking_moves_the_player_at_one_meter_per_second_in_the_aimed_direction() {
@@ -72,7 +72,7 @@ class StoryRoundTest {
 
   @Test
   void the_steps_vary_at_random() {
-    Round walker = Round.story(START, new FixedRandomness(0.9));
+    Round walker = Round.story(StoryLevel.ONE, START, new FixedRandomness(0.9));
     walker.startWalking(START);
 
     assertThat(sounds(walker.advance(START, NORTH))).contains(Sound.PLAYER_STEP_3);
@@ -289,7 +289,7 @@ class StoryRoundTest {
 
   @Test
   void the_flicker_pause_and_sound_are_drawn_at_random() {
-    Round late = Round.story(START, new FixedRandomness(0.999));
+    Round late = Round.story(StoryLevel.ONE, START, new FixedRandomness(0.999));
     Fixture tube = Fixture.neonTube(new Tile(2, 1));
 
     assertThat(sounds(advanceInSteps(late, START, new Moment(11_900), NORTH)))
@@ -472,8 +472,64 @@ class StoryRoundTest {
         .contains(Sound.WALL_IMPACT);
   }
 
+  @Test
+  void level_two_starts_with_three_zombies_on_their_tiles_and_brings_no_more() {
+    Round level = Round.story(StoryLevel.TWO, START, new FixedRandomness(0));
+
+    advanceInSteps(level, START, new Moment(60_000), NORTH);
+
+    assertThat(level.emitterPositions().values())
+        .containsExactlyInAnyOrderElementsOf(levelTwoZombieSpots());
+  }
+
+  @Test
+  void level_two_brings_all_three_zombies_within_the_first_frames_at_the_start() {
+    Round level = Round.story(StoryLevel.TWO, START, new FixedRandomness(0));
+
+    level.advance(START, NORTH);
+    level.advance(START, NORTH);
+
+    assertThat(level.emitterPositions().values())
+        .containsExactlyInAnyOrderElementsOf(levelTwoZombieSpots());
+  }
+
+  @Test
+  void in_level_two_only_the_zombie_in_sight_wakes_and_none_follows_its_death() {
+    List<Position> spots = levelTwoZombieSpots();
+    Position westernZombie = spots.get(2);
+    Position eastOfIt = new Position(westernZombie.rightMeters() + 6, westernZombie.aheadMeters());
+    Round level = Round.under(placedAt(StoryLevel.TWO, eastOfIt), START, new FixedRandomness(0));
+
+    advanceInSteps(level, START, new Moment(1000), WEST);
+
+    assertThat(level.emitterPositions().values())
+        .hasSize(3)
+        .contains(spots.get(0), spots.get(1))
+        .doesNotContain(westernZombie);
+
+    List<SoundCue> heard = new ArrayList<>();
+    for (long shot = 1000; shot < 10_000 && level.emitterPositions().size() == 3; shot += 1000) {
+      heard.addAll(level.shoot(WEST, new Moment(shot)));
+      heard.addAll(advanceInSteps(level, new Moment(shot), new Moment(shot + 900), WEST));
+    }
+    advanceInSteps(level, new Moment(10_000), new Moment(60_000), WEST);
+
+    assertThat(sounds(heard)).contains(Sound.ZOMBIE_DEATH);
+    assertThat(level.emitterPositions().values())
+        .containsExactlyInAnyOrder(spots.get(0), spots.get(1));
+  }
+
+  private static List<Position> levelTwoZombieSpots() {
+    Arena arena = Arena.storyLevelTwo();
+    return arena.tilesMarked(TileMark.ZOMBIE).stream().map(arena::centerOf).toList();
+  }
+
   private static RoundRules placedAt(Position player) {
-    RoundRules story = RoundRules.story();
+    return placedAt(StoryLevel.ONE, player);
+  }
+
+  private static RoundRules placedAt(StoryLevel level, Position player) {
+    RoundRules story = RoundRules.story(level);
     return new RoundRules(
         story.arena(),
         player,

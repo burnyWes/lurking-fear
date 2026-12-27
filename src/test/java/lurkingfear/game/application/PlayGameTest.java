@@ -3416,9 +3416,123 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken()).startsWith("Level 1 geschafft. 1 Zombie in ");
     assertThat(highscores.load()).isEmpty();
     assertThat(stage.hums()).isEmpty();
+  }
+
+  @Test
+  void after_level_one_a_tap_starts_level_two_with_the_arcade_music() {
+    startStory();
+    finishLevelOne();
+
+    assertThat(speaker.lastSpoken())
+        .startsWith("Level 1 geschafft. ")
+        .endsWith("Tippe, um Level 2 zu starten.");
+    String result = speaker.lastSpoken();
+    game.onTouch(swipeUp(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo(result);
+
+    heading.turnTo(FRONT + 120);
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo(LEVEL_TWO_STARTED);
+    assertThat(music.calls()).containsExactly("play MENU", "play ARCADE", "stop", "play ARCADE");
+    assertThat(stage.listener()).isEqualTo(LEVEL_TWO_START);
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+    assertThat(stage.heading().direction().degrees()).isCloseTo(0, within(1e-9));
+  }
+
+  @Test
+  void after_level_two_a_tap_opens_the_main_menu_and_the_story_mode_starts_again_at_level_one() {
+    startStory();
+    finishLevelOne();
+    startLevelTwo();
+
+    walkAlong(LEVEL_TWO_ROUTE);
+
+    assertThat(((RecordScreen) display.lastScreen()).heading()).isEqualTo("Level geschafft");
+    assertThat(speaker.lastSpoken())
+        .startsWith("Level 2 geschafft. ")
+        .endsWith("Tippe, um das Hauptmenü zu öffnen.");
+    assertThat(highscores.load()).isEmpty();
 
     game.onTouch(tap(), SCREEN);
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo(STORY_STARTED);
+    assertThat(stage.listener()).isEqualTo(STORY_START);
+  }
+
+  @Test
+  void a_death_in_level_two_leads_to_the_main_menu_after_a_tap() {
+    startStory();
+    finishLevelOne();
+    startLevelTwo();
+    walkAlong(LEVEL_TWO_ROUTE.subList(0, 2));
+    walkTo(new Position(8.5, 5.5));
+
+    biteToDeath();
+    clock.advance(5000);
+    game.onFrame();
+
+    assertThat(speaker.lastSpoken()).startsWith("Du bist tot. ");
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+  }
+
+  @Test
+  void leaving_level_two_through_the_pause_ends_the_story() {
+    startStory();
+    finishLevelOne();
+    startLevelTwo();
+
+    game.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT + 60);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo(STORY_STARTED);
+  }
+
+  private static final String LEVEL_TWO_STARTED = "Level 2. Finde den Ausgang.";
+  private static final Position LEVEL_TWO_START = new Position(1.5, 0.5);
+
+  private void startLevelTwo() {
+    heading.turnTo(FRONT);
+    game.onTouch(tap(), SCREEN);
+  }
+
+  private void walkAlong(List<Position> route) {
+    route.forEach(this::walkTo);
+  }
+
+  private static final List<Position> LEVEL_TWO_ROUTE =
+      List.of(
+          new Position(1.5, 1.5),
+          new Position(8.5, 1.5),
+          new Position(8.5, 10.5),
+          new Position(9.5, 10.5),
+          new Position(9.5, 13.5),
+          new Position(3.5, 13.5));
+
+  private void walkTo(Position target) {
+    game.onPress(TOP_EDGE, SCREEN);
+    for (int frame = 0; frame < 300; frame++) {
+      Position here = stage.listener();
+      if (here.distanceTo(target).meters() < 0.1 || display.lastScreen() instanceof RecordScreen) {
+        break;
+      }
+      heading.turnTo(FRONT + here.bearingTo(target).degrees());
+      walkFrames(1);
+    }
+    game.onRelease();
+  }
+
+  private void finishLevelOne() {
+    walkFacing(-90, 1000);
+    walkFacing(0, 9000);
+    shootUntilHeard(90, Sound.ZOMBIE_DEATH, Sound.UNICORN_SNORT);
+    walkFacing(90, 9000);
   }
 
   private void startStory() {

@@ -106,10 +106,28 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
 
 ## Storymodus
 
-Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`).
+Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`), Level 2 ab Plan LF-031
+(`docs/agents/plans/2026-12-27-storymodus-level-2.md`). Jedes Level ist mit Kachelkarte,
+Umgebungskarte und Legende in `docs/levels/` gezeichnet (`tutorial.md`, `arcade.md`,
+`level-1.md`, `level-2.md`).
+
+### Levelfolge
+
+- Der Menüpunkt Storymodus startet immer Level 1 (`StoryLevel.ONE`).
+- Nach Level 1 lautet der Schluss der Ergebnisansage „Tippe, um Level 2 zu starten.“ Ein
+  Tippen startet Level 2 und legt „vorne“ neu fest, ein Wisch nach oben wiederholt die
+  Ansage (`PlayGame`, Phase `AWAITING_NEXT_LEVEL`).
+- Nach Level 2 öffnet ein Tippen wie gewohnt das Hauptmenü.
+- Wer in einem Level stirbt, kommt nach einem Tippen ins Hauptmenü. Wer aus der Pause ins
+  Hauptmenü geht, verlässt den Storymodus ebenso.
+- Ergebnisanzeige und Ansage nennen nur die Werte des gerade gespielten Levels. Der
+  Storymodus schreibt keinen Highscore.
+- Ein weiteres Level braucht nur einen neuen Wert in `StoryLevel` und eine Karte in
+  `Arena`.
 
 ### Level 1
 
+- Zeichnung: `docs/levels/level-1.md`.
 - Karte, 1 m je Kachel, Norden oben (`Arena.storyLevelOne`, gelesen mit `Arena.drawn`):
 
   ```
@@ -127,6 +145,15 @@ Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`).
 - Startansage: „Storymodus, Level 1. Finde den Ausgang, er pingt alle drei Sekunden.
   Halte den oberen Rand gedrückt, um in Blickrichtung zu laufen.“ Ein Wisch nach oben
   nennt zuerst „Oberen Rand gedrückt halten läuft,“, dann Gesten und Status.
+
+### Level 2
+
+- Karte und Raumelemente stehen nur in `docs/levels/level-2.md` (`Arena.storyLevelTwo`).
+  Der Nutzer erkundet das Level blind, deshalb beschreibt dieses Dokument den Aufbau nicht.
+- Drei Arcade-Zombies, je einer auf jedem Z-Feld. Jeder schläft, bis er den Spieler sieht.
+  Weitere Gegner erscheinen nicht.
+- Musik, Ausgang, Laufen, Wandsummen und Raumklänge wie in Level 1.
+- Startansage, in beiden Stimmungen gleich: „Level 2. Finde den Ausgang.“
 
 ### Laufen
 
@@ -232,11 +259,17 @@ Plan LF-029 (`docs/agents/plans/2026-12-27-raumklaenge-level-1.md`).
 - Liegt eine Wand zwischen Spieler und Mitte von E, klingt er dumpf (Tiefpass 600 Hz,
   `SoundCue.muffled`).
 - Wer E betritt, beendet das Level sofort (`RoundEnding.EXIT_REACHED`): Musik aus,
-  Ergebnis „Level geschafft“, Ansage „Level 1 geschafft. …“. Kein Highscore.
+  Ergebnis „Level geschafft“, Ansage „Level <n> geschafft. …“, Schluss „Tippe, um
+  Level <n+1> zu starten.“, nach dem letzten Level „Tippe, um das Hauptmenü zu öffnen.“
+  (`SpokenStatistics`). Kein Highscore.
 
 ### Zombie
 
-- Ein einziger Arcade-Zombie steht auf Z. Er schläft, bis er den Spieler sieht, und stöhnt
+- Auf jedem Z steht ein Arcade-Zombie. `Arena.drawn` erlaubt Z mehrfach (P und E nur
+  einmal), `Arena.tilesMarked` liefert sie in Lesereihenfolge, und `RoundRules.story`
+  lässt sie über `SpawnPoint.InSequence` ohne Pause nacheinander erscheinen, alle zum
+  Startzeitpunkt. Level 1 hat einen.
+- Jeder Zombie schläft, bis er den Spieler sieht, und stöhnt
   bis dahin nur. Danach bleibt er wach und läuft über den kürzesten Kachelweg
   (Breitensuche) zum entferntesten sichtbaren Punkt dieses Wegs (`Arena.nextWaypoint`).
 - Stöhnen und Schlurfen klingen dumpf, wenn beim Erklingen eine Wand dazwischen liegt.

@@ -2,6 +2,7 @@ package lurkingfear.game.application;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.Kills;
@@ -9,6 +10,7 @@ import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
+import lurkingfear.game.domain.StoryLevel;
 
 final class SpokenStatistics {
 
@@ -21,11 +23,15 @@ final class SpokenStatistics {
   private static final String HOW_TO_OPEN_MAIN_MENU = "Tippe, um das Hauptmenü zu öffnen.";
   private static final String NO_ENEMIES = "Keine " + EnemyNames.ALL_ENEMIES;
 
-  static Announcement of(RoundStatistics statistics, boolean newHighscore, Mood mood) {
-    Announcement opening = new Announcement(openingFor(statistics.ending(), mood));
+  static Announcement of(
+      RoundStatistics statistics,
+      boolean newHighscore,
+      Mood mood,
+      Optional<StoryLevel> storyLevel) {
+    Announcement opening = new Announcement(openingFor(statistics.ending(), mood, storyLevel));
     return (newHighscore ? opening.then(NEW_HIGHSCORE) : opening)
         .then(summaryOf(statistics, mood))
-        .then(HOW_TO_OPEN_MAIN_MENU);
+        .then(closingFor(statistics.ending(), storyLevel));
   }
 
   static Announcement summaryOf(RoundStatistics statistics, Mood mood) {
@@ -36,16 +42,30 @@ final class SpokenStatistics {
         .then("davon " + countedHeadshots(statistics.headshots(), mood) + ".");
   }
 
-  private static String openingFor(RoundEnding ending, Mood mood) {
+  private static String openingFor(RoundEnding ending, Mood mood, Optional<StoryLevel> storyLevel) {
     return switch (ending) {
       case CLEARED -> "Tutorial geschafft. ";
-      case EXIT_REACHED -> "Level 1 geschafft. ";
+      case EXIT_REACHED -> "Level " + numberOf(storyLevel) + " geschafft. ";
       case PLAYER_KILLED ->
           switch (mood) {
             case SCARY -> "Du bist tot. ";
             case CUTE -> "Du bist verknuddelt. ";
           };
     };
+  }
+
+  private static String closingFor(RoundEnding ending, Optional<StoryLevel> storyLevel) {
+    Optional<StoryLevel> nextLevel =
+        storyLevel.filter(level -> ending == RoundEnding.EXIT_REACHED).flatMap(StoryLevel::next);
+    return nextLevel
+        .map(level -> "Tippe, um Level " + level.number() + " zu starten.")
+        .orElse(HOW_TO_OPEN_MAIN_MENU);
+  }
+
+  private static int numberOf(Optional<StoryLevel> storyLevel) {
+    return storyLevel
+        .orElseThrow(() -> new IllegalArgumentException("an exit lies only in a story level"))
+        .number();
   }
 
   private static List<String> countedEnemies(Kills kills, Mood mood) {

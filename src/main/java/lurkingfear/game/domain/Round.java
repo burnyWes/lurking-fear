@@ -72,8 +72,8 @@ public final class Round {
     return under(RoundRules.arcade(), now, randomness);
   }
 
-  public static Round story(Moment now, Randomness randomness) {
-    return under(RoundRules.story(), now, randomness);
+  public static Round story(StoryLevel level, Moment now, Randomness randomness) {
+    return under(RoundRules.story(level), now, randomness);
   }
 
   public boolean allowsWalking() {

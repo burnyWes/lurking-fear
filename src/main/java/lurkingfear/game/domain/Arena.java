@@ -40,20 +40,52 @@ public final class Arena {
           Fixture.neonTube(new Tile(0, 1)),
           Fixture.neonTube(new Tile(2, 1)),
           Fixture.drip(new Tile(0, 9)));
+  private static final List<String> STORY_LEVEL_TWO =
+      List.of(
+          "   E000000",
+          "      Z  0",
+          "         0",
+          "        000Z",
+          "        0000",
+          "        0000",
+          "        0  0",
+          "        0  0",
+          "  Z000000000",
+          "        0",
+          "        0",
+          "000     0",
+          "000000000",
+          "0P0");
+  private static final List<Fixture> STORY_LEVEL_TWO_FIXTURES =
+      List.of(
+          Fixture.window(new Tile(0, 1), WallFace.Side.WEST),
+          Fixture.window(new Tile(5, 1), WallFace.Side.SOUTH),
+          Fixture.window(new Tile(2, 5), WallFace.Side.WEST),
+          Fixture.window(new Tile(11, 9), WallFace.Side.EAST),
+          Fixture.window(new Tile(6, 13), WallFace.Side.NORTH),
+          Fixture.neonTube(new Tile(4, 1)),
+          Fixture.neonTube(new Tile(8, 3)),
+          Fixture.neonTube(new Tile(5, 5)),
+          Fixture.neonTube(new Tile(10, 9)),
+          Fixture.neonTube(new Tile(9, 12)),
+          Fixture.neonTube(new Tile(7, 13)),
+          Fixture.drip(new Tile(2, 2)),
+          Fixture.drip(new Tile(11, 7)));
 
   private final Set<Tile> floor;
-  private final Map<TileMark, Tile> marks;
+  private final Map<TileMark, List<Tile>> marks;
   private final int columns;
   private final int rows;
   private final List<WallFace> wallFaces;
   private final List<Fixture> fixtures;
 
-  private Arena(Set<Tile> floor, Map<TileMark, Tile> marks, List<Fixture> fixtures) {
+  private Arena(Set<Tile> floor, Map<TileMark, List<Tile>> marks, List<Fixture> fixtures) {
     if (floor.isEmpty()) {
       throw new IllegalArgumentException("an arena needs at least one tile");
     }
     this.floor = Set.copyOf(floor);
-    this.marks = marks.isEmpty() ? Map.of() : new EnumMap<>(marks);
+    this.marks = new EnumMap<>(TileMark.class);
+    marks.forEach((mark, tiles) -> this.marks.put(mark, List.copyOf(tiles)));
     this.columns = floor.stream().mapToInt(Tile::column).max().orElseThrow() + 1;
     this.rows = floor.stream().mapToInt(Tile::row).max().orElseThrow() + 1;
     this.wallFaces = collectWallFaces();
@@ -76,7 +108,7 @@ public final class Arena {
 
   public static Arena drawn(List<String> rowsFromTop) {
     Set<Tile> floor = new HashSet<>();
-    Map<TileMark, Tile> marks = new EnumMap<>(TileMark.class);
+    Map<TileMark, List<Tile>> marks = new EnumMap<>(TileMark.class);
     int rowCount = rowsFromTop.size();
     for (int line = 0; line < rowCount; line++) {
       String drawnRow = rowsFromTop.get(line);
@@ -92,9 +124,11 @@ public final class Arena {
           TileMark mark =
               TileMark.drawnAs(symbol)
                   .orElseThrow(() -> new IllegalArgumentException("unknown tile " + symbol));
-          if (marks.put(mark, tile) != null) {
+          List<Tile> marked = marks.computeIfAbsent(mark, unused -> new ArrayList<>());
+          if (!marked.isEmpty() && !mark.allowsSeveral()) {
             throw new IllegalArgumentException("a mark may be drawn only once: " + symbol);
           }
+          marked.add(tile);
         }
       }
     }
@@ -113,6 +147,10 @@ public final class Arena {
     return drawn(STORY_LEVEL_ONE).withFixtures(STORY_LEVEL_ONE_FIXTURES);
   }
 
+  public static Arena storyLevelTwo() {
+    return drawn(STORY_LEVEL_TWO).withFixtures(STORY_LEVEL_TWO_FIXTURES);
+  }
+
   public Arena withFixtures(List<Fixture> added) {
     return new Arena(floor, marks, added);
   }
@@ -126,11 +164,16 @@ public final class Arena {
   }
 
   public Tile tileMarked(TileMark mark) {
-    Tile marked = marks.get(mark);
-    if (marked == null) {
-      throw new IllegalArgumentException("the arena has no tile marked " + mark);
+    if (mark.allowsSeveral()) {
+      throw new IllegalArgumentException("a mark drawn several times has no single tile: " + mark);
     }
-    return marked;
+    return tilesMarked(mark).stream()
+        .findFirst()
+        .orElseThrow(() -> new IllegalArgumentException("the arena has no tile marked " + mark));
+  }
+
+  public List<Tile> tilesMarked(TileMark mark) {
+    return marks.getOrDefault(mark, List.of());
   }
 
   public Tile bottomMiddle() {

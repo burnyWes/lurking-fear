@@ -92,7 +92,7 @@ class RoundRulesTest {
 
   @Test
   void the_story_starts_in_the_middle_of_the_bottom_room_and_walks_one_meter_per_second() {
-    RoundRules story = RoundRules.story();
+    RoundRules story = RoundRules.story(StoryLevel.ONE);
 
     assertThat(story.arena()).isEqualTo(Arena.storyLevelOne());
     assertThat(story.player()).isEqualTo(new Position(1.5, 0.5));
@@ -102,10 +102,11 @@ class RoundRulesTest {
 
   @Test
   void the_story_brings_a_single_arcade_zombie_on_its_tile() {
-    RoundRules story = RoundRules.story();
+    RoundRules story = RoundRules.story(StoryLevel.ONE);
 
     assertThat(story.zombies()).isEqualTo(ZombieKind.arcade());
-    assertThat(story.enemySpawn()).isEqualTo(new SpawnPoint.FixedSpot(new Position(8.5, 9.5)));
+    assertThat(story.enemySpawn())
+        .isEqualTo(new SpawnPoint.InSequence(List.of(new Position(8.5, 9.5))));
     assertThat(story.schedule())
         .isEqualTo(
             SpawnSchedule.only(EnemyKind.ZOMBIE, 1, new Milliseconds(0), new Milliseconds(0)));
@@ -113,6 +114,27 @@ class RoundRulesTest {
     assertThat(story.allowsAnotherEnemyAfter(0)).isTrue();
     assertThat(story.allowsAnotherEnemyAfter(1)).isFalse();
     assertThat(story.killsToClear()).isEmpty();
+  }
+
+  @Test
+  void level_two_brings_three_arcade_zombies_on_their_tiles_in_reading_order() {
+    RoundRules level = RoundRules.story(StoryLevel.TWO);
+    Arena arena = Arena.storyLevelTwo();
+
+    assertThat(level.arena()).isEqualTo(arena);
+    assertThat(level.player()).isEqualTo(arena.centerOf(arena.tileMarked(TileMark.PLAYER)));
+    assertThat(level.exit()).contains(arena.tileMarked(TileMark.EXIT));
+    assertThat(level.walkingPace()).contains(new Speed(1));
+    assertThat(level.zombies()).isEqualTo(ZombieKind.arcade());
+    assertThat(level.enemySpawn())
+        .isEqualTo(
+            new SpawnPoint.InSequence(
+                arena.tilesMarked(TileMark.ZOMBIE).stream().map(arena::centerOf).toList()));
+    assertThat(level.schedule())
+        .isEqualTo(
+            SpawnSchedule.only(EnemyKind.ZOMBIE, 3, new Milliseconds(0), new Milliseconds(0)));
+    assertThat(level.mostEnemiesInAll()).contains(3);
+    assertThat(level.killsToClear()).isEmpty();
   }
 
   @Test

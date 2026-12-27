@@ -19,7 +19,6 @@ public record RoundRules(
   private static final Milliseconds TUTORIAL_SPAWN_PAUSE = new Milliseconds(5000);
   private static final int TUTORIAL_KILLS_TO_CLEAR = 5;
   private static final List<Integer> TUTORIAL_SPAWN_ROWS = List.of(2, 5, 10, 15, 19);
-  private static final int STORY_ENEMIES = 1;
   private static final Milliseconds STORY_SPAWN_PAUSE = new Milliseconds(0);
   private static final Speed STORY_WALKING_PACE = new Speed(1);
 
@@ -72,17 +71,20 @@ public record RoundRules(
         Optional.empty());
   }
 
-  public static RoundRules story() {
-    Arena arena = Arena.storyLevelOne();
+  public static RoundRules story(StoryLevel level) {
+    Arena arena = level.arena();
+    List<Position> zombieSpots =
+        arena.tilesMarked(TileMark.ZOMBIE).stream().map(arena::centerOf).toList();
+    int zombies = zombieSpots.size();
     return new RoundRules(
         arena,
         arena.centerOf(arena.tileMarked(TileMark.PLAYER)),
-        new SpawnPoint.FixedSpot(arena.centerOf(arena.tileMarked(TileMark.ZOMBIE))),
+        new SpawnPoint.InSequence(zombieSpots),
         ZombieKind.arcade(),
         DogKind.arcade(),
-        SpawnSchedule.only(EnemyKind.ZOMBIE, STORY_ENEMIES, STORY_SPAWN_PAUSE, STORY_SPAWN_PAUSE),
+        SpawnSchedule.only(EnemyKind.ZOMBIE, zombies, STORY_SPAWN_PAUSE, STORY_SPAWN_PAUSE),
         Optional.empty(),
-        Optional.of(STORY_ENEMIES),
+        Optional.of(zombies),
         Optional.of(STORY_WALKING_PACE),
         Optional.of(arena.tileMarked(TileMark.EXIT)));
   }

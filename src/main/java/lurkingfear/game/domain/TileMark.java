@@ -14,6 +14,10 @@ public enum TileMark {
     this.symbol = symbol;
   }
 
+  public boolean allowsSeveral() {
+    return this == ZOMBIE;
+  }
+
   static Optional<TileMark> drawnAs(char symbol) {
     return Arrays.stream(values()).filter(mark -> mark.symbol == symbol).findFirst();
   }

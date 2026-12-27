@@ -4,7 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class ArenaTest {
@@ -172,8 +176,135 @@ class ArenaTest {
     assertThat(level.contains(new Tile(1, 3))).isFalse();
     assertThat(level.contains(new Tile(0, 8))).isTrue();
     assertThat(level.tileMarked(TileMark.PLAYER)).isEqualTo(new Tile(1, 0));
-    assertThat(level.tileMarked(TileMark.ZOMBIE)).isEqualTo(new Tile(8, 9));
+    assertThat(level.tilesMarked(TileMark.ZOMBIE)).containsExactly(new Tile(8, 9));
     assertThat(level.tileMarked(TileMark.EXIT)).isEqualTo(new Tile(9, 9));
+  }
+
+  @Test
+  void several_zombies_may_be_drawn_and_are_listed_from_the_top_row_and_left_to_right() {
+    Arena arena = Arena.drawn(List.of("Z0Z", "0P0", "Z0E"));
+
+    assertThat(arena.tilesMarked(TileMark.ZOMBIE))
+        .containsExactly(new Tile(0, 2), new Tile(2, 2), new Tile(0, 0));
+    assertThat(arena.tilesMarked(TileMark.PLAYER)).containsExactly(new Tile(1, 1));
+    assertThat(Arena.drawn(List.of("P0")).tilesMarked(TileMark.ZOMBIE)).isEmpty();
+  }
+
+  @Test
+  void the_player_and_the_exit_may_be_drawn_only_once() {
+    assertThatThrownBy(() -> Arena.drawn(List.of("P0P")))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> Arena.drawn(List.of("E0E")))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void a_single_tile_cannot_be_asked_for_a_mark_drawn_several_times() {
+    Arena arena = Arena.drawn(List.of("Z0Z"));
+
+    assertThatThrownBy(() -> arena.tileMarked(TileMark.ZOMBIE))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void story_level_two_is_drawn_from_its_map() {
+    Arena level = Arena.storyLevelTwo();
+
+    assertThat(floorOf(level)).containsExactlyInAnyOrderElementsOf(floorDrawnIn(LEVEL_TWO_MAP));
+    assertThat(level.tileMarked(TileMark.PLAYER)).isEqualTo(new Tile(1, 0));
+    assertThat(level.tileMarked(TileMark.EXIT)).isEqualTo(new Tile(3, 13));
+    assertThat(level.tilesMarked(TileMark.ZOMBIE))
+        .containsExactly(new Tile(6, 12), new Tile(11, 10), new Tile(2, 5));
+  }
+
+  @Test
+  void every_tile_of_level_two_can_be_reached_from_the_start() {
+    Arena level = Arena.storyLevelTwo();
+
+    assertThat(reachableFrom(level, level.tileMarked(TileMark.PLAYER)))
+        .containsExactlyInAnyOrderElementsOf(floorOf(level));
+  }
+
+  @Test
+  void level_two_has_five_windows_six_neon_tubes_and_two_drips() {
+    assertThat(Arena.storyLevelTwo().fixtures())
+        .containsExactlyInAnyOrder(
+            Fixture.window(new Tile(0, 1), WallFace.Side.WEST),
+            Fixture.window(new Tile(5, 1), WallFace.Side.SOUTH),
+            Fixture.window(new Tile(2, 5), WallFace.Side.WEST),
+            Fixture.window(new Tile(11, 9), WallFace.Side.EAST),
+            Fixture.window(new Tile(6, 13), WallFace.Side.NORTH),
+            Fixture.neonTube(new Tile(4, 1)),
+            Fixture.neonTube(new Tile(8, 3)),
+            Fixture.neonTube(new Tile(5, 5)),
+            Fixture.neonTube(new Tile(10, 9)),
+            Fixture.neonTube(new Tile(9, 12)),
+            Fixture.neonTube(new Tile(7, 13)),
+            Fixture.drip(new Tile(2, 2)),
+            Fixture.drip(new Tile(11, 7)));
+  }
+
+  private static final List<String> LEVEL_TWO_MAP =
+      List.of(
+          "   E000000",
+          "      Z  0",
+          "         0",
+          "        000Z",
+          "        0000",
+          "        0000",
+          "        0  0",
+          "        0  0",
+          "  Z000000000",
+          "        0",
+          "        0",
+          "000     0",
+          "000000000",
+          "0P0");
+
+  private static Set<Tile> floorDrawnIn(List<String> rowsFromTop) {
+    Set<Tile> floor = new HashSet<>();
+    for (int line = 0; line < rowsFromTop.size(); line++) {
+      String drawn = rowsFromTop.get(line);
+      for (int column = 0; column < drawn.length(); column++) {
+        if (drawn.charAt(column) != ' ') {
+          floor.add(new Tile(column, rowsFromTop.size() - 1 - line));
+        }
+      }
+    }
+    return floor;
+  }
+
+  private static Set<Tile> floorOf(Arena arena) {
+    Set<Tile> floor = new HashSet<>();
+    for (int column = 0; column < 30; column++) {
+      for (int row = 0; row < 30; row++) {
+        Tile tile = new Tile(column, row);
+        if (arena.contains(tile)) {
+          floor.add(tile);
+        }
+      }
+    }
+    return floor;
+  }
+
+  private static Set<Tile> reachableFrom(Arena arena, Tile start) {
+    Set<Tile> reached = new HashSet<>(Set.of(start));
+    Deque<Tile> frontier = new ArrayDeque<>(List.of(start));
+    while (!frontier.isEmpty()) {
+      Tile current = frontier.remove();
+      for (WallFace.Side side : WallFace.Side.values()) {
+        int column = current.column() + side.rightward();
+        int row = current.row() + side.ahead();
+        if (column < 0 || row < 0) {
+          continue;
+        }
+        Tile neighbor = new Tile(column, row);
+        if (arena.contains(neighbor) && reached.add(neighbor)) {
+          frontier.add(neighbor);
+        }
+      }
+    }
+    return reached;
   }
 
   @Test
