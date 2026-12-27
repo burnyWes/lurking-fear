@@ -5,7 +5,7 @@ branch: main
 story: LF-029
 topic: "Raumklänge in Level 1: Regen an Fenstern, flackernde Neonröhren, Tropfen und leiseres Wandsummen"
 tags: [plan, story, arena, sound, ambience, fixture, wall-hum, web-audio]
-status: implemented
+status: done
 ---
 
 # PLAN: LF-029 — Raumklänge in Level 1
@@ -270,15 +270,15 @@ Brummen der Röhren, räumlich, gedämpft hinter Wänden und ab 8 m still.
 - [x] `gradlew build` läuft durch (Tests, Lint, Architekturtest, TeaVM).
 
 **Manuelle Verifikation**:
-- [ ] Das Wandsummen ist hörbar leiser als bisher, aber direkt an der Wand noch klar zu
+- [x] Das Wandsummen ist hörbar leiser als bisher, aber direkt an der Wand noch klar zu
   orten.
-- [ ] Am Start hört man links den Regen an den Fenstern der Westwand und über sich die
+- [x] Am Start hört man links den Regen an den Fenstern der Westwand und über sich die
   beiden Röhren des Raums. Das Brummen ist dezent.
-- [ ] Unter einer Röhre klingt das Brummen von oben, nicht aus einer Seite.
-- [ ] Im Gang wechseln Regen links und Röhre über einem beim Laufen erkennbar ab.
-- [ ] Ein Fenster oder eine Röhre um die Ecke klingt dumpf und wird beim Herumgehen ohne
+- [x] Unter einer Röhre klingt das Brummen von oben, nicht aus einer Seite.
+- [x] Im Gang wechseln Regen links und Röhre über einem beim Laufen erkennbar ab.
+- [x] Ein Fenster oder eine Röhre um die Ecke klingt dumpf und wird beim Herumgehen ohne
   Knacken hell.
-- [ ] Die Schleifen haben keine hörbare Naht.
+- [x] Die Schleifen haben keine hörbare Naht.
 
 ### Phase 2: Flackern und Tropfen
 
@@ -332,10 +332,10 @@ seiner Quelle, mit derselben Reichweite und Dämpfung wie die Schleifen.
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Die Röhren in der Nähe flackern unregelmäßig, von oben und nicht im Gleichtakt.
-- [ ] Oben im Gang hört man die Tropfen aus der Ecke, sie werden beim Näherkommen lauter.
-- [ ] Ping des Ausgangs und Zombie bleiben neben den Raumklängen gut zu hören.
-- [ ] Im niedlichen Modus klingen die Raumklänge gleich.
+- [x] Die Röhren in der Nähe flackern unregelmäßig, von oben und nicht im Gleichtakt.
+- [x] Oben im Gang hört man die Tropfen aus der Ecke, sie werden beim Näherkommen lauter.
+- [x] Ping des Ausgangs und Zombie bleiben neben den Raumklängen gut zu hören.
+- [x] Im niedlichen Modus klingen die Raumklänge gleich.
 
 ## Notizen zur Umsetzung
 
@@ -354,6 +354,12 @@ seiner Quelle, mit derselben Reichweite und Dämpfung wie die Schleifen.
   dadurch 9,8 s lang.
 - Die Raumklänge laufen an der Stimmung vorbei direkt zur Bühne, im niedlichen Modus
   bleiben sie also gleich.
+- Nach der manuellen Prüfung: Röhrenbrummen auf 0,015 gesenkt (die Aufnahme liegt bei
+  −9 dB im Mittel), danach alle Raumklänge und das Wandsummen halbiert. Endwerte: Wandsummen
+  0,035, Regen 0,3, Brummen 0,0075, Flackern 0,25, Tropfen 0,4.
+- Anordnung nach der überarbeiteten Karte in `docs/notes.txt`: Fenster über (2, 9) und
+  (6, 9), neben (0, 6) und (0, 2) sowie unter (1, 0); Röhren über (4, 9), (9, 9), (0, 4),
+  (0, 1) und (2, 1). Die aktuelle Karte steht in `docs/design.md`, „Raumklänge“.
 
 ## Verweise
 
