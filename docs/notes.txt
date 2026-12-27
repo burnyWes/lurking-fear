@@ -189,3 +189,4 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Raumgeräusche, offene Fenster mit heulendem Wind, blinkende Neonröhren, etc.
 - Wand-Dotz-Sound nur, wenn der Winkel frontal <= 45° ist.
 - Raumklänge im niedlichen Modus eventuell anpassen.
+- Jedes Level soll einen Startscreen mit Infos/Story bekommen.
