@@ -305,10 +305,18 @@ public final class Arena {
         reachable(Axis.EAST_WEST, start.rightMeters(), start.aheadMeters(), rightward, clearance);
     double reachedAhead =
         reachable(Axis.NORTH_SOUTH, start.aheadMeters(), reachedRight, ahead, clearance);
-    boolean blocked =
-        Math.abs(start.rightMeters() + rightward - reachedRight) > MEASURING_TOLERANCE_METERS
-            || Math.abs(start.aheadMeters() + ahead - reachedAhead) > MEASURING_TOLERANCE_METERS;
-    return new Stride(new Position(reachedRight, reachedAhead), blocked);
+    boolean rightCapped =
+        Math.abs(start.rightMeters() + rightward - reachedRight) > MEASURING_TOLERANCE_METERS;
+    boolean aheadCapped =
+        Math.abs(start.aheadMeters() + ahead - reachedAhead) > MEASURING_TOLERANCE_METERS;
+    boolean headOn =
+        (rightCapped && atLeastAsLarge(rightward, ahead))
+            || (aheadCapped && atLeastAsLarge(ahead, rightward));
+    return new Stride(new Position(reachedRight, reachedAhead), rightCapped || aheadCapped, headOn);
+  }
+
+  private static boolean atLeastAsLarge(double meters, double otherMeters) {
+    return Math.abs(meters) >= Math.abs(otherMeters) - MEASURING_TOLERANCE_METERS;
   }
 
   private double reachable(Axis axis, double along, double across, double move, double clearance) {

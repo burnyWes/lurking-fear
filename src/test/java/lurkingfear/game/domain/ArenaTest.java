@@ -195,6 +195,7 @@ class ArenaTest {
     assertThat(stride.reached().rightMeters()).isCloseTo(1.5, within(1e-9));
     assertThat(stride.reached().aheadMeters()).isCloseTo(2.9, within(1e-9));
     assertThat(stride.blocked()).isTrue();
+    assertThat(stride.headOn()).isTrue();
   }
 
   @Test
@@ -204,6 +205,7 @@ class ArenaTest {
 
     assertThat(stride.reached()).isEqualTo(new Position(1.5, 1.5));
     assertThat(stride.blocked()).isFalse();
+    assertThat(stride.headOn()).isFalse();
   }
 
   @Test
@@ -215,6 +217,34 @@ class ArenaTest {
     assertThat(stride.reached().aheadMeters())
         .isCloseTo(4.5 + 2 * Math.cos(Math.toRadians(20)), within(1e-9));
     assertThat(stride.blocked()).isTrue();
+    assertThat(stride.headOn()).isFalse();
+  }
+
+  @Test
+  void walking_against_a_wall_at_exactly_forty_five_degrees_runs_into_it_head_on() {
+    Stride stride =
+        Arena.storyLevelOne().walk(new Position(1.5, 2), new Angle(45), new Distance(1.3));
+
+    assertThat(stride.reached().aheadMeters()).isCloseTo(2.9, within(1e-9));
+    assertThat(stride.headOn()).isTrue();
+  }
+
+  @Test
+  void walking_against_a_wall_at_exactly_forty_five_degrees_to_the_west_runs_into_it_head_on() {
+    Stride stride =
+        Arena.storyLevelOne().walk(new Position(2.5, 2), new Angle(-45), new Distance(1.3));
+
+    assertThat(stride.reached().aheadMeters()).isCloseTo(2.9, within(1e-9));
+    assertThat(stride.headOn()).isTrue();
+  }
+
+  @Test
+  void walking_into_a_corner_runs_into_it_head_on() {
+    Stride stride =
+        Arena.storyLevelOne().walk(new Position(1.5, 0.5), new Angle(45), new Distance(5));
+
+    assertThat(stride.reached()).isEqualTo(new Position(2.9, 2.9));
+    assertThat(stride.headOn()).isTrue();
   }
 
   @Test
@@ -267,7 +297,7 @@ class ArenaTest {
 
     Stride shoved = arcade.shoved(arcade.middle(), new Position(10, 15), new Distance(1.5));
 
-    assertThat(shoved).isEqualTo(new Stride(new Position(10, 16.5), false));
+    assertThat(shoved).isEqualTo(new Stride(new Position(10, 16.5), false, false));
   }
 
   @Test

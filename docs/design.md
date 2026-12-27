@@ -138,10 +138,14 @@ Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`).
   (`Arena.walk`).
 - Schritte: alle 500 ms einer von `sounds/player/step-01.wav` bis `step-03.wav`, der erste
   sofort. Quelle: vom Nutzer geliefert.
-- Anstoß: Wird die Bewegung neu gekappt, erklingt einmal `sounds/player/wall-bump.wav`, auf
+- Anstoß: Wird die Bewegung neu gekappt und weicht die Laufrichtung dabei höchstens 45° von
+  der Wandsenkrechten ab (in Ecken immer), erklingt einmal `sounds/player/wall-bump.wav`, auf
   Android mit 30 ms Vibration. Der dumpfe Schlag (Ton um 95 Hz, der auf 50 Hz fällt, plus
   ein kurzer tiefer Rauschknacks, 0,22 s, mono) ist selbst synthetisiert und damit frei.
   Eine passende CC0-Aufnahme war ohne Konto nicht herunterzuladen.
+- Flacheres Auflaufen gleitet still an der Wand entlang. Wer an der Wand lehnt und sich
+  dann zu ihr eindreht, hört ebenfalls nichts; erst nach einem Frame ohne Kappung zählt die
+  nächste Berührung wieder als neu (`Stride.headOn`).
 
 ### Wandsummen
 

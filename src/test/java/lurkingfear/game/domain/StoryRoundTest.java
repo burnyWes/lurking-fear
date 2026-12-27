@@ -15,6 +15,8 @@ class StoryRoundTest {
   private static final Angle EAST = new Angle(90);
   private static final Angle SOUTH = new Angle(180);
   private static final Angle WEST = new Angle(-90);
+  private static final Angle SHALLOW_ALONG_THE_WEST_WALL = new Angle(-20);
+  private static final Angle STEEP_TOWARDS_THE_WEST_WALL = new Angle(-60);
   private static final Milliseconds FRAME = new Milliseconds(100);
   private static final Position START_SPOT = new Position(1.5, 0.5);
   private static final Position ZOMBIE_SPOT = new Position(8.5, 9.5);
@@ -117,6 +119,38 @@ class StoryRoundTest {
 
     assertThat(story.advance(new Moment(3200), NORTH))
         .contains(SoundCue.atListener(Sound.WALL_BUMP));
+  }
+
+  @Test
+  void sliding_along_a_wall_at_a_shallow_angle_makes_no_bump() {
+    story.startWalking(START);
+
+    List<Sound> heard =
+        sounds(advanceInSteps(story, START, new Moment(5000), SHALLOW_ALONG_THE_WEST_WALL));
+
+    assertThat(story.playerPosition().rightMeters()).isCloseTo(0.1, within(1e-9));
+    assertThat(heard).doesNotContain(Sound.WALL_BUMP);
+  }
+
+  @Test
+  void turning_towards_the_wall_while_sliding_along_it_makes_no_bump() {
+    story.startWalking(START);
+    advanceInSteps(story, START, new Moment(5000), SHALLOW_ALONG_THE_WEST_WALL);
+
+    List<Sound> heard = sounds(advanceInSteps(story, new Moment(5100), new Moment(6000), WEST));
+
+    assertThat(heard).doesNotContain(Sound.WALL_BUMP);
+  }
+
+  @Test
+  void running_into_a_wall_at_a_steep_slant_bumps_once() {
+    story.startWalking(START);
+
+    List<Sound> heard =
+        sounds(advanceInSteps(story, START, new Moment(3000), STEEP_TOWARDS_THE_WEST_WALL));
+
+    assertThat(story.playerPosition().rightMeters()).isCloseTo(0.1, within(1e-9));
+    assertThat(heard).containsOnlyOnce(Sound.WALL_BUMP);
   }
 
   @Test

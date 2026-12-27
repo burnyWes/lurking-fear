@@ -233,7 +233,7 @@ public final class Round {
       cues.add(SoundCue.atListener(randomness.oneOf(Sound.PLAYER_STEPS)));
       nextStep = now.plus(STEP_INTERVAL);
     }
-    if (stride.blocked() && !leaningOnWall) {
+    if (stride.headOn() && !leaningOnWall) {
       cues.add(SoundCue.atListener(Sound.WALL_BUMP));
     }
     leaningOnWall = stride.blocked();
