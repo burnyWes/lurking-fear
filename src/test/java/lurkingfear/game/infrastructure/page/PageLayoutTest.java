@@ -105,6 +105,10 @@ class PageLayoutTest {
           PageScreen.BUTTON_VALUE_CLASS,
           PageScreen.RECORD_CLASS,
           PageScreen.NOTICE_CLASS,
+          PageScreen.BRIEFING_CLASS,
+          PageScreen.BRIEFING_TEXT_CLASS,
+          PageScreen.BRIEFING_SCROLL_CLASS,
+          PageScreen.BRIEFING_PROMPT_CLASS,
           PageScreen.HUD_CLASS,
           PageScreen.WEAPON_CLASS,
           PageScreen.CROSS_CLASS,
@@ -118,6 +122,36 @@ class PageLayoutTest {
           .as(styleClass)
           .isTrue();
     }
+  }
+
+  @Test
+  void the_briefing_heading_is_styled_as_a_smaller_heading() throws IOException {
+    String page = Files.readString(PAGE);
+
+    for (String styleClass : PageScreen.BRIEFING_HEADING_CLASS.split(" ")) {
+      assertThat(Pattern.compile("\\." + styleClass + "\\b[^{]*\\{").matcher(page).find())
+          .as(styleClass)
+          .isTrue();
+    }
+  }
+
+  @Test
+  void the_briefing_text_sets_a_numeric_line_height_to_scroll_by() throws IOException {
+    Matcher text =
+        Pattern.compile("\\." + PageScreen.BRIEFING_TEXT_CLASS + "\\s*\\{([^}]*)\\}")
+            .matcher(Files.readString(PAGE));
+
+    assertThat(text.find()).isTrue();
+    assertThat(text.group(1)).containsPattern("line-height:\\s*[0-9.]+;");
+  }
+
+  @Test
+  void the_briefing_hides_the_announcement_line() throws IOException {
+    assertThat(Files.readString(PAGE))
+        .containsPattern(
+            "#surface\\[data-screen='"
+                + PageScreen.BRIEFING_SCREEN
+                + "'\\] #announcement\\s*\\{[^}]*display:\\s*none");
   }
 
   @Test

@@ -34,6 +34,10 @@ public final class GameSurface {
     lastAnnouncement.setInnerText(announcement.text());
   }
 
+  public void clearAnnouncement() {
+    lastAnnouncement.setInnerText("");
+  }
+
   public EventTarget touchArea() {
     return surface;
   }

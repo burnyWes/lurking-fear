@@ -2,6 +2,7 @@ package lurkingfear.game.domain;
 
 public enum Music {
   MENU,
+  BRIEFING,
   TUTORIAL,
   ARCADE,
   GAME_OVER,

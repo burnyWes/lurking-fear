@@ -42,6 +42,14 @@ public final class SpeechSynthesisSpeaker implements Speaker {
   }
 
   @Override
+  public void silence() {
+    if (isSupported()) {
+      interrupt(phrasesBeingSpoken);
+      phrasesBeingSpoken = null;
+    }
+  }
+
+  @Override
   public void adjust(Volume volume) {
     this.volume = volume;
   }
@@ -79,6 +87,18 @@ public final class SpeechSynthesisSpeaker implements Speaker {
           return voice || null;
           """)
   private static native JSObject voiceFor(String language);
+
+  @JSBody(
+      params = {"interrupted"},
+      script =
+          """
+          if (interrupted) {
+            interrupted.cancelled = true;
+            clearTimeout(interrupted.pendingPause);
+          }
+          speechSynthesis.cancel();
+          """)
+  private static native void interrupt(JSObject interrupted);
 
   @JSBody(
       params = {"interrupted", "phrases", "language", "voice", "rate", "volume", "pauseMillis"},

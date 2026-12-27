@@ -23,7 +23,6 @@ import lurkingfear.game.domain.Loadout;
 import lurkingfear.game.domain.MainMenuItem;
 import lurkingfear.game.domain.MenuChange;
 import lurkingfear.game.domain.Moment;
-import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.Music;
 import lurkingfear.game.domain.MusicPlayer;
 import lurkingfear.game.domain.PauseMenuItem;
@@ -65,23 +64,13 @@ public final class PlayGame {
           "nach links wischen wechselt die Waffe,",
           "nach oben wischen sagt den Status an,",
           "unten tippen pausiert.");
-  private static final Announcement ARCADE_STARTED = new Announcement("Arcade-Modus");
-  private static final Announcement STORY_STARTED =
-      Announcement.of(
-          "Storymodus, Level 1.",
-          "Finde den Ausgang, er pingt alle drei Sekunden.",
-          "Halte den oberen Rand gedrückt, um in Blickrichtung zu laufen.");
-  private static final Announcement LEVEL_TWO_STARTED =
-      Announcement.of(
-          "Level 2.",
-          "Finde den Ausgang.",
-          "Waffen und Gesundheit hast du aus Level 1 mitgenommen.");
   private static final Announcement HOW_TO_WALK =
       new Announcement("Oberen Rand gedrückt halten läuft,");
 
   private enum Phase {
     AWAITING_MENU,
     AWAITING_NEXT_LEVEL,
+    BRIEFING,
     IN_MENU,
     IN_OPTIONS,
     IN_HIGHSCORE,
@@ -114,6 +103,10 @@ public final class PlayGame {
   private Optional<StoryLevel> storyLevel = Optional.empty();
   private Optional<StoryLevel> nextStoryLevel = Optional.empty();
   private Loadout carriedLoadout = Loadout.fresh();
+  private Level briefedLevel;
+  private Optional<StoryLevel> briefedStoryLevel = Optional.empty();
+  private Loadout briefedLoadout = Loadout.fresh();
+  private LevelBriefing briefing;
   private HeadingReference front;
   private HeadingReference mainMenuFront;
   private HeadingReference pauseFront;
@@ -162,7 +155,7 @@ public final class PlayGame {
 
   public void onFrame() {
     switch (phase) {
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL -> {}
+      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING -> {}
       case IN_MENU -> mainMenu.turnTo(currentHeading()).ifPresent(this::announce);
       case IN_OPTIONS -> {
         options.turnTo(currentHeading());
@@ -221,7 +214,14 @@ public final class PlayGame {
       }
       case AWAITING_NEXT_LEVEL -> {
         if (gesture.isTap()) {
-          nextStoryLevel.ifPresent(next -> startStory(next, carriedLoadout));
+          nextStoryLevel.ifPresent(
+              next -> openBriefing(Level.STORY, Optional.of(next), carriedLoadout));
+        }
+      }
+      case BRIEFING -> {
+        if (gesture.isTap()) {
+          speaker.silence();
+          startRound(briefedLevel, briefedStoryLevel, briefedLoadout);
         }
       }
       case IN_MENU -> {
@@ -355,6 +355,7 @@ public final class PlayGame {
   private void inform() {
     switch (phase) {
       case AWAITING_MENU, AWAITING_NEXT_LEVEL -> speaker.say(awaitingInformation);
+      case BRIEFING -> readBriefing();
       case IN_MENU -> speaker.say(describeMainMenu());
       case IN_OPTIONS -> options.describe();
       case IN_HIGHSCORE -> highscoreScreen.describe();
@@ -427,9 +428,9 @@ public final class PlayGame {
   private void confirm(MainMenuItem item) {
     stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
     switch (item) {
-      case TUTORIAL -> startRound(Level.TUTORIAL);
-      case STORY -> startStory(StoryLevel.ONE, Loadout.fresh());
-      case ARCADE -> startRound(Level.ARCADE);
+      case TUTORIAL -> openBriefing(Level.TUTORIAL, Optional.empty(), Loadout.fresh());
+      case STORY -> openBriefing(Level.STORY, Optional.of(StoryLevel.ONE), Loadout.fresh());
+      case ARCADE -> openBriefing(Level.ARCADE, Optional.empty(), Loadout.fresh());
       case HIGHSCORE -> openHighscore();
       case OPTIONS -> openOptions();
     }
@@ -462,12 +463,20 @@ public final class PlayGame {
             mainMenu.selected().map(PlayGame::nameOf).orElse(SpokenMenu.NOTHING_SELECTED)));
   }
 
-  private void startStory(StoryLevel chosen, Loadout loadout) {
-    startRound(Level.STORY, Optional.of(chosen), loadout);
+  private void openBriefing(Level chosen, Optional<StoryLevel> chosenStoryLevel, Loadout loadout) {
+    briefedLevel = chosen;
+    briefedStoryLevel = chosenStoryLevel;
+    briefedLoadout = loadout;
+    briefing = LevelBriefing.of(chosen, chosenStoryLevel, options.mood());
+    awaitingInformation = briefing.spoken();
+    phase = Phase.BRIEFING;
+    music.play(Music.BRIEFING);
+    readBriefing();
   }
 
-  private void startRound(Level chosen) {
-    startRound(chosen, Optional.empty(), Loadout.fresh());
+  private void readBriefing() {
+    display.show(briefing.shownAt(options.speechRate()));
+    speaker.say(awaitingInformation);
   }
 
   private void startRound(Level chosen, Optional<StoryLevel> chosenStoryLevel, Loadout loadout) {
@@ -489,7 +498,6 @@ public final class PlayGame {
     music.play(musicOf(chosen));
     stage.placeListener(round.playerPosition());
     stage.face(currentHeading());
-    speaker.say(introductionTo(chosen));
     play(round.advance(roundNow(), currentHeading().direction()));
   }
 
@@ -571,28 +579,6 @@ public final class PlayGame {
     return switch (level) {
       case TUTORIAL -> Music.TUTORIAL;
       case STORY, ARCADE -> Music.ARCADE;
-    };
-  }
-
-  private Announcement introductionTo(Level level) {
-    return switch (level) {
-      case TUTORIAL -> new Announcement(firstEnemyFor(options.mood())).then(GESTURES);
-      case STORY -> introductionTo(storyLevel.orElseThrow());
-      case ARCADE -> ARCADE_STARTED;
-    };
-  }
-
-  private static Announcement introductionTo(StoryLevel chosen) {
-    return switch (chosen) {
-      case ONE -> STORY_STARTED;
-      case TWO -> LEVEL_TWO_STARTED;
-    };
-  }
-
-  private static String firstEnemyFor(Mood mood) {
-    return switch (mood) {
-      case SCARY -> "Vor dir steht ein Zombie.";
-      case CUTE -> "Vor dir steht ein Einhorn.";
     };
   }
 

@@ -26,7 +26,7 @@ class MoodMusicTest {
 
     music.play(Music.MENU);
 
-    assertThat(heard.calls()).containsExactly("stop", "play CUTE");
+    assertThat(heard.calls()).containsExactly("play CUTE");
   }
 
   @Test
@@ -36,17 +36,38 @@ class MoodMusicTest {
     music.play(Music.MENU);
     music.play(Music.MENU);
 
-    assertThat(heard.calls()).containsExactly("stop", "play CUTE");
+    assertThat(heard.calls()).containsExactly("play CUTE");
   }
 
   @Test
-  void the_cute_mood_starts_anew_for_other_requested_music() {
+  void the_cute_mood_plays_on_through_menu_briefing_and_level() {
     music.tune(Mood.CUTE);
 
     music.play(Music.MENU);
+    music.play(Music.BRIEFING);
+    music.play(Music.ARCADE);
+
+    assertThat(heard.calls()).containsExactly("play CUTE");
+  }
+
+  @Test
+  void the_scary_mood_plays_the_briefing_drone_before_the_level_music() {
+    music.play(Music.MENU);
+    music.play(Music.BRIEFING);
     music.play(Music.TUTORIAL);
 
-    assertThat(heard.calls()).containsExactly("stop", "play CUTE", "stop", "play CUTE");
+    assertThat(heard.calls()).containsExactly("play MENU", "play BRIEFING", "play TUTORIAL");
+  }
+
+  @Test
+  void the_cute_mood_starts_anew_after_falling_silent() {
+    music.tune(Mood.CUTE);
+
+    music.play(Music.ARCADE);
+    music.play(Music.GAME_OVER);
+    music.play(Music.MENU);
+
+    assertThat(heard.calls()).containsExactly("play CUTE", "stop", "play CUTE");
   }
 
   @Test
@@ -86,7 +107,7 @@ class MoodMusicTest {
     music.stop();
     music.tune(Mood.SCARY);
 
-    assertThat(heard.calls()).containsExactly("stop", "play CUTE", "stop");
+    assertThat(heard.calls()).containsExactly("play CUTE", "stop");
   }
 
   @Test

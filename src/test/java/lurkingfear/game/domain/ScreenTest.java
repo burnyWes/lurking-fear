@@ -22,6 +22,32 @@ class ScreenTest {
   }
 
   @Test
+  void a_briefing_screen_needs_a_heading_paragraphs_a_prompt_and_a_reading_pace() {
+    List<String> paragraphs = List.of("Du stehst im Gang.");
+
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> new BriefingScreen(" ", paragraphs, "Tippe.", SpeechRate.NORMAL));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> new BriefingScreen("Arcade", List.of(), "Tippe.", SpeechRate.NORMAL));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> new BriefingScreen("Arcade", List.of(" "), "Tippe.", SpeechRate.NORMAL));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> new BriefingScreen("Arcade", paragraphs, " ", SpeechRate.NORMAL));
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> new BriefingScreen("Arcade", paragraphs, "Tippe.", null));
+  }
+
+  @Test
+  void a_briefing_screen_keeps_its_paragraphs_unchanged() {
+    List<String> paragraphs = new ArrayList<>(List.of("Du stehst im Gang."));
+    BriefingScreen screen = new BriefingScreen("Arcade", paragraphs, "Tippe.", SpeechRate.NORMAL);
+
+    paragraphs.add("Noch ein Absatz.");
+
+    assertThat(screen.paragraphs()).containsExactly("Du stehst im Gang.");
+  }
+
+  @Test
   void a_record_screen_needs_a_heading_and_rows() {
     List<RecordRow> rows = List.of(new RecordRow("Zombies", "12"));
 

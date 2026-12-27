@@ -341,23 +341,23 @@ Text. Überlanger Text wird in dieser Phase noch abgeschnitten, er scrollt erst 
 Die Musik bleibt in dieser Phase noch wie bisher.
 
 **Aufgaben**:
-- [ ] `ScreenTest`: `BriefingScreen` lehnt leere Überschrift, leere Absatzliste, leeren
+- [x] `ScreenTest`: `BriefingScreen` lehnt leere Überschrift, leere Absatzliste, leeren
   Absatz, leeren Hinweis und fehlendes Tempo ab. Danach `BriefingScreen` anlegen und in
   `Screen` zulassen.
-- [ ] `Speaker.silence()` ergänzen. `RecordingSpeaker` zählt Aufrufe (`silenceCount()`).
+- [x] `Speaker.silence()` ergänzen. `RecordingSpeaker` zählt Aufrufe (`silenceCount()`).
   `ShownAndSpokenSpeaker` leert die Ansagezeile (`GameSurface.clearAnnouncement()`) und
   gibt weiter. `SpeechSynthesisSpeaker` bricht `phrasesBeingSpoken` ab und ruft
   `speechSynthesis.cancel()` auf.
-- [ ] `LevelBriefingTest` (test-getrieben):
+- [x] `LevelBriefingTest` (test-getrieben):
   - Für jede Kombination aus Level, Story-Level und Stimmung stimmen Überschrift und
     Absätze genau mit *Texte der Startbildschirme* überein.
   - `spoken()` beginnt mit der Überschrift, endet mit `PROMPT` und enthält jeden Satz als
     eigene Phrase.
   - `shownAt(pace)` liefert `BriefingScreen` mit denselben Absätzen, `PROMPT` und `pace`.
   - `of(STORY, empty, …)` wirft.
-- [ ] `LevelBriefing` umsetzen.
-- [ ] `OptionsScreen.speechRate()` ergänzen.
-- [ ] `PlayGameTest` (test-getrieben), neue Tests:
+- [x] `LevelBriefing` umsetzen.
+- [x] `OptionsScreen.speechRate()` ergänzen.
+- [x] `PlayGameTest` (test-getrieben), neue Tests:
   - Der Menüpunkt Tutorial, Storymodus bzw. Arcade zeigt den passenden `BriefingScreen`
     und spricht `LevelBriefing.spoken()`. Es gibt noch keinen `RoundScreen` und keine
     Gegnerklänge, und `onFrame` lässt keine Zeit verstreichen.
@@ -371,11 +371,11 @@ Die Musik bleibt in dieser Phase noch wie bisher.
   - Im niedlichen Modus kommen die niedlichen Texte.
   - „Vorne“ ist die Blickrichtung beim Tippen auf dem Startbildschirm, nicht die im Menü.
   - Das `BriefingScreen`-Tempo folgt dem eingestellten Sprechtempo.
-- [ ] Bestehende `PlayGameTest`-Hilfsmethoden (`startArcade`, `startRound`, `startStory`,
+- [x] Bestehende `PlayGameTest`-Hilfsmethoden (`startArcade`, `startRound`, `startStory`,
   `startLevelTwo` und weitere Einstiege über das Menü) tippen nach dem Menü zusätzlich auf
   dem Startbildschirm. Tests, die bisher die Einführungsansage erwarten, prüfen jetzt
   den Text des Startbildschirms.
-- [ ] `PlayGame`:
+- [x] `PlayGame`:
   - Phase `BRIEFING`, Felder für ausstehendes Level, Story-Level, Ausrüstung und
     `LevelBriefing`.
   - `openBriefing(...)`, `confirm` und `AWAITING_NEXT_LEVEL` rufen es auf.
@@ -383,14 +383,14 @@ Die Musik bleibt in dieser Phase noch wie bisher.
   - `startRound` ohne `speaker.say(...)`.
   - `STORY_STARTED`, `LEVEL_TWO_STARTED`, `ARCADE_STARTED`, `introductionTo` und
     `firstEnemyFor` entfernen.
-- [ ] `PageScreen`:
+- [x] `PageScreen`:
   - Aufbau von `BriefingScreen`: `#heading` mit Überschrift, in `#content` ein `.briefing`
     mit `.briefing-text` (ein `<p>` je Absatz) und `.briefing-prompt`.
   - `surface` bekommt `data-screen="briefing"`. `hideHud` und `showRound` setzen das
     Attribut wie bisher zurück bzw. auf `round`.
   - Konstanten `BRIEFING_CLASS`, `BRIEFING_TEXT_CLASS`, `BRIEFING_PROMPT_CLASS`,
     `BRIEFING_SCREEN`.
-- [ ] `index.html`:
+- [x] `index.html`:
   - `#surface[data-screen='briefing'] #content` reicht über die Zeilen 2 und 3.
   - `#surface[data-screen='briefing'] #announcement` ist ausgeblendet.
   - `.briefing` ist eine Spalte mit `.briefing-text` (`flex: 1; overflow: hidden`) und
@@ -398,19 +398,19 @@ Die Musik bleibt in dieser Phase noch wie bisher.
   - Absatzschrift etwa `clamp(1.25rem, 5.5vw, 2rem)`, linksbündig.
   - Die Überschrift des Startbildschirms nutzt die Klasse `heading` mit kleinerer Größe
     (`.heading.briefing-heading`), damit „Level 1 — Der 13. Stock“ in zwei Zeilen passt.
-- [ ] `PageLayoutTest`: Alle Klassen des Startbildschirms sind im Stil definiert. Das
+- [x] `PageLayoutTest`: Alle Klassen des Startbildschirms sind im Stil definiert. Das
   deckt der bestehende Test `the_style_defines_every_class_the_screen_uses` ab, wenn die
   neuen Konstanten dort aufgenommen werden.
-- [ ] `docs/design.md`:
+- [x] `docs/design.md`:
   - Die Startansagen von Level 1 und Level 2 werden durch einen Abschnitt
     „Startbildschirme“ ersetzt: Ablauf, Tippen, Wisch nach oben, Verstummen, Verweis auf
     die Texte in `LevelBriefing`.
   - Tutorial und Arcade werden entsprechend angepasst.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test --tests "*LevelBriefingTest" --tests "*PlayGameTest" --tests "*ScreenTest" --tests "*PageLayoutTest"` läuft grün.
-- [ ] `gradlew check` läuft grün, einschließlich `ArchitectureTest`.
-- [ ] `grep -rn "Storymodus, Level 1\|Arcade-Modus\"\|firstEnemyFor" src/main` findet nur
+- [x] `gradlew test --tests "*LevelBriefingTest" --tests "*PlayGameTest" --tests "*ScreenTest" --tests "*PageLayoutTest"` läuft grün.
+- [x] `gradlew check` läuft grün, einschließlich `ArchitectureTest`.
+- [x] `grep -rn "Storymodus, Level 1\|Arcade-Modus\"\|firstEnemyFor" src/main` findet nur
   noch den Menünamen „Arcade-Modus“ in `nameOf`.
 
 **Manuelle Verifikation**:
@@ -431,7 +431,7 @@ Abhängigkeiten: Phase 1
 bis sein Ende sichtbar ist. Ein Wisch nach oben beginnt wieder von oben.
 
 **Aufgaben**:
-- [ ] `PageScreen`: Nach dem Einhängen von `.briefing-text` den inneren Block messen und
+- [x] `PageScreen`: Nach dem Einhängen von `.briefing-text` den inneren Block messen und
   bei Überstand animieren. Die Konstanten stehen in Java und werden übergeben:
   `SCROLL_DELAY_MILLIS = 2000`, `MILLIS_PER_LINE = 2500`, Faktor aus
   `readingPace().factor()`.
@@ -450,15 +450,15 @@ bis sein Ende sichtbar ist. Ein Wisch nach oben beginnt wieder von oben.
   ```
   Die Messung erfolgt nach dem Layout, also in `requestAnimationFrame`, damit
   `scrollHeight` stimmt.
-- [ ] `index.html`: `.briefing-text` als Sichtfenster (`overflow: hidden`), darin ein
+- [x] `index.html`: `.briefing-text` als Sichtfenster (`overflow: hidden`), darin ein
   `.briefing-scroll`, der die Absätze trägt. `line-height` wird ausdrücklich gesetzt
   (z. B. `1.35`), damit `parseFloat` eine Zahl liefert.
-- [ ] `PageLayoutTest`: `.briefing-scroll` ist im Stil definiert und `.briefing-text`
+- [x] `PageLayoutTest`: `.briefing-scroll` ist im Stil definiert und `.briefing-text`
   setzt `line-height` in Zahlen.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test --tests "*PageLayoutTest"` läuft grün.
-- [ ] `gradlew build` läuft grün, die TeaVM-Übersetzung gelingt.
+- [x] `gradlew test --tests "*PageLayoutTest"` läuft grün.
+- [x] `gradlew build` läuft grün, die TeaVM-Übersetzung gelingt.
 
 **Manuelle Verifikation**:
 - [ ] Auf dem iPhone im Hochformat: Der Text von Level 1 steht 2 s still, scrollt dann
@@ -476,31 +476,31 @@ Gruselig brummt es auf dem Startbildschirm. Niedlich läuft das eine Stück ohne
 durch.
 
 **Aufgaben**:
-- [ ] Brummen erzeugen: Python-Skript im Scratchpad schreibt
+- [x] Brummen erzeugen: Python-Skript im Scratchpad schreibt
   `src/main/webapp/music/levels/briefing.wav` mit den Parametern aus Entscheidung 9.
   Lautstärke so, dass der Spitzenpegel bei etwa −6 dBFS liegt.
-- [ ] `MusicTest`: `BRIEFING.loops()` ist `true`. `Music.BRIEFING` anlegen.
-- [ ] `MusicFilesTest`: `BRIEFING` zeigt auf eine vorhandene Datei und spielt aus dem
+- [x] `MusicTest`: `BRIEFING.loops()` ist `true`. `Music.BRIEFING` anlegen.
+- [x] `MusicFilesTest`: `BRIEFING` zeigt auf eine vorhandene Datei und spielt aus dem
   Puffer. `MusicFiles` ergänzen.
-- [ ] `MoodMusicTest` (test-getrieben):
+- [x] `MoodMusicTest` (test-getrieben):
   - Niedlich, `play(MENU)`, dann `play(BRIEFING)`, dann `play(ARCADE)`: Der Player hört
     nur ein einziges `play CUTE`, kein `stop`.
   - Niedlich, `play(GAME_OVER)` stoppt weiterhin.
   - Gruselig unverändert.
-- [ ] `MoodMusic.play` anpassen.
-- [ ] Prüfen, ob `WebAudioMusicPlayer.play` für ein schon laufendes Stück wirklich nichts
+- [x] `MoodMusic.play` anpassen.
+- [x] Prüfen, ob `WebAudioMusicPlayer.play` für ein schon laufendes Stück wirklich nichts
   tut (`WebAudioMusicPlayer.java:51`). Das ist die Voraussetzung für das Durchlaufen.
-- [ ] `PlayGameTest`: `openBriefing` spielt `Music.BRIEFING`. Nach dem Tippen kommt die
+- [x] `PlayGameTest`: `openBriefing` spielt `Music.BRIEFING`. Nach dem Tippen kommt die
   Levelmusik (`TUTORIAL` bzw. `ARCADE`).
-- [ ] `PlayGame.openBriefing`: `music.play(Music.BRIEFING)`.
-- [ ] `docs/design.md`: Abschnitte Musik und Stimmung ergänzen. Das Brummen läuft auf den
+- [x] `PlayGame.openBriefing`: `music.play(Music.BRIEFING)`.
+- [x] `docs/design.md`: Abschnitte Musik und Stimmung ergänzen. Das Brummen läuft auf den
   Startbildschirmen. Niedlich läuft das Stück ohne Neustart zwischen Menü, Startbildschirm
   und Level und verstummt nur beim Tod und nach dem Tutorial.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test --tests "*MoodMusicTest" --tests "*MusicTest" --tests "*MusicFilesTest" --tests "*PlayGameTest"` läuft grün.
-- [ ] `gradlew check` läuft grün.
-- [ ] `python -c` prüft `briefing.wav`: 44,1 kHz, Mono, 16 Bit, etwa 20 s, und der
+- [x] `gradlew test --tests "*MoodMusicTest" --tests "*MusicTest" --tests "*MusicFilesTest" --tests "*PlayGameTest"` läuft grün.
+- [x] `gradlew check` läuft grün.
+- [x] `python -c` prüft `briefing.wav`: 44,1 kHz, Mono, 16 Bit, etwa 20 s, und der
   Unterschied zwischen erstem und letztem Sample liegt unter 1 % des Vollausschlags.
 
 **Manuelle Verifikation**:
@@ -518,6 +518,17 @@ durch.
   `m Musik für Startscreens ändern.` bleibt stehen.
 
 ## Notizen zur Umsetzung
+
+- `LevelBriefing` ist eine Klasse statt eines Records: Sie hält die Sätze je Absatz, damit
+  „13. Stock“ und „11. Stock“ nicht als Satzende gelten. Die Gestenzeile wird wie bisher
+  an den Kommas in Phrasen geteilt, angezeigt wird sie unverändert als ein Satz.
+- Phase 2 wurde zusammen mit Phase 1 umgesetzt: `.briefing-text` ist von Anfang an das
+  Sichtfenster mit `.briefing-scroll` darin.
+- `PageScreen.showRound` prüft jetzt ausdrücklich auf `data-screen="round"`, weil der
+  Startbildschirm das Attribut ebenfalls setzt.
+- `MoodMusic` merkt sich zusätzlich das erklingende Stück. Dadurch ruft es den Player
+  niedlich nur einmal auf (`play CUTE`), statt sich auf `WebAudioMusicPlayer.play` zu
+  verlassen, das ein laufendes Stück ohnehin überspringt (geprüft, Zeile 51).
 
 ## Verweise
 

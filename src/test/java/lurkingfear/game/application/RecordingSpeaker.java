@@ -15,6 +15,7 @@ final class RecordingSpeaker implements Speaker {
   private Volume volumeOfLastSpoken;
   private SpeechRate speechRate;
   private SpeechRate speechRateOfLastSpoken;
+  private int silenceCount;
 
   @Override
   public void say(Announcement announcement) {
@@ -25,6 +26,11 @@ final class RecordingSpeaker implements Speaker {
   }
 
   @Override
+  public void silence() {
+    silenceCount++;
+  }
+
+  @Override
   public void adjust(Volume volume) {
     this.volume = volume;
   }
@@ -32,6 +38,10 @@ final class RecordingSpeaker implements Speaker {
   @Override
   public void pace(SpeechRate rate) {
     this.speechRate = rate;
+  }
+
+  int silenceCount() {
+    return silenceCount;
   }
 
   List<String> spoken() {

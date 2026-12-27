@@ -75,11 +75,12 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
   (seit LF-028, davor das Tutorial).
 - Ausgewählt wird durch Drehen, bestätigt durch Tippen oben oder unten. Wischen bewirkt
   im Hauptmenü nichts, außer nach oben (siehe „Informationen per Wisch nach oben“). Tippen ohne Auswahl bittet, sich nach vorne zurückzudrehen.
-- Der Start einer Runde legt „vorne“ neu fest. Nach der Statistik öffnet das Tippen
-  wieder das Menü, ebenfalls mit neuem „vorne“.
-- Tutorial startet die Tutorial-Runde mit kurzer Erklärung der Gesten. Storymodus startet
-  Level 1 (siehe „Storymodus“). Arcade startet die Arcade-Runde (siehe „Arcade“),
-  angesagt wird nur „Arcade-Modus“.
+- Der Start einer Runde legt „vorne“ neu fest, und zwar beim Tippen auf dem
+  Startbildschirm. Nach der Statistik öffnet das Tippen wieder das Menü, ebenfalls mit
+  neuem „vorne“.
+- Tutorial, Storymodus und Arcade öffnen zuerst den Startbildschirm ihres Levels (siehe
+  „Startbildschirme“). Storymodus führt zu Level 1 (siehe „Storymodus“), Arcade zur
+  Arcade-Runde (siehe „Arcade“).
 
 ### Bereiche
 
@@ -104,6 +105,33 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
 - Ein Wechsel wird mit dem Namen angesagt („Tutorial“, „Arcade-Modus“), der auch auf dem
   Bildschirm steht.
 
+## Startbildschirme
+
+Plan LF-032 (`docs/agents/plans/2026-12-27-level-startbildschirme.md`).
+
+- Jedes Level beginnt mit einem Startbildschirm: Tutorial, Level 1, Level 2 und Arcade.
+  Er zeigt oben fest eine Überschrift, darunter Geschichte und Spielhinweise als Absätze
+  und unten fest „Tippe auf den Bildschirm, um zu starten.“ Die kleine Ansagezeile ist
+  ausgeblendet.
+- Vorgelesen werden Überschrift, Geschichte, Hinweise und Tipp-Hinweis, jeder Satz als
+  eigene Phrase. Die Überschrift wird mit Komma statt Gedankenstrich gesprochen („Level 1,
+  Der 13. Stock.“).
+- Die Texte stehen in `LevelBriefing`, je Stimmung eine eigene Fassung. Sie ersetzen die
+  früheren Startansagen der Level.
+- Auf dem Startbildschirm läuft das Level noch nicht: keine Rundenzeit, keine Gegner, keine
+  Raumklänge, kein HUD.
+- Ein Tippen irgendwo, auch unten, lässt die Stimme sofort verstummen
+  (`Speaker.silence`) und startet das Level. „Vorne“ wird dabei festgelegt. Im Level folgt
+  keine Ansage mehr.
+- Ein Wisch nach oben zeigt den Bildschirm neu und liest den Text erneut ganz vor. Andere
+  Gesten bewirken nichts.
+- Auch nach „Level 1 geschafft“ führt das Tippen zuerst zum Startbildschirm von Level 2.
+- Passt der Text nicht auf den Bildschirm, steht er 2 s still und scrollt dann linear nach
+  oben, bis sein Ende sichtbar ist, und bleibt dort stehen. Das Tempo ist eine Zeilenhöhe
+  pro 2,5 s, multipliziert mit dem Faktor des Sprechtempos (`BriefingScreen.readingPace`).
+  Es scrollt auch bei `prefers-reduced-motion`, weil der Text sonst nicht lesbar wäre.
+  Umsetzung: Web Animations API in `PageScreen.scrollSlowly`, gemessen nach dem Layout.
+
 ## Storymodus
 
 Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`), Level 2 ab Plan LF-031
@@ -113,10 +141,11 @@ Umgebungskarte und Legende in `docs/levels/` gezeichnet (`tutorial.md`, `arcade.
 
 ### Levelfolge
 
-- Der Menüpunkt Storymodus startet immer Level 1 (`StoryLevel.ONE`).
+- Der Menüpunkt Storymodus führt immer zu Level 1 (`StoryLevel.ONE`).
 - Nach Level 1 lautet der Schluss der Ergebnisansage „Tippe, um Level 2 zu starten.“ Ein
-  Tippen startet Level 2 und legt „vorne“ neu fest, ein Wisch nach oben wiederholt die
-  Ansage (`PlayGame`, Phase `AWAITING_NEXT_LEVEL`).
+  Tippen öffnet den Startbildschirm von Level 2, ein weiteres startet es und legt „vorne“
+  neu fest. Ein Wisch nach oben wiederholt die Ansage (`PlayGame`, Phase
+  `AWAITING_NEXT_LEVEL`).
 - Nach Level 2 öffnet ein Tippen wie gewohnt das Hauptmenü.
 - Wer in einem Level stirbt, kommt nach einem Tippen ins Hauptmenü. Wer aus der Pause ins
   Hauptmenü geht, verlässt den Storymodus ebenso.
@@ -142,9 +171,8 @@ Umgebungskarte und Legende in `docs/levels/` gezeichnet (`tutorial.md`, `arcade.
 
 - Alles außer den Kacheln ist Wand. Der Spieler startet in der Mitte von P und blickt
   nach Norden, „vorne“ wird beim Start festgelegt. Musik wie im Arcade-Modus.
-- Startansage: „Storymodus, Level 1. Finde den Ausgang, er pingt alle drei Sekunden.
-  Halte den oberen Rand gedrückt, um in Blickrichtung zu laufen.“ Ein Wisch nach oben
-  nennt zuerst „Oberen Rand gedrückt halten läuft,“, dann Gesten und Status.
+- Startbildschirm „Level 1 — Der 13. Stock“ (siehe „Startbildschirme“). Ein Wisch nach
+  oben im Level nennt zuerst „Oberen Rand gedrückt halten läuft,“, dann Gesten und Status.
 
 ### Level 2
 
@@ -153,8 +181,7 @@ Umgebungskarte und Legende in `docs/levels/` gezeichnet (`tutorial.md`, `arcade.
 - Drei Arcade-Zombies, je einer auf jedem Z-Feld. Jeder schläft, bis er den Spieler sieht.
   Weitere Gegner erscheinen nicht.
 - Musik, Ausgang, Laufen, Wandsummen und Raumklänge wie in Level 1.
-- Startansage, in beiden Stimmungen gleich: „Level 2. Finde den Ausgang. Waffen und
-  Gesundheit hast du aus Level 1 mitgenommen.“
+- Startbildschirm „Level 2 — Der 11. Stock“ (siehe „Startbildschirme“).
 
 ### Mitgenommene Ausrüstung
 
@@ -597,6 +624,8 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
 - Vor dem ersten Tippen läuft keine Musik.
 - Hauptmenü, Optionen und Highscore: `music/menus/startmenu.wav` in Schleife. Beim
   Wechsel zwischen ihnen läuft das Stück ohne Neustart weiter.
+- Startbildschirme (seit LF-032): `music/levels/briefing.wav` in Schleife, ein
+  bedrohliches, monotones Brummen. Mit dem Tippen beginnt die Levelmusik.
 - Tutorial: `music/levels/tutorial.m4a`, Arcade: `music/levels/arcade.m4a`, beide in
   Schleife.
 - Tod des Spielers: `music/menus/gameover.m4a` startet mit dem Todesschrei und läuft
@@ -627,6 +656,12 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
   `AudioBufferSourceNode.loop` lückenlos wiederholt. Warum: Gestreamt ruckelte sie am
   iPhone bei jedem Neustart hörbar (Test am 2026-12-23), und AAC fügt an Anfang und
   Ende Stille ein. Bei den langen Level-Stücken ist eine minimale Lücke möglich.
+- Das Brummen ist erzeugt, nicht aufgenommen: Grundton 45 Hz, eine leicht verstimmte
+  Oktave (90,4 Hz), tiefpassgefiltertes Rauschen (kreisförmig im Frequenzraum erzeugt)
+  und ein Schweben der Lautstärke mit 0,1 Hz, 20 s, Mono, 44,1 kHz, 16 Bit, Spitze bei
+  −6 dBFS. Alle Perioden gehen in 20 s ganzzahlig auf, die Schleife knackt deshalb nicht.
+  Es wird wie die Menüschleife als Puffer gespielt. Ein späterer Austausch steht in
+  `docs/notes.txt`.
 - Fehlt eine Datei, wird „Musik fehlt: …“ angesagt, verweigert der Browser das
   Abspielen, „Musik blockiert: …“.
 
@@ -636,6 +671,7 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
 
 - Nach oben wischen sagt überall an, wo man gerade steht:
   - vor dem ersten Tippen: die Anleitung zu VoiceOver noch einmal
+  - Startbildschirm: den ganzen Text noch einmal, der Bildschirm beginnt wieder oben
   - Hauptmenü: „Hauptmenü. Arcade-Modus. Dreh dich, um zu wählen, tippe zum
     Bestätigen.“, ohne Auswahl „Hauptmenü. Kein Menüpunkt ausgewählt. Dreh dich zurück
     nach vorne.“
@@ -644,7 +680,8 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
     nach. 2 von 3 Leben.“
   - Tutorial: zuerst die Erklärung der Gesten, dann der Status
   - zwischen Tod und Statistik: nichts; nach der Statistik: die Statistik noch einmal
-- Die Eingangsansagen von Hauptmenü und Tutorial nennen die Geste.
+- Die Eingangsansage des Hauptmenüs und der Startbildschirm des Tutorials nennen die
+  Geste.
 - Gesundheit: Die Notiz „Keine Ansage der verbleibenden Bisse“ in `docs/notes.txt` meint
   ungefragte Ansagen. Auf Wisch nach oben werden die Leben genannt, weil der Spieler
   ausdrücklich danach fragt.
@@ -771,16 +808,18 @@ Plan LF-020 (`docs/agents/plans/2026-12-24-stimmung-niedlich.md`).
 
 ### Musik im niedlichen Modus
 
-- Menü, Optionen, Highscore, Tutorial und Arcade spielen dasselbe Stück
-  `music/cute/cute.m4a` in Schleife.
-- Zwischen Hauptmenü, Optionen und Highscore läuft es ohne Neustart weiter. Bei jedem
-  Wechsel zwischen Menü, Tutorial und Arcade beginnt es von vorn.
+- Menü, Optionen, Highscore, Startbildschirme, Tutorial, Storymodus und Arcade spielen
+  dasselbe Stück `music/cute/cute.m4a` in Schleife. Ein Brummen gibt es hier nicht.
+- Seit LF-032 läuft es ohne Neustart zwischen Menü, Startbildschirm und Level weiter.
+  Erst nach dem Verstummen (Tod, geschafftes Tutorial oder Level) beginnt es beim
+  nächsten Menü von vorn. Davor begann es bei jedem Wechsel zwischen Menü und Level neu.
 - Beim Tod verstummt die Musik, es gibt kein Game-over-Stück. Nach dem geschafften
   Tutorial verstummt sie wie bisher.
 - Nach jedem Umschalten wechselt die laufende Musik sofort in die neue Stimmung und
   beginnt von vorn. Aus der Pause bleibt sie gedämpft.
-- Umsetzung: `MoodMusic` umhüllt den `MusicPlayer`, merkt sich das angeforderte Stück
-  und fragt `Mood.musicFor`, was erklingt. `PlayGame` fordert weiter `MENU`, `TUTORIAL`
+- Umsetzung: `MoodMusic` umhüllt den `MusicPlayer`, merkt sich das angeforderte und das
+  erklingende Stück und fragt `Mood.musicFor`, was erklingt. Erklingt das gewünschte Stück
+  schon, ruft es den Player nicht erneut auf. `PlayGame` fordert weiter `MENU`, `TUTORIAL`
   usw. an.
 - Quelle: „musicbox2_cute_tune“ aus „4 Music Box Tracks“ von Aureolus_Omicron,
   https://opengameart.org/content/4-music-box-tracks, Lizenz CC0. Das Original (OGG,
@@ -1098,6 +1137,8 @@ Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
 
 - Nach „Spiel starten“ und im Hauptmenü: der Titel, im Menü mit dem Knopf des gewählten
   Punkts.
+- Startbildschirm: die Überschrift kleiner als sonst, darunter linksbündig die Absätze,
+  unten fett der Tipp-Hinweis (`BriefingScreen`, seit LF-032).
 - Pause: PAUSE mit „Weiter“, „Optionen“ oder „Hauptmenü“.
 - Optionen: OPTIONEN, der Knopf trägt den Namen groß und den Wert kleiner darunter:
   Sprechtempo und Lautstärken „80 %“, ausgeschaltet „aus“, Zielhilfe „aus“, „kritisch“,

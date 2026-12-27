@@ -11,6 +11,7 @@ final class MoodMusic implements MusicPlayer {
   private final MusicPlayer heard;
   private Mood mood = Mood.SCARY;
   private Optional<Music> requested = Optional.empty();
+  private Optional<Music> sounding = Optional.empty();
 
   MoodMusic(MusicPlayer heard) {
     this.heard = heard;
@@ -23,6 +24,7 @@ final class MoodMusic implements MusicPlayer {
     mood = changed;
     requested.ifPresent(music -> {
       heard.stop();
+      sounding = Optional.empty();
       sound(music);
     });
   }
@@ -33,15 +35,13 @@ final class MoodMusic implements MusicPlayer {
       return;
     }
     requested = Optional.of(music);
-    if (mood == Mood.CUTE) {
-      heard.stop();
-    }
     sound(music);
   }
 
   @Override
   public void stop() {
     requested = Optional.empty();
+    sounding = Optional.empty();
     heard.stop();
   }
 
@@ -61,6 +61,11 @@ final class MoodMusic implements MusicPlayer {
   }
 
   private void sound(Music music) {
-    mood.musicFor(music).ifPresent(heard::play);
+    Optional<Music> wanted = mood.musicFor(music);
+    if (wanted.isPresent() && wanted.equals(sounding)) {
+      return;
+    }
+    sounding = wanted;
+    wanted.ifPresentOrElse(heard::play, heard::stop);
   }
 }

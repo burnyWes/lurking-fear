@@ -22,6 +22,12 @@ public final class ShownAndSpokenSpeaker implements Speaker {
   }
 
   @Override
+  public void silence() {
+    surface.clearAnnouncement();
+    speech.silence();
+  }
+
+  @Override
   public void adjust(Volume volume) {
     speech.adjust(volume);
   }

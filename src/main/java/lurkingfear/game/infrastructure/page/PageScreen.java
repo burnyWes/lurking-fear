@@ -2,6 +2,7 @@ package lurkingfear.game.infrastructure.page;
 
 import java.util.List;
 import java.util.Optional;
+import lurkingfear.game.domain.BriefingScreen;
 import lurkingfear.game.domain.Button;
 import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.NoticeScreen;
@@ -38,6 +39,12 @@ public final class PageScreen {
   static final String SHOTGUN_CLASS = "shotgun";
   static final String SCREEN_ATTRIBUTE = "data-screen";
   static final String ROUND_SCREEN = "round";
+  static final String BRIEFING_SCREEN = "briefing";
+  static final String BRIEFING_CLASS = "briefing";
+  static final String BRIEFING_HEADING_CLASS = "heading briefing-heading";
+  static final String BRIEFING_TEXT_CLASS = "briefing-text";
+  static final String BRIEFING_SCROLL_CLASS = "briefing-scroll";
+  static final String BRIEFING_PROMPT_CLASS = "briefing-prompt";
   static final String TITLE_CLASS = "title";
   static final String SPLASH_CLASS = "title splash";
   static final String HEADING_CLASS = "heading";
@@ -51,6 +58,8 @@ public final class PageScreen {
 
   private static final int OFF_SCREEN_LEFT = -100;
   private static final int OFF_SCREEN_RIGHT = 100;
+  private static final int SCROLL_DELAY_MILLIS = 2000;
+  private static final int MILLIS_PER_LINE = 2500;
 
   private final HTMLDocument document;
   private final HTMLElement heading;
@@ -89,10 +98,21 @@ public final class PageScreen {
     showHeadingOf(screen);
     shownSlot = slotOf(screen);
     shownSlot.ifPresent(content::appendChild);
+    if (screen instanceof BriefingScreen briefing) {
+      surface.setAttribute(SCREEN_ATTRIBUTE, BRIEFING_SCREEN);
+      shownSlot.ifPresent(shown -> scrollThroughOnce(shown, briefing));
+    }
+  }
+
+  private void scrollThroughOnce(HTMLElement briefing, BriefingScreen screen) {
+    HTMLElement viewport = (HTMLElement) briefing.querySelector("." + BRIEFING_TEXT_CLASS);
+    HTMLElement text = (HTMLElement) briefing.querySelector("." + BRIEFING_SCROLL_CLASS);
+    scrollSlowly(
+        viewport, text, SCROLL_DELAY_MILLIS, MILLIS_PER_LINE, screen.readingPace().factor());
   }
 
   private void showRound(PlayerStatus status) {
-    if (!surface.hasAttribute(SCREEN_ATTRIBUTE)) {
+    if (!ROUND_SCREEN.equals(surface.getAttribute(SCREEN_ATTRIBUTE))) {
       content.clear();
       shownSlot = Optional.empty();
       hideHeading();
@@ -153,6 +173,7 @@ public final class PageScreen {
       case MenuScreen menu -> showHeading(menu.heading(), HEADING_CLASS);
       case RecordScreen record -> showHeading(record.heading(), HEADING_CLASS);
       case NoticeScreen notice -> showHeading(notice.heading(), HEADING_CLASS);
+      case BriefingScreen briefing -> showHeading(briefing.heading(), BRIEFING_HEADING_CLASS);
       case RoundScreen round -> hideHeading();
     }
   }
@@ -170,8 +191,32 @@ public final class PageScreen {
                       "p",
                       paragraph ->
                           paragraph.withAttr("class", NOTICE_CLASS).withText(notice.notice())));
+      case BriefingScreen briefing -> Optional.of(briefingOf(briefing));
       case RoundScreen round -> Optional.empty();
     };
+  }
+
+  private HTMLElement briefingOf(BriefingScreen briefing) {
+    HTMLElement shown = document.createElement("div");
+    shown.setClassName(BRIEFING_CLASS);
+    return shown
+        .withChild(
+            "div",
+            viewport ->
+                viewport
+                    .withAttr("class", BRIEFING_TEXT_CLASS)
+                    .withChild(
+                        "div",
+                        text -> {
+                          text.setClassName(BRIEFING_SCROLL_CLASS);
+                          briefing
+                              .paragraphs()
+                              .forEach(paragraph ->
+                                  text.withChild("p", line -> line.withText(paragraph)));
+                        }))
+        .withChild(
+            "p",
+            prompt -> prompt.withAttr("class", BRIEFING_PROMPT_CLASS).withText(briefing.prompt()));
   }
 
   private void showHeading(String text, String styleClass) {
@@ -224,6 +269,29 @@ public final class PageScreen {
                               .withChild("td", value -> value.withText(row.value()))));
             });
   }
+
+  @JSBody(
+      params = {"viewport", "text", "delayMillis", "millisPerLine", "paceFactor"},
+      script =
+          """
+          if (!text.animate) { return; }
+          requestAnimationFrame(function () {
+            var overflow = text.scrollHeight - viewport.clientHeight;
+            if (overflow <= 0) { return; }
+            var lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+            var pixelsPerMilli = lineHeight / millisPerLine * paceFactor;
+            text.animate(
+              [{ transform: 'translateY(0)' }, { transform: 'translateY(' + (-overflow) + 'px)' }],
+              { delay: delayMillis, duration: overflow / pixelsPerMilli,
+                easing: 'linear', fill: 'forwards' });
+          });
+          """)
+  private static native void scrollSlowly(
+      HTMLElement viewport,
+      HTMLElement text,
+      int delayMillis,
+      int millisPerLine,
+      double paceFactor);
 
   @JSBody(
       params = {"element", "fromViewportWidths"},

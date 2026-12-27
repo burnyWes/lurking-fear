@@ -99,6 +99,10 @@ final class OptionsScreen {
     return settings.mood();
   }
 
+  SpeechRate speechRate() {
+    return audio().speechRate();
+  }
+
   AimAssistSetting aimAssist() {
     return settings.aimAssist();
   }
