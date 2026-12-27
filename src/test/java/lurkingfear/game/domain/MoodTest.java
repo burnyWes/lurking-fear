@@ -109,4 +109,21 @@ class MoodTest {
   void the_cute_mood_has_no_game_over_music() {
     assertThat(Mood.CUTE.musicFor(Music.GAME_OVER)).isEmpty();
   }
+
+  @Test
+  void the_cute_mood_keeps_the_loudness_of_a_cue() {
+    SoundCue moan =
+        SoundCue.at(Sound.ZOMBIE_MOAN_1, new Position(8.5, 9.5)).quieter(new Loudness(0.3));
+
+    assertThat(Mood.CUTE.voiceOf(moan.sound()).map(moan::withSound).orElseThrow().loudness())
+        .isEqualTo(new Loudness(0.3));
+  }
+
+  @Test
+  void flickers_and_drips_sound_the_same_in_the_cute_mood() {
+    assertThat(Sound.NEON_FLICKERS)
+        .allSatisfy(sound -> assertThat(Mood.CUTE.voiceOf(sound)).contains(sound));
+    assertThat(Sound.DRIPS)
+        .allSatisfy(sound -> assertThat(Mood.CUTE.voiceOf(sound)).contains(sound));
+  }
 }

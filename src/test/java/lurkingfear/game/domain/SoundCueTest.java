@@ -46,4 +46,25 @@ class SoundCueTest {
     assertThat(Mood.CUTE.voiceOf(moan.sound()).map(moan::withSound))
         .contains(SoundCue.muffledAt(Sound.UNICORN_NEIGH_2, new Position(8.5, 9.5)));
   }
+
+  @Test
+  void a_new_cue_sounds_at_full_loudness() {
+    assertThat(SoundCue.at(Sound.DRIP_1, new Position(0.5, 9.5)).loudness())
+        .isEqualTo(Loudness.FULL);
+    assertThat(SoundCue.atListener(Sound.PISTOL_SHOT).loudness()).isEqualTo(Loudness.FULL);
+    assertThat(SoundCue.muffledAt(Sound.DRIP_1, new Position(0.5, 9.5)).isQuieterThanFull())
+        .isFalse();
+  }
+
+  @Test
+  void a_quieter_cue_keeps_its_loudness_through_every_change() {
+    Loudness half = new Loudness(0.5);
+    SoundCue drip = SoundCue.at(Sound.DRIP_1, new Position(0.5, 9.5)).quieter(half);
+
+    assertThat(drip.loudness()).isEqualTo(half);
+    assertThat(drip.isQuieterThanFull()).isTrue();
+    assertThat(drip.behindWall().loudness()).isEqualTo(half);
+    assertThat(drip.followedBy(new Emitter(1)).loudness()).isEqualTo(half);
+    assertThat(drip.withSound(Sound.DRIP_2).loudness()).isEqualTo(half);
+  }
 }

@@ -2,6 +2,7 @@ package lurkingfear.game.application;
 
 import java.util.List;
 import java.util.Optional;
+import lurkingfear.game.domain.AmbientSound;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Emitter;
 import lurkingfear.game.domain.Flash;
@@ -52,6 +53,11 @@ final class SeenSoundStage implements SoundStage {
   @Override
   public void hum(List<WallHum> hums) {
     heard.hum(hums);
+  }
+
+  @Override
+  public void ambience(List<AmbientSound> sounds) {
+    heard.ambience(sounds);
   }
 
   @Override

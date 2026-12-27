@@ -17,4 +17,6 @@ public interface SoundStage {
   void preview(Sound sound, Volume volume);
 
   void hum(List<WallHum> hums);
+
+  void ambience(List<AmbientSound> sounds);
 }

@@ -85,6 +85,14 @@ final class SoundFiles {
       case CORK_IN -> "cute/weapons/cork-in.wav";
       case POUCH_RUSTLE_SHORT -> "cute/weapons/pouch-short.wav";
       case POUCH_RUSTLE_LONG -> "cute/weapons/pouch-long.wav";
+      case RAIN_ON_WINDOW -> "ambience/rain-window.wav";
+      case NEON_HUM -> "ambience/neon-hum.wav";
+      case NEON_FLICKER_1 -> "ambience/neon-flicker-01.wav";
+      case NEON_FLICKER_2 -> "ambience/neon-flicker-02.wav";
+      case DRIP_1 -> "ambience/drip-01.wav";
+      case DRIP_2 -> "ambience/drip-02.wav";
+      case DRIP_3 -> "ambience/drip-03.wav";
+      case DRIP_4 -> "ambience/drip-04.wav";
     };
   }
 

@@ -285,6 +285,7 @@ public final class PlayGame {
   private void suspendRound() {
     round.stopWalking();
     stage.hum(List.of());
+    stage.ambience(List.of());
     roundTime.pause(clock.now());
     music.muffle();
     phase = Phase.SUSPENDED;
@@ -472,6 +473,7 @@ public final class PlayGame {
     play(cues);
     round.emitterPositions().forEach(stage::follow);
     stage.hum(round.wallHums());
+    stage.ambience(round.ambience());
     showRoundIfChanged();
     if (wasRunning) {
       round.ending().ifPresent(this::playMusicFor);

@@ -27,14 +27,38 @@ public final class Arena {
   private static final char DRAWN_WALL = ' ';
   private static final List<String> STORY_LEVEL_ONE =
       List.of("00000000ZE", "0", "0", "0", "0", "0", "0", "000", "000", "0P0");
+  private static final List<Fixture> STORY_LEVEL_ONE_FIXTURES =
+      List.of(
+          Fixture.window(new Tile(0, 9), WallFace.Side.NORTH),
+          Fixture.window(new Tile(2, 9), WallFace.Side.NORTH),
+          Fixture.window(new Tile(4, 9), WallFace.Side.NORTH),
+          Fixture.window(new Tile(6, 9), WallFace.Side.NORTH),
+          Fixture.window(new Tile(8, 9), WallFace.Side.NORTH),
+          Fixture.window(new Tile(0, 8), WallFace.Side.WEST),
+          Fixture.window(new Tile(0, 6), WallFace.Side.WEST),
+          Fixture.window(new Tile(0, 4), WallFace.Side.WEST),
+          Fixture.window(new Tile(0, 2), WallFace.Side.WEST),
+          Fixture.window(new Tile(0, 0), WallFace.Side.WEST),
+          Fixture.neonTube(new Tile(1, 9)),
+          Fixture.neonTube(new Tile(3, 9)),
+          Fixture.neonTube(new Tile(5, 9)),
+          Fixture.neonTube(new Tile(7, 9)),
+          Fixture.neonTube(new Tile(9, 9)),
+          Fixture.neonTube(new Tile(0, 7)),
+          Fixture.neonTube(new Tile(0, 5)),
+          Fixture.neonTube(new Tile(0, 3)),
+          Fixture.neonTube(new Tile(0, 1)),
+          Fixture.neonTube(new Tile(2, 1)),
+          Fixture.drip(new Tile(0, 9)));
 
   private final Set<Tile> floor;
   private final Map<TileMark, Tile> marks;
   private final int columns;
   private final int rows;
   private final List<WallFace> wallFaces;
+  private final List<Fixture> fixtures;
 
-  private Arena(Set<Tile> floor, Map<TileMark, Tile> marks) {
+  private Arena(Set<Tile> floor, Map<TileMark, Tile> marks, List<Fixture> fixtures) {
     if (floor.isEmpty()) {
       throw new IllegalArgumentException("an arena needs at least one tile");
     }
@@ -43,6 +67,8 @@ public final class Arena {
     this.columns = floor.stream().mapToInt(Tile::column).max().orElseThrow() + 1;
     this.rows = floor.stream().mapToInt(Tile::row).max().orElseThrow() + 1;
     this.wallFaces = collectWallFaces();
+    fixtures.forEach(this::requireFitting);
+    this.fixtures = List.copyOf(fixtures);
   }
 
   public static Arena rectangle(int columns, int rows) {
@@ -55,7 +81,7 @@ public final class Arena {
         floor.add(new Tile(column, row));
       }
     }
-    return new Arena(floor, Map.of());
+    return new Arena(floor, Map.of(), List.of());
   }
 
   public static Arena drawn(List<String> rowsFromTop) {
@@ -82,7 +108,7 @@ public final class Arena {
         }
       }
     }
-    return new Arena(floor, marks);
+    return new Arena(floor, marks, List.of());
   }
 
   public static Arena tutorial() {
@@ -94,7 +120,15 @@ public final class Arena {
   }
 
   public static Arena storyLevelOne() {
-    return drawn(STORY_LEVEL_ONE);
+    return drawn(STORY_LEVEL_ONE).withFixtures(STORY_LEVEL_ONE_FIXTURES);
+  }
+
+  public Arena withFixtures(List<Fixture> added) {
+    return new Arena(floor, marks, added);
+  }
+
+  public List<Fixture> fixtures() {
+    return fixtures;
   }
 
   public boolean contains(Tile tile) {
@@ -225,6 +259,43 @@ public final class Arena {
       }
     }
     return hums;
+  }
+
+  public List<AmbientSound> ambienceAround(Position listener) {
+    List<AmbientSound> ambience = new ArrayList<>();
+    for (Fixture fixture : fixtures) {
+      Loudness loudness = fixture.loudnessFor(listener);
+      if (fixture.kind().loop().isPresent() && !loudness.isSilent()) {
+        ambience.add(new AmbientSound(fixture, loudness, !canSee(listener, fixture.spot())));
+      }
+    }
+    return ambience;
+  }
+
+  private void requireFitting(Fixture fixture) {
+    boolean fits =
+        fixture.kind() == FixtureKind.WINDOW
+            ? liesOnWallEdge(fixture.spot())
+            : isFloorAt(fixture.spot());
+    if (!fits) {
+      throw new IllegalArgumentException("the fixture does not fit the arena: " + fixture);
+    }
+  }
+
+  private boolean liesOnWallEdge(Position spot) {
+    boolean onColumnLine = isWhole(spot.rightMeters());
+    boolean onRowLine = isWhole(spot.aheadMeters());
+    if (onColumnLine == onRowLine) {
+      return false;
+    }
+    int column = onColumnLine ? (int) Math.rint(spot.rightMeters()) : lineOf(spot.rightMeters());
+    int row = onRowLine ? (int) Math.rint(spot.aheadMeters()) : lineOf(spot.aheadMeters());
+    boolean before = onColumnLine ? isFloor(column - 1, row) : isFloor(column, row - 1);
+    return before != isFloor(column, row);
+  }
+
+  private static boolean isWhole(double meters) {
+    return Math.abs(meters - Math.rint(meters)) < MEASURING_TOLERANCE_METERS;
   }
 
   private static Loudness humLoudnessAt(Distance apart) {
@@ -388,12 +459,15 @@ public final class Arena {
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof Arena arena && floor.equals(arena.floor) && marks.equals(arena.marks);
+    return other instanceof Arena arena
+        && floor.equals(arena.floor)
+        && marks.equals(arena.marks)
+        && fixtures.equals(arena.fixtures);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(floor, marks);
+    return Objects.hash(floor, marks, fixtures);
   }
 
   @Override

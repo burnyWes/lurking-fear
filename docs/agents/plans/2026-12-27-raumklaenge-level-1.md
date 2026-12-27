@@ -5,7 +5,7 @@ branch: main
 story: LF-029
 topic: "Raumklänge in Level 1: Regen an Fenstern, flackernde Neonröhren, Tropfen und leiseres Wandsummen"
 tags: [plan, story, arena, sound, ambience, fixture, wall-hum, web-audio]
-status: ready
+status: implemented
 ---
 
 # PLAN: LF-029 — Raumklänge in Level 1
@@ -218,56 +218,56 @@ Das Wandsummen wird leiser. In Level 1 hört man den Regen an den Fenstern und d
 Brummen der Röhren, räumlich, gedämpft hinter Wänden und ab 8 m still.
 
 **Aufgaben**:
-- [ ] `SoundMix.WALL_HUM` von 0,1 auf 0,07 senken.
-- [ ] `FixtureTest`: `Fixture.window(new Tile(0, 9), Side.NORTH)` liegt bei (0,5 | 10,0),
+- [x] `SoundMix.WALL_HUM` von 0,1 auf 0,07 senken.
+- [x] `FixtureTest`: `Fixture.window(new Tile(0, 9), Side.NORTH)` liegt bei (0,5 | 10,0),
   `Fixture.window(new Tile(0, 8), Side.WEST)` bei (0,0 | 8,5). Röhre und Tropfstelle
   liegen in der Kachelmitte. Nur die Röhre hängt an der Decke.
-- [ ] `FixtureTest`: `loudnessFor` ist an der Quelle voll, bei 4 m halb und ab 8 m still.
+- [x] `FixtureTest`: `loudnessFor` ist an der Quelle voll, bei 4 m halb und ab 8 m still.
   Gemessen wird am Boden, die Deckenhöhe zählt nicht mit.
-- [ ] `Fixture`, `FixtureKind` und `AmbientSound` umsetzen.
-- [ ] `ArenaTest`: `Arena.storyLevelOne().fixtures()` enthält genau die 10 Fenster, 10
+- [x] `Fixture`, `FixtureKind` und `AmbientSound` umsetzen.
+- [x] `ArenaTest`: `Arena.storyLevelOne().fixtures()` enthält genau die 10 Fenster, 10
   Röhren und die Tropfstelle an den Orten der Akzeptanzkriterien. `tutorial()` und
   `arcade()` haben keine.
-- [ ] `ArenaTest`: Ein Fenster an einer Kante ohne Wand dahinter oder neben einer
+- [x] `ArenaTest`: Ein Fenster an einer Kante ohne Wand dahinter oder neben einer
   Wandkachel wird abgelehnt.
-- [ ] `Arena.fixtures()` und die Liste für Level 1 umsetzen.
-- [ ] `StoryRoundTest`: `ambience()` liefert am Start nur Fenster und Röhren innerhalb von
+- [x] `Arena.fixtures()` und die Liste für Level 1 umsetzen.
+- [x] `StoryRoundTest`: `ambience()` liefert am Start nur Fenster und Röhren innerhalb von
   8 m mit passender Lautstärke, Tropfstelle nie. Eine Quelle hinter einer Wand ist
   `muffled`, eine sichtbare nicht.
-- [ ] `StoryRoundTest`: Nach Laufen in den Gang ändern sich Auswahl und Lautstärken
+- [x] `StoryRoundTest`: Nach Laufen in den Gang ändern sich Auswahl und Lautstärken
   passend zur neuen Position.
-- [ ] `RoundTest`: In Tutorial und Arcade sowie nach Rundenende liefert `ambience()` eine
+- [x] `RoundTest`: In Tutorial und Arcade sowie nach Rundenende liefert `ambience()` eine
   leere Liste.
-- [ ] `Round.ambience()` umsetzen.
-- [ ] `Sound` um `RAIN_ON_WINDOW` und `NEON_HUM` erweitern, `FixtureKind.loop()`.
+- [x] `Round.ambience()` umsetzen.
+- [x] `Sound` um `RAIN_ON_WINDOW` und `NEON_HUM` erweitern, `FixtureKind.loop()`.
   In `SoundFiles` `ambience/rain-window.wav` und `ambience/neon-hum.wav` eintragen.
-- [ ] `SoundStage.ambience` ergänzen, in `FeltSoundStage`, `SeenSoundStage` und
+- [x] `SoundStage.ambience` ergänzen, in `FeltSoundStage`, `SeenSoundStage` und
   `RecordingSoundStage` durchreichen bzw. aufzeichnen.
-- [ ] `PlayGameTest`: Im Storymodus erhält die Bühne je Frame die Raumklänge. Pause,
+- [x] `PlayGameTest`: Im Storymodus erhält die Bühne je Frame die Raumklänge. Pause,
   Verstecken der Seite und Levelende lassen sie verstummen, Fortsetzen bringt sie zurück.
   Im Arcade-Modus kommt nur die leere Liste an.
-- [ ] `PlayGame` umsetzen: `stage.ambience(round.ambience())` neben `stage.hum`, Verstummen
+- [x] `PlayGame` umsetzen: `stage.ambience(round.ambience())` neben `stage.hum`, Verstummen
   an denselben Stellen wie das Summen.
-- [ ] Dateien erzeugen: `rain-window.wav` (#1295, Ausschnitt ~30 s, Naht überblendet, mono,
+- [x] Dateien erzeugen: `rain-window.wav` (#1295, Ausschnitt ~30 s, Naht überblendet, mono,
   16 bit) und `neon-hum.wav` (#2118, mono, 16 bit) nach `src/main/webapp/sounds/ambience/`.
   Mit `ffprobe` Länge und Kanäle prüfen.
-- [ ] `WebAudioSoundStage.ambience` umsetzen: Stimmenvorrat je Art mit
+- [x] `WebAudioSoundStage.ambience` umsetzen: Stimmenvorrat je Art mit
   `AudioBufferSourceNode` in Schleife, Tiefpass (hell 20 kHz, dumpf 600 Hz, über
   `setTargetAtTime` mit etwa 0,07 s Zeitkonstante, also rund 0,2 s bis zum Ziel),
   Lautstärke, HRTF-Panner mit `rolloffFactor` 0. Röhren liegen 1,2 m über der
   Hörposition. Überzählige Stimmen gleiten auf 0. Fehlt ein Puffer noch, wird die Stimme
   übersprungen.
-- [ ] `SoundMix`: Grundlautstärke Regen 0,6, Röhrenbrummen 0,15.
-- [ ] `docs/design.md`: im Abschnitt „Storymodus“ Unterabschnitt „Raumklänge“ mit Karte,
+- [x] `SoundMix`: Grundlautstärke Regen 0,6, Röhrenbrummen 0,15.
+- [x] `docs/design.md`: im Abschnitt „Storymodus“ Unterabschnitt „Raumklänge“ mit Karte,
   Reichweite, Dämpfung und Quellen von Regen und Brummen. Im Unterabschnitt
   „Wandsummen“ die Lautstärke 0,07 nachtragen.
 
 **Automatisierte Verifikation**:
-- [ ] Neue Fälle in `FixtureTest`, `ArenaTest`, `StoryRoundTest`, `RoundTest` und
+- [x] Neue Fälle in `FixtureTest`, `ArenaTest`, `StoryRoundTest`, `RoundTest` und
   `PlayGameTest` laufen grün.
-- [ ] Bestehende Tests für Tutorial, Arcade, Storymodus und Stimmung bleiben grün.
-- [ ] `ffprobe` meldet für beide neuen Dateien mono, Länge etwa 30 s bzw. 9,9 s.
-- [ ] `gradlew build` läuft durch (Tests, Lint, Architekturtest, TeaVM).
+- [x] Bestehende Tests für Tutorial, Arcade, Storymodus und Stimmung bleiben grün.
+- [x] `ffprobe` meldet für beide neuen Dateien mono, Länge etwa 30 s bzw. 9,9 s.
+- [x] `gradlew build` läuft durch (Tests, Lint, Architekturtest, TeaVM).
 
 **Manuelle Verifikation**:
 - [ ] Das Wandsummen ist hörbar leiser als bisher, aber direkt an der Wand noch klar zu
@@ -288,48 +288,48 @@ Die Röhren flackern unregelmäßig, in der Ecke oben links tropft es. Beides kl
 seiner Quelle, mit derselben Reichweite und Dämpfung wie die Schleifen.
 
 **Aufgaben**:
-- [ ] `SoundCueTest`: Ein neuer Klang ist voll laut. `quieter(loudness)` setzt die
+- [x] `SoundCueTest`: Ein neuer Klang ist voll laut. `quieter(loudness)` setzt die
   Lautstärke, `behindWall`, `followedBy` und `withSound` behalten sie.
-- [ ] `SoundCue.loudness` und `quieter` umsetzen.
-- [ ] `MoodTest`: Der Tausch der Stimme behält die Lautstärke. Flacker- und Tropfklänge
+- [x] `SoundCue.loudness` und `quieter` umsetzen.
+- [x] `MoodTest`: Der Tausch der Stimme behält die Lautstärke. Flacker- und Tropfklänge
   bleiben im niedlichen Modus gleich.
-- [ ] `StoryRoundTest`: Jede Röhre flackert nach ihrer Zufallspause von 4 bis 12 s, danach
+- [x] `StoryRoundTest`: Jede Röhre flackert nach ihrer Zufallspause von 4 bis 12 s, danach
   erneut nach einer neuen Pause. Der Klang ist einer aus `Sound.NEON_FLICKERS`, aus der
   Mitte der Röhre, mit der Lautstärke nach Abstand.
-- [ ] `StoryRoundTest`: Die Tropfstelle tropft nach 1,5 bis 4 s mit einem Klang aus
+- [x] `StoryRoundTest`: Die Tropfstelle tropft nach 1,5 bis 4 s mit einem Klang aus
   `Sound.DRIPS`, aus der Mitte von (0, 9).
-- [ ] `StoryRoundTest`: Liegt die Quelle 8 m oder weiter weg, erklingt nichts, der nächste
+- [x] `StoryRoundTest`: Liegt die Quelle 8 m oder weiter weg, erklingt nichts, der nächste
   Zeitpunkt wird trotzdem gezogen. Hinter einer Wand ist der Klang gedämpft.
-- [ ] `StoryRoundTest`: Nach Rundenende kommen keine Flacker- oder Tropfklänge mehr.
-- [ ] `Round` umsetzen: nächster Zeitpunkt je Element mit Einzelklang, Auswahl per
+- [x] `StoryRoundTest`: Nach Rundenende kommen keine Flacker- oder Tropfklänge mehr.
+- [x] `Round` umsetzen: nächster Zeitpunkt je Element mit Einzelklang, Auswahl per
   `Randomness`, Lautstärke über `Fixture.loudnessFor`, Dämpfung über
   `muffledUnlessInSight`.
-- [ ] `Sound` um `NEON_FLICKER_1`, `NEON_FLICKER_2`, `DRIP_1`–`DRIP_4`, `NEON_FLICKERS`,
+- [x] `Sound` um `NEON_FLICKER_1`, `NEON_FLICKER_2`, `DRIP_1`–`DRIP_4`, `NEON_FLICKERS`,
   `DRIPS` und `comesFromCeiling()` (wahr für Brummen und Flackern) erweitern.
   In `SoundFiles` `ambience/neon-flicker-01.wav`, `-02.wav` und `ambience/drip-01.wav`
   bis `-04.wav` eintragen.
-- [ ] Dateien erzeugen: #2143 und #2146 als `neon-flicker-01.wav` und `-02.wav`, Ambient
+- [x] Dateien erzeugen: #2143 und #2146 als `neon-flicker-01.wav` und `-02.wav`, Ambient
   Water Drips 1–4 als `drip-01.wav` bis `-04.wav`, jeweils mono, 16 bit.
-- [ ] `src/main/webapp/sounds/CREDITS.txt` anlegen: „Ambient Water Drips“ von der Blender
+- [x] `src/main/webapp/sounds/CREDITS.txt` anlegen: „Ambient Water Drips“ von der Blender
   Foundation (Yo Frankie!), https://opengameart.org/content/ambient-water-drips, CC-BY
   3.0, verwendet als `ambience/drip-01.wav` bis `-04.wav`, umgewandelt nach WAV mono.
-- [ ] `WebAudioSoundStage.play` umsetzen: Ist `cue.loudness()` unter voll, bekommt der
+- [x] `WebAudioSoundStage.play` umsetzen: Ist `cue.loudness()` unter voll, bekommt der
   Panner `rolloffFactor` 0, und die Lautstärke wird mit dem Anteil multipliziert. Klänge
   mit `comesFromCeiling` liegen 1,2 m über der Hörposition.
-- [ ] `SoundMix`: Grundlautstärke Flackern 0,5, Tropfen 0,8.
-- [ ] `docs/design.md`: „Raumklänge“ um Flackern, Tropfen, Takte und Quellen ergänzen,
+- [x] `SoundMix`: Grundlautstärke Flackern 0,5, Tropfen 0,8.
+- [x] `docs/design.md`: „Raumklänge“ um Flackern, Tropfen, Takte und Quellen ergänzen,
   dabei die CC-BY-Nennung.
-- [ ] `docs/notes.txt`: „Wandrauschen noch etwas leiser“, „Tropfendes Wasser zusätzlich
+- [x] `docs/notes.txt`: „Wandrauschen noch etwas leiser“, „Tropfendes Wasser zusätzlich
   als Orientierungssound …“ und „umgebung level 1“ auf `x` setzen und nach DONE
   verschieben. Unter TODO anhängen: „- Raumklänge im niedlichen Modus eventuell
   anpassen.“
 
 **Automatisierte Verifikation**:
-- [ ] Neue Fälle in `SoundCueTest`, `MoodTest` und `StoryRoundTest` laufen grün.
-- [ ] Bestehende Tests bleiben grün. Bestehende Klänge sind weiter voll laut und klingen
+- [x] Neue Fälle in `SoundCueTest`, `MoodTest` und `StoryRoundTest` laufen grün.
+- [x] Bestehende Tests bleiben grün. Bestehende Klänge sind weiter voll laut und klingen
   unverändert.
-- [ ] `ffprobe` meldet für alle sechs neuen Dateien mono.
-- [ ] `gradlew build` läuft durch.
+- [x] `ffprobe` meldet für alle sechs neuen Dateien mono.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Die Röhren in der Nähe flackern unregelmäßig, von oben und nicht im Gleichtakt.
@@ -338,6 +338,22 @@ seiner Quelle, mit derselben Reichweite und Dämpfung wie die Schleifen.
 - [ ] Im niedlichen Modus klingen die Raumklänge gleich.
 
 ## Notizen zur Umsetzung
+
+- Schleifenstimmen hält `WebAudioSoundStage` nicht als Vorrat je Art, sondern je Raumelement
+  (`Map<Fixture, AmbientVoice>`). So springt eine Stimme nie von einer Quelle zur anderen.
+  Eine Stimme entsteht, sobald ihre Quelle hörbar ist, beginnt an zufälliger Stelle der
+  Schleife (sonst klingen die Fenster phasengleich) und wird nach dem Ausblenden gestoppt.
+  Das spart auf dem Handy Rechenzeit gegenüber dauernd laufenden stummen Stimmen.
+- Takt und Klangauswahl von Flackern und Tropfen stehen als `Recurrence` an `FixtureKind`,
+  `Round` plant sie. `SoundCue.isQuieterThanFull()` sagt der Bühne, wann sie den
+  Entfernungsabfall abschaltet.
+- `Earshot` entfällt, die 8 m stehen einmal in `Fixture`.
+- `Arena.ambienceAround` liefert die Schleifen (wie `wallHumsAround`), `Round.ambience`
+  reicht sie nur während des Laufens weiter.
+- Regen: Ausschnitt ab 10 s der Aufnahme #1295. Brummen: Naht über 0,1 s überblendet,
+  dadurch 9,8 s lang.
+- Die Raumklänge laufen an der Stimmung vorbei direkt zur Bühne, im niedlichen Modus
+  bleiben sie also gleich.
 
 ## Verweise
 

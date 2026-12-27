@@ -46,6 +46,7 @@ public final class Round {
   private Moment lastWalked;
   private Moment nextStep;
   private Optional<Moment> nextExitPing;
+  private final Map<Fixture, Moment> nextFixtureSounds = new LinkedHashMap<>();
 
   private Round(RoundRules rules, Moment started, Randomness randomness) {
     this.rules = rules;
@@ -56,6 +57,7 @@ public final class Round {
     this.nextStep = started;
     this.nextExitPing = rules.exit().map(exit -> started);
     spawn(started);
+    planFirstFixtureSounds();
   }
 
   public static Round under(RoundRules rules, Moment now, Randomness randomness) {
@@ -100,6 +102,13 @@ public final class Round {
     return rules.arena().wallHumsAround(player);
   }
 
+  public List<AmbientSound> ambience() {
+    if (!allowsWalking()) {
+      return List.of();
+    }
+    return rules.arena().ambienceAround(player);
+  }
+
   public Position playerPosition() {
     return player;
   }
@@ -119,6 +128,7 @@ public final class Round {
       return cues;
     }
     cues.addAll(exitPingDue(now));
+    cues.addAll(fixtureSoundsDue(now));
     planNextSpawn(now);
     if (nextSpawn.filter(now::hasReached).isPresent()) {
       spawn(now);
@@ -248,6 +258,33 @@ public final class Round {
     nextExitPing = Optional.of(now.plus(EXIT_PING_INTERVAL));
     Position exit = rules.arena().centerOf(rules.exit().orElseThrow());
     return List.of(muffledUnlessInSight(SoundCue.at(Sound.EXIT_PING, exit)));
+  }
+
+  private void planFirstFixtureSounds() {
+    for (Fixture fixture : rules.arena().fixtures()) {
+      fixture
+          .kind()
+          .recurrence()
+          .ifPresent(recurrence ->
+              nextFixtureSounds.put(fixture, started.plus(recurrence.pauseFrom(randomness))));
+    }
+  }
+
+  private List<SoundCue> fixtureSoundsDue(Moment now) {
+    List<SoundCue> cues = new ArrayList<>();
+    nextFixtureSounds.replaceAll((fixture, due) -> {
+      if (!now.hasReached(due)) {
+        return due;
+      }
+      Recurrence recurrence = fixture.kind().recurrence().orElseThrow();
+      Loudness loudness = fixture.loudnessFor(player);
+      if (!loudness.isSilent()) {
+        SoundCue sound = SoundCue.at(recurrence.soundFrom(randomness), fixture.spot());
+        cues.add(muffledUnlessInSight(sound.quieter(loudness)));
+      }
+      return now.plus(recurrence.pauseFrom(randomness));
+    });
+    return cues;
   }
 
   private SoundCue muffledUnlessInSight(SoundCue cue) {

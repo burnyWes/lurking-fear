@@ -15,7 +15,11 @@ final class SoundMix {
   private static final float WALL_IMPACT = 3;
   private static final float ZOMBIE_LANDING = 3.5f;
   private static final float DOG_BARK = 3;
-  private static final float WALL_HUM = 0.1f;
+  private static final float WALL_HUM = 0.07f;
+  private static final float RAIN_ON_WINDOW = 0.6f;
+  private static final float NEON_HUM = 0.15f;
+  private static final float NEON_FLICKER = 0.5f;
+  private static final float DRIP = 0.8f;
   private static final float SAME_AS_ENEMIES = 1;
   private static final float HALF_AS_STEEP_AS_ENEMIES = 0.5f;
   private static final float UNLIMITED_METERS = Float.POSITIVE_INFINITY;
@@ -43,6 +47,10 @@ final class SoundMix {
       case DOG_BARK -> DOG_BARK;
       case WALL_IMPACT, BELL_PLING -> WALL_IMPACT;
       case ZOMBIE_SHOVE, ZOMBIE_FALL, DOG_FALL, PLUSH_THUMP -> ZOMBIE_LANDING;
+      case RAIN_ON_WINDOW -> RAIN_ON_WINDOW;
+      case NEON_HUM -> NEON_HUM;
+      case NEON_FLICKER_1, NEON_FLICKER_2 -> NEON_FLICKER;
+      case DRIP_1, DRIP_2, DRIP_3, DRIP_4 -> DRIP;
       default -> FULL;
     };
   }

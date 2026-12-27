@@ -77,7 +77,15 @@ public enum Sound {
   CORK_OUT,
   CORK_IN,
   POUCH_RUSTLE_SHORT,
-  POUCH_RUSTLE_LONG;
+  POUCH_RUSTLE_LONG,
+  RAIN_ON_WINDOW,
+  NEON_HUM,
+  NEON_FLICKER_1,
+  NEON_FLICKER_2,
+  DRIP_1,
+  DRIP_2,
+  DRIP_3,
+  DRIP_4;
 
   public static final List<Sound> ZOMBIE_MOANS =
       List.of(ZOMBIE_MOAN_1, ZOMBIE_MOAN_2, ZOMBIE_MOAN_3, ZOMBIE_MOAN_4);
@@ -86,6 +94,14 @@ public enum Sound {
 
   public static final List<Sound> PLAYER_STEPS =
       List.of(PLAYER_STEP_1, PLAYER_STEP_2, PLAYER_STEP_3);
+
+  public static final List<Sound> NEON_FLICKERS = List.of(NEON_FLICKER_1, NEON_FLICKER_2);
+
+  public static final List<Sound> DRIPS = List.of(DRIP_1, DRIP_2, DRIP_3, DRIP_4);
+
+  public boolean comesFromCeiling() {
+    return this == NEON_HUM || NEON_FLICKERS.contains(this);
+  }
 
   public boolean isAimAssist() {
     return this == AIM_CRITICAL_ON

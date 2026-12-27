@@ -153,6 +153,67 @@ Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`).
   Sinus 70 Hz darunter. Tiefe Frequenzen allein lassen sich kaum orten, das Band liegt
   dort, wo das Richtungshören am schärfsten ist. HRTF ohne Entfernungsdämpfung, an der
   Effektlautstärke (`SoundStage.hum`). In Pause und nach Rundenende verstummt es. Tutorial und Arcade summen nicht.
+- Gesamtlautstärke 0,07 (`SoundMix.WALL_HUM`, seit LF-029, vorher 0,1).
+
+### Raumklänge
+
+Plan LF-029 (`docs/agents/plans/2026-12-27-raumklaenge-level-1.md`).
+
+- Raumelemente (`Fixture`, `FixtureKind`) gehören zur Arena (`Arena.fixtures`). Nur Level 1
+  hat welche, Tutorial und Arcade keine:
+
+  ```
+             F   F   F   F   F
+  Zeile 9   T N 0 N 0 N 0 N Z E(N)
+  Zeile 8 F 0
+  Zeile 7   N
+  Zeile 6 F 0
+  Zeile 5   N
+  Zeile 4 F 0
+  Zeile 3   N
+  Zeile 2 F 0 0 0
+  Zeile 1   N 0 N
+  Zeile 0 F 0 P 0
+  ```
+
+  - Fenster (F) liegen in der Mitte der Wandkante: Nordwand über (0, 9), (2, 9), (4, 9),
+    (6, 9), (8, 9), Westwand neben (0, 8), (0, 6), (0, 4), (0, 2), (0, 0). Ein Fenster muss
+    zwischen Boden und Wand liegen, sonst lehnt `Arena.withFixtures` es ab.
+  - Neonröhren (N) hängen über der Kachelmitte von (1, 9), (3, 9), (5, 9), (7, 9), (9, 9),
+    (0, 7), (0, 5), (0, 3), (0, 1) und (2, 1), 1,2 m über Ohrhöhe.
+  - Die Tropfstelle (T) liegt in der Mitte von (0, 9), auf Ohrhöhe.
+- Reichweite: voll an der Quelle, linear leiser mit dem Abstand am Boden, still ab 8 m
+  (`Fixture.loudnessFor`), bei 4 m also halb so laut. Die Deckenhöhe zählt nicht mit.
+  Weiter entfernte Quellen erreichen die Bühne nicht. Die Bühne dämpft diese Klänge nicht
+  zusätzlich (`rolloffFactor` 0).
+- Liegt eine Wand zwischen Spieler und Quelle, klingt sie dumpf (Tiefpass 600 Hz). Laufende
+  Schleifen gleiten in etwa 0,2 s zwischen hell (20 kHz) und dumpf
+  (`setTargetAtTime`, Zeitkonstante 0,07 s). Flacker- und Tropfklänge behalten Lautstärke
+  und Klangfarbe ihres Einsatzes (`SoundCue.loudness`, `SoundCue.muffled`).
+- Schleifen (`SoundStage.ambience`, je Frame aus `Round.ambience`):
+  - Fenster: Regen, `sounds/ambience/rain-window.wav`, Grundlautstärke 0,6. 30 s aus
+    BigSoundBank #1295 „Rain on car windshield“ (ab 10 s), das Ende über 1 s auf den
+    Anfang überblendet, https://bigsoundbank.com/rain-on-car-windshield-s1295.html, CC0.
+  - Neonröhre: Brummen, `sounds/ambience/neon-hum.wav`, Grundlautstärke 0,15. BigSoundBank
+    #2118 „Neon or transformer 1“, Naht über 0,1 s überblendet,
+    https://bigsoundbank.com/neon-or-transformer-1-s2118.html, CC0.
+  - Jede Quelle hat eine eigene Stimme, die an zufälliger Stelle der Schleife beginnt. Sie
+    entsteht, sobald die Quelle hörbar ist, und blendet aus, sobald sie es nicht mehr ist.
+- Einzelklänge (`Recurrence`, geplant in `Round`):
+  - Jede Röhre flackert für sich alle 4 bis 12 s, zufällig `neon-flicker-01.wav`
+    (BigSoundBank #2143 „Flashing light bulb 1“) oder `neon-flicker-02.wav` (#2146
+    „Flashing light bulb 4“), Grundlautstärke 0,5, aus Deckenhöhe
+    (`Sound.comesFromCeiling`). https://bigsoundbank.com/flashing-light-bulb-1-s2143.html,
+    https://bigsoundbank.com/flashing-light-bulb-4-s2146.html, CC0.
+  - Die Tropfstelle tropft alle 1,5 bis 4 s mit einem von `drip-01.wav` bis `drip-04.wav`,
+    Grundlautstärke 0,8. Quelle: „Ambient Water Drips“ von der Blender Foundation
+    (Yo Frankie!), https://opengameart.org/content/ambient-water-drips, **CC-BY 3.0**,
+    umgewandelt nach WAV mono. Die Nennung steht auch in `sounds/CREDITS.txt`.
+  - Der erste Klang kommt nach der ersten Zufallspause. Ist die Quelle 8 m oder weiter
+    weg, erklingt nichts, die nächste Pause wird trotzdem gezogen.
+- Alle Dateien sind WAV, 16 bit, mono, erzeugt mit `ffmpeg`.
+- In Pause, bei verdeckter Seite und nach Rundenende verstummen alle Raumklänge, beim
+  Fortsetzen kommen die Schleifen zurück. Im niedlichen Modus klingt alles gleich.
 
 ### Ausgang
 

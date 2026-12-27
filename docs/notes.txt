@@ -121,6 +121,24 @@ x Storymodus:
  stöhnen, keine laufgeräusche. wenn einmal losgelaufen, dann bleibt er nicht mehr stehen. er bewegt sich auf dem
  kürzesten eg richtung spieler, kann aber nicht durch wände gehen.
  - zombiestöhnen auch gedämpft, wenn wände dazwischen. 
+x Wandrauschen noch etwas leiser.
+x Tropfendes Wasser zusätzlich als Orientierungssound wie Neonröhren und Fenster.
+x umgebung level 1:
+  -  F F F F F
+     TN0N0N0N0N
+    F0
+     N
+    F0
+     N
+    F0
+     N
+    F000
+     N0N
+    F000
+
+  - F = Fenster
+    N = Neonröhre
+    T = Tropfen
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -168,24 +186,5 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Karte im Pausemenü.
 - Wände in Draufsicht im Spiel.
 - Raumgeräusche, offene Fenster mit heulendem Wind, blinkende Neonröhren, etc.
-- Wandrauschen noch etwas leiser.
-- Tropfendes Wasser zusätzlich als Orientierungssound wie Neonröhren und Fenster.
 - Wand-Dotz-Sound nur, wenn der Winkel frontal <= 45° ist.
-
-- umgebung level 1:
-  -  F F F F F
-     TN0N0N0N0N
-    F0
-     N
-    F0
-     N
-    F0
-     N
-    F000
-     N0N
-    F000
-
-  - F = Fenster
-    N = Neonröhre
-    T = Tropfen
-    
+- Raumklänge im niedlichen Modus eventuell anpassen.

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import lurkingfear.game.domain.AmbientSound;
 import lurkingfear.game.domain.Emitter;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.Position;
@@ -24,6 +25,7 @@ final class RecordingSoundStage implements SoundStage {
   private Position listener;
   private Heading heading;
   private List<WallHum> hums = List.of();
+  private List<AmbientSound> ambience = List.of();
 
   @Override
   public void placeListener(Position position) {
@@ -62,6 +64,15 @@ final class RecordingSoundStage implements SoundStage {
 
   List<WallHum> hums() {
     return hums;
+  }
+
+  @Override
+  public void ambience(List<AmbientSound> sounds) {
+    ambience = List.copyOf(sounds);
+  }
+
+  List<AmbientSound> ambience() {
+    return ambience;
   }
 
   Map<Emitter, Position> followed() {

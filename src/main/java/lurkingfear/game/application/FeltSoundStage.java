@@ -1,6 +1,7 @@
 package lurkingfear.game.application;
 
 import java.util.List;
+import lurkingfear.game.domain.AmbientSound;
 import lurkingfear.game.domain.Clock;
 import lurkingfear.game.domain.Emitter;
 import lurkingfear.game.domain.Haptics;
@@ -70,6 +71,11 @@ final class FeltSoundStage implements SoundStage {
   @Override
   public void hum(List<WallHum> hums) {
     heard.hum(hums);
+  }
+
+  @Override
+  public void ambience(List<AmbientSound> sounds) {
+    heard.ambience(sounds);
   }
 
   @Override

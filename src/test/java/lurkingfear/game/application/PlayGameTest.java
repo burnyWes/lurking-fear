@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Optional;
 import lurkingfear.game.domain.AimAssistLevel;
 import lurkingfear.game.domain.AimAssistSetting;
+import lurkingfear.game.domain.AmbientSound;
+import lurkingfear.game.domain.Arena;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.Button;
@@ -3328,6 +3330,66 @@ class PlayGameTest {
     game.onTouch(tap(), SCREEN);
 
     assertThat(stage.hums()).isEmpty();
+  }
+
+  @Test
+  void the_stage_hears_the_room_ambience_every_frame_in_the_story_mode() {
+    startStory();
+    walkFrames(1);
+
+    assertThat(stage.ambience()).isNotEmpty();
+
+    game.onPress(TOP_EDGE, SCREEN);
+    walkFrames(20);
+
+    assertThat(stage.ambience()).isNotEmpty().isNotEqualTo(storyAmbienceAt(STORY_START));
+  }
+
+  @Test
+  void the_room_ambience_falls_silent_in_the_pause_and_returns_on_continuing() {
+    startStory();
+    walkFrames(1);
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(stage.ambience()).isEmpty();
+    continueFromThePause();
+    walkFrames(1);
+
+    assertThat(stage.ambience()).isNotEmpty();
+  }
+
+  @Test
+  void hiding_the_page_silences_the_room_ambience() {
+    startStory();
+    walkFrames(1);
+
+    game.onHidden();
+
+    assertThat(stage.ambience()).isEmpty();
+  }
+
+  @Test
+  void the_room_ambience_falls_silent_at_the_end_of_the_level() {
+    startStory();
+    walkFacing(-90, 1000);
+    walkFacing(0, 9000);
+    shootUntilHeard(90, Sound.ZOMBIE_DEATH, Sound.UNICORN_SNORT);
+    walkFacing(90, 9000);
+
+    assertThat(stage.ambience()).isEmpty();
+  }
+
+  @Test
+  void the_arcade_has_no_room_ambience() {
+    startArcade();
+    clock.advance(100);
+    game.onFrame();
+
+    assertThat(stage.ambience()).isEmpty();
+  }
+
+  private static List<AmbientSound> storyAmbienceAt(Position listener) {
+    return Arena.storyLevelOne().ambienceAround(listener);
   }
 
   @Test

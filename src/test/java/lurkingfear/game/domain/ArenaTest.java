@@ -345,4 +345,67 @@ class ArenaTest {
     assertThat(waypoint.rightMeters()).isEqualTo(0.5);
     assertThat(waypoint.aheadMeters()).isLessThan(3);
   }
+
+  @Test
+  void level_one_has_ten_windows_ten_neon_tubes_and_one_drip() {
+    assertThat(Arena.storyLevelOne().fixtures())
+        .containsExactlyInAnyOrder(
+            Fixture.window(new Tile(0, 9), WallFace.Side.NORTH),
+            Fixture.window(new Tile(2, 9), WallFace.Side.NORTH),
+            Fixture.window(new Tile(4, 9), WallFace.Side.NORTH),
+            Fixture.window(new Tile(6, 9), WallFace.Side.NORTH),
+            Fixture.window(new Tile(8, 9), WallFace.Side.NORTH),
+            Fixture.window(new Tile(0, 8), WallFace.Side.WEST),
+            Fixture.window(new Tile(0, 6), WallFace.Side.WEST),
+            Fixture.window(new Tile(0, 4), WallFace.Side.WEST),
+            Fixture.window(new Tile(0, 2), WallFace.Side.WEST),
+            Fixture.window(new Tile(0, 0), WallFace.Side.WEST),
+            Fixture.neonTube(new Tile(1, 9)),
+            Fixture.neonTube(new Tile(3, 9)),
+            Fixture.neonTube(new Tile(5, 9)),
+            Fixture.neonTube(new Tile(7, 9)),
+            Fixture.neonTube(new Tile(9, 9)),
+            Fixture.neonTube(new Tile(0, 7)),
+            Fixture.neonTube(new Tile(0, 5)),
+            Fixture.neonTube(new Tile(0, 3)),
+            Fixture.neonTube(new Tile(0, 1)),
+            Fixture.neonTube(new Tile(2, 1)),
+            Fixture.drip(new Tile(0, 9)));
+  }
+
+  @Test
+  void the_tutorial_and_the_arcade_have_no_fixtures() {
+    assertThat(Arena.tutorial().fixtures()).isEmpty();
+    assertThat(Arena.arcade().fixtures()).isEmpty();
+  }
+
+  @Test
+  void a_window_needs_a_wall_behind_it_and_floor_before_it() {
+    Arena corridor = Arena.drawn(List.of("00", "0"));
+
+    assertThat(
+            corridor
+                .withFixtures(List.of(Fixture.window(new Tile(0, 1), WallFace.Side.NORTH)))
+                .fixtures())
+        .hasSize(1);
+    assertThatThrownBy(() ->
+            corridor.withFixtures(List.of(Fixture.window(new Tile(0, 0), WallFace.Side.NORTH))))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() ->
+            corridor.withFixtures(List.of(Fixture.window(new Tile(1, 0), WallFace.Side.EAST))))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() ->
+            corridor.withFixtures(List.of(new Fixture(FixtureKind.WINDOW, new Position(0.5, 0.5)))))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void neon_tubes_and_drips_hang_above_the_floor() {
+    Arena corridor = Arena.drawn(List.of("00", "0"));
+
+    assertThatThrownBy(() -> corridor.withFixtures(List.of(Fixture.neonTube(new Tile(1, 0)))))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> corridor.withFixtures(List.of(Fixture.drip(new Tile(1, 0)))))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
 }

@@ -135,6 +135,163 @@ class StoryRoundTest {
   }
 
   @Test
+  void the_tutorial_and_the_arcade_have_no_ambience() {
+    assertThat(Round.tutorial(START, new FixedRandomness(0)).ambience()).isEmpty();
+    assertThat(Round.arcade(START, new FixedRandomness(0)).ambience()).isEmpty();
+  }
+
+  @Test
+  void at_the_start_the_windows_and_neon_tubes_within_eight_meters_sound_around_the_player() {
+    List<AmbientSound> ambience = story.ambience();
+
+    assertThat(ambience)
+        .extracting(AmbientSound::fixture)
+        .containsExactlyInAnyOrder(
+            Fixture.window(new Tile(0, 0), WallFace.Side.WEST),
+            Fixture.window(new Tile(0, 2), WallFace.Side.WEST),
+            Fixture.window(new Tile(0, 4), WallFace.Side.WEST),
+            Fixture.window(new Tile(0, 6), WallFace.Side.WEST),
+            Fixture.neonTube(new Tile(0, 1)),
+            Fixture.neonTube(new Tile(2, 1)),
+            Fixture.neonTube(new Tile(0, 3)),
+            Fixture.neonTube(new Tile(0, 5)),
+            Fixture.neonTube(new Tile(0, 7)));
+    assertThat(ambience)
+        .allSatisfy(sound ->
+            assertThat(sound.loudness()).isEqualTo(sound.fixture().loudnessFor(START_SPOT)));
+  }
+
+  @Test
+  void a_fixture_behind_a_wall_sounds_muffled_and_one_in_sight_clear() {
+    assertThat(story.ambience())
+        .contains(
+            new AmbientSound(
+                Fixture.neonTube(new Tile(0, 7)),
+                Fixture.neonTube(new Tile(0, 7)).loudnessFor(START_SPOT),
+                true),
+            new AmbientSound(
+                Fixture.window(new Tile(0, 0), WallFace.Side.WEST),
+                Fixture.window(new Tile(0, 0), WallFace.Side.WEST).loudnessFor(START_SPOT),
+                false));
+  }
+
+  @Test
+  void the_ambience_follows_the_player_into_the_corridor() {
+    story.startWalking(START);
+    advanceInSteps(story, START, new Moment(1000), WEST);
+    advanceInSteps(story, new Moment(1100), new Moment(6000), NORTH);
+    Position inTheCorridor = story.playerPosition();
+
+    List<AmbientSound> ambience = story.ambience();
+
+    assertThat(ambience).isEqualTo(Arena.storyLevelOne().ambienceAround(inTheCorridor));
+    assertThat(ambience)
+        .extracting(AmbientSound::fixture)
+        .contains(
+            Fixture.window(new Tile(0, 9), WallFace.Side.NORTH), Fixture.neonTube(new Tile(1, 9)))
+        .doesNotContain(Fixture.neonTube(new Tile(9, 9)), Fixture.drip(new Tile(0, 9)));
+    assertThat(ambience)
+        .filteredOn(
+            sound -> sound.fixture().equals(Fixture.window(new Tile(0, 9), WallFace.Side.NORTH)))
+        .singleElement()
+        .extracting(AmbientSound::muffled)
+        .isEqualTo(false);
+    assertThat(ambience)
+        .filteredOn(
+            sound -> sound.fixture().equals(Fixture.window(new Tile(4, 9), WallFace.Side.NORTH)))
+        .singleElement()
+        .extracting(AmbientSound::muffled)
+        .isEqualTo(true);
+  }
+
+  @Test
+  void the_ambience_falls_silent_when_the_round_is_over() {
+    Round nearTheExit =
+        Round.under(
+            withoutEnemies(placedAt(new Position(7.5, 9.5))), START, new FixedRandomness(0));
+    nearTheExit.startWalking(START);
+
+    advanceInSteps(nearTheExit, START, new Moment(1600), EAST);
+
+    assertThat(nearTheExit.ambience()).isEmpty();
+  }
+
+  @Test
+  void each_neon_tube_nearby_flickers_after_its_pause_and_again_after_a_new_one() {
+    Fixture tube = Fixture.neonTube(new Tile(0, 1));
+    SoundCue flicker =
+        SoundCue.at(Sound.NEON_FLICKER_1, tube.spot()).quieter(tube.loudnessFor(START_SPOT));
+
+    assertThat(advanceInSteps(story, START, new Moment(3900), NORTH)).doesNotContain(flicker);
+    assertThat(story.advance(new Moment(4000), NORTH)).contains(flicker);
+    assertThat(advanceInSteps(story, new Moment(4100), new Moment(7900), NORTH))
+        .doesNotContain(flicker);
+    assertThat(story.advance(new Moment(8000), NORTH)).contains(flicker);
+  }
+
+  @Test
+  void the_flicker_pause_and_sound_are_drawn_at_random() {
+    Round late = Round.story(START, new FixedRandomness(0.999));
+    Fixture tube = Fixture.neonTube(new Tile(2, 1));
+
+    assertThat(sounds(advanceInSteps(late, START, new Moment(11_900), NORTH)))
+        .doesNotContainAnyElementsOf(Sound.NEON_FLICKERS);
+    assertThat(late.advance(new Moment(12_000), NORTH))
+        .contains(
+            SoundCue.at(Sound.NEON_FLICKER_2, tube.spot()).quieter(tube.loudnessFor(START_SPOT)));
+  }
+
+  @Test
+  void a_flicker_behind_a_wall_sounds_muffled() {
+    Fixture tube = Fixture.neonTube(new Tile(0, 7));
+
+    assertThat(advanceInSteps(story, START, new Moment(4000), NORTH))
+        .contains(
+            SoundCue.at(Sound.NEON_FLICKER_1, tube.spot())
+                .quieter(tube.loudnessFor(START_SPOT))
+                .behindWall());
+  }
+
+  @Test
+  void the_drip_drips_in_the_top_left_corner_after_its_pause() {
+    Position halfwayUp = new Position(0.5, 5.5);
+    Round inTheCorridor = Round.under(placedAt(halfwayUp), START, new FixedRandomness(0));
+
+    assertThat(sounds(inTheCorridor.advance(new Moment(1400), NORTH)))
+        .doesNotContainAnyElementsOf(Sound.DRIPS);
+    assertThat(inTheCorridor.advance(new Moment(1500), NORTH))
+        .contains(SoundCue.at(Sound.DRIP_1, TOP_LEFT_CORNER).quieter(new Loudness(0.5)));
+  }
+
+  @Test
+  void a_drip_out_of_earshot_stays_silent_and_still_waits_for_its_next_turn() {
+    story.startWalking(START);
+    advanceInSteps(story, START, new Moment(1000), WEST);
+
+    List<SoundCue> whileFarAway = advanceInSteps(story, new Moment(1100), new Moment(2900), NORTH);
+    List<SoundCue> onItsNextTurn = story.advance(new Moment(3000), NORTH);
+
+    assertThat(sounds(whileFarAway)).doesNotContainAnyElementsOf(Sound.DRIPS);
+    assertThat(onItsNextTurn)
+        .contains(
+            SoundCue.at(Sound.DRIP_1, TOP_LEFT_CORNER)
+                .quieter(Fixture.drip(new Tile(0, 9)).loudnessFor(story.playerPosition())));
+  }
+
+  @Test
+  void no_flicker_or_drip_sounds_after_the_round_is_over() {
+    Round nearTheExit =
+        Round.under(
+            withoutEnemies(placedAt(new Position(7.5, 9.5))), START, new FixedRandomness(0));
+    nearTheExit.startWalking(START);
+    advanceInSteps(nearTheExit, START, new Moment(1600), EAST);
+
+    assertThat(sounds(advanceInSteps(nearTheExit, new Moment(1700), new Moment(20_000), EAST)))
+        .doesNotContainAnyElementsOf(Sound.NEON_FLICKERS)
+        .doesNotContainAnyElementsOf(Sound.DRIPS);
+  }
+
+  @Test
   void a_bullet_northwards_from_the_room_ends_at_the_inner_wall() {
     story.advance(START, NORTH);
     story.shoot(NORTH, new Moment(1000));

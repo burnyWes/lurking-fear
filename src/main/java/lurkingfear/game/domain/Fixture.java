@@ -1,0 +1,33 @@
+package lurkingfear.game.domain;
+
+public record Fixture(FixtureKind kind, Position spot) {
+
+  private static final double TO_TILE_CENTER = 0.5;
+  private static final double SILENT_FROM_METERS = 8;
+
+  public static Fixture window(Tile tile, WallFace.Side side) {
+    Position center = centerOf(tile);
+    return new Fixture(
+        FixtureKind.WINDOW,
+        new Position(
+            center.rightMeters() + side.rightward() * TO_TILE_CENTER,
+            center.aheadMeters() + side.ahead() * TO_TILE_CENTER));
+  }
+
+  public static Fixture neonTube(Tile tile) {
+    return new Fixture(FixtureKind.NEON_TUBE, centerOf(tile));
+  }
+
+  public static Fixture drip(Tile tile) {
+    return new Fixture(FixtureKind.DRIP, centerOf(tile));
+  }
+
+  public Loudness loudnessFor(Position listener) {
+    double apart = listener.distanceTo(spot).meters();
+    return new Loudness(Math.max(0, 1 - apart / SILENT_FROM_METERS));
+  }
+
+  private static Position centerOf(Tile tile) {
+    return new Position(tile.column() + TO_TILE_CENTER, tile.row() + TO_TILE_CENTER);
+  }
+}

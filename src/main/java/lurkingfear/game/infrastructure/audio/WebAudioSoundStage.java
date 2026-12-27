@@ -3,10 +3,14 @@ package lurkingfear.game.infrastructure.audio;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
+import lurkingfear.game.domain.AmbientSound;
 import lurkingfear.game.domain.Emitter;
+import lurkingfear.game.domain.Fixture;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.Sound;
@@ -39,6 +43,11 @@ public final class WebAudioSoundStage implements SoundStage {
   private static final float HUM_NOISE_SHARE = 1.2f;
   private static final float HUM_GLIDE_SECONDS = 0.05f;
   private static final double NOISE_SECONDS = 2;
+  private static final float BRIGHT_ABOVE_HERTZ = 20000;
+  private static final float TONE_GLIDE_SECONDS = 0.07f;
+  private static final double LOOP_FADE_OUT_SECONDS = 0.5;
+  private static final float EAR_HEIGHT_METERS = 0;
+  private static final float CEILING_ABOVE_EARS_METERS = 1.2f;
 
   private final SharedAudioContext audio;
   private final Map<Sound, AudioBuffer> buffers = new EnumMap<>(Sound.class);
@@ -49,6 +58,7 @@ public final class WebAudioSoundStage implements SoundStage {
   private AudioBufferSourceNode runningPreview;
   private final List<HumVoice> humVoices = new ArrayList<>();
   private AudioBuffer noise;
+  private final Map<Fixture, AmbientVoice> ambientVoices = new HashMap<>();
 
   public WebAudioSoundStage(SharedAudioContext audio) {
     this.audio = audio;
@@ -98,6 +108,9 @@ public final class WebAudioSoundStage implements SoundStage {
     AudioNode output = effects();
     if (cue.source().isPresent()) {
       PannerNode panner = pannerAt(cue.source().get(), cue.sound());
+      if (cue.isQuieterThanFull()) {
+        panner.setRolloffFactor(0);
+      }
       double endsAt = audio.getCurrentTime() + buffer.getDuration();
       cue.emitter()
           .ifPresent(emitter ->
@@ -107,7 +120,7 @@ public final class WebAudioSoundStage implements SoundStage {
       output = panner;
     }
     GainNode volume = audio.createGain();
-    volume.getGain().setValue(SoundMix.volumeOf(cue.sound()));
+    volume.getGain().setValue(SoundMix.volumeOf(cue.sound()) * (float) cue.loudness().fraction());
     source.connect(volume);
     volume.connect(muffledIfNeeded(cue, output));
     source.start();
@@ -214,6 +227,83 @@ public final class WebAudioSoundStage implements SoundStage {
   private record HumVoice(PannerNode panner, GainNode volume) {}
 
   @Override
+  public void ambience(List<AmbientSound> sounds) {
+    if (listener == null) {
+      return;
+    }
+    double now = context().getCurrentTime();
+    Set<Fixture> heard = new HashSet<>();
+    for (AmbientSound sound : sounds) {
+      Fixture fixture = sound.fixture();
+      Sound loop = fixture.kind().loop().orElseThrow();
+      AmbientVoice voice = ambientVoices.get(fixture);
+      if (voice == null && buffers.containsKey(loop)) {
+        voice = newAmbientVoice(buffers.get(loop), sound.muffled());
+        ambientVoices.put(fixture, voice);
+      }
+      if (voice == null) {
+        continue;
+      }
+      heard.add(fixture);
+      place(voice.panner(), fixture.spot(), Float.POSITIVE_INFINITY, heightOf(fixture));
+      float loudness = (float) sound.loudness().fraction() * SoundMix.volumeOf(loop);
+      voice.volume().getGain().setTargetAtTime(loudness, now, HUM_GLIDE_SECONDS);
+      voice
+          .lowPass()
+          .getFrequency()
+          .setTargetAtTime(toneOf(sound.muffled()), now, TONE_GLIDE_SECONDS);
+    }
+    ambientVoices
+        .entrySet()
+        .removeIf(entry -> {
+          if (heard.contains(entry.getKey())) {
+            return false;
+          }
+          entry.getValue().fadeOut(now);
+          return true;
+        });
+  }
+
+  private AmbientVoice newAmbientVoice(AudioBuffer buffer, boolean muffled) {
+    AudioContext audio = context();
+    PannerNode panner = audio.createPanner();
+    mixDownToMono(panner);
+    panner.setPanningModel("HRTF");
+    panner.setRolloffFactor(0);
+    panner.connect(effects());
+    BiquadFilterNode lowPass = audio.createBiquadFilter();
+    lowPass.setType("lowpass");
+    lowPass.getFrequency().setValue(toneOf(muffled));
+    lowPass.connect(panner);
+    GainNode volume = audio.createGain();
+    volume.getGain().setValue(0);
+    volume.connect(lowPass);
+    AudioBufferSourceNode source = audio.createBufferSource();
+    source.setBuffer(buffer);
+    source.setLoop(true);
+    source.connect(volume);
+    source.start(0, Math.random() * buffer.getDuration());
+    return new AmbientVoice(source, volume, lowPass, panner);
+  }
+
+  private static float toneOf(boolean muffled) {
+    return muffled ? MUFFLED_ABOVE_HERTZ : BRIGHT_ABOVE_HERTZ;
+  }
+
+  private static float heightOf(Fixture fixture) {
+    return fixture.kind().hangsFromCeiling() ? CEILING_ABOVE_EARS_METERS : EAR_HEIGHT_METERS;
+  }
+
+  private record AmbientVoice(
+      AudioBufferSourceNode source, GainNode volume, BiquadFilterNode lowPass, PannerNode panner) {
+
+    void fadeOut(double now) {
+      volume.getGain().setTargetAtTime(0, now, HUM_GLIDE_SECONDS);
+      source.stop(now + LOOP_FADE_OUT_SECONDS);
+    }
+  }
+
+  @Override
   public void follow(Emitter emitter, Position position) {
     List<MovingVoice> voices = movingVoices.get(emitter);
     if (voices == null) {
@@ -278,21 +368,26 @@ public final class WebAudioSoundStage implements SoundStage {
     panner.setDistanceModel("inverse");
     panner.setRefDistance(REFERENCE_DISTANCE_METERS);
     panner.setRolloffFactor(SoundMix.rolloffOf(sound));
-    place(panner, position, SoundMix.farthestHeardOf(sound));
+    place(
+        panner,
+        position,
+        SoundMix.farthestHeardOf(sound),
+        sound.comesFromCeiling() ? CEILING_ABOVE_EARS_METERS : EAR_HEIGHT_METERS);
     panner.connect(effects());
     return panner;
   }
 
   private void place(PannerNode panner, Position position) {
-    place(panner, position, Float.POSITIVE_INFINITY);
+    place(panner, position, Float.POSITIVE_INFINITY, EAR_HEIGHT_METERS);
   }
 
-  private void place(PannerNode panner, Position position, float farthestMeters) {
+  private void place(
+      PannerNode panner, Position position, float farthestMeters, float aboveEarsMeters) {
     double rightward = position.rightMeters() - listener.rightMeters();
     double ahead = position.aheadMeters() - listener.aheadMeters();
     double apart = Math.hypot(rightward, ahead);
     double nearer = apart > farthestMeters ? farthestMeters / apart : 1;
-    panner.setPosition((float) (rightward * nearer), 0, (float) -(ahead * nearer));
+    panner.setPosition((float) (rightward * nearer), aboveEarsMeters, (float) -(ahead * nearer));
   }
 
   private record MovingVoice(PannerNode panner, double endsAt) {}
