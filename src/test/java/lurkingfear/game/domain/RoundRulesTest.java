@@ -3,6 +3,7 @@ package lurkingfear.game.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
@@ -82,7 +83,44 @@ class RoundRulesTest {
                 ZombieKind.tutorial(),
                 DogKind.arcade(),
                 SpawnSchedule.only(EnemyKind.ZOMBIE, 1, SECOND, SECOND),
-                Optional.of(0)))
+                Optional.of(0),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty()))
         .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void the_story_starts_in_the_middle_of_the_bottom_room_and_walks_one_meter_per_second() {
+    RoundRules story = RoundRules.story();
+
+    assertThat(story.arena()).isEqualTo(Arena.storyLevelOne());
+    assertThat(story.player()).isEqualTo(new Position(1.5, 0.5));
+    assertThat(story.walkingPace()).contains(new Speed(1));
+    assertThat(story.exit()).contains(new Tile(9, 9));
+  }
+
+  @Test
+  void the_story_brings_a_single_arcade_zombie_on_its_tile() {
+    RoundRules story = RoundRules.story();
+
+    assertThat(story.zombies()).isEqualTo(ZombieKind.arcade());
+    assertThat(story.enemySpawn()).isEqualTo(new SpawnPoint.FixedSpot(new Position(8.5, 9.5)));
+    assertThat(story.schedule())
+        .isEqualTo(
+            SpawnSchedule.only(EnemyKind.ZOMBIE, 1, new Milliseconds(0), new Milliseconds(0)));
+    assertThat(story.mostEnemiesInAll()).contains(1);
+    assertThat(story.allowsAnotherEnemyAfter(0)).isTrue();
+    assertThat(story.allowsAnotherEnemyAfter(1)).isFalse();
+    assertThat(story.killsToClear()).isEmpty();
+  }
+
+  @Test
+  void tutorial_and_arcade_neither_walk_nor_have_an_exit_nor_limit_their_enemies() {
+    for (RoundRules rules : List.of(RoundRules.tutorial(), RoundRules.arcade())) {
+      assertThat(rules.walkingPace()).isEmpty();
+      assertThat(rules.exit()).isEmpty();
+      assertThat(rules.allowsAnotherEnemyAfter(1000)).isTrue();
+    }
   }
 }

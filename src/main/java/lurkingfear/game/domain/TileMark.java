@@ -1,0 +1,20 @@
+package lurkingfear.game.domain;
+
+import java.util.Arrays;
+import java.util.Optional;
+
+public enum TileMark {
+  PLAYER('P'),
+  ZOMBIE('Z'),
+  EXIT('E');
+
+  private final char symbol;
+
+  TileMark(char symbol) {
+    this.symbol = symbol;
+  }
+
+  static Optional<TileMark> drawnAs(char symbol) {
+    return Arrays.stream(values()).filter(mark -> mark.symbol == symbol).findFirst();
+  }
+}

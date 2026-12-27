@@ -10,6 +10,7 @@ final class ShownResult {
     return switch (ending) {
       case PLAYER_KILLED -> "Game over";
       case CLEARED -> "Tutorial geschafft";
+      case EXIT_REACHED -> "Level geschafft";
     };
   }
 }

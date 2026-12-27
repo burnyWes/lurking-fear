@@ -27,6 +27,11 @@ public enum Sound {
   PLAYER_HURT,
   PLAYER_DEATH,
   HEARTBEAT,
+  PLAYER_STEP_1,
+  PLAYER_STEP_2,
+  PLAYER_STEP_3,
+  WALL_BUMP,
+  EXIT_PING,
   AIM_CRITICAL_ON,
   AIM_CRITICAL_OFF,
   AIM_HIT_ON,
@@ -79,11 +84,18 @@ public enum Sound {
 
   public static final List<Sound> DOG_GROWLS = List.of(DOG_GROWL_1, DOG_GROWL_2, DOG_GROWL_3);
 
+  public static final List<Sound> PLAYER_STEPS =
+      List.of(PLAYER_STEP_1, PLAYER_STEP_2, PLAYER_STEP_3);
+
   public boolean isAimAssist() {
     return this == AIM_CRITICAL_ON
         || this == AIM_CRITICAL_OFF
         || this == AIM_HIT_ON
         || this == AIM_HIT_OFF;
+  }
+
+  public boolean isSynthesized() {
+    return this == EXIT_PING;
   }
 
   public boolean followsItsSource() {

@@ -34,6 +34,11 @@ final class SoundFiles {
       case PLAYER_HURT -> "player/hurt.wav";
       case PLAYER_DEATH -> "player/death.wav";
       case HEARTBEAT -> "player/heartbeat.wav";
+      case PLAYER_STEP_1 -> "player/step-01.wav";
+      case PLAYER_STEP_2 -> "player/step-02.wav";
+      case PLAYER_STEP_3 -> "player/step-03.wav";
+      case WALL_BUMP -> "player/wall-bump.wav";
+      case EXIT_PING -> throw new IllegalArgumentException("a synthesized sound has no file");
       case AIM_CRITICAL_ON -> "player/aim-critical-on.wav";
       case AIM_CRITICAL_OFF -> "player/aim-critical-off.wav";
       case AIM_HIT_ON -> "player/aim-hit-on.wav";

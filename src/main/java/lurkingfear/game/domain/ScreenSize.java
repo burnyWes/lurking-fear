@@ -8,6 +8,10 @@ public record ScreenSize(double width, double height) {
     }
   }
 
+  public boolean isInTopQuarter(TouchSample sample) {
+    return sample.y() < height / 4;
+  }
+
   public boolean isInUpperHalf(TouchSample sample) {
     return sample.y() < height / 2;
   }

@@ -5,7 +5,7 @@ branch: main
 story: LF-028
 topic: "Storymodus mit Level 1: Laufen, Wände, Ausgang und wachender Zombie"
 tags: [plan, story, arena, walking, touch, sound, wall-hum, exit, zombie, pathfinding, menu]
-status: ready
+status: implemented
 ---
 
 # PLAN: LF-028 — Storymodus mit Level 1
@@ -313,75 +313,75 @@ Ausgang. Man kann laufen, an Wänden entlanggleiten, hört Schritte, Anstoß und
 Wandsummen. Schüsse enden an inneren Wänden.
 
 **Aufgaben**:
-- [ ] `ArenaTest`: `Arena.drawn` liest Level 1. Genau die 25 Kacheln der Karte sind
+- [x] `ArenaTest`: `Arena.drawn` liest Level 1. Genau die 25 Kacheln der Karte sind
   Boden, Start, Zombie und Ausgang liegen auf (1, 0), (8, 9) und (9, 9).
-- [ ] `ArenaTest`: Für `Arena.rectangle` liefern `wallHitFrom`, `edgeSpotFacing` und
+- [x] `ArenaTest`: Für `Arena.rectangle` liefern `wallHitFrom`, `edgeSpotFacing` und
   `pushedAway` die bisherigen Ergebnisse (bestehende Fälle unverändert grün).
-- [ ] `ArenaTest`: `wallHitFrom` endet an inneren Wänden. Von der Startposition nach Norden
+- [x] `ArenaTest`: `wallHitFrom` endet an inneren Wänden. Von der Startposition nach Norden
   trifft der Strahl in Level 1 bei y = 3 auf (Spalte 1 hat über Zeile 2 keinen Boden).
-- [ ] `ArenaTest`: `walk` hält 0,1 m Abstand, gleitet bei schrägem Lauf an der Wand
+- [x] `ArenaTest`: `walk` hält 0,1 m Abstand, gleitet bei schrägem Lauf an der Wand
   entlang und meldet `blocked` nur, wenn gekappt wurde. Kein Durchrutschen an Ecken.
-- [ ] `ArenaTest`: `wallHumsAround` liefert im Gang links und rechts je eine Fläche mit
+- [x] `ArenaTest`: `wallHumsAround` liefert im Gang links und rechts je eine Fläche mit
   ≈ 80 % (0,5 m Abstand), keine Fläche jenseits von 2 m und keine Fläche, die hinter
   einer Wand liegt.
-- [ ] `Arena`, `WallFace`, `WallHum`, `Loudness`, `Stride` umsetzen.
-- [ ] `DialMenuTest`: Ein Menü mit vorderem Punkt legt diesen auf 0°, den davor auf
+- [x] `Arena`, `WallFace`, `WallHum`, `Loudness`, `Stride` umsetzen.
+- [x] `DialMenuTest`: Ein Menü mit vorderem Punkt legt diesen auf 0°, den davor auf
   −30°, wählt ihn beim Öffnen und meldet beim Drehen nach links den Punkt davor.
-- [ ] `DialMenu(items, front)` umsetzen, `MainMenuItem` um `STORY` und `front()`
+- [x] `DialMenu(items, front)` umsetzen, `MainMenuItem` um `STORY` und `front()`
   erweitern, `Level.STORY` ergänzen.
-- [ ] `RoundRulesTest`: `RoundRules.story()` hat Level-1-Arena, Start in der Mitte von
+- [x] `RoundRulesTest`: `RoundRules.story()` hat Level-1-Arena, Start in der Mitte von
   (1, 0), Laufgeschwindigkeit 1 m/s. In dieser Phase noch keine Gegner (Gegnerlimit 0)
   und kein Ausgang.
-- [ ] `RoundRules` um `walkingPace` und `mostEnemiesInAll` erweitern, `story()`
+- [x] `RoundRules` um `walkingPace` und `mostEnemiesInAll` erweitern, `story()`
   anlegen. Tutorial und Arcade ohne beides.
-- [ ] `RoundTest`: Nach `startWalking` bewegt `advance` den Spieler mit 1 m/s in
+- [x] `RoundTest`: Nach `startWalking` bewegt `advance` den Spieler mit 1 m/s in
   Zielrichtung. `stopWalking` hält ihn an. Ohne Laufgeschwindigkeit bewegt sich nichts.
-- [ ] `RoundTest`: Beim Loslaufen sofort ein Schritt, danach alle 500 ms einer aus
+- [x] `RoundTest`: Beim Loslaufen sofort ein Schritt, danach alle 500 ms einer aus
   `Sound.PLAYER_STEPS`, im Stehen keiner.
-- [ ] `RoundTest`: `WALL_BUMP` genau einmal beim ersten gekappten Frame, erneut erst
+- [x] `RoundTest`: `WALL_BUMP` genau einmal beim ersten gekappten Frame, erneut erst
   nach einem ungekappten Frame oder neuem Loslaufen.
-- [ ] `RoundTest`: `wallHums()` liefert die Summen um die aktuelle Spielerposition, in
+- [x] `RoundTest`: `wallHums()` liefert die Summen um die aktuelle Spielerposition, in
   Runden ohne Laufgeschwindigkeit und nach Rundenende eine leere Liste.
-- [ ] `RoundTest`: Eine Kugel aus dem Raum nach Norden endet an der inneren Wand.
-- [ ] `RoundTest`: Ohne Gegnerlimit läuft das Erscheinen wie bisher, mit Limit 0
+- [x] `RoundTest`: Eine Kugel aus dem Raum nach Norden endet an der inneren Wand.
+- [x] `RoundTest`: Ohne Gegnerlimit läuft das Erscheinen wie bisher, mit Limit 0
   erscheint kein Gegner.
-- [ ] `Round` umsetzen: beweglicher Spieler, `startWalking`, `stopWalking`, Schritte,
+- [x] `Round` umsetzen: beweglicher Spieler, `startWalking`, `stopWalking`, Schritte,
   Anstoß, `wallHums`, Gegnerlimit, `Round.story(now, randomness)`.
-- [ ] `Sound` um `PLAYER_STEP_1` bis `_3`, `PLAYER_STEPS` und `WALL_BUMP` erweitern,
+- [x] `Sound` um `PLAYER_STEP_1` bis `_3`, `PLAYER_STEPS` und `WALL_BUMP` erweitern,
   `Vibration.WALL_BUMP` (30 ms) ergänzen.
-- [ ] `SoundStage.hum` ergänzen, in `FeltSoundStage`, `SeenSoundStage` und
+- [x] `SoundStage.hum` ergänzen, in `FeltSoundStage`, `SeenSoundStage` und
   `RecordingSoundStage` durchreichen bzw. aufzeichnen.
-- [ ] `ScreenSize.isInTopQuarter` mit Test.
-- [ ] `PlayGameTest`: Das Hauptmenü öffnet mit „Storymodus“, Tippen startet Level 1 mit
+- [x] `ScreenSize.isInTopQuarter` mit Test.
+- [x] `PlayGameTest`: Das Hauptmenü öffnet mit „Storymodus“, Tippen startet Level 1 mit
   Startansage und Arcade-Musik.
-- [ ] `PlayGameTest`: Aufsetzen im obersten Viertel lässt den Spieler laufen, die
+- [x] `PlayGameTest`: Aufsetzen im obersten Viertel lässt den Spieler laufen, die
   Hörposition folgt, Loslassen hält an, und diese Berührung löst keine Geste aus.
   Aufsetzen weiter unten verhält sich wie bisher. In Tutorial und Arcade startet
   Aufsetzen oben kein Laufen.
-- [ ] `PlayGameTest`: Während des Laufens werden weitere Berührungen ignoriert. Pause
+- [x] `PlayGameTest`: Während des Laufens werden weitere Berührungen ignoriert. Pause
   und Verstecken der Seite beenden das Laufen und lassen das Summen verstummen.
-- [ ] `PlayGameTest`: Ein Wisch nach oben im Storymodus nennt zuerst den Laufhinweis,
+- [x] `PlayGameTest`: Ein Wisch nach oben im Storymodus nennt zuerst den Laufhinweis,
   dann Gesten und Status.
-- [ ] `PlayGame` umsetzen: `onPress`, `onRelease`, Menütexte, `startRound` für
+- [x] `PlayGame` umsetzen: `onPress`, `onRelease`, Menütexte, `startRound` für
   `STORY`, je Frame `placeListener` und `hum`, `musicOf(STORY)` = `Music.ARCADE`.
-- [ ] `TouchInput` meldet Aufsetzen und Loslassen, `LurkingFear` verdrahtet die
+- [x] `TouchInput` meldet Aufsetzen und Loslassen, `LurkingFear` verdrahtet die
   Rückrufe.
-- [ ] Schrittdateien nach `src/main/webapp/sounds/player/step-01.wav` bis
+- [x] Schrittdateien nach `src/main/webapp/sounds/player/step-01.wav` bis
   `step-03.wav` verschieben (`git mv`), `SoundFiles` eintragen.
-- [ ] CC0-Aufnahme für den Anstoß suchen (dumpfer Schlag gegen Beton oder Holz, kurz,
+- [x] CC0-Aufnahme für den Anstoß suchen (dumpfer Schlag gegen Beton oder Holz, kurz,
   ohne Nachhall), als `src/main/webapp/sounds/player/wall-bump.wav` ablegen, Quelle in
   `docs/design.md` festhalten.
-- [ ] `WebAudioSoundStage.hum` umsetzen: Stimmenvorrat mit Oszillator 70 Hz plus
+- [x] `WebAudioSoundStage.hum` umsetzen: Stimmenvorrat mit Oszillator 70 Hz plus
   tiefpassgefiltertem Rauschen, HRTF-Panner, sanfte Lautstärkeänderung, überzählige
   Stimmen stumm.
-- [ ] `docs/design.md`: Hauptmenü aktualisieren, Abschnitt „Storymodus“ mit Karte,
+- [x] `docs/design.md`: Hauptmenü aktualisieren, Abschnitt „Storymodus“ mit Karte,
   Laufen, Anstoß und Wandsummen anlegen.
 
 **Automatisierte Verifikation**:
-- [ ] Neue Fälle in `ArenaTest`, `DialMenuTest`, `RoundRulesTest`, `RoundTest`,
+- [x] Neue Fälle in `ArenaTest`, `DialMenuTest`, `RoundRulesTest`, `RoundTest`,
   `PlayGameTest` und für `ScreenSize` laufen grün.
-- [ ] Bestehende Tests für Tutorial, Arcade, Hund, Zielhilfe und Menüs bleiben grün.
-- [ ] `gradlew build` läuft durch (Tests, Lint, Architekturtest, TeaVM).
+- [x] Bestehende Tests für Tutorial, Arcade, Hund, Zielhilfe und Menüs bleiben grün.
+- [x] `gradlew build` läuft durch (Tests, Lint, Architekturtest, TeaVM).
 
 **Manuelle Verifikation**:
 - [ ] Hauptmenü: Storymodus liegt vorne, Tutorial links davon, Arcade rechts davon.
@@ -400,34 +400,34 @@ Der Ausgang pingt, klingt hinter Wänden dumpf und beendet beim Betreten das Lev
 eigener Ergebnisanzeige und Ansage.
 
 **Aufgaben**:
-- [ ] `RoundRulesTest`: `RoundRules.story()` hat den Ausgang auf (9, 9).
-- [ ] `RoundTest`: Beim Start und dann alle 3 s erklingt `EXIT_PING` aus der Mitte des
+- [x] `RoundRulesTest`: `RoundRules.story()` hat den Ausgang auf (9, 9).
+- [x] `RoundTest`: Beim Start und dann alle 3 s erklingt `EXIT_PING` aus der Mitte des
   Ausgangs, gedämpft genau dann, wenn eine Wand zwischen Spieler und Ausgang liegt.
-- [ ] `RoundTest`: Betritt der Spieler die Ausgangskachel, endet die Runde mit
+- [x] `RoundTest`: Betritt der Spieler die Ausgangskachel, endet die Runde mit
   `EXIT_REACHED`, die Statistik ist sofort fällig, Laufen und Summen enden.
-- [ ] `RoundRules.exit`, `RoundEnding.EXIT_REACHED`, Ping-Planung und Ausgangsprüfung in
+- [x] `RoundRules.exit`, `RoundEnding.EXIT_REACHED`, Ping-Planung und Ausgangsprüfung in
   `Round` umsetzen.
-- [ ] `SoundCue.muffled` und `SoundCue.muffledAt` ergänzen, `Mood` behält die Dämpfung
+- [x] `SoundCue.muffled` und `SoundCue.muffledAt` ergänzen, `Mood` behält die Dämpfung
   beim Tausch bei (Test in `MoodTest`).
-- [ ] `Sound.EXIT_PING` mit `isSynthesized()` ergänzen. `SoundFiles` und das Laden in
+- [x] `Sound.EXIT_PING` mit `isSynthesized()` ergänzen. `SoundFiles` und das Laden in
   `WebAudioSoundStage` lassen erzeugte Klänge aus.
-- [ ] `WebAudioSoundStage`: Ping als Sinus (etwa 1,3 kHz, 40 ms Anschwellen, 600 ms
+- [x] `WebAudioSoundStage`: Ping als Sinus (etwa 1,3 kHz, 40 ms Anschwellen, 600 ms
   Ausklingen) erzeugen, gedämpft über Tiefpass (etwa 600 Hz). `SoundMix.rolloffOf` und
   `farthestHeardOf` anwenden.
-- [ ] `SpokenStatisticsTest` und `ShownRecordTest`: „Level 1 geschafft. …“ und „Level
+- [x] `SpokenStatisticsTest` und `ShownRecordTest`: „Level 1 geschafft. …“ und „Level
   geschafft“ für `EXIT_REACHED`.
-- [ ] `ShownResult` und `SpokenStatistics` umsetzen.
-- [ ] `PlayGameTest`: Im Storymodus verstummt die Musik beim Erreichen des Ausgangs,
+- [x] `ShownResult` und `SpokenStatistics` umsetzen.
+- [x] `PlayGameTest`: Im Storymodus verstummt die Musik beim Erreichen des Ausgangs,
   danach kommen Ergebnisanzeige und Ansage, Tippen öffnet das Hauptmenü, und es wird
   kein Highscore gespeichert.
-- [ ] `PlayGame` umsetzen (`playMusicFor(EXIT_REACHED)`, `isNewHighscore` nur für
+- [x] `PlayGame` umsetzen (`playMusicFor(EXIT_REACHED)`, `isNewHighscore` nur für
   Arcade bleibt).
-- [ ] `docs/design.md`: Abschnitt „Storymodus“ um Ausgang, Ping und Levelende ergänzen.
+- [x] `docs/design.md`: Abschnitt „Storymodus“ um Ausgang, Ping und Levelende ergänzen.
 
 **Automatisierte Verifikation**:
-- [ ] Neue Fälle in `RoundRulesTest`, `RoundTest`, `MoodTest`, `SpokenStatisticsTest`,
+- [x] Neue Fälle in `RoundRulesTest`, `RoundTest`, `MoodTest`, `SpokenStatisticsTest`,
   `ShownRecordTest` und `PlayGameTest` laufen grün.
-- [ ] `gradlew build` läuft durch.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Am Start ist der Ping klar hörbar, dumpf und aus der Richtung des Ausgangs.
@@ -443,47 +443,47 @@ Ein Zombie wacht auf, sobald er den Spieler sieht, und läuft um Wände herum. S
 Rückstoß, Treffer und Zielhilfe beachten Wände.
 
 **Aufgaben**:
-- [ ] `ArenaTest`: `canSee` ist im Rechteck immer wahr, in Level 1 vom Start zum Zombie
+- [x] `ArenaTest`: `canSee` ist im Rechteck immer wahr, in Level 1 vom Start zum Zombie
   falsch und von (0, 9) zum Zombie wahr.
-- [ ] `ArenaTest`: `nextWaypoint` liefert bei freier Sicht das Ziel selbst, sonst den
+- [x] `ArenaTest`: `nextWaypoint` liefert bei freier Sicht das Ziel selbst, sonst den
   entferntesten sichtbaren Punkt des kürzesten Kachelwegs. Von Z zum Startraum ist das
   zuerst die Ecke (0, 9).
-- [ ] `canSee` und `nextWaypoint` umsetzen.
-- [ ] `ZombieTest`: Ein schlafender Zombie bewegt sich nicht und schlurft nicht, stöhnt
+- [x] `canSee` und `nextWaypoint` umsetzen.
+- [x] `ZombieTest`: Ein schlafender Zombie bewegt sich nicht und schlurft nicht, stöhnt
   aber. Mit freier Sicht wacht er auf und bleibt wach, auch wenn die Sicht wieder
   abreißt.
-- [ ] `ZombieTest`: Ein wacher Zombie läuft über die Wegpunkte und beißt, sobald er auf
+- [x] `ZombieTest`: Ein wacher Zombie läuft über die Wegpunkte und beißt, sobald er auf
   0,5 m am Spieler ist.
-- [ ] `ArenaTest`: `shoved` schiebt im Gang auch bei schrägem Stoß die vollen 3 m den
+- [x] `ArenaTest`: `shoved` schiebt im Gang auch bei schrägem Stoß die vollen 3 m den
   Gang entlang, hält 0,3 m Wandabstand, endet an einer Stirnwand, schiebt nie um eine
   Ecke und meldet `blocked`, sobald gekappt wurde. Im Rechteck ohne Wandkontakt gleiches
   Ergebnis wie bisher.
-- [ ] `Arena.shoved` umsetzen, `pushedAway` ablösen.
-- [ ] `ZombieTest`: Schubsen im Gang gleitet an der Wand entlang.
-- [ ] `RoundTest`: Wird ein Gegner durch Schubsen oder Rückstoß an eine Wand gedrückt,
+- [x] `Arena.shoved` umsetzen, `pushedAway` ablösen.
+- [x] `ZombieTest`: Schubsen im Gang gleitet an der Wand entlang.
+- [x] `RoundTest`: Wird ein Gegner durch Schubsen oder Rückstoß an eine Wand gedrückt,
   erklingt 300 ms später `WALL_BUMP` an seiner Landeposition, ohne Wandkontakt nicht.
   Bestehende Rückstoß-Tests am Arenarand auf das Gleiten anpassen.
-- [ ] `Enemy.hunt` und `Enemy.shoveAwayFrom` um die Arena erweitern, `Zombie` und `Dog`
+- [x] `Enemy.hunt` und `Enemy.shoveAwayFrom` um die Arena erweitern, `Zombie` und `Dog`
   anpassen. Die bestehenden Tests der beiden laufen mit Rechteck-Arena unverändert.
-- [ ] `RoundRulesTest`: `RoundRules.story()` setzt einen einzigen Arcade-Zombie in die
+- [x] `RoundRulesTest`: `RoundRules.story()` setzt einen einzigen Arcade-Zombie in die
   Mitte von (8, 9), Gegnerlimit 1.
-- [ ] `RoundTest`: Im Storymodus erscheint genau ein Zombie, nach seinem Tod keiner
+- [x] `RoundTest`: Im Storymodus erscheint genau ein Zombie, nach seinem Tod keiner
   mehr. Die Zielhilfe meldet ihn nicht, solange eine Wand dazwischen liegt. Eine Kugel
   auf ihn durch die Wand trifft nicht.
-- [ ] `RoundTest`: Das Stöhnen des schlafenden Zombies ist gedämpft, solange eine Wand
+- [x] `RoundTest`: Das Stöhnen des schlafenden Zombies ist gedämpft, solange eine Wand
   zwischen Spieler und Zombie liegt, und hell bei freier Sicht.
-- [ ] `Round` umsetzen: Klänge aus `Enemy.soundsDue` ohne Sichtlinie als gedämpft
+- [x] `Round` umsetzen: Klänge aus `Enemy.soundsDue` ohne Sichtlinie als gedämpft
   markieren.
-- [ ] `Round` umsetzen: Arena an Gegner weiterreichen, Zielhilfe nur mit sichtbaren
+- [x] `Round` umsetzen: Arena an Gegner weiterreichen, Zielhilfe nur mit sichtbaren
   Gegnern.
-- [ ] `docs/design.md`: Abschnitt „Storymodus“ um den Zombie ergänzen.
-- [ ] `docs/notes.txt`: „Storymodus“ auf `x` setzen und nach DONE verschieben.
+- [x] `docs/design.md`: Abschnitt „Storymodus“ um den Zombie ergänzen.
+- [x] `docs/notes.txt`: „Storymodus“ auf `x` setzen und nach DONE verschieben.
 
 **Automatisierte Verifikation**:
-- [ ] Neue Fälle in `ArenaTest`, `ZombieTest`, `RoundRulesTest` und `RoundTest` laufen
+- [x] Neue Fälle in `ArenaTest`, `ZombieTest`, `RoundRulesTest` und `RoundTest` laufen
   grün.
-- [ ] Bestehende Tests für Tutorial, Arcade und Hund bleiben grün.
-- [ ] `gradlew build` läuft durch.
+- [x] Bestehende Tests für Tutorial, Arcade und Hund bleiben grün.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Der Zombie stöhnt aus Richtung Ausgang, schlurft aber erst, wenn man oben um die
@@ -492,6 +492,28 @@ Rückstoß, Treffer und Zielhilfe beachten Wände.
 - [ ] Das ganze Level ist bis zum Ausgang spielbar, auch im niedlichen Modus.
 
 ## Notizen zur Umsetzung
+
+- Alle drei Phasen wurden auf Wunsch des Nutzers am Stück umgesetzt, die manuelle
+  Prüfung folgt gesammelt am Ende.
+- `Arena.drawn` liest eine Kachel je Zeichen ohne trennende Leerzeichen (Leerzeichen =
+  Wand). Die Marken P, Z und E sind das Enum `TileMark`, abgefragt über
+  `Arena.tileMarked`.
+- Die Rundentests des Storymodus liegen in `StoryRoundTest`, damit `RoundTest` nicht
+  weiter wächst. Die Anstoß-Tests im Arcade-Modus stehen in `RoundTest`.
+- Ein schlafender Zombie bewegt sich im Frame des Aufwachens noch nicht, sonst holte er
+  die verschlafene Zeit auf einen Schlag nach. Die Zombie-Tests wecken ihre Zombies mit
+  `wokenUp`, weil sie `soundsDue` ohne vorheriges `hunt` aufrufen.
+- `Arena.shoved` und `Arena.walk` ignorieren beim Kappen quer zur Bewegung Wandkacheln,
+  in die der Körper schon hineinragt, damit ein Gegner, der beim Laufen eine Ecke
+  geschnitten hat, nicht festklebt.
+- Der Anstoß nach einem Rückstoß erklingt nur, wenn der Gegner tatsächlich dorthin
+  gestoßen wurde. Der Tutorial-Zombie (Tempo 0) bleibt stehen und prallt deshalb nicht.
+- Die Entfernungsgrenze des Pings setzt die Bühne über die Panner-Position um, weil
+  `maxDistance` im Modell `inverse` nicht wirkt.
+- `wall-bump.wav` ist selbst synthetisiert statt einer CC0-Aufnahme (siehe
+  `docs/design.md`, Abschnitt „Storymodus“).
+- Die Schrittdateien waren noch nicht versioniert, sie wurden deshalb verschoben statt
+  per `git mv`.
 
 ## Verweise
 

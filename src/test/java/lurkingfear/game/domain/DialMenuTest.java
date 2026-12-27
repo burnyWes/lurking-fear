@@ -156,4 +156,36 @@ class DialMenuTest {
   private static Heading heading(double degrees) {
     return new Heading(new Angle(degrees));
   }
+
+  @Test
+  void a_menu_with_a_front_item_places_it_straight_ahead_and_opens_on_it() {
+    DialMenu<String> withFront = new DialMenu<>(List.of("first", "front", "last"), "front");
+
+    withFront.open();
+
+    assertThat(withFront.selected()).contains("front");
+    assertThat(withFront.turnTo(heading(10))).isEmpty();
+    assertThat(withFront.turnTo(heading(-30)))
+        .contains(new MenuChange.Selected<>("first", Turn.LEFT));
+    assertThat(withFront.turnTo(heading(30)))
+        .contains(new MenuChange.Selected<>("last", Turn.RIGHT));
+  }
+
+  @Test
+  void the_front_item_must_belong_to_the_menu() {
+    assertThatThrownBy(() -> new DialMenu<>(List.of("first"), "missing"))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void the_main_menu_has_the_story_mode_ahead_with_the_tutorial_to_its_left() {
+    assertThat(MainMenuItem.fromLeftToRight())
+        .containsExactly(
+            MainMenuItem.TUTORIAL,
+            MainMenuItem.STORY,
+            MainMenuItem.ARCADE,
+            MainMenuItem.HIGHSCORE,
+            MainMenuItem.OPTIONS);
+    assertThat(MainMenuItem.front()).isEqualTo(MainMenuItem.STORY);
+  }
 }

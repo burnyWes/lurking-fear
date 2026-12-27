@@ -43,7 +43,7 @@ class DogTest {
 
   @Test
   void first_runs_straight_at_the_player_at_two_meters_per_second_until_its_orbit() {
-    assertThat(dog.hunt(PLAYER, ORBIT_REACHED)).isEmpty();
+    assertThat(dog.hunt(PLAYER, Arena.arcade(), ORBIT_REACHED)).isEmpty();
 
     assertThat(dog.phase()).isEqualTo(DogPhase.CIRCLING);
     assertThat(dog.position().rightMeters()).isCloseTo(10, within(1e-9));
@@ -68,8 +68,11 @@ class DogTest {
     huntUntil(phaseIs(DogPhase.LEAPING));
     Moment leapStart = now;
 
-    assertThat(dog.hunt(PLAYER, leapStart.plus(new Milliseconds(LEAP_TIME.value() - 1)))).isEmpty();
-    Optional<Bite> bite = dog.hunt(PLAYER, leapStart.plus(LEAP_TIME));
+    assertThat(
+            dog.hunt(
+                PLAYER, Arena.arcade(), leapStart.plus(new Milliseconds(LEAP_TIME.value() - 1))))
+        .isEmpty();
+    Optional<Bite> bite = dog.hunt(PLAYER, Arena.arcade(), leapStart.plus(LEAP_TIME));
 
     assertThat(bite).isPresent();
     assertThat(bite.orElseThrow().spot().distanceTo(PLAYER).meters()).isCloseTo(0.5, within(1e-9));
@@ -151,7 +154,7 @@ class DogTest {
 
     turningDog.stagger(turningDog.position(), now);
     now = now.plus(DAZE);
-    turningDog.hunt(PLAYER, now);
+    turningDog.hunt(PLAYER, Arena.arcade(), now);
 
     assertThat(turningDog.phase()).isEqualTo(DogPhase.REACHING_ORBIT);
     assertThat(turningDog.orbit().direction()).isEqualTo(Turn.RIGHT);
@@ -164,7 +167,7 @@ class DogTest {
 
     turningDog.stagger(turningDog.position(), now);
     now = now.plus(DAZE);
-    turningDog.hunt(PLAYER, now);
+    turningDog.hunt(PLAYER, Arena.arcade(), now);
 
     huntUntil(turningDog, circlesTo(Turn.RIGHT).or(phaseIs(DogPhase.APPROACHING)));
     assertThat(turningDog.phase()).isEqualTo(DogPhase.APPROACHING);
@@ -195,21 +198,21 @@ class DogTest {
     Moment dazeEnd = now.plus(DAZE);
     Moment stillDazed = now.plus(new Milliseconds(DAZE.value() - 1));
 
-    assertThat(dog.hunt(PLAYER, stillDazed)).isEmpty();
+    assertThat(dog.hunt(PLAYER, Arena.arcade(), stillDazed)).isEmpty();
     assertThat(dog.phase()).isEqualTo(DogPhase.DAZED);
     assertThat(dog.position()).isEqualTo(thrownTo);
     assertThat(dog.soundsDue(stillDazed, randomness)).isEmpty();
 
-    dog.hunt(PLAYER, dazeEnd);
+    dog.hunt(PLAYER, Arena.arcade(), dazeEnd);
     assertThat(dog.phase()).isEqualTo(DogPhase.REACHING_ORBIT);
   }
 
   @Test
   void a_dog_dazed_on_its_way_to_the_first_orbit_heads_for_it_again() {
-    dog.hunt(PLAYER, new Moment(1000));
+    dog.hunt(PLAYER, Arena.arcade(), new Moment(1000));
 
     dog.stagger(dog.position(), new Moment(1000));
-    dog.hunt(PLAYER, new Moment(1000).plus(DAZE));
+    dog.hunt(PLAYER, Arena.arcade(), new Moment(1000).plus(DAZE));
 
     assertThat(dog.phase()).isEqualTo(DogPhase.REACHING_ORBIT);
   }
@@ -219,14 +222,14 @@ class DogTest {
     huntUntil(phaseIs(DogPhase.APPROACHING));
 
     dog.stagger(dog.position(), now);
-    dog.hunt(PLAYER, now.plus(DAZE));
+    dog.hunt(PLAYER, Arena.arcade(), now.plus(DAZE));
 
     assertThat(dog.phase()).isEqualTo(DogPhase.APPROACHING);
   }
 
   @Test
   void looks_narrow_with_its_head_in_the_middle_when_running_at_the_player() {
-    dog.hunt(PLAYER, new Moment(1000));
+    dog.hunt(PLAYER, Arena.arcade(), new Moment(1000));
 
     Silhouette seen = dog.silhouetteSeenFrom(PLAYER);
 
@@ -333,7 +336,7 @@ class DogTest {
   private void huntUntil(Dog hunter, Predicate<Dog> reached) {
     for (int frame = 0; frame < 5000; frame++) {
       now = now.plus(FRAME);
-      hunter.hunt(PLAYER, now);
+      hunter.hunt(PLAYER, Arena.arcade(), now);
       if (reached.test(hunter)) {
         return;
       }
@@ -344,7 +347,7 @@ class DogTest {
   private void huntFrames(Dog hunter, int frames) {
     for (int frame = 0; frame < frames; frame++) {
       now = now.plus(FRAME);
-      hunter.hunt(PLAYER, now);
+      hunter.hunt(PLAYER, Arena.arcade(), now);
     }
   }
 
@@ -352,7 +355,7 @@ class DogTest {
     List<SoundCue> heard = new ArrayList<>();
     for (int frame = 0; frame < 5000; frame++) {
       now = now.plus(FRAME);
-      turningDog.hunt(PLAYER, now);
+      turningDog.hunt(PLAYER, Arena.arcade(), now);
       heard.addAll(turningDog.soundsDue(now, turningRandomness));
       if (reached.test(turningDog)) {
         return heard;

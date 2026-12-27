@@ -173,7 +173,7 @@ class AimAssistTest {
     Dog dog =
         Dog.appear(new Position(1.5, 10), DogKind.arcade(), new Moment(0), new FixedRandomness(0));
     for (long millis = 10; dog.phase() != DogPhase.CIRCLING; millis += 10) {
-      dog.hunt(PLAYER, new Moment(millis));
+      dog.hunt(PLAYER, Arena.arcade(), new Moment(millis));
     }
     return dog;
   }

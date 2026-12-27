@@ -20,12 +20,18 @@ class SoundFilesTest {
   @ParameterizedTest
   @EnumSource(Sound.class)
   void every_sound_has_its_file(Sound sound) {
+    if (sound.isSynthesized()) {
+      return;
+    }
     assertThat(WEBAPP.resolve(SoundFiles.urlOf(sound))).isRegularFile();
   }
 
   @ParameterizedTest
   @EnumSource(Sound.class)
   void every_cute_and_dog_sound_is_mono(Sound sound) throws IOException {
+    if (sound.isSynthesized()) {
+      return;
+    }
     String url = SoundFiles.urlOf(sound);
     if (url.startsWith("sounds/cute/") || url.startsWith("sounds/enemies/dog/")) {
       assertThat(channelsOf(WEBAPP.resolve(url))).as(url).isEqualTo(1);

@@ -1,5 +1,6 @@
 package lurkingfear.game.application;
 
+import java.util.List;
 import java.util.Optional;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Emitter;
@@ -10,6 +11,7 @@ import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Volume;
+import lurkingfear.game.domain.WallHum;
 
 final class SeenSoundStage implements SoundStage {
 
@@ -45,6 +47,11 @@ final class SeenSoundStage implements SoundStage {
   @Override
   public void adjust(Volume volume) {
     heard.adjust(volume);
+  }
+
+  @Override
+  public void hum(List<WallHum> hums) {
+    heard.hum(hums);
   }
 
   @Override

@@ -15,6 +15,11 @@ final class SoundMix {
   private static final float WALL_IMPACT = 3;
   private static final float ZOMBIE_LANDING = 3.5f;
   private static final float DOG_BARK = 3;
+  private static final float WALL_HUM = 0.5f;
+  private static final float SAME_AS_ENEMIES = 1;
+  private static final float HALF_AS_STEEP_AS_ENEMIES = 0.5f;
+  private static final float UNLIMITED_METERS = Float.POSITIVE_INFINITY;
+  private static final float EXIT_PING_FARTHEST_METERS = 4;
 
   private SoundMix() {}
 
@@ -40,5 +45,17 @@ final class SoundMix {
       case ZOMBIE_SHOVE, ZOMBIE_FALL, DOG_FALL, PLUSH_THUMP -> ZOMBIE_LANDING;
       default -> FULL;
     };
+  }
+
+  static float rolloffOf(Sound sound) {
+    return sound == Sound.EXIT_PING ? HALF_AS_STEEP_AS_ENEMIES : SAME_AS_ENEMIES;
+  }
+
+  static float farthestHeardOf(Sound sound) {
+    return sound == Sound.EXIT_PING ? EXIT_PING_FARTHEST_METERS : UNLIMITED_METERS;
+  }
+
+  static float wallHum() {
+    return WALL_HUM;
   }
 }

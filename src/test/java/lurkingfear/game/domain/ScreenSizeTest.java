@@ -1,0 +1,22 @@
+package lurkingfear.game.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+class ScreenSizeTest {
+
+  private static final ScreenSize SCREEN = new ScreenSize(400, 800);
+
+  @Test
+  void the_top_quarter_ends_a_quarter_of_the_height_down() {
+    assertThat(SCREEN.isInTopQuarter(new TouchSample(200, 199, 0))).isTrue();
+    assertThat(SCREEN.isInTopQuarter(new TouchSample(200, 200, 0))).isFalse();
+  }
+
+  @Test
+  void the_upper_half_ends_in_the_middle() {
+    assertThat(SCREEN.isInUpperHalf(new TouchSample(200, 399, 0))).isTrue();
+    assertThat(SCREEN.isInUpperHalf(new TouchSample(200, 400, 0))).isFalse();
+  }
+}

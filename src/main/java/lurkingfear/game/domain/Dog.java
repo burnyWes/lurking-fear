@@ -91,7 +91,7 @@ public final class Dog implements Enemy {
   }
 
   @Override
-  public Optional<Bite> hunt(Position prey, Moment now) {
+  public Optional<Bite> hunt(Position prey, Arena arena, Moment now) {
     if (isDead()) {
       return Optional.empty();
     }
@@ -147,7 +147,9 @@ public final class Dog implements Enemy {
   }
 
   @Override
-  public void shoveAwayFrom(Position prey, Moment now) {}
+  public Stride shoveAwayFrom(Position prey, Arena arena, Moment now) {
+    return Stride.standingAt(position);
+  }
 
   @Override
   public Silhouette silhouetteSeenFrom(Position viewer) {

@@ -49,4 +49,10 @@ class VibrationTest {
     }
     assertThat(Vibration.HIT.isAtLeastAsStrongAs(Vibration.BITE)).isFalse();
   }
+
+  @Test
+  void bumping_into_a_wall_is_felt_briefly() {
+    assertThat(Vibration.accompanying(Sound.WALL_BUMP)).contains(Vibration.WALL_BUMP);
+    assertThat(Vibration.WALL_BUMP.duration()).isEqualTo(new Milliseconds(30));
+  }
 }

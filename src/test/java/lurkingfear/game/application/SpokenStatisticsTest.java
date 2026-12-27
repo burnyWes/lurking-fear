@@ -219,4 +219,23 @@ class SpokenStatisticsTest {
     return new RoundStatistics(
         RoundEnding.PLAYER_KILLED, kills, new Milliseconds(192_000), 40, 30, 4);
   }
+
+  @Test
+  void sums_up_the_level_once_its_exit_is_reached() {
+    assertThat(
+            SpokenStatistics.of(
+                    new RoundStatistics(
+                        RoundEnding.EXIT_REACHED,
+                        Kills.none().plus(EnemyKind.ZOMBIE, 1),
+                        new Milliseconds(80_000),
+                        9,
+                        5,
+                        1),
+                    false,
+                    Mood.SCARY)
+                .text())
+        .isEqualTo(
+            "Level 1 geschafft. 1 Zombie in 1 Minute 20. 9 Schüsse, 5 Treffer, davon 1"
+                + " Kopfschuss. Tippe, um das Hauptmenü zu öffnen.");
+  }
 }

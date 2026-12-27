@@ -13,17 +13,31 @@ import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Volume;
+import lurkingfear.game.domain.WallHum;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.webaudio.AudioBuffer;
 import org.teavm.jso.webaudio.AudioBufferSourceNode;
 import org.teavm.jso.webaudio.AudioContext;
 import org.teavm.jso.webaudio.AudioNode;
+import org.teavm.jso.webaudio.BiquadFilterNode;
 import org.teavm.jso.webaudio.GainNode;
+import org.teavm.jso.webaudio.OscillatorNode;
 import org.teavm.jso.webaudio.PannerNode;
 
 public final class WebAudioSoundStage implements SoundStage {
 
   private static final float REFERENCE_DISTANCE_METERS = 1;
+  private static final float MUFFLED_ABOVE_HERTZ = 600;
+  private static final float PING_HERTZ = 1300;
+  private static final double PING_SWELL_SECONDS = 0.04;
+  private static final double PING_FADE_SECONDS = 0.6;
+  private static final float INAUDIBLE = 0.0001f;
+  private static final float HUM_HERTZ = 70;
+  private static final float HUM_NOISE_BELOW_HERTZ = 180;
+  private static final float HUM_TONE_SHARE = 0.8f;
+  private static final float HUM_NOISE_SHARE = 0.25f;
+  private static final float HUM_GLIDE_SECONDS = 0.05f;
+  private static final double NOISE_SECONDS = 2;
 
   private final SharedAudioContext audio;
   private final Map<Sound, AudioBuffer> buffers = new EnumMap<>(Sound.class);
@@ -32,6 +46,8 @@ public final class WebAudioSoundStage implements SoundStage {
   private Volume effectsVolume = Volume.FULL;
   private GainNode effects;
   private AudioBufferSourceNode runningPreview;
+  private final List<HumVoice> humVoices = new ArrayList<>();
+  private AudioBuffer noise;
 
   public WebAudioSoundStage(SharedAudioContext audio) {
     this.audio = audio;
@@ -41,6 +57,9 @@ public final class WebAudioSoundStage implements SoundStage {
     AudioContext audio = context();
     playSilenceToUnlock(audio);
     for (Sound sound : Sound.values()) {
+      if (sound.isSynthesized()) {
+        continue;
+      }
       AudioFiles.decode(
           audio,
           SoundFiles.urlOf(sound),
@@ -64,6 +83,10 @@ public final class WebAudioSoundStage implements SoundStage {
 
   @Override
   public void play(SoundCue cue) {
+    if (cue.sound().isSynthesized()) {
+      playPing(cue);
+      return;
+    }
     AudioBuffer buffer = buffers.get(cue.sound());
     if (buffer == null) {
       return;
@@ -73,7 +96,7 @@ public final class WebAudioSoundStage implements SoundStage {
     source.setBuffer(buffer);
     AudioNode output = effects();
     if (cue.source().isPresent()) {
-      PannerNode panner = pannerAt(cue.source().get());
+      PannerNode panner = pannerAt(cue.source().get(), cue.sound());
       double endsAt = audio.getCurrentTime() + buffer.getDuration();
       cue.emitter()
           .ifPresent(emitter ->
@@ -85,9 +108,108 @@ public final class WebAudioSoundStage implements SoundStage {
     GainNode volume = audio.createGain();
     volume.getGain().setValue(SoundMix.volumeOf(cue.sound()));
     source.connect(volume);
-    volume.connect(output);
+    volume.connect(muffledIfNeeded(cue, output));
     source.start();
   }
+
+  private void playPing(SoundCue cue) {
+    AudioContext audio = context();
+    double now = audio.getCurrentTime();
+    OscillatorNode tone = audio.createOscillator();
+    tone.setType("sine");
+    tone.getFrequency().setValue(PING_HERTZ);
+    GainNode envelope = audio.createGain();
+    envelope.getGain().setValueAtTime(INAUDIBLE, now);
+    envelope
+        .getGain()
+        .linearRampToValueAtTime(SoundMix.volumeOf(cue.sound()), now + PING_SWELL_SECONDS);
+    envelope
+        .getGain()
+        .exponentialRampToValueAtTime(INAUDIBLE, now + PING_SWELL_SECONDS + PING_FADE_SECONDS);
+    AudioNode output =
+        cue.source().<AudioNode>map(source -> pannerAt(source, cue.sound())).orElse(effects());
+    tone.connect(envelope);
+    envelope.connect(muffledIfNeeded(cue, output));
+    tone.start(now);
+    tone.stop(now + PING_SWELL_SECONDS + PING_FADE_SECONDS);
+  }
+
+  private AudioNode muffledIfNeeded(SoundCue cue, AudioNode output) {
+    if (!cue.muffled()) {
+      return output;
+    }
+    BiquadFilterNode lowPass = context().createBiquadFilter();
+    lowPass.setType("lowpass");
+    lowPass.getFrequency().setValue(MUFFLED_ABOVE_HERTZ);
+    lowPass.connect(output);
+    return lowPass;
+  }
+
+  @Override
+  public void hum(List<WallHum> hums) {
+    if (listener == null) {
+      return;
+    }
+    double now = context().getCurrentTime();
+    while (humVoices.size() < hums.size()) {
+      humVoices.add(newHumVoice());
+    }
+    for (int index = 0; index < humVoices.size(); index++) {
+      HumVoice voice = humVoices.get(index);
+      float loudness = 0;
+      if (index < hums.size()) {
+        WallHum hum = hums.get(index);
+        place(voice.panner(), hum.source());
+        loudness = (float) hum.loudness().fraction() * SoundMix.wallHum();
+      }
+      voice.volume().getGain().setTargetAtTime(loudness, now, HUM_GLIDE_SECONDS);
+    }
+  }
+
+  private HumVoice newHumVoice() {
+    AudioContext audio = context();
+    PannerNode panner = audio.createPanner();
+    mixDownToMono(panner);
+    panner.setPanningModel("HRTF");
+    panner.setRolloffFactor(0);
+    panner.connect(effects());
+    GainNode volume = audio.createGain();
+    volume.getGain().setValue(0);
+    volume.connect(panner);
+    OscillatorNode tone = audio.createOscillator();
+    tone.setType("sine");
+    tone.getFrequency().setValue(HUM_HERTZ);
+    GainNode toneShare = audio.createGain();
+    toneShare.getGain().setValue(HUM_TONE_SHARE);
+    tone.connect(toneShare);
+    toneShare.connect(volume);
+    AudioBufferSourceNode rustle = audio.createBufferSource();
+    rustle.setBuffer(noise());
+    rustle.setLoop(true);
+    BiquadFilterNode lowPass = audio.createBiquadFilter();
+    lowPass.setType("lowpass");
+    lowPass.getFrequency().setValue(HUM_NOISE_BELOW_HERTZ);
+    GainNode noiseShare = audio.createGain();
+    noiseShare.getGain().setValue(HUM_NOISE_SHARE);
+    rustle.connect(lowPass);
+    lowPass.connect(noiseShare);
+    noiseShare.connect(volume);
+    tone.start();
+    rustle.start();
+    return new HumVoice(panner, volume);
+  }
+
+  private AudioBuffer noise() {
+    if (noise == null) {
+      AudioContext audio = context();
+      int length = (int) (audio.getSampleRate() * NOISE_SECONDS);
+      noise = audio.createBuffer(1, length, audio.getSampleRate());
+      fillWithNoise(noise);
+    }
+    return noise;
+  }
+
+  private record HumVoice(PannerNode panner, GainNode volume) {}
 
   @Override
   public void follow(Emitter emitter, Position position) {
@@ -143,7 +265,7 @@ public final class WebAudioSoundStage implements SoundStage {
     return effects;
   }
 
-  private PannerNode pannerAt(Position position) {
+  private PannerNode pannerAt(Position position, Sound sound) {
     if (listener == null) {
       throw new IllegalStateException("Hörposition fehlt");
     }
@@ -153,16 +275,22 @@ public final class WebAudioSoundStage implements SoundStage {
     panner.setPanningModel("HRTF");
     panner.setDistanceModel("inverse");
     panner.setRefDistance(REFERENCE_DISTANCE_METERS);
-    place(panner, position);
+    panner.setRolloffFactor(SoundMix.rolloffOf(sound));
+    place(panner, position, SoundMix.farthestHeardOf(sound));
     panner.connect(effects());
     return panner;
   }
 
   private void place(PannerNode panner, Position position) {
-    panner.setPosition(
-        (float) (position.rightMeters() - listener.rightMeters()),
-        0,
-        (float) -(position.aheadMeters() - listener.aheadMeters()));
+    place(panner, position, Float.POSITIVE_INFINITY);
+  }
+
+  private void place(PannerNode panner, Position position, float farthestMeters) {
+    double rightward = position.rightMeters() - listener.rightMeters();
+    double ahead = position.aheadMeters() - listener.aheadMeters();
+    double apart = Math.hypot(rightward, ahead);
+    double nearer = apart > farthestMeters ? farthestMeters / apart : 1;
+    panner.setPosition((float) (rightward * nearer), 0, (float) -(ahead * nearer));
   }
 
   private record MovingVoice(PannerNode panner, double endsAt) {}
@@ -182,4 +310,11 @@ public final class WebAudioSoundStage implements SoundStage {
       params = {"node"},
       script = "node.channelCount = 1; node.channelCountMode = 'explicit';")
   private static native void mixDownToMono(AudioNode node);
+
+  @JSBody(
+      params = {"buffer"},
+      script =
+          "var samples = buffer.getChannelData(0);"
+              + " for (var i = 0; i < samples.length; i++) { samples[i] = Math.random() * 2 - 1; }")
+  private static native void fillWithNoise(AudioBuffer buffer);
 }

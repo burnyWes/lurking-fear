@@ -1,5 +1,7 @@
 package lurkingfear.game.domain;
 
+import java.util.Optional;
+
 final class DogArcade {
 
   private static final Milliseconds SPAWN_PAUSE = new Milliseconds(3000);
@@ -15,7 +17,10 @@ final class DogArcade {
         arcade.zombies(),
         arcade.dogs(),
         SpawnSchedule.only(EnemyKind.DOG, 1, SPAWN_PAUSE, SPAWN_PAUSE),
-        arcade.killsToClear());
+        arcade.killsToClear(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty());
   }
 
   static Round round(Moment start, Randomness randomness) {

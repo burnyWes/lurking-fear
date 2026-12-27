@@ -15,16 +15,27 @@ public final class TouchInput {
 
   private static final int NO_TOUCH = -1;
 
+  private final BiConsumer<TouchSample, ScreenSize> onPress;
   private final BiConsumer<TouchTrace, ScreenSize> onTrace;
+  private final Runnable onRelease;
   private int trackedTouch = NO_TOUCH;
   private TouchSample start;
 
-  private TouchInput(BiConsumer<TouchTrace, ScreenSize> onTrace) {
+  private TouchInput(
+      BiConsumer<TouchSample, ScreenSize> onPress,
+      BiConsumer<TouchTrace, ScreenSize> onTrace,
+      Runnable onRelease) {
+    this.onPress = onPress;
     this.onTrace = onTrace;
+    this.onRelease = onRelease;
   }
 
-  public static void attach(EventTarget surface, BiConsumer<TouchTrace, ScreenSize> onTrace) {
-    TouchInput input = new TouchInput(onTrace);
+  public static void attach(
+      EventTarget surface,
+      BiConsumer<TouchSample, ScreenSize> onPress,
+      BiConsumer<TouchTrace, ScreenSize> onTrace,
+      Runnable onRelease) {
+    TouchInput input = new TouchInput(onPress, onTrace, onRelease);
     listenWithoutBrowserGestures(surface, "touchstart", input::touchStarted);
     listenWithoutBrowserGestures(surface, "touchmove", TouchEvent::preventDefault);
     listenWithoutBrowserGestures(surface, "touchend", input::touchEnded);
@@ -39,6 +50,7 @@ public final class TouchInput {
     Touch touch = event.getChangedTouches().get(0);
     trackedTouch = touch.getIdentifier();
     start = sampleOf(touch);
+    onPress.accept(start, currentScreen());
   }
 
   private void touchEnded(TouchEvent event) {
@@ -48,13 +60,18 @@ public final class TouchInput {
       if (touch.getIdentifier() == trackedTouch) {
         trackedTouch = NO_TOUCH;
         onTrace.accept(new TouchTrace(start, sampleOf(touch)), currentScreen());
+        onRelease.run();
         return;
       }
     }
   }
 
   private void touchCancelled(TouchEvent event) {
+    if (trackedTouch == NO_TOUCH) {
+      return;
+    }
     trackedTouch = NO_TOUCH;
+    onRelease.run();
   }
 
   private static TouchSample sampleOf(Touch touch) {

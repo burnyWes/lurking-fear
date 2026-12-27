@@ -16,6 +16,9 @@ final class ZombieArcade {
         ZombieKind.arcade(),
         DogKind.arcade(),
         SpawnSchedule.only(EnemyKind.ZOMBIE, 8, new Milliseconds(3000), new Milliseconds(10_000)),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
         Optional.empty());
   }
 

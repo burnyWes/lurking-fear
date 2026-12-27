@@ -7,6 +7,7 @@ import java.util.Optional;
 public enum Vibration {
   MENU_UNSELECT(8),
   MENU_SELECT(15),
+  WALL_BUMP(30),
   MENU_CONFIRM(30),
   HIT(40),
   HEADSHOT(40, 60, 40),
@@ -28,6 +29,7 @@ public enum Vibration {
       case MENU_SELECT -> Optional.of(MENU_SELECT);
       case MENU_UNSELECT -> Optional.of(MENU_UNSELECT);
       case MENU_CONFIRM -> Optional.of(MENU_CONFIRM);
+      case WALL_BUMP -> Optional.of(WALL_BUMP);
       default -> Optional.empty();
     };
   }

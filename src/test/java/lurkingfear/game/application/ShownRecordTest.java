@@ -119,4 +119,11 @@ class ShownRecordTest {
             4),
         achievedOn);
   }
+
+  @Test
+  void the_result_is_headed_after_how_the_round_ended() {
+    assertThat(ShownResult.headingOf(RoundEnding.CLEARED)).isEqualTo("Tutorial geschafft");
+    assertThat(ShownResult.headingOf(RoundEnding.EXIT_REACHED)).isEqualTo("Level geschafft");
+    assertThat(ShownResult.headingOf(RoundEnding.PLAYER_KILLED)).isEqualTo("Game over");
+  }
 }

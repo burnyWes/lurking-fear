@@ -39,6 +39,7 @@ final class SpokenStatistics {
   private static String openingFor(RoundEnding ending, Mood mood) {
     return switch (ending) {
       case CLEARED -> "Tutorial geschafft. ";
+      case EXIT_REACHED -> "Level 1 geschafft. ";
       case PLAYER_KILLED ->
           switch (mood) {
             case SCARY -> "Du bist tot. ";

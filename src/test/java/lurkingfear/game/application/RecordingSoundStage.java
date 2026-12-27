@@ -11,6 +11,7 @@ import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Volume;
+import lurkingfear.game.domain.WallHum;
 
 final class RecordingSoundStage implements SoundStage {
 
@@ -22,6 +23,7 @@ final class RecordingSoundStage implements SoundStage {
   private Volume volume;
   private Position listener;
   private Heading heading;
+  private List<WallHum> hums = List.of();
 
   @Override
   public void placeListener(Position position) {
@@ -51,6 +53,15 @@ final class RecordingSoundStage implements SoundStage {
   @Override
   public void preview(Sound sound, Volume volume) {
     previews.add(new Preview(sound, volume));
+  }
+
+  @Override
+  public void hum(List<WallHum> hums) {
+    this.hums = List.copyOf(hums);
+  }
+
+  List<WallHum> hums() {
+    return hums;
   }
 
   Map<Emitter, Position> followed() {

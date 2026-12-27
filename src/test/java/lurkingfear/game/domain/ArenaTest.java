@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ArenaTest {
@@ -85,7 +86,7 @@ class ArenaTest {
 
   @Test
   void needs_at_least_one_tile() {
-    assertThatThrownBy(() -> new Arena(0, 3)).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> Arena.rectangle(0, 3)).isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
@@ -136,44 +137,6 @@ class ArenaTest {
         .isCloseTo(0.5, within(1e-9));
   }
 
-  @Test
-  void a_push_in_the_open_carries_the_full_distance_away_from_the_pusher() {
-    Arena arcade = Arena.arcade();
-
-    Position pushed = arcade.pushedAway(arcade.middle(), new Position(10, 15), new Distance(1.5));
-
-    assertThat(pushed).isEqualTo(new Position(10, 16.5));
-  }
-
-  @Test
-  void a_push_stops_half_a_meter_before_the_wall() {
-    Arena arcade = Arena.arcade();
-
-    Position pushed = arcade.pushedAway(arcade.middle(), new Position(10, 19), new Distance(1.5));
-
-    assertThat(pushed.rightMeters()).isCloseTo(10, within(1e-9));
-    assertThat(pushed.aheadMeters()).isCloseTo(19.5, within(1e-9));
-  }
-
-  @Test
-  void a_push_half_a_meter_before_the_wall_moves_nothing() {
-    Arena arcade = Arena.arcade();
-    Position atTheEdge = new Position(10, 19.5);
-
-    assertThat(arcade.pushedAway(arcade.middle(), atTheEdge, new Distance(1.5)))
-        .isEqualTo(atTheEdge);
-  }
-
-  @Test
-  void a_push_into_the_corner_stops_at_the_edge_spot_on_its_line() {
-    Arena arcade = Arena.arcade();
-
-    Position pushed = arcade.pushedAway(arcade.middle(), new Position(19, 19), new Distance(1.5));
-
-    assertThat(pushed.rightMeters()).isCloseTo(19.646, within(1e-3));
-    assertThat(pushed.aheadMeters()).isCloseTo(19.646, within(1e-3));
-  }
-
   private static void assertEdgeSpot(Angle direction, Position expected) {
     Arena arcade = Arena.arcade();
 
@@ -191,5 +154,194 @@ class ArenaTest {
 
     assertThat(wallHit.rightMeters()).isCloseTo(10, within(1e-3));
     assertThat(wallHit.aheadMeters()).isCloseTo(20, within(1e-3));
+  }
+
+  @Test
+  void story_level_one_is_drawn_from_its_map() {
+    Arena level = Arena.storyLevelOne();
+
+    long floorTiles =
+        java.util.stream.IntStream.range(0, 10)
+            .boxed()
+            .flatMap(column ->
+                java.util.stream.IntStream.range(0, 10).mapToObj(row -> new Tile(column, row)))
+            .filter(level::contains)
+            .count();
+    assertThat(floorTiles).isEqualTo(25);
+    assertThat(level.contains(new Tile(2, 2))).isTrue();
+    assertThat(level.contains(new Tile(1, 3))).isFalse();
+    assertThat(level.contains(new Tile(0, 8))).isTrue();
+    assertThat(level.tileMarked(TileMark.PLAYER)).isEqualTo(new Tile(1, 0));
+    assertThat(level.tileMarked(TileMark.ZOMBIE)).isEqualTo(new Tile(8, 9));
+    assertThat(level.tileMarked(TileMark.EXIT)).isEqualTo(new Tile(9, 9));
+  }
+
+  @Test
+  void a_shot_ends_at_an_inner_wall() {
+    Arena level = Arena.storyLevelOne();
+
+    Position wallHit = level.wallHitFrom(new Position(1.5, 0.5), new Angle(0));
+
+    assertThat(wallHit.rightMeters()).isCloseTo(1.5, within(1e-9));
+    assertThat(wallHit.aheadMeters()).isCloseTo(3, within(1e-9));
+  }
+
+  @Test
+  void walking_stops_a_tenth_of_a_meter_before_a_wall_and_reports_the_block() {
+    Arena level = Arena.storyLevelOne();
+
+    Stride stride = level.walk(new Position(1.5, 0.5), new Angle(0), new Distance(5));
+
+    assertThat(stride.reached().rightMeters()).isCloseTo(1.5, within(1e-9));
+    assertThat(stride.reached().aheadMeters()).isCloseTo(2.9, within(1e-9));
+    assertThat(stride.blocked()).isTrue();
+  }
+
+  @Test
+  void walking_in_the_open_is_not_blocked() {
+    Stride stride =
+        Arena.storyLevelOne().walk(new Position(1.5, 0.5), new Angle(0), new Distance(1));
+
+    assertThat(stride.reached()).isEqualTo(new Position(1.5, 1.5));
+    assertThat(stride.blocked()).isFalse();
+  }
+
+  @Test
+  void walking_slanted_in_the_corridor_slides_along_the_wall() {
+    Stride stride =
+        Arena.storyLevelOne().walk(new Position(0.5, 4.5), new Angle(20), new Distance(2));
+
+    assertThat(stride.reached().rightMeters()).isCloseTo(0.9, within(1e-9));
+    assertThat(stride.reached().aheadMeters())
+        .isCloseTo(4.5 + 2 * Math.cos(Math.toRadians(20)), within(1e-9));
+    assertThat(stride.blocked()).isTrue();
+  }
+
+  @Test
+  void walking_does_not_slip_through_a_corner() {
+    Stride stride =
+        Arena.storyLevelOne().walk(new Position(0.5, 8.5), new Angle(45), new Distance(1.5));
+
+    assertThat(stride.reached().rightMeters()).isCloseTo(0.9, within(1e-9));
+    assertThat(stride.blocked()).isTrue();
+  }
+
+  @Test
+  void the_walls_beside_the_corridor_hum_at_about_eighty_percent() {
+    List<WallHum> hums = Arena.storyLevelOne().wallHumsAround(new Position(0.5, 5.5));
+
+    assertThat(hums)
+        .extracting(WallHum::source)
+        .containsExactlyInAnyOrder(new Position(0, 5.5), new Position(1, 5.5));
+    assertThat(hums)
+        .allSatisfy(hum -> assertThat(hum.loudness().fraction()).isCloseTo(0.789, within(1e-3)));
+  }
+
+  @Test
+  void walls_two_meters_away_or_farther_stay_silent() {
+    assertThat(Arena.arcade().wallHumsAround(new Position(10, 2))).isEmpty();
+    assertThat(Arena.arcade().wallHumsAround(new Position(10, 2.5))).isEmpty();
+
+    List<WallHum> hums = Arena.arcade().wallHumsAround(new Position(10, 1.5));
+
+    assertThat(hums).extracting(WallHum::source).containsExactly(new Position(10, 0));
+    assertThat(hums.getFirst().loudness().fraction()).isCloseTo(0.5 / 1.9, within(1e-9));
+  }
+
+  @Test
+  void a_wall_hidden_behind_another_wall_does_not_hum() {
+    Arena arena = Arena.drawn(List.of("0 0", "000"));
+
+    List<WallHum> hums = arena.wallHumsAround(new Position(0.5, 1.5));
+
+    assertThat(hums)
+        .extracting(WallHum::source)
+        .contains(new Position(1, 1.5))
+        .doesNotContain(new Position(2, 1.5));
+  }
+
+  @Test
+  void a_shove_in_the_open_carries_the_full_distance_away_from_the_pusher() {
+    Arena arcade = Arena.arcade();
+
+    Stride shoved = arcade.shoved(arcade.middle(), new Position(10, 15), new Distance(1.5));
+
+    assertThat(shoved).isEqualTo(new Stride(new Position(10, 16.5), false));
+  }
+
+  @Test
+  void a_shove_stops_three_tenths_of_a_meter_before_the_wall() {
+    Arena arcade = Arena.arcade();
+
+    Stride shoved = arcade.shoved(arcade.middle(), new Position(10, 19), new Distance(1.5));
+
+    assertThat(shoved.reached().rightMeters()).isCloseTo(10, within(1e-9));
+    assertThat(shoved.reached().aheadMeters()).isCloseTo(19.7, within(1e-9));
+    assertThat(shoved.blocked()).isTrue();
+  }
+
+  @Test
+  void a_slanted_shove_slides_down_the_corridor() {
+    Stride shoved =
+        Arena.storyLevelOne()
+            .shoved(new Position(0.7, 4.5), new Position(0.5, 6.5), new Distance(3));
+
+    assertThat(shoved.reached().rightMeters()).isCloseTo(0.3, within(1e-9));
+    assertThat(shoved.reached().aheadMeters()).isGreaterThan(9.4);
+    assertThat(shoved.blocked()).isTrue();
+  }
+
+  @Test
+  void a_shove_ends_at_the_far_wall_and_never_around_the_corner() {
+    Stride shoved =
+        Arena.storyLevelOne()
+            .shoved(new Position(0.3, 7.5), new Position(0.5, 8.5), new Distance(3));
+
+    assertThat(shoved.reached().rightMeters()).isCloseTo(0.7, within(1e-9));
+    assertThat(shoved.reached().aheadMeters()).isCloseTo(9.7, within(1e-9));
+    assertThat(shoved.blocked()).isTrue();
+  }
+
+  @Test
+  void the_sight_is_always_clear_in_a_rectangle() {
+    Arena arcade = Arena.arcade();
+
+    assertThat(arcade.canSee(new Position(0.5, 0.5), new Position(19.5, 19.5))).isTrue();
+    assertThat(arcade.canSee(new Position(3, 17), new Position(12, 1))).isTrue();
+  }
+
+  @Test
+  void walls_block_the_sight_in_level_one() {
+    Arena level = Arena.storyLevelOne();
+    Position zombie = new Position(8.5, 9.5);
+
+    assertThat(level.canSee(new Position(1.5, 0.5), zombie)).isFalse();
+    assertThat(level.canSee(new Position(0.5, 9.5), zombie)).isTrue();
+  }
+
+  @Test
+  void the_next_waypoint_is_the_goal_itself_when_it_can_be_seen() {
+    Arena level = Arena.storyLevelOne();
+
+    assertThat(level.nextWaypoint(new Position(0.5, 9.5), new Position(8.5, 9.5)))
+        .isEqualTo(new Position(8.5, 9.5));
+  }
+
+  @Test
+  void the_next_waypoint_around_walls_is_the_farthest_corner_in_sight() {
+    Arena level = Arena.storyLevelOne();
+
+    assertThat(level.nextWaypoint(new Position(8.5, 9.5), new Position(1.5, 0.5)))
+        .isEqualTo(new Position(0.5, 9.5));
+  }
+
+  @Test
+  void the_next_waypoint_from_the_corridor_takes_the_shortcut_into_the_room() {
+    Arena level = Arena.storyLevelOne();
+
+    Position waypoint = level.nextWaypoint(new Position(0.5, 5.5), new Position(2.5, 0.5));
+
+    assertThat(waypoint.rightMeters()).isEqualTo(0.5);
+    assertThat(waypoint.aheadMeters()).isLessThan(3);
   }
 }

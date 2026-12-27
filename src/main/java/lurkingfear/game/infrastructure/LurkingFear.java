@@ -66,7 +66,11 @@ public final class LurkingFear {
               game.begin();
               ScreenWakeLock.keepAwake();
               BackNavigationGuard.arm(surface.touchArea());
-              TouchInput.attach(surface.touchArea(), failures.guarding(game::onTouch));
+              TouchInput.attach(
+                  surface.touchArea(),
+                  failures.guarding(game::onPress),
+                  failures.guarding(game::onTouch),
+                  failures.guarding(game::onRelease));
               FrameLoop.start(failures.guardingEachFrame(game::onFrame));
               PageVisibility.watch(
                   failures.guarding(game::onHidden),

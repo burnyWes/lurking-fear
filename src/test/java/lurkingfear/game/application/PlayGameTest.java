@@ -1,6 +1,7 @@
 package lurkingfear.game.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import java.util.Arrays;
 import java.util.List;
@@ -67,7 +68,7 @@ class PlayGameTest {
   private static final long FIRST_ZOMBIE_BITE = 18_000;
   private static final String MENU_OPENED =
       "Hauptmenü. Dreh dich, um zu wählen, tippe zum Bestätigen, nach oben wischen wiederholt."
-          + " Tutorial";
+          + " Storymodus";
   private static final String GESTURES =
       "Nach unten wischen schießt, nach rechts wischen lädt nach, nach links wischen wechselt"
           + " die Waffe, nach oben wischen sagt den Status an, unten tippen pausiert.";
@@ -163,7 +164,7 @@ class PlayGameTest {
   }
 
   @Test
-  void the_first_tap_opens_the_main_menu_with_the_tutorial_selected() {
+  void the_first_tap_opens_the_main_menu_with_the_story_mode_selected() {
     openMenu();
 
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
@@ -172,7 +173,7 @@ class PlayGameTest {
   }
 
   @Test
-  void turning_right_selects_arcade_and_turning_back_the_tutorial() {
+  void turning_right_selects_arcade_and_left_the_tutorial() {
     openMenu();
 
     heading.turnTo(FRONT + 30);
@@ -180,6 +181,10 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
 
     heading.turnTo(FRONT);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Storymodus");
+
+    heading.turnTo(FRONT - 30);
     game.onFrame();
     assertThat(speaker.lastSpoken()).isEqualTo("Tutorial");
   }
@@ -199,7 +204,7 @@ class PlayGameTest {
     openMenu();
     int spokenBefore = speaker.spoken().size();
 
-    heading.turnTo(FRONT - 40);
+    heading.turnTo(FRONT - 70);
     game.onFrame();
 
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_UNSELECT));
@@ -220,7 +225,8 @@ class PlayGameTest {
 
   @Test
   void a_tap_on_the_tutorial_confirms_and_starts_the_round() {
-    openMenu();
+    openMenuWithTheTutorialAhead();
+    stage.takePlayed();
 
     game.onTouch(tap(), SCREEN);
 
@@ -310,13 +316,13 @@ class PlayGameTest {
             "Dreh dich, um zu wählen,",
             "tippe zum Bestätigen,",
             "nach oben wischen wiederholt.",
-            "Tutorial");
+            "Storymodus");
   }
 
   @Test
   void a_tap_without_selection_asks_to_turn_back() {
     openMenu();
-    heading.turnTo(FRONT - 40);
+    heading.turnTo(FRONT - 70);
     game.onFrame();
     stage.takePlayed();
 
@@ -343,7 +349,9 @@ class PlayGameTest {
 
   @Test
   void starting_the_round_places_the_player_and_lets_the_zombie_be_heard() {
-    startRound();
+    openMenuWithTheTutorialAhead();
+    stage.takePlayed();
+    game.onTouch(tap(), SCREEN);
 
     assertThat(stage.listener()).isEqualTo(new Position(1.5, 0.5));
     assertThat(stage.takePlayed())
@@ -477,14 +485,14 @@ class PlayGameTest {
     game.onTouch(tap(), SCREEN);
     turnToOption(0);
     game.onTouch(tap(), SCREEN);
-    heading.turnTo(FRONT);
+    heading.turnTo(FRONT - 30);
     game.onFrame();
     game.onTouch(tap(), SCREEN);
-    heading.turnTo(FRONT + 30);
+    heading.turnTo(FRONT);
     game.onFrame();
     stage.takePlayed();
 
-    heading.turnTo(FRONT);
+    heading.turnTo(FRONT - 30);
     game.onFrame();
 
     assertThat(stage.takePlayed()).contains(SoundCue.atListener(Sound.AIM_CRITICAL_ON));
@@ -818,7 +826,7 @@ class PlayGameTest {
   @Test
   void swipe_up_in_the_main_menu_without_selection_asks_to_turn_back() {
     openMenu();
-    heading.turnTo(FRONT - 40);
+    heading.turnTo(FRONT - 70);
     game.onFrame();
 
     game.onTouch(swipeUp(), SCREEN);
@@ -1804,7 +1812,7 @@ class PlayGameTest {
     heading.turnTo(FRONT + 30);
     game.onFrame();
     clock.advance(100);
-    heading.turnTo(FRONT - 40);
+    heading.turnTo(FRONT - 70);
     game.onFrame();
     clock.advance(100);
     heading.turnTo(FRONT);
@@ -2509,10 +2517,10 @@ class PlayGameTest {
   }
 
   @Test
-  void opening_the_main_menu_shows_the_title_with_the_tutorial_button() {
+  void opening_the_main_menu_shows_the_title_with_the_story_mode_button() {
     openMenu();
 
-    assertThat(display.lastScreen()).isEqualTo(titleWith("Tutorial"));
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Storymodus"));
   }
 
   @Test
@@ -2532,7 +2540,7 @@ class PlayGameTest {
   void turning_out_of_the_main_menu_leaves_only_the_title() {
     openMenu();
 
-    heading.turnTo(FRONT - 40);
+    heading.turnTo(FRONT - 70);
     game.onFrame();
 
     assertThat(display.lastScreen()).isEqualTo(new TitleScreen(Optional.empty()));
@@ -2744,7 +2752,7 @@ class PlayGameTest {
   }
 
   @Test
-  void the_main_menu_from_the_pause_shows_the_title_with_the_tutorial_button() {
+  void the_main_menu_from_the_pause_shows_the_title_with_the_story_mode_button() {
     startRound();
     game.onTouch(tap(), SCREEN);
     heading.turnTo(FRONT + 60);
@@ -2752,7 +2760,7 @@ class PlayGameTest {
 
     game.onTouch(tap(), SCREEN);
 
-    assertThat(display.lastScreen()).isEqualTo(titleWith("Tutorial"));
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Storymodus"));
   }
 
   @Test
@@ -2953,11 +2961,11 @@ class PlayGameTest {
   void turning_out_and_back_in_slides_the_button_to_the_side_and_back() {
     openMenu();
 
-    heading.turnTo(FRONT - 40);
+    heading.turnTo(FRONT - 70);
     game.onFrame();
     assertThat(display.lastSlide()).contains(Turn.LEFT);
 
-    heading.turnTo(FRONT - 14);
+    heading.turnTo(FRONT - 44);
     game.onFrame();
     assertThat(display.lastScreen()).isEqualTo(titleWith("Tutorial"));
     assertThat(display.lastSlide()).contains(Turn.RIGHT);
@@ -3131,8 +3139,16 @@ class PlayGameTest {
   }
 
   private void startRound() {
-    openMenu();
+    openMenuWithTheTutorialAhead();
     game.onTouch(tap(), SCREEN);
+  }
+
+  private void openMenuWithTheTutorialAhead() {
+    game.begin();
+    heading.turnTo(FRONT + 30);
+    game.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT);
+    game.onFrame();
   }
 
   private void killFiveZombies() {
@@ -3192,5 +3208,184 @@ class PlayGameTest {
   private static TouchTrace move(double rightward, double downward) {
     return new TouchTrace(
         new TouchSample(200, 400, 0), new TouchSample(200 + rightward, 400 + downward, 200));
+  }
+
+  private static final String STORY_STARTED =
+      "Storymodus, Level 1. Finde den Ausgang, er pingt alle drei Sekunden. Halte den oberen"
+          + " Rand gedrückt, um in Blickrichtung zu laufen.";
+  private static final TouchSample TOP_EDGE = new TouchSample(200, 100, 0);
+  private static final TouchSample LOWER_HALF = new TouchSample(200, 600, 0);
+  private static final Position STORY_START = new Position(1.5, 0.5);
+
+  @Test
+  void a_tap_on_the_story_mode_starts_level_one_with_the_arcade_music() {
+    startStory();
+
+    assertThat(speaker.lastSpoken()).isEqualTo(STORY_STARTED);
+    assertThat(music.calls()).containsExactly("play MENU", "play ARCADE");
+    assertThat(stage.listener()).isEqualTo(STORY_START);
+  }
+
+  @Test
+  void holding_the_top_edge_walks_and_the_listener_follows() {
+    startStory();
+
+    game.onPress(TOP_EDGE, SCREEN);
+    walkFrames(10);
+
+    assertThat(stage.listener().aheadMeters()).isCloseTo(1.5, within(1e-9));
+    assertThat(stage.hums()).isNotEmpty();
+  }
+
+  @Test
+  void releasing_the_top_edge_stops_without_a_gesture() {
+    startStory();
+    game.onPress(TOP_EDGE, SCREEN);
+    walkFrames(5);
+
+    game.onTouch(new TouchTrace(TOP_EDGE, new TouchSample(200, 250, 300)), SCREEN);
+    game.onRelease();
+    Position stopped = stage.listener();
+    walkFrames(5);
+
+    assertThat(stage.listener()).isEqualTo(stopped);
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.PISTOL_SHOT);
+  }
+
+  @Test
+  void a_touch_lower_down_does_not_walk_and_still_makes_its_gesture() {
+    startStory();
+
+    game.onPress(LOWER_HALF, SCREEN);
+    walkFrames(5);
+    game.onTouch(swipeDown(), SCREEN);
+    game.onRelease();
+
+    assertThat(stage.listener()).isEqualTo(STORY_START);
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.PISTOL_SHOT);
+  }
+
+  @Test
+  void further_touches_are_ignored_while_walking() {
+    startStory();
+    game.onPress(TOP_EDGE, SCREEN);
+    walkFrames(2);
+    stage.takePlayed();
+
+    game.onTouch(swipeDown(), SCREEN);
+
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.PISTOL_SHOT);
+  }
+
+  @Test
+  void the_top_edge_does_not_walk_in_the_tutorial_or_the_arcade() {
+    startRound();
+    game.onPress(TOP_EDGE, SCREEN);
+    walkFrames(10);
+    game.onRelease();
+    assertThat(stage.listener()).isEqualTo(new Position(1.5, 0.5));
+
+    PlayGame arcadeGame = gameOn(DevicePlatform.IPHONE);
+    arcadeGame.begin();
+    heading.turnTo(FRONT);
+    arcadeGame.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT + 30);
+    arcadeGame.onFrame();
+    arcadeGame.onTouch(tap(), SCREEN);
+    arcadeGame.onPress(TOP_EDGE, SCREEN);
+    clock.advance(1000);
+    arcadeGame.onFrame();
+    assertThat(stage.listener()).isEqualTo(new Position(10, 10));
+  }
+
+  @Test
+  void hiding_the_page_stops_walking_and_silences_the_walls() {
+    startStory();
+    game.onPress(TOP_EDGE, SCREEN);
+    walkFrames(5);
+
+    game.onHidden();
+    game.onRelease();
+    assertThat(stage.hums()).isEmpty();
+    game.onVisible();
+    continueFromThePause();
+    Position resumed = stage.listener();
+    walkFrames(5);
+
+    assertThat(stage.listener()).isEqualTo(resumed);
+    assertThat(stage.hums()).isNotEmpty();
+  }
+
+  @Test
+  void the_walls_fall_silent_in_the_pause() {
+    startStory();
+    walkFrames(1);
+    assertThat(stage.hums()).isNotEmpty();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(stage.hums()).isEmpty();
+  }
+
+  @Test
+  void swipe_up_in_the_story_mode_explains_walking_first() {
+    startStory();
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .startsWith("Oberen Rand gedrückt halten läuft, " + GESTURES + " Pistole");
+  }
+
+  @Test
+  void reaching_the_exit_stops_the_music_shows_the_result_and_saves_no_highscore() {
+    startStory();
+    walkFacing(-90, 1000);
+    walkFacing(0, 9000);
+    shootUntilHeard(90, Sound.ZOMBIE_DEATH, Sound.UNICORN_SNORT);
+    walkFacing(90, 9000);
+
+    assertThat(music.calls()).containsExactly("play MENU", "play ARCADE", "stop");
+    assertThat(display.lastScreen()).isInstanceOf(RecordScreen.class);
+    assertThat(((RecordScreen) display.lastScreen()).heading()).isEqualTo("Level geschafft");
+    assertThat(speaker.lastSpoken()).startsWith("Level 1 geschafft. 1 Zombie in ");
+    assertThat(highscores.load()).isEmpty();
+    assertThat(stage.hums()).isEmpty();
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+  }
+
+  private void startStory() {
+    openMenu();
+    game.onTouch(tap(), SCREEN);
+  }
+
+  private void walkFrames(int frames) {
+    for (int frame = 0; frame < frames; frame++) {
+      clock.advance(100);
+      game.onFrame();
+    }
+  }
+
+  private void walkFacing(double degreesFromFront, long millis) {
+    heading.turnTo(FRONT + degreesFromFront);
+    game.onFrame();
+    game.onPress(TOP_EDGE, SCREEN);
+    walkFrames((int) (millis / 100));
+    game.onRelease();
+  }
+
+  private void shootUntilHeard(double degreesFromFront, Sound... awaited) {
+    heading.turnTo(FRONT + degreesFromFront);
+    for (int shot = 0; shot < 15; shot++) {
+      stage.takePlayed();
+      game.onTouch(swipeDown(), SCREEN);
+      walkFrames(10);
+      if (Arrays.stream(awaited).anyMatch(stage::hasPlayed)) {
+        return;
+      }
+    }
+    throw new AssertionError(Arrays.toString(awaited) + " never played");
   }
 }

@@ -10,16 +10,28 @@ public record RoundRules(
     ZombieKind zombies,
     DogKind dogs,
     SpawnSchedule schedule,
-    Optional<Integer> killsToClear) {
+    Optional<Integer> killsToClear,
+    Optional<Integer> mostEnemiesInAll,
+    Optional<Speed> walkingPace,
+    Optional<Tile> exit) {
 
   private static final int TUTORIAL_MOST_ZOMBIES = 1;
   private static final Milliseconds TUTORIAL_SPAWN_PAUSE = new Milliseconds(5000);
   private static final int TUTORIAL_KILLS_TO_CLEAR = 5;
   private static final List<Integer> TUTORIAL_SPAWN_ROWS = List.of(2, 5, 10, 15, 19);
+  private static final int STORY_ENEMIES = 1;
+  private static final Milliseconds STORY_SPAWN_PAUSE = new Milliseconds(0);
+  private static final Speed STORY_WALKING_PACE = new Speed(1);
 
   public RoundRules {
     if (killsToClear.filter(kills -> kills < 1).isPresent()) {
       throw new IllegalArgumentException("clearing a round needs at least one kill");
+    }
+    if (mostEnemiesInAll.filter(most -> most < 0).isPresent()) {
+      throw new IllegalArgumentException("the number of enemies must not be negative");
+    }
+    if (exit.filter(tile -> !arena.contains(tile)).isPresent()) {
+      throw new IllegalArgumentException("the exit must lie inside the arena");
     }
   }
 
@@ -38,7 +50,10 @@ public record RoundRules(
         DogKind.arcade(),
         SpawnSchedule.only(
             EnemyKind.ZOMBIE, TUTORIAL_MOST_ZOMBIES, TUTORIAL_SPAWN_PAUSE, TUTORIAL_SPAWN_PAUSE),
-        Optional.of(TUTORIAL_KILLS_TO_CLEAR));
+        Optional.of(TUTORIAL_KILLS_TO_CLEAR),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty());
   }
 
   public static RoundRules arcade() {
@@ -51,7 +66,29 @@ public record RoundRules(
         ZombieKind.arcade(),
         DogKind.arcade(),
         SpawnSchedule.arcade(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
         Optional.empty());
+  }
+
+  public static RoundRules story() {
+    Arena arena = Arena.storyLevelOne();
+    return new RoundRules(
+        arena,
+        arena.centerOf(arena.tileMarked(TileMark.PLAYER)),
+        new SpawnPoint.FixedSpot(arena.centerOf(arena.tileMarked(TileMark.ZOMBIE))),
+        ZombieKind.arcade(),
+        DogKind.arcade(),
+        SpawnSchedule.only(EnemyKind.ZOMBIE, STORY_ENEMIES, STORY_SPAWN_PAUSE, STORY_SPAWN_PAUSE),
+        Optional.empty(),
+        Optional.of(STORY_ENEMIES),
+        Optional.of(STORY_WALKING_PACE),
+        Optional.of(arena.tileMarked(TileMark.EXIT)));
+  }
+
+  public boolean allowsAnotherEnemyAfter(int enemiesSpawned) {
+    return mostEnemiesInAll.filter(most -> enemiesSpawned >= most).isEmpty();
   }
 
   public boolean isClearedAfter(int enemiesKilled) {

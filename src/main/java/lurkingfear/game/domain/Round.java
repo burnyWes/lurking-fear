@@ -16,11 +16,13 @@ public final class Round {
   private static final Milliseconds SHOVE_DELAY = new Milliseconds(500);
   private static final Milliseconds BITE_PROTECTION = new Milliseconds(2000);
   private static final Milliseconds KNOCKBACK_FLIGHT = new Milliseconds(300);
+  private static final Milliseconds STEP_INTERVAL = new Milliseconds(500);
+  private static final Milliseconds EXIT_PING_INTERVAL = new Milliseconds(3000);
 
   private final RoundRules rules;
   private final Randomness randomness;
   private final Moment started;
-  private final Position player;
+  private Position player;
   private final Arsenal arsenal = new Arsenal();
   private final AimAssist aimAssist = new AimAssist();
   private final List<Bullet> bulletsInFlight = new ArrayList<>();
@@ -39,12 +41,20 @@ public final class Round {
   private int shotsFired;
   private int hits;
   private int headshots;
+  private boolean walking;
+  private boolean leaningOnWall;
+  private Moment lastWalked;
+  private Moment nextStep;
+  private Optional<Moment> nextExitPing;
 
   private Round(RoundRules rules, Moment started, Randomness randomness) {
     this.rules = rules;
     this.randomness = randomness;
     this.started = started;
     this.player = rules.player();
+    this.lastWalked = started;
+    this.nextStep = started;
+    this.nextExitPing = rules.exit().map(exit -> started);
     spawn(started);
   }
 
@@ -60,6 +70,36 @@ public final class Round {
     return under(RoundRules.arcade(), now, randomness);
   }
 
+  public static Round story(Moment now, Randomness randomness) {
+    return under(RoundRules.story(), now, randomness);
+  }
+
+  public boolean allowsWalking() {
+    return rules.walkingPace().isPresent() && !isOver();
+  }
+
+  public void startWalking(Moment now) {
+    if (!allowsWalking()) {
+      return;
+    }
+    walking = true;
+    leaningOnWall = false;
+    lastWalked = now;
+    nextStep = now;
+  }
+
+  public void stopWalking() {
+    walking = false;
+    leaningOnWall = false;
+  }
+
+  public List<WallHum> wallHums() {
+    if (!allowsWalking()) {
+      return List.of();
+    }
+    return rules.arena().wallHumsAround(player);
+  }
+
   public Position playerPosition() {
     return player;
   }
@@ -73,12 +113,18 @@ public final class Round {
     if (isOver()) {
       return cues;
     }
+    cues.addAll(walk(now, aim));
+    if (hasReachedExit()) {
+      reachExit(now);
+      return cues;
+    }
+    cues.addAll(exitPingDue(now));
     planNextSpawn(now);
     if (nextSpawn.filter(now::hasReached).isPresent()) {
       spawn(now);
     }
     for (Enemy enemy : enemies) {
-      Optional<Bite> bite = enemy.hunt(player, now);
+      Optional<Bite> bite = enemy.hunt(player, rules.arena(), now);
       if (bite.isPresent() && !isProtectedFromBites(now)) {
         cues.addAll(suffer(bite.get(), enemy, now));
       }
@@ -90,6 +136,7 @@ public final class Round {
       Emitter emitter = emitters.get(enemy);
       enemy.soundsDue(now, randomness).stream()
           .map(cue -> cue.sound().followsItsSource() ? cue.followedBy(emitter) : cue)
+          .map(this::muffledUnlessInSight)
           .forEach(cues::add);
     }
     cues.addAll(heartbeatDue(now));
@@ -163,6 +210,58 @@ public final class Round {
     return new RoundStatistics(ending, kills, end.since(started), shotsFired, hits, headshots);
   }
 
+  private List<SoundCue> walk(Moment now, Angle aim) {
+    if (!walking) {
+      return List.of();
+    }
+    Speed pace = rules.walkingPace().orElseThrow();
+    Stride stride = rules.arena().walk(player, aim, pace.over(now.since(lastWalked)));
+    lastWalked = now;
+    player = stride.reached();
+    List<SoundCue> cues = new ArrayList<>();
+    if (now.hasReached(nextStep)) {
+      cues.add(SoundCue.atListener(randomness.oneOf(Sound.PLAYER_STEPS)));
+      nextStep = now.plus(STEP_INTERVAL);
+    }
+    if (stride.blocked() && !leaningOnWall) {
+      cues.add(SoundCue.atListener(Sound.WALL_BUMP));
+    }
+    leaningOnWall = stride.blocked();
+    return cues;
+  }
+
+  private boolean hasReachedExit() {
+    return rules.exit().filter(exit -> exit.covers(player)).isPresent();
+  }
+
+  private void reachExit(Moment now) {
+    finish(now, RoundEnding.EXIT_REACHED);
+    bulletsInFlight.clear();
+    scheduled.clear();
+    stopWalking();
+  }
+
+  private List<SoundCue> exitPingDue(Moment now) {
+    if (nextExitPing.filter(now::hasReached).isEmpty()) {
+      return List.of();
+    }
+    nextExitPing = Optional.of(now.plus(EXIT_PING_INTERVAL));
+    Position exit = rules.arena().centerOf(rules.exit().orElseThrow());
+    return List.of(muffledUnlessInSight(SoundCue.at(Sound.EXIT_PING, exit)));
+  }
+
+  private SoundCue muffledUnlessInSight(SoundCue cue) {
+    boolean hidden =
+        cue.source().filter(source -> !rules.arena().canSee(player, source)).isPresent();
+    return hidden ? cue.behindWall() : cue;
+  }
+
+  private List<Enemy> enemiesInSight() {
+    return enemies.stream()
+        .filter(enemy -> rules.arena().canSee(player, enemy.position()))
+        .toList();
+  }
+
   private List<SoundCue> suffer(Bite bite, Enemy biter, Moment now) {
     protectedFromBitesUntil = Optional.of(now.plus(BITE_PROTECTION));
     health = health.afterBite();
@@ -182,11 +281,11 @@ public final class Round {
 
   private List<SoundCue> followAim(Angle aim) {
     if (aimNeedsSettling) {
-      aimAssist.settle(aim, player, arsenal.drawn(), enemies);
+      aimAssist.settle(aim, player, arsenal.drawn(), enemiesInSight());
       aimNeedsSettling = false;
       return List.of();
     }
-    return aimAssist.follow(aim, player, arsenal.drawn(), enemies).stream()
+    return aimAssist.follow(aim, player, arsenal.drawn(), enemiesInSight()).stream()
         .map(SoundCue::atListener)
         .toList();
   }
@@ -223,12 +322,19 @@ public final class Round {
     ShoveZone zone = ShoveZone.around(player, bite.spot());
     for (Enemy enemy : enemies) {
       if (zone.reaches(enemy.position())) {
-        enemy.shoveAwayFrom(player, now);
+        Stride recoil = enemy.shoveAwayFrom(player, rules.arena(), now);
+        scheduleWallBumpAfter(recoil, now);
       }
     }
     biter
         .shoveSound()
         .ifPresent(shove -> schedule(SoundCue.at(shove, bite.spot()), now.plus(SHOVE_DELAY)));
+  }
+
+  private void scheduleWallBumpAfter(Stride flight, Moment now) {
+    if (flight.blocked()) {
+      schedule(SoundCue.at(Sound.WALL_BUMP, flight.reached()), now.plus(KNOCKBACK_FLIGHT));
+    }
   }
 
   private void finish(Moment now, RoundEnding how) {
@@ -280,6 +386,7 @@ public final class Round {
   private List<Enemy> targetsDueToJudge(Bullet bullet, Moment now) {
     return enemies.stream()
         .filter(target -> bullet.isDueToJudge(target, now))
+        .filter(target -> rules.arena().canSee(bullet.origin(), target.position()))
         .sorted(Comparator.comparingDouble(target -> player.distanceTo(target.position()).meters()))
         .toList();
   }
@@ -298,11 +405,15 @@ public final class Round {
     target.painSound().ifPresent(pain -> cues.add(SoundCue.at(pain, target.position())));
     Distance knockback = target.knockbackFrom(weapon);
     if (new Distance(0).isShorterThan(knockback)) {
-      target.stagger(rules.arena().pushedAway(player, target.position(), knockback), now);
+      Stride flight = rules.arena().shoved(player, target.position(), knockback);
+      target.stagger(flight.reached(), now);
       target
           .landingSound()
           .ifPresent(landing ->
               schedule(SoundCue.at(landing, target.position()), now.plus(KNOCKBACK_FLIGHT)));
+      if (target.position().equals(flight.reached())) {
+        scheduleWallBumpAfter(flight, now);
+      }
     }
     return cues;
   }
@@ -345,6 +456,9 @@ public final class Round {
 
   private void spawn(Moment now) {
     nextSpawn = Optional.empty();
+    if (!rules.allowsAnotherEnemyAfter(enemiesSpawned)) {
+      return;
+    }
     rules
         .schedule()
         .nextKind(Headcount.of(enemies), now.since(started), kills, randomness)
@@ -362,7 +476,8 @@ public final class Round {
 
   private void planNextSpawn(Moment now) {
     SpawnSchedule schedule = rules.schedule();
-    if (!schedule.hasRoomBeside(Headcount.of(enemies), now.since(started), kills)) {
+    if (!rules.allowsAnotherEnemyAfter(enemiesSpawned)
+        || !schedule.hasRoomBeside(Headcount.of(enemies), now.since(started), kills)) {
       nextSpawn = Optional.empty();
     } else if (nextSpawn.isEmpty()) {
       nextSpawn = Optional.of(now.plus(schedule.pauseFrom(randomness)));

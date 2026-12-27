@@ -526,7 +526,10 @@ class RoundTest {
                 arcade.dogs(),
                 SpawnSchedule.only(
                     EnemyKind.ZOMBIE, 1, new Milliseconds(3000), new Milliseconds(10_000)),
-                arcade.killsToClear()),
+                arcade.killsToClear(),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty()),
             START,
             new FixedRandomness(0));
     round.advance(START, LOOKING_AWAY);
@@ -852,7 +855,7 @@ class RoundTest {
     Moment secondShot = SHOTGUN_READY.plus(SHOTGUN_PUMP);
     arcade.advance(secondShot, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, secondShot);
-    Moment death = secondShot.plus(new Milliseconds(430));
+    Moment death = secondShot.plus(new Milliseconds(440));
     assertThat(arcade.advance(death, LOOKING_AWAY))
         .extracting(SoundCue::sound)
         .containsExactly(Sound.BODY_IMPACT, Sound.ZOMBIE_DEATH);
@@ -1184,7 +1187,10 @@ class RoundTest {
                     new Milliseconds(5000),
                     new Milliseconds(5000),
                     0.5),
-                arcade.killsToClear()),
+                arcade.killsToClear(),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty()),
             START,
             new FixedRandomness(0));
     advanceInSteps(round, START, new Moment(5000));
@@ -1208,7 +1214,10 @@ class RoundTest {
             ZombieKind.tutorial(),
             arcade.dogs(),
             arcade.schedule(),
-            arcade.killsToClear()),
+            arcade.killsToClear(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty()),
         START,
         randomness);
   }
@@ -1553,7 +1562,10 @@ class RoundTest {
             arcade.dogs(),
             SpawnSchedule.only(
                 EnemyKind.ZOMBIE, 1, new Milliseconds(3000), new Milliseconds(10_000)),
-            arcade.killsToClear());
+            arcade.killsToClear(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty());
     return Round.under(oneAtATime, START, randomness);
   }
 
@@ -1576,7 +1588,10 @@ class RoundTest {
             arcade.zombies(),
             arcade.dogs(),
             SpawnSchedule.only(EnemyKind.ZOMBIE, zombies, apart, apart),
-            arcade.killsToClear());
+            arcade.killsToClear(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty());
     return Round.under(evenlyPaced, START, randomness);
   }
 
@@ -1590,7 +1605,10 @@ class RoundTest {
             ZombieKind.tutorial(),
             arcade.dogs(),
             arcade.schedule(),
-            arcade.killsToClear());
+            arcade.killsToClear(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty());
     return Round.under(standing, START, new FixedRandomness(0));
   }
 
@@ -1637,5 +1655,37 @@ class RoundTest {
       killsSoFar++;
       round.advance(latest, LOOKING_AWAY);
     }
+  }
+
+  @Test
+  void a_zombie_knocked_against_the_wall_bumps_into_it_after_its_flight() {
+    Round arcade = soloArcade();
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.switchWeapon(START);
+    arcade.shoot(STRAIGHT_AHEAD, SHOTGUN_READY);
+
+    assertThat(arcade.advance(new Moment(975), LOOKING_AWAY))
+        .extracting(SoundCue::sound)
+        .contains(Sound.BODY_IMPACT)
+        .doesNotContain(Sound.WALL_BUMP);
+    assertThat(arcade.advance(new Moment(1274), LOOKING_AWAY))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.WALL_BUMP);
+    assertThat(arcade.advance(new Moment(1275), LOOKING_AWAY))
+        .contains(SoundCue.at(Sound.WALL_BUMP, new Position(10, 19.7)));
+  }
+
+  @Test
+  void a_zombie_knocked_back_in_the_open_does_not_bump() {
+    Round arcade = soloArcade();
+    arcade.advance(START, LOOKING_AWAY);
+    arcade.switchWeapon(START);
+    arcade.advance(MIDWAY, LOOKING_AWAY);
+    arcade.shoot(STRAIGHT_AHEAD, MIDWAY);
+
+    assertThat(advanceInSteps(arcade, MIDWAY, new Moment(6000)))
+        .extracting(SoundCue::sound)
+        .contains(Sound.BODY_IMPACT)
+        .doesNotContain(Sound.WALL_BUMP);
   }
 }

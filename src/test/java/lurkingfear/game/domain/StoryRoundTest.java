@@ -1,0 +1,310 @@
+package lurkingfear.game.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class StoryRoundTest {
+
+  private static final Moment START = new Moment(0);
+  private static final Angle NORTH = new Angle(0);
+  private static final Angle EAST = new Angle(90);
+  private static final Angle SOUTH = new Angle(180);
+  private static final Angle WEST = new Angle(-90);
+  private static final Milliseconds FRAME = new Milliseconds(100);
+  private static final Position START_SPOT = new Position(1.5, 0.5);
+  private static final Position ZOMBIE_SPOT = new Position(8.5, 9.5);
+  private static final Position EXIT_CENTER = new Position(9.5, 9.5);
+  private static final Position TOP_LEFT_CORNER = new Position(0.5, 9.5);
+  private static final Angle TOWARDS_THE_ZOMBIE = START_SPOT.bearingTo(ZOMBIE_SPOT);
+
+  private final Round story = Round.story(START, new FixedRandomness(0));
+
+  @Test
+  void walking_moves_the_player_at_one_meter_per_second_in_the_aimed_direction() {
+    story.startWalking(START);
+
+    story.advance(new Moment(1000), NORTH);
+
+    assertThat(story.playerPosition().rightMeters()).isCloseTo(1.5, within(1e-9));
+    assertThat(story.playerPosition().aheadMeters()).isCloseTo(1.5, within(1e-9));
+  }
+
+  @Test
+  void stopping_holds_the_player_where_they_are() {
+    story.startWalking(START);
+    story.advance(new Moment(500), NORTH);
+
+    story.stopWalking();
+    story.advance(new Moment(2000), NORTH);
+
+    assertThat(story.playerPosition().aheadMeters()).isCloseTo(1.0, within(1e-9));
+  }
+
+  @Test
+  void rounds_without_a_walking_pace_do_not_walk() {
+    Round tutorial = Round.tutorial(START, new FixedRandomness(0));
+
+    tutorial.startWalking(START);
+    tutorial.advance(new Moment(1000), NORTH);
+
+    assertThat(tutorial.allowsWalking()).isFalse();
+    assertThat(tutorial.playerPosition()).isEqualTo(START_SPOT);
+  }
+
+  @Test
+  void the_first_step_sounds_at_once_and_then_every_half_second() {
+    story.startWalking(START);
+
+    assertThat(sounds(story.advance(START, NORTH))).contains(Sound.PLAYER_STEP_1);
+    assertThat(sounds(story.advance(new Moment(499), NORTH)))
+        .doesNotContainAnyElementsOf(Sound.PLAYER_STEPS);
+    assertThat(story.advance(new Moment(500), NORTH))
+        .contains(SoundCue.atListener(Sound.PLAYER_STEP_1));
+  }
+
+  @Test
+  void the_steps_vary_at_random() {
+    Round walker = Round.story(START, new FixedRandomness(0.9));
+    walker.startWalking(START);
+
+    assertThat(sounds(walker.advance(START, NORTH))).contains(Sound.PLAYER_STEP_3);
+  }
+
+  @Test
+  void standing_still_makes_no_steps() {
+    story.startWalking(START);
+    story.advance(START, NORTH);
+    story.stopWalking();
+
+    assertThat(sounds(story.advance(new Moment(1000), NORTH)))
+        .doesNotContainAnyElementsOf(Sound.PLAYER_STEPS);
+  }
+
+  @Test
+  void bumping_into_a_wall_sounds_once_however_long_the_player_presses_against_it() {
+    story.startWalking(START);
+
+    List<Sound> heard = sounds(advanceInSteps(story, START, new Moment(5000), NORTH));
+
+    assertThat(heard).containsOnlyOnce(Sound.WALL_BUMP);
+    assertThat(story.playerPosition().aheadMeters()).isCloseTo(2.9, within(1e-9));
+  }
+
+  @Test
+  void the_bump_sounds_again_after_a_frame_off_the_wall() {
+    story.startWalking(START);
+    advanceInSteps(story, START, new Moment(3000), NORTH);
+
+    story.advance(new Moment(3100), SOUTH);
+    List<Sound> heard = sounds(advanceInSteps(story, new Moment(3200), new Moment(3500), NORTH));
+
+    assertThat(heard).containsOnlyOnce(Sound.WALL_BUMP);
+  }
+
+  @Test
+  void the_bump_sounds_again_after_walking_anew() {
+    story.startWalking(START);
+    advanceInSteps(story, START, new Moment(3000), NORTH);
+
+    story.stopWalking();
+    story.startWalking(new Moment(3100));
+
+    assertThat(story.advance(new Moment(3200), NORTH))
+        .contains(SoundCue.atListener(Sound.WALL_BUMP));
+  }
+
+  @Test
+  void the_walls_hum_around_the_player() {
+    story.startWalking(START);
+    story.advance(new Moment(800), NORTH);
+
+    assertThat(story.wallHums())
+        .isNotEmpty()
+        .isEqualTo(Arena.storyLevelOne().wallHumsAround(story.playerPosition()));
+  }
+
+  @Test
+  void rounds_without_walking_do_not_hum() {
+    assertThat(Round.tutorial(START, new FixedRandomness(0)).wallHums()).isEmpty();
+    assertThat(Round.arcade(START, new FixedRandomness(0)).wallHums()).isEmpty();
+  }
+
+  @Test
+  void a_bullet_northwards_from_the_room_ends_at_the_inner_wall() {
+    story.advance(START, NORTH);
+    story.shoot(NORTH, new Moment(1000));
+
+    assertThat(story.advance(new Moment(1125), NORTH))
+        .contains(SoundCue.at(Sound.WALL_IMPACT, new Position(1.5, 3.0)));
+  }
+
+  @Test
+  void a_round_without_room_for_enemies_brings_none() {
+    Round empty = Round.under(withoutEnemies(RoundRules.tutorial()), START, new FixedRandomness(0));
+
+    advanceInSteps(empty, START, new Moment(60_000), NORTH);
+
+    assertThat(empty.emitterPositions()).isEmpty();
+  }
+
+  @Test
+  void the_exit_pings_at_the_start_and_then_every_three_seconds() {
+    assertThat(story.advance(START, NORTH))
+        .contains(SoundCue.muffledAt(Sound.EXIT_PING, EXIT_CENTER));
+    assertThat(sounds(story.advance(new Moment(2999), NORTH))).doesNotContain(Sound.EXIT_PING);
+    assertThat(story.advance(new Moment(3000), NORTH))
+        .contains(SoundCue.muffledAt(Sound.EXIT_PING, EXIT_CENTER));
+  }
+
+  @Test
+  void the_exit_pings_clearly_when_nothing_stands_between() {
+    Round inTheCorner = Round.under(placedAt(TOP_LEFT_CORNER), START, new FixedRandomness(0));
+
+    assertThat(inTheCorner.advance(START, EAST))
+        .contains(SoundCue.at(Sound.EXIT_PING, EXIT_CENTER));
+  }
+
+  @Test
+  void entering_the_exit_ends_the_round_at_once() {
+    Round nearTheExit =
+        Round.under(
+            withoutEnemies(placedAt(new Position(7.5, 9.5))), START, new FixedRandomness(0));
+    nearTheExit.startWalking(START);
+
+    advanceInSteps(nearTheExit, START, new Moment(1600), EAST);
+
+    assertThat(nearTheExit.ending()).contains(RoundEnding.EXIT_REACHED);
+    assertThat(nearTheExit.statisticsDue(new Moment(1600))).isTrue();
+    assertThat(nearTheExit.wallHums()).isEmpty();
+    assertThat(nearTheExit.allowsWalking()).isFalse();
+  }
+
+  @Test
+  void reaching_the_exit_drops_bullets_in_flight() {
+    Round nearTheExit =
+        Round.under(
+            withoutEnemies(placedAt(new Position(8.85, 9.5))), START, new FixedRandomness(0));
+    nearTheExit.advance(START, WEST);
+    nearTheExit.shoot(WEST, new Moment(1000));
+    nearTheExit.startWalking(new Moment(1000));
+
+    nearTheExit.advance(new Moment(1200), EAST);
+
+    assertThat(nearTheExit.ending()).contains(RoundEnding.EXIT_REACHED);
+    assertThat(sounds(advanceInSteps(nearTheExit, new Moment(1300), new Moment(3000), EAST)))
+        .isEmpty();
+  }
+
+  @Test
+  void a_single_zombie_stands_on_its_tile_and_no_other_follows_its_death() {
+    Round inTheCorner = Round.under(placedAt(TOP_LEFT_CORNER), START, new FixedRandomness(0));
+    assertThat(inTheCorner.emitterPositions().values()).containsExactly(ZOMBIE_SPOT);
+    inTheCorner.advance(START, EAST);
+
+    inTheCorner.shoot(EAST, new Moment(1000));
+    List<SoundCue> heard = advanceInSteps(inTheCorner, new Moment(1000), new Moment(60_000), EAST);
+
+    assertThat(sounds(heard)).contains(Sound.ZOMBIE_DEATH);
+    assertThat(inTheCorner.emitterPositions()).isEmpty();
+  }
+
+  @Test
+  void the_sleeping_zombie_moans_muffled_behind_the_walls() {
+    assertThat(story.advance(START, NORTH))
+        .contains(SoundCue.muffledAt(Sound.ZOMBIE_MOAN_1, ZOMBIE_SPOT))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.ZOMBIE_SHUFFLE_1);
+  }
+
+  @Test
+  void the_zombie_in_sight_moans_clearly() {
+    Round inTheCorner = Round.under(placedAt(TOP_LEFT_CORNER), START, new FixedRandomness(0));
+
+    assertThat(inTheCorner.advance(START, EAST))
+        .contains(SoundCue.at(Sound.ZOMBIE_MOAN_1, ZOMBIE_SPOT));
+  }
+
+  @Test
+  void the_aim_assist_ignores_a_zombie_behind_the_wall() {
+    story.advance(START, WEST);
+
+    assertThat(sounds(story.advance(new Moment(100), TOWARDS_THE_ZOMBIE)))
+        .noneMatch(Sound::isAimAssist);
+  }
+
+  @Test
+  void the_aim_assist_finds_the_zombie_in_sight() {
+    Round inTheCorner = Round.under(placedAt(TOP_LEFT_CORNER), START, new FixedRandomness(0));
+    inTheCorner.advance(START, WEST);
+
+    assertThat(sounds(inTheCorner.advance(new Moment(100), EAST))).anyMatch(Sound::isAimAssist);
+  }
+
+  @Test
+  void a_bullet_aimed_at_the_zombie_through_the_wall_does_not_hit() {
+    story.advance(START, WEST);
+    story.shoot(TOWARDS_THE_ZOMBIE, new Moment(1000));
+
+    assertThat(sounds(advanceInSteps(story, new Moment(1000), new Moment(3000), WEST)))
+        .doesNotContain(Sound.BODY_IMPACT, Sound.HEADSHOT)
+        .contains(Sound.WALL_IMPACT);
+  }
+
+  private static RoundRules placedAt(Position player) {
+    RoundRules story = RoundRules.story();
+    return new RoundRules(
+        story.arena(),
+        player,
+        story.enemySpawn(),
+        story.zombies(),
+        story.dogs(),
+        story.schedule(),
+        story.killsToClear(),
+        story.mostEnemiesInAll(),
+        story.walkingPace(),
+        story.exit());
+  }
+
+  private static RoundRules withoutEnemies(RoundRules rules) {
+    return new RoundRules(
+        rules.arena(),
+        rules.player(),
+        rules.enemySpawn(),
+        rules.zombies(),
+        rules.dogs(),
+        rules.schedule(),
+        rules.killsToClear(),
+        Optional.of(0),
+        rules.walkingPace(),
+        rules.exit());
+  }
+
+  private static List<SoundCue> advanceInSteps(Round round, Moment from, Moment until, Angle aim) {
+    List<SoundCue> heard = new ArrayList<>();
+    for (Moment now = from; until.hasReached(now); now = now.plus(FRAME)) {
+      heard.addAll(round.advance(now, aim));
+    }
+    return heard;
+  }
+
+  private static List<Sound> sounds(List<SoundCue> cues) {
+    return cues.stream().map(SoundCue::sound).toList();
+  }
+
+  @Test
+  void a_zombie_shoved_against_the_far_wall_bumps_into_it() {
+    Round atTheEnd = Round.under(placedAt(new Position(7.5, 9.5)), START, new FixedRandomness(0));
+
+    List<SoundCue> heard = advanceInSteps(atTheEnd, START, new Moment(2000), WEST);
+
+    assertThat(sounds(heard)).contains(Sound.ZOMBIE_BITE);
+    assertThat(heard).contains(SoundCue.at(Sound.WALL_BUMP, new Position(9.7, 9.5)));
+    assertThat(sounds(heard).indexOf(Sound.WALL_BUMP))
+        .isGreaterThan(sounds(heard).indexOf(Sound.ZOMBIE_BITE));
+  }
+}

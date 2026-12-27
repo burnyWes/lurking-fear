@@ -9,17 +9,26 @@ public final class DialMenu<I> {
   static final double HOLD_MARGIN = 5;
 
   private final List<I> items;
+  private final I front;
   private Optional<I> selected = Optional.empty();
 
   public DialMenu(List<I> items) {
+    this(items, items.isEmpty() ? null : items.getFirst());
+  }
+
+  public DialMenu(List<I> items, I front) {
     if (items.isEmpty()) {
       throw new IllegalArgumentException("a menu needs items");
     }
+    if (!items.contains(front)) {
+      throw new IllegalArgumentException("the front item must be one of the items");
+    }
     this.items = List.copyOf(items);
+    this.front = front;
   }
 
   public void open() {
-    selected = Optional.of(items.getFirst());
+    selected = Optional.of(front);
   }
 
   public void resumeAt(Heading heading) {
@@ -67,6 +76,6 @@ public final class DialMenu<I> {
   }
 
   private Angle centerOf(I item) {
-    return new Angle(items.indexOf(item) * ITEM_WIDTH);
+    return new Angle((items.indexOf(item) - items.indexOf(front)) * ITEM_WIDTH);
   }
 }

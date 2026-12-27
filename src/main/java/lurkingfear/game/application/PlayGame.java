@@ -42,6 +42,7 @@ import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
 import lurkingfear.game.domain.SplashScreen;
 import lurkingfear.game.domain.TitleScreen;
+import lurkingfear.game.domain.TouchSample;
 import lurkingfear.game.domain.TouchTrace;
 
 public final class PlayGame {
@@ -63,6 +64,13 @@ public final class PlayGame {
           "nach oben wischen sagt den Status an,",
           "unten tippen pausiert.");
   private static final Announcement ARCADE_STARTED = new Announcement("Arcade-Modus");
+  private static final Announcement STORY_STARTED =
+      Announcement.of(
+          "Storymodus, Level 1.",
+          "Finde den Ausgang, er pingt alle drei Sekunden.",
+          "Halte den oberen Rand gedrückt, um in Blickrichtung zu laufen.");
+  private static final Announcement HOW_TO_WALK =
+      new Announcement("Oberen Rand gedrückt halten läuft,");
 
   private enum Phase {
     AWAITING_MENU,
@@ -88,7 +96,8 @@ public final class PlayGame {
   private final HighscoreScreen highscoreScreen;
   private final PauseScreen pauseScreen;
   private final GestureRecognizer recognizer = new GestureRecognizer(GestureThresholds.standard());
-  private final DialMenu<MainMenuItem> mainMenu = new DialMenu<>(MainMenuItem.fromLeftToRight());
+  private final DialMenu<MainMenuItem> mainMenu =
+      new DialMenu<>(MainMenuItem.fromLeftToRight(), MainMenuItem.front());
   private Phase phase = Phase.AWAITING_MENU;
   private Round round;
   private RoundTime roundTime;
@@ -99,6 +108,7 @@ public final class PlayGame {
   private HeadingReference pauseFront;
   private Announcement awaitingInformation;
   private Optional<PlayerStatus> shownStatus = Optional.empty();
+  private boolean walkingTouch;
 
   public PlayGame(
       Speaker speaker,
@@ -166,7 +176,24 @@ public final class PlayGame {
     }
   }
 
+  public void onPress(TouchSample sample, ScreenSize screen) {
+    if (phase == Phase.IN_ROUND && round.allowsWalking() && screen.isInTopQuarter(sample)) {
+      round.startWalking(roundNow());
+      walkingTouch = true;
+    }
+  }
+
+  public void onRelease() {
+    if (walkingTouch) {
+      walkingTouch = false;
+      round.stopWalking();
+    }
+  }
+
   public void onTouch(TouchTrace trace, ScreenSize screen) {
+    if (walkingTouch) {
+      return;
+    }
     recognizer.recognize(trace, screen).ifPresent(this::respondTo);
   }
 
@@ -256,6 +283,8 @@ public final class PlayGame {
   }
 
   private void suspendRound() {
+    round.stopWalking();
+    stage.hum(List.of());
     roundTime.pause(clock.now());
     music.muffle();
     phase = Phase.SUSPENDED;
@@ -332,7 +361,11 @@ public final class PlayGame {
 
   private Announcement describeRound() {
     Announcement status = roundStatus();
-    return level == Level.TUTORIAL ? GESTURES.then(status) : status;
+    return switch (level) {
+      case TUTORIAL -> GESTURES.then(status);
+      case STORY -> HOW_TO_WALK.then(GESTURES).then(status);
+      case ARCADE -> status;
+    };
   }
 
   private Announcement roundStatus() {
@@ -356,7 +389,7 @@ public final class PlayGame {
     phase = Phase.IN_MENU;
     music.play(Music.MENU);
     speaker.say(
-        MAIN_MENU.then(SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT).then(nameOf(MainMenuItem.TUTORIAL)));
+        MAIN_MENU.then(SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT).then(nameOf(MainMenuItem.front())));
   }
 
   private void showMainMenu() {
@@ -378,6 +411,7 @@ public final class PlayGame {
     stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
     switch (item) {
       case TUTORIAL -> startRound(Level.TUTORIAL);
+      case STORY -> startRound(Level.STORY);
       case ARCADE -> startRound(Level.ARCADE);
       case HIGHSCORE -> openHighscore();
       case OPTIONS -> openOptions();
@@ -418,6 +452,7 @@ public final class PlayGame {
     round =
         switch (chosen) {
           case TUTORIAL -> Round.tutorial(roundNow(), randomness);
+          case STORY -> Round.story(roundNow(), randomness);
           case ARCADE -> Round.arcade(roundNow(), randomness);
         };
     phase = Phase.IN_ROUND;
@@ -432,8 +467,11 @@ public final class PlayGame {
   private void advanceRound() {
     stage.face(currentHeading());
     boolean wasRunning = !round.isOver();
-    play(round.advance(roundNow(), currentHeading().direction()));
+    List<SoundCue> cues = round.advance(roundNow(), currentHeading().direction());
+    stage.placeListener(round.playerPosition());
+    play(cues);
     round.emitterPositions().forEach(stage::follow);
+    stage.hum(round.wallHums());
     showRoundIfChanged();
     if (wasRunning) {
       round.ending().ifPresent(this::playMusicFor);
@@ -475,7 +513,7 @@ public final class PlayGame {
   private void playMusicFor(RoundEnding ending) {
     switch (ending) {
       case PLAYER_KILLED -> music.play(Music.GAME_OVER);
-      case CLEARED -> music.stop();
+      case CLEARED, EXIT_REACHED -> music.stop();
     }
   }
 
@@ -489,13 +527,14 @@ public final class PlayGame {
   private static Music musicOf(Level level) {
     return switch (level) {
       case TUTORIAL -> Music.TUTORIAL;
-      case ARCADE -> Music.ARCADE;
+      case STORY, ARCADE -> Music.ARCADE;
     };
   }
 
   private Announcement introductionTo(Level level) {
     return switch (level) {
       case TUTORIAL -> new Announcement(firstEnemyFor(options.mood())).then(GESTURES);
+      case STORY -> STORY_STARTED;
       case ARCADE -> ARCADE_STARTED;
     };
   }
@@ -510,6 +549,7 @@ public final class PlayGame {
   private static String nameOf(MainMenuItem item) {
     return switch (item) {
       case TUTORIAL -> "Tutorial";
+      case STORY -> "Storymodus";
       case ARCADE -> "Arcade-Modus";
       case HIGHSCORE -> "Highscore";
       case OPTIONS -> "Optionen";

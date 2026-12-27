@@ -7,4 +7,9 @@ public record Tile(int column, int row) {
       throw new IllegalArgumentException("tile coordinates must not be negative");
     }
   }
+
+  public boolean covers(Position position) {
+    return Math.floor(position.rightMeters()) == column
+        && Math.floor(position.aheadMeters()) == row;
+  }
 }

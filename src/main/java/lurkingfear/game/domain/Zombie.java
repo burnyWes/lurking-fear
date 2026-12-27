@@ -28,6 +28,7 @@ public final class Zombie implements Enemy {
   private Moment nextMoan;
   private Moment nextStep;
   private Sound nextShuffle = Sound.ZOMBIE_SHUFFLE_1;
+  private boolean awake;
 
   private Zombie(Position position, Speed pace, int lifePoints, Moment appeared) {
     this.position = position;
@@ -54,13 +55,23 @@ public final class Zombie implements Enemy {
   }
 
   @Override
-  public Optional<Bite> hunt(Position prey, Moment now) {
+  public Optional<Bite> hunt(Position prey, Arena arena, Moment now) {
+    if (!awake) {
+      awake = arena.canSee(position, prey);
+      restUntilAtLeast(now);
+      return Optional.empty();
+    }
     if (isDead() || isResting(now)) {
       return Optional.empty();
     }
     Distance walked = pace.over(now.since(lastMoved));
-    Distance leftToBite = distanceLeftToBite(prey);
     lastMoved = now;
+    Position waypoint = arena.nextWaypoint(position, prey);
+    if (!waypoint.equals(prey)) {
+      position = position.towards(waypoint, walked);
+      return Optional.empty();
+    }
+    Distance leftToBite = distanceLeftToBite(prey);
     if (walked.meters() == 0 || walked.isShorterThan(leftToBite.reducedBy(MEASURING_TOLERANCE))) {
       position = position.towards(prey, walked);
       return Optional.empty();
@@ -70,9 +81,14 @@ public final class Zombie implements Enemy {
   }
 
   @Override
-  public void shoveAwayFrom(Position prey, Moment now) {
-    moveUnlessStationary(position.awayFrom(prey, RECOIL));
+  public Stride shoveAwayFrom(Position prey, Arena arena, Moment now) {
     restUntilAtLeast(now.plus(REST_AFTER_RECOIL));
+    if (pace.isStationary()) {
+      return Stride.standingAt(position);
+    }
+    Stride recoil = arena.shoved(prey, position, RECOIL);
+    position = recoil.reached();
+    return recoil;
   }
 
   @Override
@@ -143,7 +159,7 @@ public final class Zombie implements Enemy {
       due.add(SoundCue.at(randomness.oneOf(Sound.ZOMBIE_MOANS), position));
       nextMoan = now.plus(randomness.durationBetween(SHORTEST_MOAN_PAUSE, LONGEST_MOAN_PAUSE));
     }
-    if (!isResting(now) && now.hasReached(nextStep)) {
+    if (awake && !isResting(now) && now.hasReached(nextStep)) {
       due.add(SoundCue.at(nextShuffle, position));
       nextShuffle =
           nextShuffle == Sound.ZOMBIE_SHUFFLE_1 ? Sound.ZOMBIE_SHUFFLE_2 : Sound.ZOMBIE_SHUFFLE_1;

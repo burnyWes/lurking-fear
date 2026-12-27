@@ -71,24 +71,26 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
 ### Ablauf
 
 - Nach „Spiel starten“ wird erklärt, wie man VoiceOver ausschaltet. Das erste Tippen
-  legt „vorne“ fest und öffnet das Hauptmenü. Beim Öffnen ist Tutorial ausgewählt.
+  legt „vorne“ fest und öffnet das Hauptmenü. Beim Öffnen ist der Storymodus ausgewählt
+  (seit LF-028, davor das Tutorial).
 - Ausgewählt wird durch Drehen, bestätigt durch Tippen oben oder unten. Wischen bewirkt
   im Hauptmenü nichts, außer nach oben (siehe „Informationen per Wisch nach oben“). Tippen ohne Auswahl bittet, sich nach vorne zurückzudrehen.
 - Der Start einer Runde legt „vorne“ neu fest. Nach der Statistik öffnet das Tippen
   wieder das Menü, ebenfalls mit neuem „vorne“.
-- Tutorial startet die Tutorial-Runde mit kurzer Erklärung der Gesten. Arcade startet
-  die Arcade-Runde (siehe „Arcade“), angesagt wird nur „Arcade-Modus“.
+- Tutorial startet die Tutorial-Runde mit kurzer Erklärung der Gesten. Storymodus startet
+  Level 1 (siehe „Storymodus“). Arcade startet die Arcade-Runde (siehe „Arcade“),
+  angesagt wird nur „Arcade-Modus“.
 
 ### Bereiche
 
-- Jeder Menüpunkt hat einen festen Bereich von 30° (`DialMenu.ITEM_WIDTH`), von vorne
-  nach rechts aneinandergereiht und ohne Lücke:
-  - Tutorial: −15° bis +15°
+- Jeder Menüpunkt hat einen festen Bereich von 30° (`DialMenu.ITEM_WIDTH`), ohne Lücke
+  aneinandergereiht. Der vordere Punkt (`MainMenuItem.front()`) liegt bei 0°:
+  - Tutorial: −45° bis −15° (seit LF-028, davor vorne)
+  - Storymodus: −15° bis +15° (seit LF-028)
   - Arcade: +15° bis +45°
   - Highscore: +45° bis +75° (seit LF-017, siehe „Highscore“)
   - Optionen: +75° bis +105° (seit LF-008, bis LF-017 bei +45° bis +75°, siehe „Optionen“)
-- Außerhalb von −15° bis +105° ist nichts ausgewählt. Weitere Punkte (Story) werden
-  eingefügt oder rechts angehängt.
+- Außerhalb von −45° bis +105° ist nichts ausgewählt.
 - Haupt- und Optionsmenü sind dasselbe Drehmenü (`DialMenu`), nur mit anderen Punkten.
 - Zuerst waren es 45°. Beim Testen am 2026-12-23 wirkten sie zu breit.
 
@@ -101,6 +103,77 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
   `../straight-line-navigation/docs/design.md`, Abschnitt 4.1).
 - Ein Wechsel wird mit dem Namen angesagt („Tutorial“, „Arcade-Modus“), der auch auf dem
   Bildschirm steht.
+
+## Storymodus
+
+Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`).
+
+### Level 1
+
+- Karte, 1 m je Kachel, Norden oben (`Arena.storyLevelOne`, gelesen mit `Arena.drawn`):
+
+  ```
+  Zeile 9   0 0 0 0 0 0 0 0 Z E
+  Zeile 8   0
+  ...
+  Zeile 3   0
+  Zeile 2   0 0 0
+  Zeile 1   0 0 0
+  Zeile 0   0 P 0
+  ```
+
+- Alles außer den Kacheln ist Wand. Der Spieler startet in der Mitte von P und blickt
+  nach Norden, „vorne“ wird beim Start festgelegt. Musik wie im Arcade-Modus.
+- Startansage: „Storymodus, Level 1. Finde den Ausgang, er pingt alle drei Sekunden.
+  Halte den oberen Rand gedrückt, um in Blickrichtung zu laufen.“ Ein Wisch nach oben
+  nennt zuerst „Oberen Rand gedrückt halten läuft,“, dann Gesten und Status.
+
+### Laufen
+
+- Ein Finger, der im obersten Viertel aufsetzt, läuft mit 1 m/s in Blickrichtung, bis er
+  losgelassen wird. Diese Berührung ergibt keine Geste, weitere Berührungen zählen
+  währenddessen nicht. Pause, Verstecken der Seite und Rundenende beenden das Laufen.
+- Der Spieler hält 0,1 m Abstand zu jeder Wand. Ost-West- und Nord-Süd-Anteil werden
+  nacheinander gekappt, so gleitet man an Wänden entlang und rutscht nicht durch Ecken
+  (`Arena.walk`).
+- Schritte: alle 500 ms einer von `sounds/player/step-01.wav` bis `step-03.wav`, der erste
+  sofort. Quelle: vom Nutzer geliefert.
+- Anstoß: Wird die Bewegung neu gekappt, erklingt einmal `sounds/player/wall-bump.wav`, auf
+  Android mit 30 ms Vibration. Der dumpfe Schlag (Ton um 95 Hz, der auf 50 Hz fällt, plus
+  ein kurzer tiefer Rauschknacks, 0,22 s, mono) ist selbst synthetisiert und damit frei.
+  Eine passende CC0-Aufnahme war ohne Konto nicht herunterzuladen.
+
+### Wandsummen
+
+- Jede gerade Wandfläche (`WallFace`) summt von ihrem nächstgelegenen Punkt, sofern der
+  Spieler ihn sieht. Lautstärke voll bei 0,1 m, linear auf still bei 2 m: neben der Wand
+  in Kachelmitte (0,5 m) etwa 80 %, eine Kachel weiter (1,5 m) etwa 25 %.
+- Erzeugt über Web Audio, ohne Datei: Sinus 70 Hz plus Rauschen unter 180 Hz, HRTF ohne
+  Entfernungsdämpfung, an der Effektlautstärke (`SoundStage.hum`). In Pause und nach
+  Rundenende verstummt es. Tutorial und Arcade summen nicht.
+
+### Ausgang
+
+- E pingt alle 3 s, zuerst beim Start: Sinus 1,3 kHz, 40 ms Anschwellen, 600 ms Ausklingen,
+  erzeugt über Web Audio (`Sound.isSynthesized`). Er wird halb so steil leiser wie
+  Gegnerklänge (`rolloffFactor` 0,5), aber nie leiser als in 4 m Entfernung.
+- Liegt eine Wand zwischen Spieler und Mitte von E, klingt er dumpf (Tiefpass 600 Hz,
+  `SoundCue.muffled`).
+- Wer E betritt, beendet das Level sofort (`RoundEnding.EXIT_REACHED`): Musik aus,
+  Ergebnis „Level geschafft“, Ansage „Level 1 geschafft. …“. Kein Highscore.
+
+### Zombie
+
+- Ein einziger Arcade-Zombie steht auf Z. Er schläft, bis er den Spieler sieht, und stöhnt
+  bis dahin nur. Danach bleibt er wach und läuft über den kürzesten Kachelweg
+  (Breitensuche) zum entferntesten sichtbaren Punkt dieses Wegs (`Arena.nextWaypoint`).
+- Stöhnen und Schlurfen klingen dumpf, wenn beim Erklingen eine Wand dazwischen liegt.
+- Kugeln enden an der ersten Wand. Gegner hinter Wänden werden weder getroffen noch von
+  der Zielhilfe gemeldet.
+- Schubsen und Rückstoß gleiten in allen Modi an Wänden entlang und halten 0,3 m Abstand
+  (`Arena.shoved`). Prallt ein Gegner dabei an eine Wand, erklingt 300 ms später der
+  Anstoß an seiner Landeposition. Im Arcade-Modus rutscht ein Gegner am Rand deshalb an
+  der Wand entlang, statt 0,5 m davor stehen zu bleiben.
 
 ## Arcade
 

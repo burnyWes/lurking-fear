@@ -11,7 +11,7 @@ public sealed interface Enemy permits Zombie, Dog {
 
   boolean isDead();
 
-  Optional<Bite> hunt(Position prey, Moment now);
+  Optional<Bite> hunt(Position prey, Arena arena, Moment now);
 
   void take(ShotOutcome outcome, Damage damage);
 
@@ -19,7 +19,7 @@ public sealed interface Enemy permits Zombie, Dog {
 
   void stagger(Position landing, Moment now);
 
-  void shoveAwayFrom(Position prey, Moment now);
+  Stride shoveAwayFrom(Position prey, Arena arena, Moment now);
 
   Silhouette silhouetteSeenFrom(Position viewer);
 
