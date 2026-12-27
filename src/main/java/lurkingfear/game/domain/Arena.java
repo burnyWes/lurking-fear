@@ -21,7 +21,7 @@ public final class Arena {
   private static final double WALKING_CLEARANCE_METERS = 0.1;
   private static final double SHOVING_CLEARANCE_METERS = 0.3;
   private static final double HUM_FULL_WITHIN_METERS = 0.1;
-  private static final double HUM_SILENT_FROM_METERS = 2;
+  private static final double HUM_SILENT_FROM_METERS = 1;
   private static final double MEASURING_TOLERANCE_METERS = 1e-9;
   private static final char DRAWN_FLOOR = '0';
   private static final char DRAWN_WALL = ' ';
@@ -228,10 +228,14 @@ public final class Arena {
   }
 
   private static Loudness humLoudnessAt(Distance apart) {
-    double fraction =
-        (HUM_SILENT_FROM_METERS - apart.meters())
-            / (HUM_SILENT_FROM_METERS - HUM_FULL_WITHIN_METERS);
-    return new Loudness(Math.max(0, Math.min(1, fraction)));
+    double closeness =
+        Math.max(
+            0,
+            Math.min(
+                1,
+                (HUM_SILENT_FROM_METERS - apart.meters())
+                    / (HUM_SILENT_FROM_METERS - HUM_FULL_WITHIN_METERS)));
+    return new Loudness(closeness * closeness);
   }
 
   private Stride moveKeepingClear(

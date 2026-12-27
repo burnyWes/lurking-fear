@@ -146,8 +146,9 @@ Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`).
 ### Wandsummen
 
 - Jede gerade Wandfläche (`WallFace`) summt von ihrem nächstgelegenen Punkt, sofern der
-  Spieler ihn sieht. Lautstärke voll bei 0,1 m, linear auf still bei 2 m: neben der Wand
-  in Kachelmitte (0,5 m) etwa 80 %, eine Kachel weiter (1,5 m) etwa 25 %.
+  Spieler ihn sieht. Lautstärke voll bei 0,1 m, quadratisch fallend auf still bei 1 m:
+  neben der Wand in Kachelmitte (0,5 m) etwa 30 %, eine Kachel weiter still. So bleibt
+  der einen Meter breite Gang leise und nur die Wand, auf die man zuläuft, wird deutlich.
 - Erzeugt über Web Audio, ohne Datei: Sinus 70 Hz plus Rauschen unter 180 Hz, HRTF ohne
   Entfernungsdämpfung, an der Effektlautstärke (`SoundStage.hum`). In Pause und nach
   Rundenende verstummt es. Tutorial und Arcade summen nicht.

@@ -121,7 +121,7 @@ class StoryRoundTest {
   @Test
   void the_walls_hum_around_the_player() {
     story.startWalking(START);
-    story.advance(new Moment(800), NORTH);
+    story.advance(new Moment(2000), NORTH);
 
     assertThat(story.wallHums())
         .isNotEmpty()

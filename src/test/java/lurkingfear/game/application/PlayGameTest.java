@@ -3234,6 +3234,9 @@ class PlayGameTest {
     walkFrames(10);
 
     assertThat(stage.listener().aheadMeters()).isCloseTo(1.5, within(1e-9));
+
+    walkFrames(10);
+
     assertThat(stage.hums()).isNotEmpty();
   }
 

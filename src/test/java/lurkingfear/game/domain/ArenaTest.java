@@ -227,25 +227,26 @@ class ArenaTest {
   }
 
   @Test
-  void the_walls_beside_the_corridor_hum_at_about_eighty_percent() {
+  void the_walls_beside_the_corridor_hum_at_about_thirty_percent() {
     List<WallHum> hums = Arena.storyLevelOne().wallHumsAround(new Position(0.5, 5.5));
 
     assertThat(hums)
         .extracting(WallHum::source)
         .containsExactlyInAnyOrder(new Position(0, 5.5), new Position(1, 5.5));
     assertThat(hums)
-        .allSatisfy(hum -> assertThat(hum.loudness().fraction()).isCloseTo(0.789, within(1e-3)));
+        .allSatisfy(hum -> assertThat(hum.loudness().fraction()).isCloseTo(0.309, within(1e-3)));
   }
 
   @Test
-  void walls_two_meters_away_or_farther_stay_silent() {
-    assertThat(Arena.arcade().wallHumsAround(new Position(10, 2))).isEmpty();
-    assertThat(Arena.arcade().wallHumsAround(new Position(10, 2.5))).isEmpty();
+  void walls_one_meter_away_or_farther_stay_silent() {
+    assertThat(Arena.arcade().wallHumsAround(new Position(10, 1))).isEmpty();
+    assertThat(Arena.arcade().wallHumsAround(new Position(10, 1.5))).isEmpty();
 
-    List<WallHum> hums = Arena.arcade().wallHumsAround(new Position(10, 1.5));
+    List<WallHum> hums = Arena.arcade().wallHumsAround(new Position(10, 0.7));
 
     assertThat(hums).extracting(WallHum::source).containsExactly(new Position(10, 0));
-    assertThat(hums.getFirst().loudness().fraction()).isCloseTo(0.5 / 1.9, within(1e-9));
+    assertThat(hums.getFirst().loudness().fraction())
+        .isCloseTo((0.3 / 0.9) * (0.3 / 0.9), within(1e-9));
   }
 
   @Test
