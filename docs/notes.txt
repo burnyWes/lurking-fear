@@ -171,3 +171,21 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Wandrauschen noch etwas leiser.
 - Tropfendes Wasser zusätzlich als Orientierungssound wie Neonröhren und Fenster.
 - Wand-Dotz-Sound nur, wenn der Winkel frontal <= 45° ist.
+
+- umgebung level 1:
+  -  F F F F F
+     TN0N0N0N0N
+    F0
+     N
+    F0
+     N
+    F0
+     N
+    F000
+     N0N
+    F000
+
+  - F = Fenster
+    N = Neonröhre
+    T = Tropfen
+    
