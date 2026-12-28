@@ -31,6 +31,7 @@ public final class PageScreen {
   static final String SURFACE_ID = "surface";
   static final String MAP_FRAME_ID = "map-frame";
   static final String MAP_ID = "map";
+  static final String RECORD_FRAME_ID = "record-frame";
   static final String AMMO_ID = "ammo";
   static final String WEAPON_ID = "weapon";
   static final String ROUNDS_ID = "rounds";
@@ -47,6 +48,7 @@ public final class PageScreen {
   static final String ROUND_SCREEN = "round";
   static final String BRIEFING_SCREEN = "briefing";
   static final String MAP_SCREEN = "map";
+  static final String RECORD_SCREEN = "record";
   static final String MAP_HEADING_CLASS = "heading map-heading";
   static final String BRIEFING_CLASS = "briefing";
   static final String BRIEFING_HEADING_CLASS = "heading briefing-heading";
@@ -80,6 +82,7 @@ public final class PageScreen {
   private final HTMLElement lives;
   private final HTMLElement livesLeft;
   private final HTMLElement mapFrame;
+  private final HTMLElement recordFrame;
   private final MapCanvas map;
   private Optional<HTMLElement> shownSlot = Optional.empty();
 
@@ -94,6 +97,7 @@ public final class PageScreen {
     this.lives = document.getElementById(LIVES_ID);
     this.livesLeft = document.getElementById(LIVES_LEFT_ID);
     this.mapFrame = document.getElementById(MAP_FRAME_ID);
+    this.recordFrame = document.getElementById(RECORD_FRAME_ID);
     this.map = new MapCanvas((HTMLCanvasElement) document.getElementById(MAP_ID));
   }
 
@@ -112,6 +116,7 @@ public final class PageScreen {
     shownSlot = slotOf(screen);
     shownSlot.ifPresent(content::appendChild);
     showMapOf(screen);
+    showRecordOf(screen);
     if (screen instanceof BriefingScreen briefing) {
       surface.setAttribute(SCREEN_ATTRIBUTE, BRIEFING_SCREEN);
       shownSlot.ifPresent(shown -> scrollThroughOnce(shown, briefing));
@@ -152,6 +157,22 @@ public final class PageScreen {
     }
   }
 
+  private void showRecordOf(Screen screen) {
+    recordFrame.clear();
+    if (screen instanceof RecordScreen record && record.button().isPresent()) {
+      surface.setAttribute(SCREEN_ATTRIBUTE, RECORD_SCREEN);
+      recordFrame.appendChild(recordTableOf(record.highlight(), record.rows()));
+      recordFrame.setHidden(false);
+    } else {
+      recordFrame.setHidden(true);
+    }
+  }
+
+  private void hideRecord() {
+    recordFrame.clear();
+    recordFrame.setHidden(true);
+  }
+
   private void hideMap() {
     mapFrame.setHidden(true);
     map.hide();
@@ -160,6 +181,7 @@ public final class PageScreen {
   private void showRound(PlayerStatus status) {
     if (!ROUND_SCREEN.equals(surface.getAttribute(SCREEN_ATTRIBUTE))) {
       hideMap();
+      hideRecord();
       content.clear();
       shownSlot = Optional.empty();
       hideHeading();
@@ -205,6 +227,7 @@ public final class PageScreen {
       slideIn(entering, -exitOffsetFor(turn));
     });
     showMapOf(screen);
+    showRecordOf(screen);
   }
 
   private static int exitOffsetFor(Turn turn) {
@@ -233,7 +256,12 @@ public final class PageScreen {
       case TitleScreen title -> title.button().map(this::slotWith);
       case MenuScreen menu -> menu.button().map(this::slotWith);
       case MapScreen shownMap -> shownMap.button().map(this::slotWith);
-      case RecordScreen record -> Optional.of(slotWith(record.highlight(), record.rows()));
+      case RecordScreen record ->
+          record
+              .button()
+              .map(this::slotWith)
+              .or(() ->
+                  Optional.of(slot().withChild(recordTableOf(record.highlight(), record.rows()))));
       case NoticeScreen notice ->
           Optional.of(
               slot()
@@ -305,17 +333,13 @@ public final class PageScreen {
             });
   }
 
-  private HTMLElement slotWith(Optional<RecordRow> highlight, List<RecordRow> rows) {
-    return slot()
-        .withChild(
-            "table",
-            table -> {
-              table.setClassName(RECORD_CLASS);
-              highlight.ifPresent(row ->
-                  table.withChild(
-                      "tr", line -> rowOf(line.withAttr("class", RECORD_HIGHLIGHT_CLASS), row)));
-              rows.forEach(row -> table.withChild("tr", line -> rowOf(line, row)));
-            });
+  private HTMLElement recordTableOf(Optional<RecordRow> highlight, List<RecordRow> rows) {
+    HTMLElement table = document.createElement("table");
+    table.setClassName(RECORD_CLASS);
+    highlight.ifPresent(row ->
+        table.withChild("tr", line -> rowOf(line.withAttr("class", RECORD_HIGHLIGHT_CLASS), row)));
+    rows.forEach(row -> table.withChild("tr", line -> rowOf(line, row)));
+    return table;
   }
 
   private static void rowOf(HTMLElement line, RecordRow row) {

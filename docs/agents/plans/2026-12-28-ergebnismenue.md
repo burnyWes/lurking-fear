@@ -211,16 +211,16 @@ Ergebnismenü mit „Erneut versuchen“ und „Hauptmenü“. Im Zufallsmodus b
 Phase beim alten Tippen ins Zufallsmenü.
 
 **Aufgaben**:
-- [ ] Test zuerst: `RecordScreen` übernimmt einen Knopf, und die alten Konstruktoren
+- [x] Test zuerst: `RecordScreen` übernimmt einen Knopf, und die alten Konstruktoren
       liefern `Optional.empty()`.
-- [ ] `ResultMenuItem` mit `fromLeftToRight(boolean withRandomMenu)` anlegen, test-getrieben.
-- [ ] `RecordScreen` um `Optional<Button> button` erweitern. Die Aufrufer in
+- [x] `ResultMenuItem` mit `fromLeftToRight(boolean withRandomMenu)` anlegen, test-getrieben.
+- [x] `RecordScreen` um `Optional<Button> button` erweitern. Die Aufrufer in
       `HighscoreScreen` und `PlayGame` bleiben auf den Konstruktoren ohne Knopf.
-- [ ] `SpokenStatistics.of(...)`: Der Schluss „Tippe, um das Hauptmenü zu öffnen.“
+- [x] `SpokenStatistics.of(...)`: Der Schluss „Tippe, um das Hauptmenü zu öffnen.“
       entfällt. „Tippe, um Level N zu starten.“ bleibt. Der Schluss des Zufallsmodus
       bleibt bis Phase 2. Erwartungen in `SpokenStatisticsTest` anpassen: Story-,
       Tutorial- und Arcade-Texte enden nach „davon … Kopfschüsse.“
-- [ ] `SpokenResult` und `ResultMenu` anlegen. Ansage beim Öffnen:
+- [x] `SpokenResult` und `ResultMenu` anlegen. Ansage beim Öffnen:
       ```java
       statistics
           .then(SpokenMenu.howToChooseAndRepeat(controls))
@@ -233,24 +233,24 @@ Phase beim alten Tippen ins Zufallsmenü.
       `new RecordScreen(heading, highlight, rows, menu.selected().map(item -> Button.labeled(SpokenResult.nameOf(item))))`.
       Beim Drehen ruft `ResultMenu` `display.slide(...)` auf und spielt die Klänge zum
       Wählen und Abwählen.
-- [ ] `PlayGame`: Phase `IN_RESULT` in alle `switch`-Anweisungen aufnehmen. Dazu gehören
+- [x] `PlayGame`: Phase `IN_RESULT` in alle `switch`-Anweisungen aufnehmen. Dazu gehören
       `onFrame` und `followHeadingInMenu` (`resultMenu.turnTo`), `keyContext`
       (`PLAIN_MENU`), `activeMenuCanStep`, `repeatSelected`, `goBack`
       (`confirmInResult(resultMenu.escapeTarget())`), `respondTo(Gesture)` (Tippen
       bestätigt), `confirmInPhase` (ohne Auswahl wird `NOTHING_SELECTED` gesagt) und
       `inform` (`resultMenu.describe()`).
-- [ ] `PlayGame.advanceRound`: Ohne Folgelevel in der Story wird `fixFront()` aufgerufen,
+- [x] `PlayGame.advanceRound`: Ohne Folgelevel in der Story wird `fixFront()` aufgerufen,
       die Phase wird `IN_RESULT`, und `resultMenu.open(...)` übernimmt Anzeige und
       Ansage. Mit Folgelevel bleibt alles beim Alten. Der Zufallsmodus bleibt in dieser
       Phase noch auf `AWAITING_RANDOM_MENU`.
-- [ ] `PlayGame.confirmInResult`: `RETRY` ruft `speaker.silence()` und
+- [x] `PlayGame.confirmInResult`: `RETRY` ruft `speaker.silence()` und
       `startRound(briefedLevel, briefedLoadout)` auf. `MAIN_MENU` spielt `MENU_CLOSE`
       und ruft `openMainMenu()` auf.
-- [ ] `PageScreen`: Ein `RecordScreen` mit Knopf zeigt die Tabelle in einem festen
+- [x] `PageScreen`: Ein `RecordScreen` mit Knopf zeigt die Tabelle in einem festen
       Bereich (`showRecordOf`, entsprechend `showMapOf`), im Slot steht nur der Knopf.
       `slide` lässt die Tabelle stehen. Beim Wechsel auf einen anderen Screen wird der
       Bereich ausgeblendet.
-- [ ] Tests in `PlayGameTest`:
+- [x] Tests in `PlayGameTest`:
   - `dying_offers_retry_in_front_and_the_main_menu_to_the_right`: prüft die Ansage, den
     Knopf unter der Tabelle und den Knopf „Hauptmenü“ nach einer Drehung um 30°.
   - `retry_restarts_the_same_story_level_with_the_loadout_from_its_start`: ohne
@@ -264,16 +264,16 @@ Phase beim alten Tippen ins Zufallsmenü.
   - Die vorhandenen Tests mit „Tippe, um das Hauptmenü zu öffnen.“ (etwa
     `PlayGameTest.java:812` und `:4236`) anpassen.
   - `PlayGameTest.java:4203` und `:4329` bleiben, weil das Folgelevel unverändert ist.
-- [ ] Tests in `PcPlayGameTest`:
+- [x] Tests in `PcPlayGameTest`:
   - `the_result_is_chosen_with_arrows_and_enter`.
   - `escape_in_the_result_opens_the_main_menu`.
   - Die Erwartung bei `PcPlayGameTest.java:513` anpassen.
-- [ ] `src/main/webapp/index.html`: einen festen Tabellenbereich `#record-frame` neben
+- [x] `src/main/webapp/index.html`: einen festen Tabellenbereich `#record-frame` neben
       `#map-frame` anlegen. Er ist anfangs `hidden`, steht im Raster über dem Slot und
       ist mit `[hidden]` ausgeblendet. `PageLayoutTest` prüft das in
       `the_surface_holds_the_record_frame`, und `the_style_defines_every_class_the_screen_uses`
       deckt neue Klassen ab.
-- [ ] `docs/design.md` anpassen:
+- [x] `docs/design.md` anpassen:
   - Abschnitt Hauptmenü, Zeile 79: Nach der Statistik kommt das Ergebnismenü.
   - Story-Ablauf, Zeilen 147–153 und 326–327: Tod und letztes Level führen ins
     Ergebnismenü, „Erneut versuchen“ nutzt die Ausrüstung vom Levelbeginn.
@@ -282,10 +282,10 @@ Phase beim alten Tippen ins Zufallsmenü.
   - Tastatursteuerung: Pfeile, Enter und Escape im Ergebnis.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` ist grün, mit den neuen Tests aus `PlayGameTest`, `PcPlayGameTest`,
+- [x] `gradlew test` ist grün, mit den neuen Tests aus `PlayGameTest`, `PcPlayGameTest`,
       `SpokenStatisticsTest` und für `ResultMenuItem`/`RecordScreen`.
-- [ ] `gradlew check -x test` ist grün, inklusive Architekturtest.
-- [ ] `gradlew build` erzeugt die JavaScript-Ausgabe.
+- [x] `gradlew check -x test` ist grün, inklusive Architekturtest.
+- [x] `gradlew build` erzeugt die JavaScript-Ausgabe.
 
 **Manuelle Verifikation**:
 - [ ] Am Handy im Storymodus sterben: Das Ergebnis bleibt stehen, darunter steht

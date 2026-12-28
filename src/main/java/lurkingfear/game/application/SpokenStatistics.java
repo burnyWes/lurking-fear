@@ -48,9 +48,11 @@ final class SpokenStatistics {
                 zombiesOutOf(statistics.kills(), random, mood),
                 ranking.map(SpokenStatistics::explorationOf))
             : summaryOf(statistics, mood);
-    return (newHighscore ? ranked.then(NEW_HIGHSCORE) : ranked)
-        .then(summary)
-        .then(closingFor(statistics.ending(), level, controls));
+    Announcement statisticsOnly =
+        (newHighscore ? ranked.then(NEW_HIGHSCORE) : ranked).then(summary);
+    return closingFor(statistics.ending(), level, controls)
+        .map(statisticsOnly::then)
+        .orElse(statisticsOnly);
   }
 
   static Announcement summaryOf(RoundStatistics statistics, Mood mood) {
@@ -111,20 +113,20 @@ final class SpokenStatistics {
     };
   }
 
-  private static String closingFor(RoundEnding ending, PlayedLevel level, ControlScheme controls) {
+  private static Optional<String> closingFor(
+      RoundEnding ending, PlayedLevel level, ControlScheme controls) {
     String press = controls.either("Tippe", "Drücke Enter");
-    String openMainMenu = press + ", um das Hauptmenü zu öffnen.";
     return switch (level) {
-      case PlayedLevel.Random random -> press + ", um zum Zufallsmodus zurückzukehren.";
+      case PlayedLevel.Random random ->
+          Optional.of(press + ", um zum Zufallsmodus zurückzukehren.");
       case PlayedLevel.Story story ->
           story
               .level()
               .next()
               .filter(next -> ending == RoundEnding.EXIT_REACHED)
-              .map(next -> press + ", um Level " + next.number() + " zu starten.")
-              .orElse(openMainMenu);
-      case PlayedLevel.Tutorial tutorial -> openMainMenu;
-      case PlayedLevel.Arcade arcade -> openMainMenu;
+              .map(next -> press + ", um Level " + next.number() + " zu starten.");
+      case PlayedLevel.Tutorial tutorial -> Optional.empty();
+      case PlayedLevel.Arcade arcade -> Optional.empty();
     };
   }
 

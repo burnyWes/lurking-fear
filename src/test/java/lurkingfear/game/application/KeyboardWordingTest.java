@@ -13,6 +13,7 @@ import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.OptionsItem;
+import lurkingfear.game.domain.ResultMenuItem;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
 import lurkingfear.game.domain.StoryLevel;
@@ -110,8 +111,23 @@ class KeyboardWordingTest {
                     LevelBriefingTest.randomLevel(1, new ZombieCount.Exact(1)),
                     KEYS)))
         .extracting(Announcement::text)
-        .noneMatch(text -> text.matches(GESTURE_WORDS))
-        .allMatch(text -> text.contains("Drücke Enter"));
+        .noneMatch(text -> text.matches(GESTURE_WORDS));
+  }
+
+  @Test
+  void the_result_menu_names_keys_and_no_gestures() {
+    Announcement statistics = new Announcement("Du bist tot.");
+
+    assertThat(
+            List.of(
+                SpokenResult.onOpening(statistics, KEYS),
+                SpokenResult.onRepeating(statistics, Optional.of(ResultMenuItem.RETRY), KEYS)))
+        .extracting(Announcement::text)
+        .containsExactly(
+            "Du bist tot. Wähle mit Pfeil links und rechts, bestätige mit Enter, I wiederholt."
+                + " Erneut versuchen.",
+            "Du bist tot. Erneut versuchen. Wähle mit Pfeil links und rechts, bestätige mit"
+                + " Enter.");
   }
 
   @Test

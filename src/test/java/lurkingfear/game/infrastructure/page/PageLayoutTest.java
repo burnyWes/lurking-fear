@@ -60,6 +60,28 @@ class PageLayoutTest {
   }
 
   @Test
+  void the_surface_holds_the_record_frame_hidden_above_the_content() throws IOException {
+    String page = Files.readString(PAGE);
+    String frame = "<div id=\"" + PageScreen.RECORD_FRAME_ID + "\" hidden></div>";
+
+    assertThat(page).contains(frame);
+    assertThat(page.indexOf(frame))
+        .isLessThan(page.indexOf("id=\"" + PageScreen.CONTENT_ID + "\""));
+    assertThat(page)
+        .containsPattern(
+            "#" + PageScreen.RECORD_FRAME_ID + "\\[hidden\\][^{]*\\{[^}]*display:\\s*none");
+  }
+
+  @Test
+  void the_record_screen_with_a_button_has_its_own_layout() throws IOException {
+    assertThat(Files.readString(PAGE))
+        .containsPattern(
+            "#surface\\[data-screen='"
+                + PageScreen.RECORD_SCREEN
+                + "'\\]\\s*\\{[^}]*grid-template-rows");
+  }
+
+  @Test
   void the_map_screen_has_its_own_layout() throws IOException {
     assertThat(Files.readString(PAGE))
         .containsPattern(

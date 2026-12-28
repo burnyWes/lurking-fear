@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class SpokenStatisticsTest {
 
   @Test
-  void sums_up_the_round_and_invites_to_the_main_menu() {
+  void sums_up_the_round_without_a_closing() {
     assertThat(
             SpokenStatistics.of(
                     new RoundStatistics(
@@ -35,7 +35,7 @@ class SpokenStatisticsTest {
                 .text())
         .isEqualTo(
             "Tutorial geschafft. 5 Zombies in 1 Minute 42. 23 Schüsse, 14 Treffer, davon 3"
-                + " Kopfschüsse. Tippe, um das Hauptmenü zu öffnen.");
+                + " Kopfschüsse.");
   }
 
   @Test
@@ -56,8 +56,7 @@ class SpokenStatisticsTest {
             "in 3 Minuten 12.",
             "40 Schüsse,",
             "30 Treffer,",
-            "davon 4 Kopfschüsse.",
-            "Tippe, um das Hauptmenü zu öffnen.");
+            "davon 4 Kopfschüsse.");
   }
 
   @Test
@@ -135,7 +134,7 @@ class SpokenStatisticsTest {
                 .text())
         .isEqualTo(
             "Du bist tot. 7 Zombies in 3 Minuten 12. 40 Schüsse, 30 Treffer, davon 4"
-                + " Kopfschüsse. Tippe, um das Hauptmenü zu öffnen.");
+                + " Kopfschüsse.");
   }
 
   @Test
@@ -156,7 +155,7 @@ class SpokenStatisticsTest {
                 .text())
         .isEqualTo(
             "Du bist tot. Neuer Highscore! 23 Zombies in 4 Minuten 12. 80 Schüsse, 60 Treffer,"
-                + " davon 9 Kopfschüsse. Tippe, um das Hauptmenü zu öffnen.");
+                + " davon 9 Kopfschüsse.");
   }
 
   @Test
@@ -177,7 +176,7 @@ class SpokenStatisticsTest {
                 .text())
         .isEqualTo(
             "Du bist verknuddelt. 7 Einhörner in 3 Minuten 12. 40 Schüsse, 30 Treffer, davon 4"
-                + " Herztreffer. Tippe, um das Hauptmenü zu öffnen.");
+                + " Herztreffer.");
   }
 
   @Test
@@ -263,7 +262,7 @@ class SpokenStatisticsTest {
   }
 
   @Test
-  void sums_up_level_two_and_invites_to_the_main_menu() {
+  void sums_up_level_two_without_a_closing() {
     assertThat(
             SpokenStatistics.of(
                     exitReachedAfterEightySeconds(),
@@ -274,11 +273,11 @@ class SpokenStatisticsTest {
                 .text())
         .isEqualTo(
             "Level 2 geschafft. 1 Zombie in 1 Minute 20. 9 Schüsse, 5 Treffer, davon 1"
-                + " Kopfschuss. Tippe, um das Hauptmenü zu öffnen.");
+                + " Kopfschuss.");
   }
 
   @Test
-  void a_death_in_level_one_still_invites_to_the_main_menu() {
+  void a_death_in_level_one_ends_with_the_statistics() {
     assertThat(
             SpokenStatistics.of(
                     statisticsWith(Kills.none()),
@@ -288,7 +287,7 @@ class SpokenStatisticsTest {
                     ControlScheme.TOUCH)
                 .text())
         .startsWith("Du bist tot. ")
-        .endsWith("Tippe, um das Hauptmenü zu öffnen.");
+        .endsWith("davon 4 Kopfschüsse.");
   }
 
   private static RoundStatistics exitReachedAfterEightySeconds() {

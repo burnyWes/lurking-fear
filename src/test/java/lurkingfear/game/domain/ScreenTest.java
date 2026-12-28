@@ -92,4 +92,24 @@ class ScreenTest {
     assertThat(new RecordScreen("Highscore", List.of(new RecordRow("Zombies", "12"))).highlight())
         .isEmpty();
   }
+
+  @Test
+  void a_record_screen_carries_the_button_shown_beneath_it() {
+    RecordScreen screen =
+        new RecordScreen(
+            "Game over",
+            Optional.empty(),
+            List.of(new RecordRow("Zeit", "1:42")),
+            Optional.of(Button.labeled("Erneut versuchen")));
+
+    assertThat(screen.button()).contains(Button.labeled("Erneut versuchen"));
+  }
+
+  @Test
+  void a_record_screen_without_button_shows_none() {
+    List<RecordRow> rows = List.of(new RecordRow("Zombies", "12"));
+
+    assertThat(new RecordScreen("Highscore", rows).button()).isEmpty();
+    assertThat(new RecordScreen("Highscore", Optional.empty(), rows).button()).isEmpty();
+  }
 }

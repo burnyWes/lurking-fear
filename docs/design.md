@@ -76,8 +76,8 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
 - Ausgewählt wird durch Drehen, bestätigt durch Tippen oben oder unten. Wischen bewirkt
   im Hauptmenü nichts, außer nach oben (siehe „Informationen per Wisch nach oben“). Tippen ohne Auswahl bittet, sich nach vorne zurückzudrehen.
 - Der Start einer Runde legt „vorne“ neu fest, und zwar beim Tippen auf dem
-  Startbildschirm. Nach der Statistik öffnet das Tippen wieder das Menü, ebenfalls mit
-  neuem „vorne“.
+  Startbildschirm. Nach der Statistik öffnet sich das Ergebnismenü (siehe „Ergebnismenü“),
+  dessen Eintrag „Hauptmenü“ das Menü mit neuem „vorne“ öffnet.
 - Tutorial, Storymodus und Arcade öffnen zuerst den Startbildschirm ihres Levels (siehe
   „Startbildschirme“). Storymodus führt zu Level 1 (siehe „Storymodus“), Arcade zur
   Arcade-Runde (siehe „Arcade“). Der Zufallsmodus öffnet zuerst sein eigenes Menü (siehe
@@ -148,9 +148,9 @@ Umgebungskarte und Legende in `docs/levels/` gezeichnet (`tutorial.md`, `arcade.
   Tippen öffnet den Startbildschirm von Level 2, ein weiteres startet es und legt „vorne“
   neu fest. Ein Wisch nach oben wiederholt die Ansage (`PlayGame`, Phase
   `AWAITING_NEXT_LEVEL`).
-- Nach Level 2 öffnet ein Tippen wie gewohnt das Hauptmenü.
-- Wer in einem Level stirbt, kommt nach einem Tippen ins Hauptmenü. Wer aus der Pause ins
-  Hauptmenü geht, verlässt den Storymodus ebenso.
+- Nach Level 2 und nach einem Tod öffnet sich das Ergebnismenü (siehe „Ergebnismenü“).
+  „Erneut versuchen“ wiederholt das Level mit der Ausrüstung vom Levelbeginn, „Hauptmenü“
+  verlässt den Storymodus. Wer aus der Pause ins Hauptmenü geht, verlässt ihn ebenso.
 - Ergebnisanzeige und Ansage nennen nur die Werte des gerade gespielten Levels. Der
   Storymodus schreibt keinen Highscore.
 - Ein weiteres Level braucht nur einen neuen Wert in `StoryLevel` und eine Karte in
@@ -324,8 +324,8 @@ Plan LF-029 (`docs/agents/plans/2026-12-27-raumklaenge-level-1.md`).
   `SoundCue.muffled`).
 - Wer E betritt, beendet das Level sofort (`RoundEnding.EXIT_REACHED`): Musik aus,
   Ergebnis „Level geschafft“, Ansage „Level <n> geschafft. …“, Schluss „Tippe, um
-  Level <n+1> zu starten.“, nach dem letzten Level „Tippe, um das Hauptmenü zu öffnen.“
-  (`SpokenStatistics`). Kein Highscore.
+  Level <n+1> zu starten.“ (`SpokenStatistics`). Nach dem letzten Level folgt das
+  Ergebnismenü. Kein Highscore.
 
 ### Zombie
 
@@ -395,6 +395,27 @@ ein Beispiel-Level stehen in `docs/levels/zufall.md`.
     widersprechen.
   - Bei Tod gibt es keinen Rang, das Ergebnis bleibt wie oben. Briefing und Zufallsmenü
     verraten die Sollzeit nicht.
+
+## Ergebnismenü
+
+Plan LF-041 (`docs/agents/plans/2026-12-28-ergebnismenue.md`).
+
+- Nach jeder Statistik öffnet sich ein Drehmenü (`ResultMenu`, Phase `IN_RESULT`).
+  Ausnahme: Ein Story-Level ist geschafft und es folgt noch eines; dann startet ein Tippen
+  wie bisher das nächste Level.
+- „Vorne“ ist die Blickrichtung beim Erscheinen der Statistik. Vorne liegt „Erneut
+  versuchen“, rechts davon in 30°-Schritten „Hauptmenü“ (`ResultMenuItem`).
+- Das Ergebnis bleibt als Tabelle stehen (`#record-frame`), darunter steht der Knopf des
+  gewählten Eintrags. Beim Drehen gleitet nur der Knopf.
+- Ansage: die Statistik, dann „Dreh dich, um zu wählen, tippe zum Bestätigen, nach oben
+  wischen wiederholt. Erneut versuchen.“ Beim Drehen `MENU_SELECT` und der Name bzw.
+  `MENU_UNSELECT`. Tippen ohne Auswahl: „Kein Menüpunkt ausgewählt. Dreh dich zurück nach
+  vorne.“
+- „Erneut versuchen“ startet dieselbe Runde sofort, ohne Briefing, mit der Ausrüstung vom
+  Levelbeginn, der Levelmusik und neuem „vorne“ in der aktuellen Blickrichtung.
+- „Hauptmenü“ spielt `MENU_CLOSE` und öffnet das Hauptmenü frisch ausgerichtet, mit
+  Eingangsansage und Menümusik.
+- Ein reflexartiges Tippen nach dem Tod startet die nächste Runde. Das ist gewollt.
 
 ## Arcade
 
@@ -502,8 +523,9 @@ Plan LF-025 (`docs/agents/plans/2026-12-26-arcade-gemischt.md`).
 - Die Statistik beginnt mit „Du bist tot.“ und kommt 3 s nach dem Tod
   (`RoundEnding.PLAYER_KILLED`). Der lange Schrei soll hörbar sein, die Ansage aber
   nicht auf sein Ende warten. Die Dauer ist die überlebte Zeit bis zum dritten Biss.
-- Bis zur Ansage bewirken Gesten nichts, der Hörer dreht sich aber weiter mit. Erst
-  danach öffnet Tippen das Hauptmenü.
+- Bis zur Ansage bewirken Gesten nichts, der Hörer dreht sich aber weiter mit. Danach
+  öffnet sich das Ergebnismenü. Eine wiederholte Runde zählt wie jede andere für den
+  Highscore.
 - Das Tutorial endet mit `RoundEnding.CLEARED` und sagt „Tutorial geschafft. …“ sofort
   mit dem tödlichen Einschlag an.
 
@@ -757,7 +779,10 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
   - Arcade und Storymodus: „Pistole, 12 von 15 Schuss. 2 von 3 Leben.“, beim Nachladen „Pistole, lädt
     nach. 2 von 3 Leben.“
   - Tutorial: zuerst die Erklärung der Gesten, dann der Status
-  - zwischen Tod und Statistik: nichts; nach der Statistik: die Statistik noch einmal
+  - zwischen Tod und Statistik: nichts; im Ergebnismenü: die Statistik ohne Schluss, dann
+    der gewählte Eintrag und der Bedienhinweis („… davon 1 Kopfschuss. Hauptmenü. Dreh
+    dich, um zu wählen, tippe zum Bestätigen.“); vor dem nächsten Story-Level: die Ansage
+    noch einmal
 - Die Eingangsansage des Hauptmenüs und der Startbildschirm des Tutorials nennen die
   Geste.
 - Gesundheit: Die Notiz „Keine Ansage der verbleibenden Bisse“ in `docs/notes.txt` meint
@@ -1162,7 +1187,10 @@ Pfeile, Leertaste und die übrigen belegten Tasten scrollen die Seite nicht.
     Hauptmenü sagt es „Hauptmenü.“ und den gewählten Punkt an.
 - Optionen und Zufallsmenü: Pfeil hoch erhöht, Pfeil runter senkt den Wert, wie nach rechts
   bzw. links wischen. Gehalten wiederholt sich die Änderung.
-- Briefing und Ergebnis: Enter, Leertaste und Escape machen weiter.
+- Briefing und „Tippe, um Level N zu starten.“: Enter, Leertaste und Escape machen weiter.
+- Ergebnismenü: Pfeil links und rechts wählen, Enter oder Leertaste bestätigt, I
+  wiederholt. Escape wirkt wie der Eintrag rechts von „Erneut versuchen“, führt also ins
+  Menü des Modus.
 - Runde:
   - Pfeil links und rechts drehen gleichmäßig mit dem Drehtempo, solange sie gedrückt sind,
     mit Umschalt dreimal so schnell. Sind beide gedrückt, gilt der zuletzt gedrückte.
@@ -1304,6 +1332,8 @@ Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
 - Nach der Runde, zusammen mit der Statistik: GAME OVER nach dem Tod, TUTORIAL GESCHAFFT
   nach dem Tutorial, in beiden Stimmungen gleich. Darunter steht die Statistik der Runde
   als Tabelle wie beim Highscore, nur ohne Datum (`RecordScreen`, seit LF-026).
+  Seit LF-041 steht die Tabelle in einem festen Bereich (`#record-frame`, Layout
+  `data-screen='record'`), darunter der Knopf des Ergebnismenüs im gleitenden Slot.
 
 ### HUD
 

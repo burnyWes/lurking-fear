@@ -4,16 +4,22 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-public record RecordScreen(String heading, Optional<RecordRow> highlight, List<RecordRow> rows)
+public record RecordScreen(
+    String heading, Optional<RecordRow> highlight, List<RecordRow> rows, Optional<Button> button)
     implements Screen {
 
   public RecordScreen {
     ShownText.require(heading, "a record heading");
     Objects.requireNonNull(highlight);
+    Objects.requireNonNull(button);
     if (rows.isEmpty()) {
       throw new IllegalArgumentException("a record needs rows");
     }
     rows = List.copyOf(rows);
+  }
+
+  public RecordScreen(String heading, Optional<RecordRow> highlight, List<RecordRow> rows) {
+    this(heading, highlight, rows, Optional.empty());
   }
 
   public RecordScreen(String heading, List<RecordRow> rows) {

@@ -505,16 +505,52 @@ class PcPlayGameTest {
 
   @Test
   void a_whole_tutorial_by_keys_ends_on_a_result_that_escape_leaves() {
+    finishTutorial();
+    assertThat(speaker.lastSpoken())
+        .endsWith(
+            "Wähle mit Pfeil links und rechts, bestätige mit Enter, I wiederholt. Erneut"
+                + " versuchen.");
+
+    press(Key.ESCAPE);
+
+    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+  }
+
+  @Test
+  void the_result_is_chosen_with_arrows_and_enter() {
+    finishTutorial();
+
+    press(Key.ARROW_RIGHT);
+    assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü");
+    assertThat(display.lastScreen()).isInstanceOf(RecordScreen.class);
+    press(Key.ARROW_RIGHT);
+    assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü");
+    press(Key.ARROW_LEFT);
+    assertThat(speaker.lastSpoken()).isEqualTo("Erneut versuchen");
+
+    press(Key.ENTER);
+
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+  }
+
+  @Test
+  void escape_in_the_result_opens_the_main_menu() {
+    finishTutorial();
+    stage.takePlayed();
+
+    press(Key.ESCAPE);
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CLOSE));
+    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+    assertThat(display.lastScreen()).isInstanceOf(TitleScreen.class);
+  }
+
+  private void finishTutorial() {
     startTutorial();
     killFiveZombies();
     while (!(display.lastScreen() instanceof RecordScreen)) {
       frames(1);
     }
-    assertThat(speaker.lastSpoken()).endsWith("Drücke Enter, um das Hauptmenü zu öffnen.");
-
-    press(Key.ESCAPE);
-
-    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
   }
 
   @Test

@@ -12,6 +12,7 @@ import lurkingfear.game.domain.AmbientSound;
 import lurkingfear.game.domain.Arena;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
+import lurkingfear.game.domain.BriefingScreen;
 import lurkingfear.game.domain.Button;
 import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.ColorScheme;
@@ -763,19 +764,43 @@ class PlayGameTest {
   }
 
   @Test
-  void a_tap_after_the_round_opens_the_main_menu_facing_anew() {
+  void the_main_menu_entry_after_the_tutorial_opens_the_main_menu_facing_anew() {
     startRound();
     killFiveZombies();
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
     stage.takePlayed();
-    heading.turnTo(FRONT + 90);
 
     touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
-    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CLOSE));
 
-    heading.turnTo(FRONT + 150);
+    heading.turnTo(FRONT + 90);
     game.onFrame();
     assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
+  }
+
+  @Test
+  void finishing_the_tutorial_offers_retry() {
+    startRound();
+    killFiveZombies();
+    assertThat(speaker.lastSpoken())
+        .startsWith("Tutorial geschafft. ")
+        .endsWith("davon 5 Kopfschüsse. " + RESULT_MENU_OPENED);
+    int spokenBefore = speaker.spoken().size();
+    int screensBefore = display.screens().size();
+    stage.takePlayed();
+
+    touch(game, tap());
+
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+    assertThat(display.screens().subList(screensBefore, display.screens().size()))
+        .noneMatch(BriefingScreen.class::isInstance);
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+    assertThat(stage.takePlayed())
+        .containsExactly(
+            SoundCue.at(Sound.ZOMBIE_MOAN_1, ZOMBIE_SPOT),
+            SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, ZOMBIE_SPOT));
   }
 
   @Test
@@ -809,7 +834,8 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken())
         .isEqualTo(
             "Du bist tot. Neuer Highscore! Keine Gegner in 34 Sekunden. 0 Schüsse, 0 Treffer,"
-                + " davon 0 Kopfschüsse. Tippe, um das Hauptmenü zu öffnen.");
+                + " davon 0 Kopfschüsse. "
+                + RESULT_MENU_OPENED);
   }
 
   @Test
@@ -885,15 +911,117 @@ class PlayGameTest {
   }
 
   @Test
-  void a_tap_after_the_death_statistics_opens_the_main_menu() {
-    startArcade();
+  void dying_offers_retry_in_front_and_the_main_menu_to_the_right() {
+    dieInTheArcade();
+
+    assertThat(speaker.lastSpoken()).isEqualTo(ARCADE_DEATH_READ + " " + RESULT_MENU_OPENED);
+    RecordScreen result = (RecordScreen) display.lastScreen();
+    assertThat(result.heading()).isEqualTo("Game over");
+    assertThat(result.button()).contains(Button.labeled("Erneut versuchen"));
+    stage.takePlayed();
+
+    turnInResult(30);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü");
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_SELECT));
+    assertThat(display.lastSlide()).contains(Turn.RIGHT);
+    assertThat(display.lastScreen())
+        .isEqualTo(
+            new RecordScreen(
+                result.heading(),
+                result.highlight(),
+                result.rows(),
+                Optional.of(Button.labeled("Hauptmenü"))));
+  }
+
+  @Test
+  void the_main_menu_entry_closes_the_result_and_opens_the_main_menu() {
+    dieInTheArcade();
+    turnInResult(30);
+    stage.takePlayed();
+
+    touch(game, tap());
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CLOSE));
+    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+    assertThat(display.lastScreen()).isInstanceOf(TitleScreen.class);
+    assertThat(music.lastCall()).isEqualTo("play MENU");
+  }
+
+  @Test
+  void swipe_up_in_the_result_repeats_statistics_and_selection() {
+    dieInTheArcade();
+    turnInResult(30);
+
+    touch(game, swipeUp());
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            ARCADE_DEATH_READ + " Hauptmenü. Dreh dich, um zu wählen, tippe zum Bestätigen.");
+  }
+
+  @Test
+  void a_tap_beside_the_entries_asks_to_turn_back() {
+    dieInTheArcade();
+    stage.takePlayed();
+    int spokenBefore = speaker.spoken().size();
+
+    turnInResult(-60);
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_UNSELECT));
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+
+    touch(game, tap());
+    assertThat(speaker.lastSpoken()).isEqualTo(SpokenMenu.NOTHING_SELECTED);
+
+    touch(game, swipeUp());
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(ARCADE_DEATH_READ + " " + SpokenMenu.NOTHING_SELECTED);
+  }
+
+  @Test
+  void retry_in_the_arcade_counts_for_the_highscore() {
+    dieInTheArcade();
+    Highscore worse =
+        new Highscore(
+            new RoundStatistics(
+                RoundEnding.PLAYER_KILLED,
+                Kills.none().plus(EnemyKind.ZOMBIE, 0),
+                new Milliseconds(60_000),
+                0,
+                0,
+                0),
+            new CalendarDate(1, 12, 2026));
+    highscores.save(worse);
+
+    touch(game, tap());
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+    assertThat(music.lastCall()).isEqualTo("play ARCADE");
     biteToDeath();
     clock.advance(3000);
     game.onFrame();
 
-    touch(game, tap());
+    assertThat(speaker.lastSpoken()).startsWith("Du bist tot. Neuer Highscore!");
+    assertThat(highscores.stored()).contains(new Highscore(ARCADE_DEATH_WITHOUT_KILLS, TODAY));
+  }
 
-    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+  private static final double ARCADE_FRONT = FRONT + 60;
+  private static final String ARCADE_DEATH_READ =
+      "Du bist tot. Neuer Highscore! Keine Gegner in 34 Sekunden. 0 Schüsse, 0 Treffer, davon 0"
+          + " Kopfschüsse.";
+  private static final String RESULT_MENU_OPENED =
+      "Dreh dich, um zu wählen, tippe zum Bestätigen, nach oben wischen wiederholt. Erneut"
+          + " versuchen.";
+
+  private void dieInTheArcade() {
+    startArcade();
+    biteToDeath();
+    clock.advance(3000);
+    game.onFrame();
+  }
+
+  private void turnInResult(double degreesFromFront) {
+    heading.turnTo(ARCADE_FRONT + degreesFromFront);
+    game.onFrame();
   }
 
   @Test
@@ -980,6 +1108,7 @@ class PlayGameTest {
     biteToDeath();
     clock.advance(3000);
     game.onFrame();
+    turnInResult(30);
 
     touch(game, tap());
 
@@ -1057,16 +1186,15 @@ class PlayGameTest {
   }
 
   @Test
-  void swipe_up_after_the_statistics_repeats_them() {
-    startArcade();
-    biteToDeath();
-    clock.advance(3000);
-    game.onFrame();
-    String statistics = speaker.lastSpoken();
+  void swipe_up_after_the_statistics_repeats_them_with_the_selected_entry() {
+    dieInTheArcade();
 
     touch(game, swipeUp());
 
-    assertThat(speaker.lastSpoken()).isEqualTo(statistics).startsWith("Du bist tot.");
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            ARCADE_DEATH_READ
+                + " Erneut versuchen. Dreh dich, um zu wählen, tippe zum Bestätigen.");
   }
 
   @Test
@@ -1557,8 +1685,10 @@ class PlayGameTest {
   void a_tap_at_the_bottom_after_the_round_does_not_pause() {
     startRound();
     killFiveZombies();
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
 
-    touch(game, tap());
+    touch(game, tapBottom());
 
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
   }
@@ -4223,7 +4353,7 @@ class PlayGameTest {
   }
 
   @Test
-  void after_level_two_a_tap_opens_the_main_menu_and_the_story_mode_starts_again_at_level_one() {
+  void after_level_two_the_main_menu_entry_starts_the_story_mode_again_at_level_one() {
     startStory();
     finishLevelOne();
     startLevelTwo();
@@ -4231,11 +4361,10 @@ class PlayGameTest {
     walkAlong(LEVEL_TWO_ROUTE);
 
     assertThat(((RecordScreen) display.lastScreen()).heading()).isEqualTo("Level geschafft");
-    assertThat(speaker.lastSpoken())
-        .startsWith("Level 2 geschafft. ")
-        .endsWith("Tippe, um das Hauptmenü zu öffnen.");
+    assertThat(speaker.lastSpoken()).startsWith("Level 2 geschafft. ").endsWith(RESULT_MENU_OPENED);
     assertThat(highscores.load()).isEmpty();
 
+    turnRightOfTheResultFront();
     touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
     touch(game, tap());
@@ -4257,8 +4386,50 @@ class PlayGameTest {
     game.onFrame();
 
     assertThat(speaker.lastSpoken()).startsWith("Du bist tot. ");
+    turnRightOfTheResultFront();
     touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+  }
+
+  @Test
+  void retry_restarts_the_same_story_level_with_the_loadout_from_its_start() {
+    startStory();
+    finishLevelOneWithSixRoundsAndOneBiteLeft();
+    startLevelTwo();
+    touch(game, swipeDown());
+    walkAlong(LEVEL_TWO_ROUTE);
+    while (!(display.lastScreen() instanceof RecordScreen)) {
+      walkFrames(1);
+    }
+    assertThat(speaker.lastSpoken()).endsWith(RESULT_MENU_OPENED);
+    int spokenBefore = speaker.spoken().size();
+
+    touch(game, tap());
+
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 6, false, 1));
+    assertThat(stage.listener()).isEqualTo(LEVEL_TWO_START);
+    assertThat(music.lastCall()).isEqualTo("play ARCADE");
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+  }
+
+  @Test
+  void retry_after_the_last_story_level_replays_it() {
+    startStory();
+    finishLevelOne();
+    startLevelTwo();
+    walkAlong(LEVEL_TWO_ROUTE);
+
+    touch(game, tap());
+
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+    assertThat(stage.listener()).isEqualTo(LEVEL_TWO_START);
+    touch(game, swipeUp());
+    assertThat(speaker.lastSpoken()).isEqualTo("Pistole, 14 von 15 Schuss. 3 von 3 Leben.");
+  }
+
+  private void turnRightOfTheResultFront() {
+    heading.turnTo(heading.currentFacing().degrees() + 30);
+    game.onFrame();
   }
 
   @Test

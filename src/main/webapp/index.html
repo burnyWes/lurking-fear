@@ -37,7 +37,7 @@
     html { --button-text-size: min(calc((100vw - 4rem) / 9.5), calc((100dvh - 9.5rem) / 13.5)); }
     html, body { margin: 0; height: 100%; background: var(--surface); color: var(--ink); font-family: system-ui, sans-serif; overscroll-behavior: none; }
     #intro { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; min-height: 100%; padding: 1rem; box-sizing: border-box; text-align: center; }
-    #intro[hidden], #surface[hidden], #update[hidden], #heading[hidden], #map-frame[hidden] { display: none; }
+    #intro[hidden], #surface[hidden], #update[hidden], #heading[hidden], #map-frame[hidden], #record-frame[hidden] { display: none; }
     button, .button { box-sizing: border-box; font: inherit; font-weight: 700; font-size: var(--button-text-size); padding: 1.5rem 1rem; border-radius: 1rem; border: 4px solid var(--button-frame); background: var(--accent); color: var(--ink); }
     .title, .heading { margin: 0; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.1; }
     .title { color: var(--accent); text-shadow: 0.05em 0.05em 0.04em var(--ink); font-size: clamp(2rem, 9vw, 6rem); white-space: nowrap; position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: min(100%, 48rem, 60dvh); margin-inline: auto; aspect-ratio: 4 / 3; }
@@ -77,6 +77,11 @@
     #surface[data-screen='map'] #content { grid-row: 3; height: calc(1.4 * var(--button-text-size) + 1rem); margin-top: 0.75rem; }
     #surface[data-screen='map'] .slot .button { padding: 0.25rem 1rem; gap: 0.25em; }
     #surface[data-screen='map'] #footer { grid-row: 4; margin-top: 0.75rem; }
+    #surface[data-screen='record'] { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+    #record-frame { grid-row: 2; min-height: 0; display: flex; overflow: hidden; }
+    #surface[data-screen='record'] #content { grid-row: 3; height: calc(1.4 * var(--button-text-size) + 1rem); margin-top: 0.75rem; }
+    #surface[data-screen='record'] .slot .button { padding: 0.25rem 1rem; gap: 0.25em; }
+    #surface[data-screen='record'] #footer { grid-row: 4; margin-top: 0.75rem; }
     #announcement { margin: 0; font-size: 1rem; }
     #ammo { grid-row: 1; justify-self: end; align-self: start; }
     #footer { grid-row: 3; align-self: end; display: flex; align-items: flex-end; justify-content: center; gap: 1rem; }
@@ -127,6 +132,7 @@
     <div id="vignette" class="effect"></div>
     <h2 id="heading" class="heading"></h2>
     <div id="map-frame" hidden><canvas id="map"></canvas></div>
+    <div id="record-frame" hidden></div>
     <div id="ammo" class="hud" hidden>
       <span id="weapon" class="weapon"></span>
       <span id="rounds"></span><span class="hud-separator"> / ∞</span>
