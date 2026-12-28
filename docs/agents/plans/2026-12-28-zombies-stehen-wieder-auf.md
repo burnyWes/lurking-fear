@@ -5,7 +5,7 @@ branch: main
 story: LF-036
 topic: "Zombies stehen wieder auf"
 tags: [plan, zombie, zombie-kind, round, round-rules, kills, sounds, story, random-mode]
-status: ready
+status: done
 ---
 
 # PLAN: LF-036 — Zombies stehen wieder auf
@@ -307,7 +307,7 @@ Abhängigkeiten: Phase 1, und der Nutzer hat die manuelle Verifikation bestätig
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation** (Handy):
-- [ ] Über mehrere Story- oder Zufallsrunden steht etwa jeder dritte mit dem Körper
+- [x] Über mehrere Story- oder Zufallsrunden steht etwa jeder dritte mit dem Körper
   erschossene Zombie wieder auf, mit spürbar unterschiedlicher Wartezeit.
 
 ## Notizen zur Umsetzung
