@@ -5,7 +5,7 @@ branch: main
 story: LF-041
 topic: "Ergebnismenü mit Erneut versuchen und Zurück zum Menü"
 tags: [plan, result, record-screen, page-screen, play-game, statistics, random-mode, story, docs]
-status: ready
+status: done
 ---
 
 # PLAN: LF-041 — Ergebnismenü
@@ -288,12 +288,12 @@ Phase beim alten Tippen ins Zufallsmenü.
 - [x] `gradlew build` erzeugt die JavaScript-Ausgabe.
 
 **Manuelle Verifikation**:
-- [ ] Am Handy im Storymodus sterben: Das Ergebnis bleibt stehen, darunter steht
+- [x] Am Handy im Storymodus sterben: Das Ergebnis bleibt stehen, darunter steht
       „Erneut versuchen“. Beim Drehen nach rechts gleitet nur der Knopf zu
       „Hauptmenü“.
-- [ ] Ein Tippen auf „Erneut versuchen“ startet dasselbe Level sofort, mit der Ausrüstung
+- [x] Ein Tippen auf „Erneut versuchen“ startet dasselbe Level sofort, mit der Ausrüstung
       vom Levelbeginn.
-- [ ] Am PC im Arcade-Modus sterben: Mit Pfeil rechts und Enter geht es ins Hauptmenü,
+- [x] Am PC im Arcade-Modus sterben: Mit Pfeil rechts und Enter geht es ins Hauptmenü,
       Escape führt ebenfalls dorthin.
 
 ### Phase 2: Ergebnismenü im Zufallsmodus
@@ -339,11 +339,11 @@ versuchen“, „Zufallsmodus“ und „Hauptmenü“.
 - [x] `gradlew build` erzeugt die JavaScript-Ausgabe.
 
 **Manuelle Verifikation**:
-- [ ] Im Zufallsmodus den Fahrstuhl erreichen: Unter Rang und Werten steht „Erneut
+- [x] Im Zufallsmodus den Fahrstuhl erreichen: Unter Rang und Werten steht „Erneut
       versuchen“, rechts davon folgen „Zufallsmodus“ und „Hauptmenü“.
-- [ ] „Erneut versuchen“ startet hörbar dasselbe Labyrinth, die Zombies stehen an
+- [x] „Erneut versuchen“ startet hörbar dasselbe Labyrinth, die Zombies stehen an
       denselben Stellen.
-- [ ] Im Zufallsmodus sterben und „Hauptmenü“ wählen: Das Hauptmenü öffnet sich
+- [x] Im Zufallsmodus sterben und „Hauptmenü“ wählen: Das Hauptmenü öffnet sich
       direkt, ohne Umweg über das Zufallsmenü.
 
 ## Notizen zur Umsetzung

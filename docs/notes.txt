@@ -219,3 +219,4 @@ m Musik für Startscreens ändern.
 - Untermenüs in den Optionen, wenn der Kreis voll ist.
 - Blaue Schemen als Wand: Keine Draufsicht. Nähert man sich einer Wand, erscheint sie als verschwommener blauer
   Schemen, der deutlicher wird, je näher man kommt.
+- Menübuttons so anpassen, dass man sieht, vielleicht auch hört, dass es links und rechts weitere Menüpunkte gibt.
