@@ -9,6 +9,7 @@ import java.util.Optional;
 import lurkingfear.game.domain.Arena;
 import lurkingfear.game.domain.BriefingScreen;
 import lurkingfear.game.domain.Button;
+import lurkingfear.game.domain.ButtonSlot;
 import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.GameSettings;
@@ -264,7 +265,8 @@ class RandomModeTest {
     assertThat(result.highlight())
         .hasValueSatisfying(rank -> assertThat(rank.label()).isEqualTo("Rang"));
     assertThat(result.rows()).contains(new RecordRow("Zombies", "0 von 0"));
-    assertThat(result.button()).contains(Button.labeled("Erneut versuchen"));
+    assertThat(result.buttonSlot())
+        .contains(ButtonSlot.holding(Button.labeled("Erneut versuchen")));
     assertThat(speaker.lastSpoken())
         .startsWith("Fahrstuhl erreicht. Rang ")
         .contains("Prozent erkundet.")
@@ -274,12 +276,12 @@ class RandomModeTest {
 
     turnInResult(30);
     assertThat(speaker.lastSpoken()).isEqualTo("Zufallsmodus");
-    assertThat(((RecordScreen) display.lastScreen()).button())
-        .contains(Button.labeled("Zufallsmodus"));
+    assertThat(((RecordScreen) display.lastScreen()).buttonSlot())
+        .contains(ButtonSlot.holding(Button.labeled("Zufallsmodus")));
     turnInResult(60);
     assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü");
-    assertThat(((RecordScreen) display.lastScreen()).button())
-        .contains(Button.labeled("Hauptmenü"));
+    assertThat(((RecordScreen) display.lastScreen()).buttonSlot())
+        .contains(ButtonSlot.holding(Button.labeled("Hauptmenü")));
   }
 
   @Test

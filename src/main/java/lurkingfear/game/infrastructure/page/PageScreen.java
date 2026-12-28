@@ -159,7 +159,7 @@ public final class PageScreen {
 
   private void showRecordOf(Screen screen) {
     recordFrame.clear();
-    if (screen instanceof RecordScreen record && record.button().isPresent()) {
+    if (screen instanceof RecordScreen record && record.buttonSlot().isPresent()) {
       surface.setAttribute(SCREEN_ATTRIBUTE, RECORD_SCREEN);
       recordFrame.appendChild(recordTableOf(record.highlight(), record.rows()));
       recordFrame.setHidden(false);
@@ -256,12 +256,7 @@ public final class PageScreen {
       case TitleScreen title -> title.button().map(this::slotWith);
       case MenuScreen menu -> menu.button().map(this::slotWith);
       case MapScreen shownMap -> shownMap.button().map(this::slotWith);
-      case RecordScreen record ->
-          record
-              .button()
-              .map(this::slotWith)
-              .or(() ->
-                  Optional.of(slot().withChild(recordTableOf(record.highlight(), record.rows()))));
+      case RecordScreen record -> slotOf(record);
       case NoticeScreen notice ->
           Optional.of(
               slot()
@@ -272,6 +267,13 @@ public final class PageScreen {
       case BriefingScreen briefing -> Optional.of(briefingOf(briefing));
       case RoundScreen round -> Optional.empty();
     };
+  }
+
+  private Optional<HTMLElement> slotOf(RecordScreen record) {
+    if (record.buttonSlot().isPresent()) {
+      return record.buttonSlot().get().button().map(this::slotWith);
+    }
+    return Optional.of(slot().withChild(recordTableOf(record.highlight(), record.rows())));
   }
 
   private HTMLElement briefingOf(BriefingScreen briefing) {

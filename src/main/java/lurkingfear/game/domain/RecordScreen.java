@@ -5,13 +5,16 @@ import java.util.Objects;
 import java.util.Optional;
 
 public record RecordScreen(
-    String heading, Optional<RecordRow> highlight, List<RecordRow> rows, Optional<Button> button)
+    String heading,
+    Optional<RecordRow> highlight,
+    List<RecordRow> rows,
+    Optional<ButtonSlot> buttonSlot)
     implements Screen {
 
   public RecordScreen {
     ShownText.require(heading, "a record heading");
     Objects.requireNonNull(highlight);
-    Objects.requireNonNull(button);
+    Objects.requireNonNull(buttonSlot);
     if (rows.isEmpty()) {
       throw new IllegalArgumentException("a record needs rows");
     }

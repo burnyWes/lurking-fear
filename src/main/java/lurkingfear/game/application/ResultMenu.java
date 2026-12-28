@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Button;
+import lurkingfear.game.domain.ButtonSlot;
 import lurkingfear.game.domain.DialMenu;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Heading;
@@ -83,6 +84,7 @@ final class ResultMenu {
   private RecordScreen selectionScreen() {
     Optional<Button> button =
         menu.selected().map(item -> Button.labeled(SpokenResult.nameOf(item)));
-    return new RecordScreen(record.heading(), record.highlight(), record.rows(), button);
+    return new RecordScreen(
+        record.heading(), record.highlight(), record.rows(), Optional.of(new ButtonSlot(button)));
   }
 }

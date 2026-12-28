@@ -82,6 +82,15 @@ class PageLayoutTest {
   }
 
   @Test
+  void the_record_screen_with_a_button_hides_the_announcement_line() throws IOException {
+    assertThat(Files.readString(PAGE))
+        .containsPattern(
+            "#surface\\[data-screen='"
+                + PageScreen.RECORD_SCREEN
+                + "'\\] #announcement\\s*\\{[^}]*display:\\s*none");
+  }
+
+  @Test
   void the_map_screen_has_its_own_layout() throws IOException {
     assertThat(Files.readString(PAGE))
         .containsPattern(

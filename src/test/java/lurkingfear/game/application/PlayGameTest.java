@@ -14,6 +14,7 @@ import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.BriefingScreen;
 import lurkingfear.game.domain.Button;
+import lurkingfear.game.domain.ButtonSlot;
 import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.DevicePlatform;
@@ -917,7 +918,8 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken()).isEqualTo(ARCADE_DEATH_READ + " " + RESULT_MENU_OPENED);
     RecordScreen result = (RecordScreen) display.lastScreen();
     assertThat(result.heading()).isEqualTo("Game over");
-    assertThat(result.button()).contains(Button.labeled("Erneut versuchen"));
+    assertThat(result.buttonSlot())
+        .contains(ButtonSlot.holding(Button.labeled("Erneut versuchen")));
     stage.takePlayed();
 
     turnInResult(30);
@@ -931,7 +933,7 @@ class PlayGameTest {
                 result.heading(),
                 result.highlight(),
                 result.rows(),
-                Optional.of(Button.labeled("Hauptmenü"))));
+                Optional.of(ButtonSlot.holding(Button.labeled("Hauptmenü")))));
   }
 
   @Test
@@ -968,6 +970,7 @@ class PlayGameTest {
 
     turnInResult(-60);
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_UNSELECT));
+    assertThat(((RecordScreen) display.lastScreen()).buttonSlot()).contains(ButtonSlot.empty());
     assertThat(speaker.spoken()).hasSize(spokenBefore);
 
     touch(game, tap());

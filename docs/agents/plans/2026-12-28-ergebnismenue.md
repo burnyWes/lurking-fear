@@ -357,6 +357,11 @@ versuchen“, „Zufallsmodus“ und „Hauptmenü“.
   Zombies drei Kacheln vor dem Fahrstuhl (Seed 11). Der Tod trat bei 3 bis 5 Zombies und
   1 bis 3 Kacheln Abstand zuverlässig ein.
 
+- Nach der ersten Rückmeldung: Ohne Auswahl fiel `PageScreen` auf die alte Darstellung
+  zurück (Tabelle im gleitenden Slot). Deshalb trägt `RecordScreen` jetzt einen
+  `ButtonSlot`, der auch leer sein kann. Die Ansagezeile ist auf diesem Bildschirm
+  ausgeblendet, weil der lange Text unter dem Knopf störte.
+
 ## Verweise
 
 - `docs/agents/plans/2026-12-28-zufallsmodus.md` (LF-033): Zufallsmenü und Ablauf nach

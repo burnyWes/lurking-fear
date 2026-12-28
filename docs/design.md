@@ -408,7 +408,9 @@ Plan LF-041 (`docs/agents/plans/2026-12-28-ergebnismenue.md`).
   versuchen“, rechts davon in 30°-Schritten „Hauptmenü“ (`ResultMenuItem`). Im
   Zufallsmodus liegt dazwischen „Zufallsmodus“, nach dem Tod wie nach dem Ranking.
 - Das Ergebnis bleibt als Tabelle stehen (`#record-frame`), darunter steht der Knopf des
-  gewählten Eintrags. Beim Drehen gleitet nur der Knopf.
+  gewählten Eintrags (`ButtonSlot`). Beim Drehen gleitet nur der Knopf, auch aus dem Menü
+  hinaus, wo der Platz leer bleibt. Die Ansagezeile ist ausgeblendet, weil die Tabelle
+  die Werte schon zeigt.
 - Ansage: die Statistik, dann „Dreh dich, um zu wählen, tippe zum Bestätigen, nach oben
   wischen wiederholt. Erneut versuchen.“ Beim Drehen `MENU_SELECT` und der Name bzw.
   `MENU_UNSELECT`. Tippen ohne Auswahl: „Kein Menüpunkt ausgewählt. Dreh dich zurück nach
