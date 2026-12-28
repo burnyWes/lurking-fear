@@ -115,19 +115,11 @@ final class SpokenStatistics {
 
   private static Optional<String> closingFor(
       RoundEnding ending, PlayedLevel level, ControlScheme controls) {
+    if (!(level instanceof PlayedLevel.Story story) || ending != RoundEnding.EXIT_REACHED) {
+      return Optional.empty();
+    }
     String press = controls.either("Tippe", "Drücke Enter");
-    return switch (level) {
-      case PlayedLevel.Random random ->
-          Optional.of(press + ", um zum Zufallsmodus zurückzukehren.");
-      case PlayedLevel.Story story ->
-          story
-              .level()
-              .next()
-              .filter(next -> ending == RoundEnding.EXIT_REACHED)
-              .map(next -> press + ", um Level " + next.number() + " zu starten.");
-      case PlayedLevel.Tutorial tutorial -> Optional.empty();
-      case PlayedLevel.Arcade arcade -> Optional.empty();
-    };
+    return story.level().next().map(next -> press + ", um Level " + next.number() + " zu starten.");
   }
 
   private static List<String> zombiesOutOf(Kills kills, PlayedLevel.Random level, Mood mood) {

@@ -351,7 +351,8 @@ ein Beispiel-Level stehen in `docs/levels/zufall.md`.
 
 - Der Menüpunkt öffnet das Zufallsmenü, ein Drehmenü mit Zurück, Levelgröße, Zombies,
   Start (von links nach rechts). Vorne ist „Start“, damit Folgerunden schnell gehen:
-  Ergebnis → Tippen → Tippen → Tippen.
+  im Ergebnismenü „Zufallsmodus“ wählen → Tippen → Tippen. Dasselbe Labyrinth noch einmal
+  startet ein einziges Tippen auf „Erneut versuchen“ (siehe „Ergebnismenü“).
 - Beim Öffnen: „Zufallsmodus. Dreh dich, um zu wählen, wische nach rechts oder links zum
   Ändern, tippe zum Bestätigen. Start: Mittel, 3 Zombies.“ Beim Drehen werden die Punkte
   mit Wert angesagt („Levelgröße: Mittel“, „Zombies: 3“, „Zombies: Zufällig“).
@@ -360,8 +361,8 @@ ein Beispiel-Level stehen in `docs/levels/zufall.md`.
   angesagt. Wird die Größe kleiner, sinkt eine zu hohe Zahl mit Hinweis („Zombies auf 5
   gesenkt.“), „Zufällig“ bleibt.
 - Tippen auf Levelgröße oder Zombies erklärt das Wischen, auf Zurück führt es ins
-  Hauptmenü (aus dem Hauptmenü kommend an die alte Drehposition, nach einer Runde frisch
-  geöffnet), auf Start zum Startbildschirm. Wisch nach oben wiederholt Titel, Auswahl und
+  Hauptmenü (aus dem Hauptmenü kommend an die alte Drehposition, aus dem Ergebnismenü
+  kommend frisch geöffnet), auf Start zum Startbildschirm. Wisch nach oben wiederholt Titel, Auswahl und
   Bedienhinweis.
 - Die Einstellung wird bei jeder Änderung gespeichert (`RandomSetupStore`, localStorage
   `lurking-fear.random-setup`, Format `size=medium;zombies=3` bzw. `zombies=random`).
@@ -372,8 +373,8 @@ ein Beispiel-Level stehen in `docs/levels/zufall.md`.
   pingender Fahrstuhl, Arcade-Musik, Statusansage wie im Storymodus.
 - Ergebnis: „Fahrstuhl erreicht“ bzw. „Game over“, dazu „x von y Zombies“, Dauer, Schüsse,
   Treffer, Kopfschüsse. Bei „Zufällig“ wird y erst hier verraten. Kein Highscore, weil
-  Zufallslevel ungleich schwer sind. Tippen führt zurück ins Zufallsmenü, „Start“ ist
-  gewählt.
+  Zufallslevel ungleich schwer sind. Danach öffnet sich das Ergebnismenü mit „Erneut
+  versuchen“, „Zufallsmodus“ und „Hauptmenü“, nach dem Tod genauso wie nach dem Ranking.
 - Ranking (seit LF-040, Plan `docs/agents/plans/2026-12-28-ranking-im-zufallsmodus.md`,
   Formeln in `docs/levels/zufall.md`): Nur bei erreichtem Fahrstuhl bewertet das Spiel die
   Runde mit drei Einzelrängen und einem Gesamtrang auf der Skala S (ab 90 %), A (ab 75 %),
@@ -404,7 +405,8 @@ Plan LF-041 (`docs/agents/plans/2026-12-28-ergebnismenue.md`).
   Ausnahme: Ein Story-Level ist geschafft und es folgt noch eines; dann startet ein Tippen
   wie bisher das nächste Level.
 - „Vorne“ ist die Blickrichtung beim Erscheinen der Statistik. Vorne liegt „Erneut
-  versuchen“, rechts davon in 30°-Schritten „Hauptmenü“ (`ResultMenuItem`).
+  versuchen“, rechts davon in 30°-Schritten „Hauptmenü“ (`ResultMenuItem`). Im
+  Zufallsmodus liegt dazwischen „Zufallsmodus“, nach dem Tod wie nach dem Ranking.
 - Das Ergebnis bleibt als Tabelle stehen (`#record-frame`), darunter steht der Knopf des
   gewählten Eintrags. Beim Drehen gleitet nur der Knopf.
 - Ansage: die Statistik, dann „Dreh dich, um zu wählen, tippe zum Bestätigen, nach oben
@@ -415,6 +417,9 @@ Plan LF-041 (`docs/agents/plans/2026-12-28-ergebnismenue.md`).
   Levelbeginn, der Levelmusik und neuem „vorne“ in der aktuellen Blickrichtung.
 - „Hauptmenü“ spielt `MENU_CLOSE` und öffnet das Hauptmenü frisch ausgerichtet, mit
   Eingangsansage und Menümusik.
+- „Zufallsmodus“ spielt `MENU_CLOSE` und öffnet das Zufallsmenü mit „Start“ vorne und der
+  Menümusik. „Erneut versuchen“ startet im Zufallsmodus dasselbe Labyrinth mit denselben
+  Zombies an denselben Stellen (`PlayedLevel.Random` wird wiederverwendet).
 - Ein reflexartiges Tippen nach dem Tod startet die nächste Runde. Das ist gewollt.
 
 ## Arcade

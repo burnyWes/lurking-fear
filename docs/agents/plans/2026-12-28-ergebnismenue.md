@@ -304,39 +304,39 @@ Nach dem Tod oder dem Ranking im Zufallsmodus erscheint das Ergebnismenü mit �
 versuchen“, „Zufallsmodus“ und „Hauptmenü“.
 
 **Aufgaben**:
-- [ ] Test zuerst in `RandomModeTest`:
+- [x] Test zuerst in `RandomModeTest`:
       `reaching_the_lift_offers_retry_the_random_menu_and_the_main_menu`. Er prüft die
       Ansage mit Rang, die drei Knöpfe bei 0°, 30° und 60° und den Highscore, der leer
       bleibt. Er ersetzt `reaching_the_lift_shows_the_result_and_a_tap_returns_to_the_random_menu`.
-- [ ] `retry_replays_the_same_maze_with_the_same_zombies`: Nach „Erneut versuchen“
+- [x] `retry_replays_the_same_maze_with_the_same_zombies`: Nach „Erneut versuchen“
       steht der Hörer wieder am Start desselben `GeneratedLevel`, es kommt kein
       Briefing, und die Arcade-Musik läuft.
-- [ ] `the_random_mode_entry_returns_to_the_random_menu`: prüft die Ansage
+- [x] `the_random_mode_entry_returns_to_the_random_menu`: prüft die Ansage
       „Start: Klein, 0 Zombies.“ und die Menümusik. Ein Zurück öffnet frisch das
       Hauptmenü.
-- [ ] `the_main_menu_entry_skips_the_random_menu`.
-- [ ] `dying_in_the_random_mode_offers_the_same_three_entries`.
-- [ ] `back_after_a_round_plays_the_closing_sound` auf den neuen Weg umstellen: Drehung
+- [x] `the_main_menu_entry_skips_the_random_menu`.
+- [x] `dying_in_the_random_mode_offers_the_same_three_entries`.
+- [x] `back_after_a_round_plays_the_closing_sound` auf den neuen Weg umstellen: Drehung
       um 30° und Tippen öffnen das Zufallsmenü, „Zurück“ spielt `MENU_CLOSE`.
-- [ ] `PlayGame.advanceRound`: Der Zufallsmodus wechselt ebenfalls nach `IN_RESULT`, mit
+- [x] `PlayGame.advanceRound`: Der Zufallsmodus wechselt ebenfalls nach `IN_RESULT`, mit
       `withRandomMenu = level instanceof PlayedLevel.Random`.
-- [ ] `PlayGame.confirmInResult`: `RANDOM_MENU` spielt `MENU_CLOSE` und ruft
+- [x] `PlayGame.confirmInResult`: `RANDOM_MENU` spielt `MENU_CLOSE` und ruft
       `openRandomMenuAfterRound()` auf.
-- [ ] `AWAITING_RANDOM_MENU` aus `Phase` und allen `switch`-Anweisungen entfernen.
-- [ ] `SpokenStatistics.closingFor`: Den Zweig für den Zufallsmodus entfernen. Die
+- [x] `AWAITING_RANDOM_MENU` aus `Phase` und allen `switch`-Anweisungen entfernen.
+- [x] `SpokenStatistics.closingFor`: Den Zweig für den Zufallsmodus entfernen. Die
       Erwartungen in `SpokenStatisticsTest` für den Zufallsmodus anpassen (Zeilen
       316–415).
-- [ ] `docs/design.md` anpassen:
+- [x] `docs/design.md` anpassen:
   - Abschnitt Zufallsmodus, Zeilen 354–363: Der Ablauf „Ergebnis → Tippen“ wird durch
     das Ergebnismenü ersetzt, dazu der Weg ins Zufallsmenü und der direkte Weg ins
     Hauptmenü.
   - Zeilen 373 und 396: das Ergebnis mit dem Menü.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` ist grün, mit den neuen Tests in `RandomModeTest` und angepasstem
+- [x] `gradlew test` ist grün, mit den neuen Tests in `RandomModeTest` und angepasstem
       `SpokenStatisticsTest`.
-- [ ] `gradlew check -x test` ist grün.
-- [ ] `gradlew build` erzeugt die JavaScript-Ausgabe.
+- [x] `gradlew check -x test` ist grün.
+- [x] `gradlew build` erzeugt die JavaScript-Ausgabe.
 
 **Manuelle Verifikation**:
 - [ ] Im Zufallsmodus den Fahrstuhl erreichen: Unter Rang und Werten steht „Erneut
@@ -347,6 +347,15 @@ versuchen“, „Zufallsmodus“ und „Hauptmenü“.
       direkt, ohne Umweg über das Zufallsmenü.
 
 ## Notizen zur Umsetzung
+
+- `SpokenResult` enthält neben `nameOf` die Ansagen beim Öffnen (`onOpening`) und beim
+  Wiederholen (`onRepeating`), damit `KeyboardWordingTest` sie ohne `PlayGame` prüfen kann.
+- `KeyboardWordingTest.the_results_name_keys_and_no_gestures` verlangt kein „Drücke Enter“
+  mehr in jeder Statistik, weil nur noch das Folgelevel einen Schluss hat. Der Menühinweis
+  wird in `the_result_menu_names_keys_and_no_gestures` geprüft.
+- `RandomModeTest.dying_in_the_random_mode_offers_the_same_three_entries` stirbt mit 4
+  Zombies drei Kacheln vor dem Fahrstuhl (Seed 11). Der Tod trat bei 3 bis 5 Zombies und
+  1 bis 3 Kacheln Abstand zuverlässig ein.
 
 ## Verweise
 

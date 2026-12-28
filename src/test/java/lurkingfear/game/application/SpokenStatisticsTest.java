@@ -312,7 +312,7 @@ class SpokenStatisticsTest {
                 .text())
         .isEqualTo(
             "Fahrstuhl erreicht. 1 von 3 Zombies in 1 Minute 20. 9 Schüsse, 5 Treffer, davon 1"
-                + " Kopfschuss. Tippe, um zum Zufallsmodus zurückzukehren.");
+                + " Kopfschuss.");
   }
 
   @Test
@@ -326,7 +326,7 @@ class SpokenStatisticsTest {
                     ControlScheme.TOUCH)
                 .text())
         .startsWith("Du bist verknuddelt. 0 von 1 Einhorn in ")
-        .endsWith("Tippe, um zum Zufallsmodus zurückzukehren.");
+        .endsWith("davon 4 Herztreffer.");
   }
 
   private static final RandomRanking RANKED_WITH_ZOMBIES =
@@ -348,7 +348,7 @@ class SpokenStatisticsTest {
         .isEqualTo(
             "Fahrstuhl erreicht. Rang A. Zeit S, Erkundung B, Zombies S. 2 von 3 Zombies in"
                 + " 3 Minuten 12. 68 Prozent erkundet. 10 Schüsse, 8 Treffer, davon 2"
-                + " Kopfschüsse. Tippe, um zum Zufallsmodus zurückzukehren.");
+                + " Kopfschüsse.");
   }
 
   @Test
@@ -379,12 +379,11 @@ class SpokenStatisticsTest {
                 .text())
         .isEqualTo(
             "Fahrstuhl erreicht. Rang S. Zeit S, Erkundung A. 0 von 0 Zombies in 2 Minuten 40."
-                + " 82 Prozent erkundet. 0 Schüsse, 0 Treffer, davon 0 Kopfschüsse. Tippe, um"
-                + " zum Zufallsmodus zurückzukehren.");
+                + " 82 Prozent erkundet. 0 Schüsse, 0 Treffer, davon 0 Kopfschüsse.");
   }
 
   @Test
-  void a_ranked_random_level_on_the_pc_asks_to_press_enter() {
+  void a_ranked_random_level_ends_with_the_statistics() {
     assertThat(
             SpokenStatistics.of(
                     exitReachedWith(Kills.none(), 160_000),
@@ -395,7 +394,7 @@ class SpokenStatisticsTest {
                     Optional.of(RANKED_WITHOUT_ZOMBIES))
                 .text())
         .startsWith("Fahrstuhl erreicht. Rang S.")
-        .endsWith("Drücke Enter, um zum Zufallsmodus zurückzukehren.");
+        .endsWith("davon 0 Kopfschüsse.");
   }
 
   @Test
@@ -411,7 +410,7 @@ class SpokenStatisticsTest {
                 .text())
         .isEqualTo(
             "Du bist tot. 0 von 3 Zombies in 3 Minuten 12. 40 Schüsse, 30 Treffer, davon 4"
-                + " Kopfschüsse. Tippe, um zum Zufallsmodus zurückzukehren.");
+                + " Kopfschüsse.");
   }
 
   private static RoundStatistics exitReachedWith(Kills kills, long millis) {

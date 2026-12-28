@@ -250,20 +250,11 @@ class RandomModeTest {
   }
 
   @Test
-  void reaching_the_lift_shows_the_result_and_a_tap_returns_to_the_random_menu() {
-    randomSetups.save(new RandomSetup(LevelSize.SMALL, new ZombieCount.Exact(0)));
-    GeneratedLevel level = MazeGenerator.generate(LevelSize.SMALL, 0, new SeededRandomness(SEED));
-    openRandomMenu();
-    touch(game, tap());
-    heading.turnTo(FRONT);
-    touch(game, tap());
+  void reaching_the_lift_offers_retry_the_random_menu_and_the_main_menu() {
+    GeneratedLevel level = startSmallLevelWith(0);
     assertThat(stage.listener()).isEqualTo(level.arena().centerOf(level.start()));
 
-    walkAlong(pathToTheExit(level));
-    for (int frame = 0; frame < 50 && !(display.lastScreen() instanceof RecordScreen); frame++) {
-      clock.advance(100);
-      game.onFrame();
-    }
+    reachTheLift(level);
 
     RecordScreen result = (RecordScreen) display.lastScreen();
     assertThat(result.heading()).isEqualTo("Fahrstuhl erreicht");
@@ -273,20 +264,138 @@ class RandomModeTest {
     assertThat(result.highlight())
         .hasValueSatisfying(rank -> assertThat(rank.label()).isEqualTo("Rang"));
     assertThat(result.rows()).contains(new RecordRow("Zombies", "0 von 0"));
+    assertThat(result.button()).contains(Button.labeled("Erneut versuchen"));
     assertThat(speaker.lastSpoken())
         .startsWith("Fahrstuhl erreicht. Rang ")
         .contains("Prozent erkundet.")
         .doesNotContain("Zombies S")
-        .endsWith("Tippe, um zum Zufallsmodus zurückzukehren.");
+        .endsWith(RESULT_MENU_OPENED);
     assertThat(highscores.load()).isEmpty();
 
-    heading.turnTo(FRONT + 100);
+    turnInResult(30);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zufallsmodus");
+    assertThat(((RecordScreen) display.lastScreen()).button())
+        .contains(Button.labeled("Zufallsmodus"));
+    turnInResult(60);
+    assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü");
+    assertThat(((RecordScreen) display.lastScreen()).button())
+        .contains(Button.labeled("Hauptmenü"));
+  }
+
+  @Test
+  void retry_replays_the_same_maze_with_the_same_zombies() {
+    GeneratedLevel level = startSmallLevelWith(3);
+    List<Position> firstZombies = zombieSoundsOf(stage.takePlayed());
+    dieOrReachTheLift(level);
+    int screensBefore = display.screens().size();
+    int spokenBefore = speaker.spoken().size();
+    stage.takePlayed();
+
     touch(game, tap());
+
+    assertThat(stage.listener()).isEqualTo(level.arena().centerOf(level.start()));
+    assertThat(zombieSoundsOf(stage.takePlayed())).isEqualTo(firstZombies).isNotEmpty();
+    assertThat(display.screens().subList(screensBefore, display.screens().size()))
+        .noneMatch(BriefingScreen.class::isInstance);
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+    assertThat(music.lastCall()).isEqualTo("play ARCADE");
+  }
+
+  @Test
+  void the_random_mode_entry_returns_to_the_random_menu() {
+    reachTheLift(startSmallLevelWith(0));
+    turnInResult(30);
+    stage.takePlayed();
+
+    touch(game, tap());
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CLOSE));
     assertThat(speaker.lastSpoken()).endsWith("Start: Klein, 0 Zombies.");
     assertThat(music.lastCall()).isEqualTo("play MENU");
 
+    heading.turnTo(resultFront + 30 - 90);
+    game.onFrame();
     touch(game, tap());
-    assertThat(display.lastScreen()).isInstanceOf(BriefingScreen.class);
+    assertThat(speaker.lastSpoken()).startsWith("Hauptmenü. Dreh dich, um zu wählen,");
+  }
+
+  @Test
+  void the_main_menu_entry_skips_the_random_menu() {
+    reachTheLift(startSmallLevelWith(0));
+    turnInResult(60);
+    stage.takePlayed();
+
+    touch(game, tap());
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CLOSE));
+    assertThat(speaker.lastSpoken()).startsWith("Hauptmenü. Dreh dich, um zu wählen,");
+    assertThat(music.lastCall()).isEqualTo("play MENU");
+  }
+
+  @Test
+  void dying_in_the_random_mode_offers_the_same_three_entries() {
+    GeneratedLevel level = startSmallLevelWith(4);
+
+    dieThreeTilesShortOfTheLift(level);
+
+    assertThat(((RecordScreen) display.lastScreen()).heading()).isEqualTo("Game over");
+    assertThat(speaker.lastSpoken()).startsWith("Du bist tot. ").endsWith(RESULT_MENU_OPENED);
+    turnInResult(30);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zufallsmodus");
+    turnInResult(60);
+    assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü");
+  }
+
+  private static final String RESULT_MENU_OPENED =
+      "Dreh dich, um zu wählen, tippe zum Bestätigen, nach oben wischen wiederholt. Erneut"
+          + " versuchen.";
+  private double resultFront;
+
+  private GeneratedLevel startSmallLevelWith(int zombies) {
+    randomSetups.save(new RandomSetup(LevelSize.SMALL, new ZombieCount.Exact(zombies)));
+    GeneratedLevel level =
+        MazeGenerator.generate(LevelSize.SMALL, zombies, new SeededRandomness(SEED));
+    openRandomMenu();
+    touch(game, tap());
+    heading.turnTo(FRONT);
+    touch(game, tap());
+    return level;
+  }
+
+  private void reachTheLift(GeneratedLevel level) {
+    walkAlong(pathToTheExit(level));
+    awaitTheResult(50);
+  }
+
+  private void dieThreeTilesShortOfTheLift(GeneratedLevel level) {
+    List<Position> path = pathToTheExit(level);
+    walkAlong(path.subList(0, path.size() - 3));
+    awaitTheResult(1200);
+  }
+
+  private void dieOrReachTheLift(GeneratedLevel level) {
+    walkAlong(pathToTheExit(level));
+    awaitTheResult(1200);
+  }
+
+  private void awaitTheResult(int mostFrames) {
+    for (int frame = 0;
+        frame < mostFrames && !(display.lastScreen() instanceof RecordScreen);
+        frame++) {
+      clock.advance(100);
+      game.onFrame();
+    }
+    assertThat(display.lastScreen()).isInstanceOf(RecordScreen.class);
+    resultFront = heading.currentFacing().degrees();
+  }
+
+  private void turnInResult(double degreesFromFront) {
+    heading.turnTo(resultFront + degreesFromFront);
+    game.onFrame();
+  }
+
+  private static List<Position> zombieSoundsOf(List<SoundCue> cues) {
+    return cues.stream().flatMap(cue -> cue.source().stream()).toList();
   }
 
   @Test
@@ -314,20 +423,10 @@ class RandomModeTest {
 
   @Test
   void back_after_a_round_plays_the_closing_sound() {
-    randomSetups.save(new RandomSetup(LevelSize.SMALL, new ZombieCount.Exact(0)));
-    GeneratedLevel level = MazeGenerator.generate(LevelSize.SMALL, 0, new SeededRandomness(SEED));
-    openRandomMenu();
+    reachTheLift(startSmallLevelWith(0));
+    turnInResult(30);
     touch(game, tap());
-    heading.turnTo(FRONT);
-    touch(game, tap());
-    walkAlong(pathToTheExit(level));
-    for (int frame = 0; frame < 50 && !(display.lastScreen() instanceof RecordScreen); frame++) {
-      clock.advance(100);
-      game.onFrame();
-    }
-    heading.turnTo(FRONT + 100);
-    touch(game, tap());
-    heading.turnTo(FRONT + 100 - 90);
+    heading.turnTo(resultFront + 30 - 90);
     game.onFrame();
     stage.takePlayed();
 
