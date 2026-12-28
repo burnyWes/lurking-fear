@@ -5,7 +5,7 @@ branch: main
 story: LF-039
 topic: "Dunkelblaue Wandschemen zum Wandsummen"
 tags: [plan, display, effects, walls, page]
-status: ready
+status: done
 ---
 
 # PLAN: LF-039 — Dunkelblaue Wandschemen
@@ -170,13 +170,13 @@ Keine Änderungen.
 - [x] `gradlew check -x test` und `gradlew build` sind grün.
 
 **Manuelle Verifikation**:
-- [ ] In Level 1 erscheint beim Gehen auf eine Wand zu ein Schemen in der Mitte, der mit der Nähe kräftiger und breiter wird.
-- [ ] Beim Drehen wandert der Schemen zur Seite und verschwindet, wenn die Wand hinter einem liegt.
-- [ ] Beim Gehen entlang einer Wand flackert der Schemen am Rand nicht.
-- [ ] Die Schemen sind subtil, aber erkennbar. Text bleibt lesbar.
-- [ ] Im invertierten Modus sind die Schemen blass sandfarben auf Weiß.
-- [ ] Mündungsblitz, Herzschlag und Treffer-Vignette bleiben über den Schemen sichtbar.
-- [ ] In der Pause und auf dem Ergebnisbildschirm sind keine Schemen zu sehen.
+- [x] In Level 1 erscheint beim Gehen auf eine Wand zu ein Schemen in der Mitte, der mit der Nähe kräftiger und breiter wird.
+- [x] Beim Drehen wandert der Schemen zur Seite und verschwindet, wenn die Wand hinter einem liegt.
+- [x] Beim Gehen entlang einer Wand flackert der Schemen am Rand nicht.
+- [x] Die Schemen sind subtil, aber erkennbar. Text bleibt lesbar.
+- [x] Im invertierten Modus sind die Schemen blass sandfarben auf Weiß.
+- [x] Mündungsblitz, Herzschlag und Treffer-Vignette bleiben über den Schemen sichtbar.
+- [x] In der Pause und auf dem Ergebnisbildschirm sind keine Schemen zu sehen.
 
 ## Notizen zur Umsetzung
 
