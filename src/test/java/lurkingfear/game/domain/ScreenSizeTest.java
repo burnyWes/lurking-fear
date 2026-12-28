@@ -19,4 +19,10 @@ class ScreenSizeTest {
     assertThat(SCREEN.isInUpperHalf(new TouchSample(200, 399, 0))).isTrue();
     assertThat(SCREEN.isInUpperHalf(new TouchSample(200, 400, 0))).isFalse();
   }
+
+  @Test
+  void the_bottom_quarter_starts_three_quarters_of_the_height_down() {
+    assertThat(SCREEN.isInBottomQuarter(new TouchSample(200, 599, 0))).isFalse();
+    assertThat(SCREEN.isInBottomQuarter(new TouchSample(200, 600, 0))).isTrue();
+  }
 }

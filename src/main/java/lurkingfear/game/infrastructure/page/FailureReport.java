@@ -2,8 +2,10 @@ package lurkingfear.game.infrastructure.page;
 
 import java.util.Objects;
 import java.util.function.BiConsumer;
+import java.util.function.IntConsumer;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Speaker;
+import lurkingfear.game.infrastructure.touch.FingerListener;
 
 public final class FailureReport {
 
@@ -22,6 +24,26 @@ public final class FailureReport {
     return (first, second) -> {
       try {
         action.accept(first, second);
+      } catch (RuntimeException failure) {
+        report(failure.getMessage());
+      }
+    };
+  }
+
+  public FingerListener guarding(FingerListener listener) {
+    return (finger, sample, screen) -> {
+      try {
+        listener.on(finger, sample, screen);
+      } catch (RuntimeException failure) {
+        report(failure.getMessage());
+      }
+    };
+  }
+
+  public IntConsumer guarding(IntConsumer action) {
+    return finger -> {
+      try {
+        action.accept(finger);
       } catch (RuntimeException failure) {
         report(failure.getMessage());
       }

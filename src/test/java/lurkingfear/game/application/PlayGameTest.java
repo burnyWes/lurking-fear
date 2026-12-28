@@ -74,7 +74,7 @@ class PlayGameTest {
           + " Storymodus";
   private static final String GESTURES =
       "Nach unten wischen schießt, nach rechts wischen lädt nach, nach links wischen wechselt"
-          + " die Waffe, nach oben wischen sagt den Status an, unten tippen pausiert.";
+          + " die Waffe, nach oben wischen sagt den Status an, mit zwei Fingern tippen pausiert.";
   private static final String PAUSED =
       "Pause. Dreh dich, um zu wählen, tippe zum Bestätigen, nach oben wischen wiederholt."
           + " Weiter.";
@@ -136,7 +136,7 @@ class PlayGameTest {
     PlayGame android = gameOn(DevicePlatform.ANDROID);
 
     android.begin();
-    android.onTouch(swipeUp(), SCREEN);
+    touch(android, swipeUp());
 
     assertThat(speaker.spoken())
         .containsExactly(HOW_TO_OPEN_MENU_ON_ANDROID, HOW_TO_OPEN_MENU_ON_ANDROID);
@@ -163,7 +163,7 @@ class PlayGameTest {
   void stays_silent_until_the_first_tap() {
     game.begin();
     game.onFrame();
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
 
     assertThat(stage.takePlayed()).isEmpty();
   }
@@ -237,8 +237,8 @@ class PlayGameTest {
     openMenuWithTheTutorialAhead();
     stage.takePlayed();
 
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
+    touch(game, tap());
 
     assertThat(stage.takePlayed())
         .containsExactly(
@@ -265,8 +265,8 @@ class PlayGameTest {
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
+    touch(game, tap());
 
     assertThat(speaker.spoken()).hasSize(spokenBefore + 1);
     assertThat(speaker.lastSpoken())
@@ -284,9 +284,9 @@ class PlayGameTest {
     openMenu();
     heading.turnTo(FRONT + 60);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, tap());
+    touch(game, tap());
+    touch(game, swipeDown());
     stage.takePlayed();
 
     clock.advance(ARCADE_FLIGHT_TIME - 1);
@@ -316,7 +316,7 @@ class PlayGameTest {
   @Test
   void a_tap_on_the_story_mode_opens_the_briefing_of_level_one() {
     openMenu();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY);
     assertThat(display.lastScreen()).isEqualTo(briefing.shownAt(SpeechRate.NORMAL));
@@ -329,7 +329,7 @@ class PlayGameTest {
     openMenu();
     heading.turnTo(FRONT + 60);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY);
     assertThat(display.lastScreen()).isEqualTo(briefing.shownAt(SpeechRate.NORMAL));
@@ -342,7 +342,7 @@ class PlayGameTest {
     openTutorialBriefing();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(tapTop(), SCREEN);
+    touch(game, tapTop());
 
     assertThat(speaker.silenceCount()).isEqualTo(1);
     assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
@@ -354,7 +354,7 @@ class PlayGameTest {
   void a_tap_on_the_bottom_of_the_briefing_starts_the_round_without_pausing() {
     openTutorialBriefing();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     game.onFrame();
 
     assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
@@ -367,7 +367,7 @@ class PlayGameTest {
     LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY);
     int shownBefore = display.screens().size();
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(display.screens()).hasSize(shownBefore + 1);
     assertThat(display.lastScreen()).isEqualTo(briefing.shownAt(SpeechRate.NORMAL));
@@ -382,9 +382,9 @@ class PlayGameTest {
     int shownBefore = display.screens().size();
     stage.takePlayed();
 
-    game.onTouch(swipeDown(), SCREEN);
-    game.onTouch(swipeLeft(), SCREEN);
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeDown());
+    touch(game, swipeLeft());
+    touch(game, swipeRight());
 
     assertThat(speaker.spoken()).isEqualTo(spokenBefore);
     assertThat(display.screens()).hasSize(shownBefore);
@@ -397,7 +397,7 @@ class PlayGameTest {
     startRound();
     String spokenAtStart = speaker.lastSpoken();
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(spokenAtStart)
         .isEqualTo(LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY).spoken().text());
@@ -408,7 +408,7 @@ class PlayGameTest {
   void the_front_is_fixed_by_the_tap_on_the_briefing() {
     openTutorialBriefing();
     heading.turnTo(FRONT + 50);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     stage.takePlayed();
 
     shootAndLetTheBulletLand(TUTORIAL_FLIGHT_TIMES[0]);
@@ -458,7 +458,7 @@ class PlayGameTest {
     game.onFrame();
     stage.takePlayed();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo("Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
@@ -471,9 +471,9 @@ class PlayGameTest {
     openMenu();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(swipeDown(), SCREEN);
-    game.onTouch(swipeRight(), SCREEN);
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeDown());
+    touch(game, swipeRight());
+    touch(game, swipeLeft());
 
     assertThat(speaker.spoken()).hasSize(spokenBefore);
     assertThat(stage.takePlayed()).isEmpty();
@@ -483,8 +483,8 @@ class PlayGameTest {
   void starting_the_round_places_the_player_and_lets_the_zombie_be_heard() {
     openMenuWithTheTutorialAhead();
     stage.takePlayed();
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
+    touch(game, tap());
 
     assertThat(stage.listener()).isEqualTo(new Position(1.5, 0.5));
     assertThat(stage.takePlayed())
@@ -500,7 +500,7 @@ class PlayGameTest {
     startRound();
     stage.takePlayed();
 
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
 
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.PISTOL_SHOT));
   }
@@ -508,7 +508,7 @@ class PlayGameTest {
   @Test
   void starting_the_round_fixes_straight_ahead() {
     startRound();
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
     stage.takePlayed();
 
     clock.advance(FLIGHT_TIME);
@@ -522,7 +522,7 @@ class PlayGameTest {
     startRound();
     stage.takePlayed();
     heading.turnTo(FRONT + 30);
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
     stage.takePlayed();
 
     clock.advance(FLIGHT_TIME);
@@ -554,9 +554,9 @@ class PlayGameTest {
     startRound();
     heading.turnTo(FRONT + 30);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     heading.turnTo(FRONT + 30);
-    game.onTouch(tapTop(), SCREEN);
+    touch(game, tapTop());
     stage.takePlayed();
 
     heading.turnTo(FRONT);
@@ -615,13 +615,13 @@ class PlayGameTest {
   void the_aim_assist_switched_on_in_the_options_is_heard_in_the_round() {
     openOptions();
     turnToOption(150);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     turnToOption(0);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     heading.turnTo(FRONT - 30);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
+    touch(game, tap());
     heading.turnTo(FRONT);
     game.onFrame();
     stage.takePlayed();
@@ -657,10 +657,10 @@ class PlayGameTest {
   @Test
   void swipe_right_reloads() {
     startRound();
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
     stage.takePlayed();
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
 
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.PISTOL_MAGAZINE_OUT));
   }
@@ -671,8 +671,8 @@ class PlayGameTest {
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(tapTop(), SCREEN);
-    game.onTouch(diagonal(), SCREEN);
+    touch(game, tapTop());
+    touch(game, diagonal());
 
     assertThat(stage.takePlayed()).isEmpty();
     assertThat(speaker.spoken()).hasSize(spokenBefore);
@@ -684,7 +684,7 @@ class PlayGameTest {
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.SHOTGUN_SWITCH));
     assertThat(speaker.spoken()).hasSize(spokenBefore);
   }
@@ -692,11 +692,11 @@ class PlayGameTest {
   @Test
   void the_shotgun_is_heard_half_a_second_after_the_switch() {
     startRound();
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     stage.takePlayed();
 
     clock.advance(500);
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
 
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.SHOTGUN_SHOT));
   }
@@ -708,7 +708,7 @@ class PlayGameTest {
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
 
     assertThat(stage.takePlayed()).isEmpty();
     assertThat(speaker.spoken()).hasSize(spokenBefore);
@@ -730,7 +730,7 @@ class PlayGameTest {
     game.onFrame();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
     assertThat(speaker.spoken()).hasSize(spokenBefore);
 
     clock.advance(TUTORIAL_FLIGHT_TIMES[4]);
@@ -747,7 +747,7 @@ class PlayGameTest {
     stage.takePlayed();
     heading.turnTo(FRONT + 90);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
     assertThat(stage.takePlayed()).isEmpty();
 
@@ -764,7 +764,7 @@ class PlayGameTest {
     clock.advance(10_000);
 
     game.onFrame();
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
 
     assertThat(stage.takePlayed()).isEmpty();
   }
@@ -842,9 +842,9 @@ class PlayGameTest {
     int spokenBefore = speaker.spoken().size();
 
     clock.advance(1000);
-    game.onTouch(swipeDown(), SCREEN);
-    game.onTouch(swipeRight(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, swipeDown());
+    touch(game, swipeRight());
+    touch(game, tap());
     game.onFrame();
 
     assertThat(stage.takePlayed()).isEmpty();
@@ -869,7 +869,7 @@ class PlayGameTest {
     clock.advance(3000);
     game.onFrame();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
   }
@@ -959,7 +959,7 @@ class PlayGameTest {
     clock.advance(3000);
     game.onFrame();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(music.lastCall()).isEqualTo("play MENU");
   }
@@ -968,7 +968,7 @@ class PlayGameTest {
   void swipe_up_before_the_first_tap_repeats_the_instructions() {
     game.begin();
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.spoken()).containsExactly(HOW_TO_OPEN_MENU, HOW_TO_OPEN_MENU);
     assertThat(music.calls()).isEmpty();
@@ -980,7 +980,7 @@ class PlayGameTest {
     heading.turnTo(FRONT + 60);
     game.onFrame();
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo("Hauptmenü. Arcade-Modus. Dreh dich, um zu wählen, tippe zum Bestätigen.");
@@ -992,7 +992,7 @@ class PlayGameTest {
     heading.turnTo(FRONT - 70);
     game.onFrame();
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo("Hauptmenü. Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
@@ -1001,10 +1001,10 @@ class PlayGameTest {
   @Test
   void swipe_up_in_the_tutorial_explains_the_gestures_and_the_status() {
     startRound();
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
     stage.takePlayed();
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo(GESTURES + " Pistole, 14 von 15 Schuss. 3 von 3 Leben.");
@@ -1015,10 +1015,10 @@ class PlayGameTest {
   void swipe_up_in_the_arcade_tells_the_status_only() {
     startArcade();
     playUntilHeard(Sound.ZOMBIE_BITE);
-    game.onTouch(swipeDown(), SCREEN);
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeDown());
+    touch(game, swipeRight());
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.lastSpoken()).isEqualTo("Pistole, lädt nach. 2 von 3 Leben.");
   }
@@ -1029,7 +1029,7 @@ class PlayGameTest {
     biteToDeath();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.spoken()).hasSize(spokenBefore);
   }
@@ -1042,7 +1042,7 @@ class PlayGameTest {
     game.onFrame();
     String statistics = speaker.lastSpoken();
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.lastSpoken()).isEqualTo(statistics).startsWith("Du bist tot.");
   }
@@ -1119,7 +1119,7 @@ class PlayGameTest {
     turnToHighscoreItem(30);
     stage.takePlayed();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.spoken()).endsWith(RECORD_READ, RECORD_READ);
     assertThat(stage.takePlayed()).isEmpty();
@@ -1139,7 +1139,7 @@ class PlayGameTest {
   void back_returns_to_the_main_menu_at_the_highscore_without_restarting_the_music() {
     openHighscore();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü. Highscore");
     assertThat(music.calls()).containsExactly("play MENU");
@@ -1154,16 +1154,16 @@ class PlayGameTest {
     highscores.save(RECORD);
     openHighscore();
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
     assertThat(speaker.lastSpoken())
         .isEqualTo("Highscore. Zurück. Tippe, um zum Hauptmenü zurückzukehren.");
 
     turnToHighscoreItem(30);
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
     assertThat(speaker.lastSpoken()).isEqualTo("Highscore. " + RECORD_READ);
 
     turnToHighscoreItem(-40);
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
     assertThat(speaker.lastSpoken())
         .isEqualTo("Highscore. Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
   }
@@ -1173,7 +1173,7 @@ class PlayGameTest {
     openHighscore();
     turnToHighscoreItem(-40);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo("Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
@@ -1186,9 +1186,9 @@ class PlayGameTest {
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(swipeRight(), SCREEN);
-    game.onTouch(swipeLeft(), SCREEN);
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeRight());
+    touch(game, swipeLeft());
+    touch(game, swipeDown());
 
     assertThat(speaker.spoken()).hasSize(spokenBefore);
     assertThat(stage.takePlayed()).isEmpty();
@@ -1210,7 +1210,7 @@ class PlayGameTest {
   void back_returns_to_the_main_menu_at_the_options_without_restarting_the_music() {
     openOptions();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü. Optionen");
     assertThat(music.calls()).containsExactly("play MENU");
@@ -1249,12 +1249,12 @@ class PlayGameTest {
     openOptions();
     turnToOption(120);
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Musiklautstärke an, 60 Prozent.");
     assertThat(music.volume()).isEqualTo(new Volume(60));
 
-    game.onTouch(swipeLeft(), SCREEN);
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
+    touch(game, swipeLeft());
     assertThat(speaker.lastSpoken()).isEqualTo("Musiklautstärke an, 40 Prozent.");
     assertThat(music.volume()).isEqualTo(new Volume(40));
     assertThat(settings.stored().orElseThrow().audio().music().level()).isEqualTo(new Volume(40));
@@ -1265,15 +1265,15 @@ class PlayGameTest {
     openOptions();
     turnToOption(120);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Musiklautstärke aus, 50 Prozent.");
     assertThat(music.volume()).isEqualTo(Volume.SILENT);
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Musiklautstärke aus, 60 Prozent.");
     assertThat(music.volume()).isEqualTo(Volume.SILENT);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Musiklautstärke an, 60 Prozent.");
     assertThat(music.volume()).isEqualTo(new Volume(60));
   }
@@ -1282,11 +1282,11 @@ class PlayGameTest {
   void the_effects_preview_the_shot_at_the_new_level_even_when_off() {
     openOptions();
     turnToOption(90);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Effektlautstärke aus, 100 Prozent.");
     assertThat(stage.volume()).isEqualTo(Volume.SILENT);
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
 
     assertThat(speaker.lastSpoken()).isEqualTo("Effektlautstärke aus, 90 Prozent.");
     assertThat(stage.previews())
@@ -1299,7 +1299,7 @@ class PlayGameTest {
     openOptions();
     turnToOption(90);
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
 
     assertThat(speaker.lastSpoken()).isEqualTo("100 Prozent, lauter geht nicht.");
     assertThat(stage.previews())
@@ -1312,12 +1312,12 @@ class PlayGameTest {
     turnToOption(60);
 
     for (int step = 0; step < 8; step++) {
-      game.onTouch(swipeLeft(), SCREEN);
+      touch(game, swipeLeft());
     }
     assertThat(speaker.lastSpoken()).isEqualTo("Sprachlautstärke 20 Prozent.");
     assertThat(speaker.volumeOfLastSpoken()).isEqualTo(new Volume(20));
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     assertThat(speaker.lastSpoken()).isEqualTo("20 Prozent, leiser geht nicht.");
   }
 
@@ -1326,7 +1326,7 @@ class PlayGameTest {
     openOptions();
     turnToOption(60);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken()).isEqualTo("Die Sprache lässt sich nicht ausschalten.");
     assertThat(speaker.volume()).isEqualTo(Volume.FULL);
@@ -1337,9 +1337,9 @@ class PlayGameTest {
     openOptions();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(swipeRight(), SCREEN);
-    game.onTouch(swipeLeft(), SCREEN);
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeRight());
+    touch(game, swipeLeft());
+    touch(game, swipeDown());
 
     assertThat(speaker.spoken()).hasSize(spokenBefore);
     assertThat(settings.stored()).isEmpty();
@@ -1350,7 +1350,7 @@ class PlayGameTest {
     openOptions();
     turnToOption(-40);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo("Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
@@ -1361,7 +1361,7 @@ class PlayGameTest {
     openOptions();
     turnToOption(120);
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo(
@@ -1386,7 +1386,7 @@ class PlayGameTest {
     openOptions();
     turnToOption(30);
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
 
     assertThat(speaker.lastSpoken()).isEqualTo("Sprechtempo 110 Prozent.");
     assertThat(speaker.speechRateOfLastSpoken()).isEqualTo(new SpeechRate(110));
@@ -1399,17 +1399,17 @@ class PlayGameTest {
     turnToOption(30);
 
     for (int step = 0; step < 5; step++) {
-      game.onTouch(swipeLeft(), SCREEN);
+      touch(game, swipeLeft());
     }
     assertThat(speaker.lastSpoken()).isEqualTo("Sprechtempo 50 Prozent.");
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     assertThat(speaker.lastSpoken()).isEqualTo("50 Prozent, langsamer geht nicht.");
 
     for (int step = 0; step < 15; step++) {
-      game.onTouch(swipeRight(), SCREEN);
+      touch(game, swipeRight());
     }
     assertThat(speaker.lastSpoken()).isEqualTo("Sprechtempo 200 Prozent.");
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("200 Prozent, schneller geht nicht.");
     assertThat(speaker.speechRateOfLastSpoken()).isEqualTo(new SpeechRate(200));
   }
@@ -1418,10 +1418,10 @@ class PlayGameTest {
   void a_tap_on_the_speech_rate_resets_it_to_one_hundred_percent() {
     openOptions();
     turnToOption(30);
-    game.onTouch(swipeLeft(), SCREEN);
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
+    touch(game, swipeLeft());
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken()).isEqualTo("Sprechtempo 100 Prozent.");
     assertThat(speaker.speechRateOfLastSpoken()).isEqualTo(SpeechRate.NORMAL);
@@ -1458,14 +1458,65 @@ class PlayGameTest {
   }
 
   @Test
-  void a_tap_at_the_bottom_pauses_the_round() {
+  void a_two_finger_tap_pauses_the_round() {
     startRound();
     stage.takePlayed();
 
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
 
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CONFIRM));
     assertThat(speaker.lastSpoken()).isEqualTo(PAUSED);
+  }
+
+  @Test
+  void a_tap_at_the_bottom_does_not_pause_the_round() {
+    startRound();
+    String spokenAtStart = speaker.lastSpoken();
+    stage.takePlayed();
+
+    touch(game, tapBottom());
+
+    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(speaker.lastSpoken()).isEqualTo(spokenAtStart);
+  }
+
+  @Test
+  void a_tap_at_the_bottom_does_not_pause_the_arcade() {
+    startArcade();
+    String spokenAtStart = speaker.lastSpoken();
+    stage.takePlayed();
+
+    touch(game, tapBottom());
+
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.MENU_CONFIRM);
+    assertThat(speaker.lastSpoken()).isEqualTo(spokenAtStart);
+    assertThat(music.calls()).doesNotContain("muffle");
+  }
+
+  @Test
+  void a_two_finger_tap_in_the_main_menu_does_nothing() {
+    openMenu();
+    stage.takePlayed();
+    int spokenBefore = speaker.spoken().size();
+
+    twoFingerTap(game);
+
+    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+  }
+
+  @Test
+  void a_two_finger_tap_in_the_pause_does_nothing() {
+    startRound();
+    twoFingerTap(game);
+    stage.takePlayed();
+    int spokenBefore = speaker.spoken().size();
+
+    twoFingerTap(game);
+
+    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+    assertThat(display.lastScreen()).isEqualTo(menuWith("Pause", button("Weiter")));
   }
 
   @Test
@@ -1473,7 +1524,7 @@ class PlayGameTest {
     startRound();
     killFiveZombies();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
   }
@@ -1483,26 +1534,26 @@ class PlayGameTest {
     startArcade();
     clock.advance(BEFORE_THE_PAUSE);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     stage.takePlayed();
 
     clock.advance(30_000);
     game.onFrame();
     assertThat(stage.takePlayed()).isEmpty();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(playUntilHeard(Sound.ZOMBIE_BITE)).isEqualTo(FIRST_ZOMBIE_BITE - BEFORE_THE_PAUSE);
   }
 
   @Test
   void the_bullet_lands_only_after_continuing() {
     startRound();
-    game.onTouch(swipeDown(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, swipeDown());
+    twoFingerTap(game);
     clock.advance(1000);
     game.onFrame();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.HEADSHOT);
 
     clock.advance(FLIGHT_TIME - 1);
@@ -1517,14 +1568,14 @@ class PlayGameTest {
   @Test
   void the_dead_zombie_falls_only_after_continuing() {
     startRound();
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
     clock.advance(FLIGHT_TIME);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     clock.advance(5000);
     game.onFrame();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     clock.advance(999);
     game.onFrame();
     assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.ZOMBIE_FALL);
@@ -1537,10 +1588,10 @@ class PlayGameTest {
   @Test
   void the_statistics_leave_out_the_paused_time() {
     startRound();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     clock.advance(60_000);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     killFiveZombies();
 
@@ -1551,7 +1602,7 @@ class PlayGameTest {
   void the_pause_fixes_straight_ahead_and_offers_the_options_and_the_main_menu_to_the_right() {
     startRound();
     heading.turnTo(FRONT + 20);
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     stage.takePlayed();
 
     heading.turnTo(FRONT + 50);
@@ -1572,7 +1623,7 @@ class PlayGameTest {
   @Test
   void leaving_the_pause_menu_plays_the_unselect_sound_without_announcement() {
     startRound();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
 
@@ -1586,10 +1637,10 @@ class PlayGameTest {
   @Test
   void swipe_up_in_the_pause_names_item_how_to_choose_and_status() {
     startRound();
-    game.onTouch(swipeDown(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, swipeDown());
+    twoFingerTap(game);
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo(
@@ -1600,11 +1651,11 @@ class PlayGameTest {
   @Test
   void swipe_up_in_the_pause_without_selection_asks_to_turn_back() {
     startArcade();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     heading.turnTo(FRONT - 40);
     game.onFrame();
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo(
@@ -1615,12 +1666,12 @@ class PlayGameTest {
   @Test
   void a_tap_without_selection_in_the_pause_asks_to_turn_back() {
     startRound();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     heading.turnTo(FRONT - 40);
     game.onFrame();
     stage.takePlayed();
 
-    game.onTouch(tapTop(), SCREEN);
+    touch(game, tapTop());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo("Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
@@ -1630,13 +1681,13 @@ class PlayGameTest {
   @Test
   void swipes_in_the_pause_stay_silent() {
     startRound();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(swipeDown(), SCREEN);
-    game.onTouch(swipeRight(), SCREEN);
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeDown());
+    touch(game, swipeRight());
+    touch(game, swipeLeft());
 
     assertThat(stage.takePlayed()).isEmpty();
     assertThat(speaker.spoken()).hasSize(spokenBefore);
@@ -1646,10 +1697,10 @@ class PlayGameTest {
   void continue_keeps_straight_ahead_of_the_round() {
     startRound();
     heading.turnTo(FRONT + 10);
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     stage.takePlayed();
 
-    game.onTouch(tapTop(), SCREEN);
+    touch(game, tapTop());
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CONFIRM));
     assertThat(speaker.lastSpoken()).isEqualTo("Weiter.");
 
@@ -1661,11 +1712,11 @@ class PlayGameTest {
   @Test
   void the_main_menu_from_the_pause_drops_the_round() {
     startRound();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     heading.turnTo(FRONT + 60);
     game.onFrame();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
     assertThat(music.lastCall()).isEqualTo("play MENU");
 
@@ -1681,10 +1732,10 @@ class PlayGameTest {
   void the_level_music_runs_muffled_during_the_pause() {
     startRound();
 
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     assertThat(music.lastCall()).isEqualTo("muffle");
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(music.calls())
         .containsExactly("play MENU", "play BRIEFING", "play TUTORIAL", "muffle", "unmuffle");
   }
@@ -1692,11 +1743,11 @@ class PlayGameTest {
   @Test
   void the_main_menu_from_the_pause_plays_the_menu_music_unmuffled() {
     startArcade();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     heading.turnTo(FRONT + 120);
     game.onFrame();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(music.calls())
         .containsExactly(
@@ -1722,7 +1773,7 @@ class PlayGameTest {
     turnToOptionFromPause(0);
     assertThat(speaker.lastSpoken()).isEqualTo("Zurück. Tippe, um zur Pause zurückzukehren.");
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
     assertThat(speaker.lastSpoken())
         .isEqualTo("Optionen. Zurück. Tippe, um zur Pause zurückzukehren.");
   }
@@ -1732,7 +1783,7 @@ class PlayGameTest {
     openOptionsFromPause();
     stage.takePlayed();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CONFIRM));
     assertThat(speaker.lastSpoken()).isEqualTo("Pause. Optionen");
 
@@ -1746,7 +1797,7 @@ class PlayGameTest {
     openOptionsFromPause();
     heading.turnTo(FRONT - 40);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo("Pause. Kein Menüpunkt ausgewählt. Dreh dich zurück nach vorne.");
@@ -1757,23 +1808,23 @@ class PlayGameTest {
     startArcade();
     clock.advance(BEFORE_THE_PAUSE);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     heading.turnTo(FRONT + 90);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     stage.takePlayed();
 
     clock.advance(60_000);
     game.onFrame();
     assertThat(stage.takePlayed()).isEmpty();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(music.calls())
         .containsExactly("play MENU", "play BRIEFING", "play ARCADE", "muffle");
 
     heading.turnTo(FRONT + 60);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(music.calls())
         .containsExactly("play MENU", "play BRIEFING", "play ARCADE", "muffle", "unmuffle");
 
@@ -1785,7 +1836,7 @@ class PlayGameTest {
     openOptionsFromPause();
     clock.advance(60_000);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     continueFromThePause();
 
     killFiveZombies();
@@ -1805,7 +1856,7 @@ class PlayGameTest {
     assertThat(music.calls())
         .containsExactly("play MENU", "play BRIEFING", "play TUTORIAL", "muffle");
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Pause. Optionen");
   }
 
@@ -1813,9 +1864,9 @@ class PlayGameTest {
   void the_aim_assist_switched_on_in_the_pause_is_heard_after_continuing() {
     openOptionsFromPause();
     turnToOptionFromPause(150);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     turnToOptionFromPause(0);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     continueFromThePause();
     heading.turnTo(FRONT + 30);
     game.onFrame();
@@ -1831,14 +1882,14 @@ class PlayGameTest {
   void continue_after_the_options_keeps_straight_ahead_of_the_round() {
     startRound();
     heading.turnTo(FRONT + 10);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     heading.turnTo(FRONT + 40);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
+    touch(game, tap());
     heading.turnTo(FRONT + 10);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     stage.takePlayed();
 
     heading.turnTo(FRONT);
@@ -1880,7 +1931,7 @@ class PlayGameTest {
     game.onFrame();
     assertThat(stage.takePlayed()).isEmpty();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(playUntilHeard(Sound.ZOMBIE_BITE)).isEqualTo(FIRST_ZOMBIE_BITE - BEFORE_THE_PAUSE);
   }
 
@@ -1899,7 +1950,7 @@ class PlayGameTest {
   @Test
   void hiding_the_page_in_the_pause_changes_nothing() {
     startRound();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     int spokenBefore = speaker.spoken().size();
 
     game.onHidden();
@@ -1930,7 +1981,7 @@ class PlayGameTest {
     startArcade();
     haptics.takeFelt();
 
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
     assertThat(haptics.takeFelt()).isEmpty();
 
     clock.advance(ARCADE_FLIGHT_TIME);
@@ -1944,7 +1995,7 @@ class PlayGameTest {
     heading.turnTo(FRONT + 5);
     haptics.takeFelt();
 
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
     clock.advance(FLIGHT_TIME);
     game.onFrame();
 
@@ -1957,7 +2008,7 @@ class PlayGameTest {
     heading.turnTo(FRONT + 90);
     haptics.takeFelt();
 
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
     clock.advance(2000);
     game.onFrame();
 
@@ -1986,7 +2037,7 @@ class PlayGameTest {
     clock.advance(100);
     heading.turnTo(FRONT);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(haptics.takeFelt())
         .containsExactly(
@@ -2002,7 +2053,7 @@ class PlayGameTest {
     haptics.takeFelt();
     clock.advance(100);
 
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     clock.advance(100);
     heading.turnTo(FRONT + 30);
     game.onFrame();
@@ -2075,11 +2126,11 @@ class PlayGameTest {
     openOptions();
     turnToOption(210);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Stimmung niedlich.");
     assertThat(settings.stored().orElseThrow().mood()).isEqualTo(Mood.CUTE);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig.");
     assertThat(settings.stored().orElseThrow().mood()).isEqualTo(Mood.SCARY);
   }
@@ -2089,11 +2140,11 @@ class PlayGameTest {
     openOptions();
     turnToOption(210);
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     assertThat(speaker.lastSpoken()).isEqualTo("Stimmung niedlich.");
     assertThat(settings.stored().orElseThrow().mood()).isEqualTo(Mood.CUTE);
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig.");
     assertThat(settings.stored().orElseThrow().mood()).isEqualTo(Mood.SCARY);
   }
@@ -2103,15 +2154,15 @@ class PlayGameTest {
     openOptions();
     turnToOption(210);
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Stimmung gruselig, gruseliger geht nicht.");
     assertThat(settings.stored()).isEmpty();
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     stage.takePlayed();
     int musicCallsBefore = music.calls().size();
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     assertThat(speaker.lastSpoken()).isEqualTo("Stimmung niedlich, niedlicher geht nicht.");
     assertThat(music.calls()).hasSize(musicCallsBefore);
     assertThat(stage.takePlayed()).isEmpty();
@@ -2122,10 +2173,10 @@ class PlayGameTest {
     openOptions();
     turnToOption(210);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(music.calls()).containsExactly("play MENU", "stop", "play CUTE");
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(music.calls())
         .containsExactly("play MENU", "stop", "play CUTE", "stop", "play MENU");
   }
@@ -2135,7 +2186,7 @@ class PlayGameTest {
     openOptionsFromPause();
     turnToOptionFromPause(210);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(music.calls())
         .containsExactly(
@@ -2151,8 +2202,8 @@ class PlayGameTest {
 
     heading.turnTo(FRONT + 60);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
+    touch(game, tap());
     assertThat(music.calls()).containsExactly("play CUTE");
 
     biteToDeath();
@@ -2160,7 +2211,7 @@ class PlayGameTest {
     game.onFrame();
     assertThat(music.calls()).containsExactly("play CUTE", "stop");
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(music.calls()).containsExactly("play CUTE", "stop", "play CUTE");
   }
 
@@ -2169,7 +2220,7 @@ class PlayGameTest {
     openTutorialBriefing();
     assertThat(music.calls()).containsExactly("play MENU", "play BRIEFING");
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(music.calls()).containsExactly("play MENU", "play BRIEFING", "play TUTORIAL");
   }
 
@@ -2182,7 +2233,7 @@ class PlayGameTest {
         .extracting(SoundCue::sound)
         .endsWith(Sound.MENU_CONFIRM, Sound.UNICORN_NEIGH_1, Sound.UNICORN_HOOVES_1);
 
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
     assertThat(stage.takePlayed())
         .extracting(SoundCue::sound)
         .containsExactly(Sound.FAIRY_DUST_SMALL);
@@ -2208,12 +2259,12 @@ class PlayGameTest {
   void the_cute_shotgun_shoots_a_burst_of_fairy_dust() {
     settings.save(GameSettings.defaults().withMood(Mood.CUTE));
     startArcade();
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     clock.advance(1000);
     game.onFrame();
     stage.takePlayed();
 
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
 
     assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.FAIRY_DUST_BURST);
   }
@@ -2235,7 +2286,7 @@ class PlayGameTest {
     startArcade();
     haptics.takeFelt();
 
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
     clock.advance(ARCADE_FLIGHT_TIME);
     game.onFrame();
 
@@ -2248,7 +2299,7 @@ class PlayGameTest {
     openOptions();
     turnToOption(90);
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
 
     assertThat(stage.previews())
         .containsExactly(new RecordingSoundStage.Preview(Sound.FAIRY_DUST_SMALL, new Volume(90)));
@@ -2261,15 +2312,15 @@ class PlayGameTest {
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.UNICORN_NEIGH_1));
     assertThat(music.lastCall()).isEqualTo("play CUTE");
     assertThat(speaker.spoken()).hasSize(spokenBefore + 1);
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.ZOMBIE_MOAN_1));
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(stage.takePlayed()).isEmpty();
   }
 
@@ -2304,7 +2355,7 @@ class PlayGameTest {
     settings.save(GameSettings.defaults().withMood(Mood.CUTE));
     startArcade();
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.lastSpoken()).isEqualTo("Zauberstab, 15 von 15 Schuss. 3 von 3 Leben.");
   }
@@ -2337,9 +2388,9 @@ class PlayGameTest {
   void swipe_up_on_the_mood_names_its_state_and_hint() {
     openOptions();
     turnToOption(210);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo("Optionen. Stimmung niedlich. " + HOW_TO_CHANGE_MOOD);
@@ -2374,12 +2425,12 @@ class PlayGameTest {
     openOptions();
     turnToOption(180);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Farben invertiert.");
     assertThat(settings.stored().orElseThrow().colors()).isEqualTo(ColorScheme.INVERTED);
     assertThat(display.lastShown()).isEqualTo(ColorScheme.INVERTED);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Farben normal.");
     assertThat(settings.stored().orElseThrow().colors()).isEqualTo(ColorScheme.NORMAL);
     assertThat(display.lastShown()).isEqualTo(ColorScheme.NORMAL);
@@ -2390,12 +2441,12 @@ class PlayGameTest {
     openOptions();
     turnToOption(180);
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     assertThat(speaker.lastSpoken()).isEqualTo("Farben invertiert.");
     assertThat(settings.stored().orElseThrow().colors()).isEqualTo(ColorScheme.INVERTED);
     assertThat(display.lastShown()).isEqualTo(ColorScheme.INVERTED);
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Farben normal.");
     assertThat(settings.stored().orElseThrow().colors()).isEqualTo(ColorScheme.NORMAL);
     assertThat(display.lastShown()).isEqualTo(ColorScheme.NORMAL);
@@ -2408,16 +2459,16 @@ class PlayGameTest {
     stage.takePlayed();
     int shownBefore = display.shown().size();
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Farben normal, normaler geht nicht.");
     assertThat(settings.stored()).isEmpty();
     assertThat(display.shown()).hasSize(shownBefore);
     assertThat(stage.takePlayed()).isEmpty();
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     int invertedShown = display.shown().size();
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     assertThat(speaker.lastSpoken()).isEqualTo("Farben invertiert, invertierter geht nicht.");
     assertThat(display.shown()).hasSize(invertedShown);
     assertThat(stage.takePlayed()).isEmpty();
@@ -2429,7 +2480,7 @@ class PlayGameTest {
     turnToOption(180);
     stage.takePlayed();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(stage.takePlayed()).isEmpty();
   }
@@ -2447,9 +2498,9 @@ class PlayGameTest {
   void swiping_up_on_the_colors_repeats_the_hint() {
     openOptions();
     turnToOption(180);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo("Optionen. Farben invertiert. " + HOW_TO_CHANGE_COLORS);
@@ -2479,12 +2530,12 @@ class PlayGameTest {
     turnToOption(150);
     stage.takePlayed();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe kritisch.");
     assertThat(storedAimAssist()).isEqualTo(AIM_ASSIST_CRITICAL);
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_CRITICAL_ON));
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe aus.");
     assertThat(storedAimAssist()).isEqualTo(AimAssistSetting.defaults());
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_CRITICAL_OFF));
@@ -2496,11 +2547,11 @@ class PlayGameTest {
     openOptions();
     turnToOption(150);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe aus.");
     assertThat(storedAimAssist()).isEqualTo(new AimAssistSetting(false, AimAssistLevel.HIT));
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe Treffer.");
     assertThat(storedAimAssist()).isEqualTo(AIM_ASSIST_HIT);
   }
@@ -2510,15 +2561,15 @@ class PlayGameTest {
     openOptions();
     turnToOption(150);
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe kritisch.");
     assertThat(storedAimAssist()).isEqualTo(AIM_ASSIST_CRITICAL);
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe Treffer.");
     assertThat(storedAimAssist()).isEqualTo(AIM_ASSIST_HIT);
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe Treffer und kritisch.");
     assertThat(storedAimAssist()).isEqualTo(AIM_ASSIST_HIT_AND_CRITICAL);
     clock.advance(150);
@@ -2526,7 +2577,7 @@ class PlayGameTest {
     stage.takePlayed();
     settings.save(GameSettings.defaults());
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     clock.advance(150);
     game.onFrame();
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe Treffer und kritisch, mehr geht nicht.");
@@ -2540,7 +2591,7 @@ class PlayGameTest {
     turnToOption(150);
     stage.takePlayed();
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
 
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe aus, weniger geht nicht.");
     assertThat(settings.stored()).isEmpty();
@@ -2553,11 +2604,11 @@ class PlayGameTest {
     openOptions();
     turnToOption(150);
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe Treffer.");
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe kritisch.");
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe aus.");
     assertThat(storedAimAssist()).isEqualTo(AimAssistSetting.defaults());
   }
@@ -2569,7 +2620,7 @@ class PlayGameTest {
     turnToOption(150);
     stage.takePlayed();
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_HIT_ON));
 
     clock.advance(149);
@@ -2592,7 +2643,7 @@ class PlayGameTest {
     turnToOption(150);
     stage.takePlayed();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.AIM_CRITICAL_OFF));
 
     clock.advance(150);
@@ -2605,10 +2656,10 @@ class PlayGameTest {
     settings.save(GameSettings.defaults().withAimAssist(AIM_ASSIST_HIT));
     openOptions();
     turnToOption(150);
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     stage.takePlayed();
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     clock.advance(150);
     game.onFrame();
 
@@ -2620,14 +2671,14 @@ class PlayGameTest {
     settings.save(GameSettings.defaults().withAimAssist(AIM_ASSIST_HIT));
     openOptions();
     turnToOption(150);
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     turnToOption(0);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     stage.takePlayed();
 
     clock.advance(150);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     clock.advance(150);
     game.onFrame();
 
@@ -2668,7 +2719,7 @@ class PlayGameTest {
     turnToOptionOf(android, 180);
     haptics.takeFelt();
 
-    android.onTouch(tap(), SCREEN);
+    touch(android, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Vibration aus.");
     assertThat(settings.stored().orElseThrow().vibration()).isFalse();
     assertThat(haptics.takeFelt()).isEmpty();
@@ -2677,7 +2728,7 @@ class PlayGameTest {
     assertThat(haptics.takeFelt()).isEmpty();
     turnToOptionOf(android, 180);
 
-    android.onTouch(tap(), SCREEN);
+    touch(android, tap());
     assertThat(speaker.lastSpoken()).isEqualTo("Vibration an.");
     assertThat(settings.stored().orElseThrow().vibration()).isTrue();
     assertThat(haptics.takeFelt()).containsExactly(Vibration.HIT);
@@ -2734,7 +2785,7 @@ class PlayGameTest {
   void returning_to_the_main_menu_shows_the_button_you_face() {
     openOptions();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(display.lastScreen()).isEqualTo(titleWith("Optionen"));
   }
@@ -2761,7 +2812,7 @@ class PlayGameTest {
   void shooting_shows_one_round_less() {
     startRound();
 
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
 
     assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 14, false, 3));
   }
@@ -2770,7 +2821,7 @@ class PlayGameTest {
   void switching_the_weapon_shows_the_shotgun() {
     startRound();
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
 
     assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.SHOTGUN, 6, false, 3));
   }
@@ -2778,9 +2829,9 @@ class PlayGameTest {
   @Test
   void reloading_is_shown_until_the_magazine_is_full() {
     startRound();
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 14, true, 3));
 
     clock.advance(3100);
@@ -2842,7 +2893,7 @@ class PlayGameTest {
     startArcade();
     playUntilHeard(Sound.PLAYER_HURT);
     playUntilHeard(Sound.PLAYER_HURT);
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     int flashesBefore = display.flashes().size();
 
     for (int frame = 0; frame < 20; frame++) {
@@ -2869,7 +2920,7 @@ class PlayGameTest {
     heading.turnTo(FRONT + 90);
     game.onFrame();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(display.flashes()).isEmpty();
   }
@@ -2891,7 +2942,7 @@ class PlayGameTest {
   void the_pause_shows_its_heading_and_the_continue_button() {
     startRound();
 
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
 
     assertThat(display.lastScreen()).isEqualTo(menuWith("Pause", button("Weiter")));
   }
@@ -2899,7 +2950,7 @@ class PlayGameTest {
   @Test
   void turning_in_the_pause_shows_the_selected_button_or_only_the_heading() {
     startRound();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
 
     heading.turnTo(FRONT + 30);
     game.onFrame();
@@ -2927,10 +2978,10 @@ class PlayGameTest {
   @Test
   void continuing_shows_the_round_again() {
     startRound();
-    game.onTouch(swipeDown(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, swipeDown());
+    touch(game, tap());
 
-    game.onTouch(tapTop(), SCREEN);
+    touch(game, tapTop());
 
     assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 14, false, 3));
   }
@@ -2938,11 +2989,11 @@ class PlayGameTest {
   @Test
   void the_main_menu_from_the_pause_shows_the_title_with_the_story_mode_button() {
     startRound();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     heading.turnTo(FRONT + 60);
     game.onFrame();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(display.lastScreen()).isEqualTo(titleWith("Storymodus"));
   }
@@ -2992,25 +3043,25 @@ class PlayGameTest {
     openOptions();
 
     turnToOption(120);
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(display.lastScreen()).isEqualTo(optionWith("Musiklautstärke", "60 %"));
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(display.lastScreen()).isEqualTo(optionWith("Musiklautstärke", "aus"));
 
     turnToOption(180);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(display.lastScreen()).isEqualTo(optionWith("Farben", "invertiert"));
 
     turnToOption(210);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(display.lastScreen()).isEqualTo(optionWith("Stimmung", "niedlich"));
 
     turnToOption(150);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(display.lastScreen()).isEqualTo(optionWith("Zielhilfe", "kritisch"));
 
     turnToOption(30);
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(display.lastScreen()).isEqualTo(optionWith("Sprechtempo", "110 %"));
   }
 
@@ -3018,7 +3069,7 @@ class PlayGameTest {
   void returning_from_the_options_to_the_pause_shows_the_pause() {
     openOptionsFromPause();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(display.lastScreen()).isEqualTo(menuWith("Pause", button("Optionen")));
   }
@@ -3162,8 +3213,8 @@ class PlayGameTest {
 
     heading.turnTo(FRONT + 120);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
+    touch(game, tap());
 
     assertThat(display.lastScreen()).isEqualTo(titleWith("Optionen"));
     assertThat(display.lastSlide()).isEmpty();
@@ -3172,7 +3223,7 @@ class PlayGameTest {
   @Test
   void turning_in_the_pause_slides_the_buttons() {
     startRound();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     assertThat(display.lastSlide()).isEmpty();
 
     heading.turnTo(FRONT + 30);
@@ -3192,7 +3243,7 @@ class PlayGameTest {
     turnToOption(30);
     assertThat(display.lastSlide()).contains(Turn.RIGHT);
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(display.lastScreen()).isEqualTo(optionWith("Sprechtempo", "110 %"));
     assertThat(display.lastSlide()).isEmpty();
   }
@@ -3235,10 +3286,10 @@ class PlayGameTest {
   private void openOptionsOf(PlayGame android) {
     android.begin();
     heading.turnTo(FRONT);
-    android.onTouch(tap(), SCREEN);
+    touch(android, tap());
     heading.turnTo(FRONT + 120);
     android.onFrame();
-    android.onTouch(tap(), SCREEN);
+    touch(android, tap());
   }
 
   private void turnToOptionOf(PlayGame android, double degreesFromOptionsFront) {
@@ -3252,7 +3303,7 @@ class PlayGameTest {
     heading.turnTo(FRONT + 120);
     game.onFrame();
     stage.takePlayed();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
   }
 
   private void turnToOption(double degreesFromOptionsFront) {
@@ -3262,11 +3313,11 @@ class PlayGameTest {
 
   private void openOptionsFromPause() {
     startRound();
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     heading.turnTo(FRONT + 30);
     game.onFrame();
     stage.takePlayed();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
   }
 
   private void turnToOptionFromPause(double degreesFromOptionsFront) {
@@ -3277,7 +3328,7 @@ class PlayGameTest {
   private void continueFromThePause() {
     heading.turnTo(FRONT);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
   }
 
   private void openHighscore() {
@@ -3285,7 +3336,7 @@ class PlayGameTest {
     heading.turnTo(FRONT + 90);
     game.onFrame();
     stage.takePlayed();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
   }
 
   private void turnToHighscoreItem(double degreesFromHighscoreFront) {
@@ -3297,8 +3348,8 @@ class PlayGameTest {
     openMenu();
     heading.turnTo(FRONT + 60);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
+    touch(game, tap());
   }
 
   private void biteToDeath() {
@@ -3320,23 +3371,23 @@ class PlayGameTest {
   private void openMenu() {
     game.begin();
     heading.turnTo(FRONT);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
   }
 
   private void startRound() {
     openTutorialBriefing();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
   }
 
   private void openTutorialBriefing() {
     openMenuWithTheTutorialAhead();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
   }
 
   private void openMenuWithTheTutorialAhead() {
     game.begin();
     heading.turnTo(FRONT + 30);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     heading.turnTo(FRONT);
     game.onFrame();
   }
@@ -3362,13 +3413,33 @@ class PlayGameTest {
   }
 
   private void shootAndLetTheBulletLand(long flightTime) {
-    game.onTouch(swipeDown(), SCREEN);
+    touch(game, swipeDown());
     clock.advance(flightTime);
     game.onFrame();
   }
 
+  private static void touch(PlayGame game, TouchTrace trace) {
+    game.onFingerDown(0, trace.start(), SCREEN);
+    game.onFingerUp(0, trace.end(), SCREEN);
+  }
+
+  private static void twoFingerTap(PlayGame game) {
+    game.onFingerDown(0, new TouchSample(150, 400, 0), SCREEN);
+    game.onFingerDown(1, new TouchSample(250, 400, 50), SCREEN);
+    game.onFingerUp(1, new TouchSample(250, 400, 150), SCREEN);
+    game.onFingerUp(0, new TouchSample(150, 400, 160), SCREEN);
+  }
+
+  private static void releaseTopEdge(PlayGame game) {
+    game.onFingerUp(0, TOP_EDGE_RELEASED, SCREEN);
+  }
+
   private static TouchTrace tap() {
     return move(0, 0);
+  }
+
+  private static TouchTrace tapBottom() {
+    return new TouchTrace(new TouchSample(200, 700, 0), new TouchSample(200, 700, 200));
   }
 
   private static TouchTrace tapTop() {
@@ -3403,7 +3474,9 @@ class PlayGameTest {
   private static final String STORY_STARTED =
       LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY).spoken().text();
   private static final TouchSample TOP_EDGE = new TouchSample(200, 100, 0);
-  private static final TouchSample LOWER_HALF = new TouchSample(200, 600, 0);
+  private static final TouchSample TOP_EDGE_RELEASED = new TouchSample(200, 100, 60_000);
+  private static final TouchSample MIDDLE = new TouchSample(200, 400, 0);
+  private static final TouchSample BOTTOM_EDGE = new TouchSample(200, 700, 0);
   private static final Position STORY_START = new Position(1.5, 0.5);
 
   @Test
@@ -3419,7 +3492,7 @@ class PlayGameTest {
   void holding_the_top_edge_walks_and_the_listener_follows() {
     startStory();
 
-    game.onPress(TOP_EDGE, SCREEN);
+    game.onFingerDown(0, TOP_EDGE, SCREEN);
     walkFrames(10);
 
     assertThat(stage.listener().aheadMeters()).isCloseTo(1.5, within(1e-9));
@@ -3432,11 +3505,10 @@ class PlayGameTest {
   @Test
   void releasing_the_top_edge_stops_without_a_gesture() {
     startStory();
-    game.onPress(TOP_EDGE, SCREEN);
+    game.onFingerDown(0, TOP_EDGE, SCREEN);
     walkFrames(5);
 
-    game.onTouch(new TouchTrace(TOP_EDGE, new TouchSample(200, 250, 300)), SCREEN);
-    game.onRelease();
+    game.onFingerUp(0, new TouchSample(200, 250, 300), SCREEN);
     Position stopped = stage.listener();
     walkFrames(5);
 
@@ -3445,47 +3517,115 @@ class PlayGameTest {
   }
 
   @Test
-  void a_touch_lower_down_does_not_walk_and_still_makes_its_gesture() {
+  void holding_the_bottom_edge_walks_backward_at_half_the_pace() {
+    startStory();
+    heading.turnTo(FRONT + 180);
+    game.onFrame();
+
+    game.onFingerDown(0, BOTTOM_EDGE, SCREEN);
+    walkFrames(10);
+
+    assertThat(stage.listener().aheadMeters()).isCloseTo(1.0, within(1e-9));
+    assertThat(stage.listener().rightMeters()).isCloseTo(1.5, within(1e-9));
+  }
+
+  @Test
+  void releasing_the_bottom_edge_stops_walking_backward() {
+    startStory();
+    heading.turnTo(FRONT + 180);
+    game.onFrame();
+    game.onFingerDown(0, BOTTOM_EDGE, SCREEN);
+    walkFrames(5);
+
+    game.onFingerUp(0, new TouchSample(200, 700, 60_000), SCREEN);
+    Position stopped = stage.listener();
+    walkFrames(5);
+
+    assertThat(stopped).isNotEqualTo(STORY_START);
+    assertThat(stage.listener()).isEqualTo(stopped);
+  }
+
+  @Test
+  void holding_the_bottom_edge_in_the_arcade_neither_walks_nor_pauses() {
+    startArcade();
+    String spokenAtStart = speaker.lastSpoken();
+
+    game.onFingerDown(0, BOTTOM_EDGE, SCREEN);
+    clock.advance(1000);
+    game.onFrame();
+    game.onFingerUp(0, new TouchSample(200, 700, 1000), SCREEN);
+
+    assertThat(stage.listener()).isEqualTo(new Position(10, 10));
+    assertThat(speaker.lastSpoken()).isEqualTo(spokenAtStart);
+    assertThat(music.calls()).doesNotContain("muffle");
+  }
+
+  @Test
+  void a_touch_in_the_middle_does_not_walk_and_still_makes_its_gesture() {
     startStory();
 
-    game.onPress(LOWER_HALF, SCREEN);
+    game.onFingerDown(0, MIDDLE, SCREEN);
     walkFrames(5);
-    game.onTouch(swipeDown(), SCREEN);
-    game.onRelease();
+    game.onFingerUp(0, new TouchSample(200, 550, 200), SCREEN);
 
     assertThat(stage.listener()).isEqualTo(STORY_START);
     assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.PISTOL_SHOT);
   }
 
   @Test
-  void further_touches_are_ignored_while_walking() {
+  void a_second_finger_that_does_not_tap_stops_walking_without_a_gesture_or_pause() {
     startStory();
-    game.onPress(TOP_EDGE, SCREEN);
+    game.onFingerDown(0, TOP_EDGE, SCREEN);
     walkFrames(2);
     stage.takePlayed();
 
-    game.onTouch(swipeDown(), SCREEN);
+    game.onFingerDown(1, new TouchSample(200, 400, 300), SCREEN);
+    Position stopped = stage.listener();
+    walkFrames(5);
+    game.onFingerUp(1, new TouchSample(200, 550, 500), SCREEN);
+    releaseTopEdge(game);
+    walkFrames(5);
 
-    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.PISTOL_SHOT);
+    assertThat(stage.listener()).isEqualTo(stopped);
+    assertThat(stage.takePlayed())
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.PISTOL_SHOT, Sound.MENU_CONFIRM);
+  }
+
+  @Test
+  void a_two_finger_tap_while_walking_stops_and_pauses() {
+    startStory();
+    game.onFingerDown(0, TOP_EDGE, SCREEN);
+    walkFrames(2);
+
+    game.onFingerDown(1, new TouchSample(200, 400, 300), SCREEN);
+    Position stopped = stage.listener();
+    game.onFingerUp(1, new TouchSample(200, 400, 400), SCREEN);
+    releaseTopEdge(game);
+
+    assertThat(speaker.lastSpoken()).isEqualTo(PAUSED);
+    continueFromThePause();
+    walkFrames(5);
+    assertThat(stage.listener()).isEqualTo(stopped);
   }
 
   @Test
   void the_top_edge_does_not_walk_in_the_tutorial_or_the_arcade() {
     startRound();
-    game.onPress(TOP_EDGE, SCREEN);
+    game.onFingerDown(0, TOP_EDGE, SCREEN);
     walkFrames(10);
-    game.onRelease();
+    releaseTopEdge(game);
     assertThat(stage.listener()).isEqualTo(new Position(1.5, 0.5));
 
     PlayGame arcadeGame = gameOn(DevicePlatform.IPHONE);
     arcadeGame.begin();
     heading.turnTo(FRONT);
-    arcadeGame.onTouch(tap(), SCREEN);
+    touch(arcadeGame, tap());
     heading.turnTo(FRONT + 60);
     arcadeGame.onFrame();
-    arcadeGame.onTouch(tap(), SCREEN);
-    arcadeGame.onTouch(tap(), SCREEN);
-    arcadeGame.onPress(TOP_EDGE, SCREEN);
+    touch(arcadeGame, tap());
+    touch(arcadeGame, tap());
+    arcadeGame.onFingerDown(0, TOP_EDGE, SCREEN);
     clock.advance(1000);
     arcadeGame.onFrame();
     assertThat(stage.listener()).isEqualTo(new Position(10, 10));
@@ -3494,11 +3634,11 @@ class PlayGameTest {
   @Test
   void hiding_the_page_stops_walking_and_silences_the_walls() {
     startStory();
-    game.onPress(TOP_EDGE, SCREEN);
+    game.onFingerDown(0, TOP_EDGE, SCREEN);
     walkFrames(5);
 
     game.onHidden();
-    game.onRelease();
+    releaseTopEdge(game);
     assertThat(stage.hums()).isEmpty();
     game.onVisible();
     continueFromThePause();
@@ -3515,7 +3655,7 @@ class PlayGameTest {
     walkFrames(1);
     assertThat(stage.hums()).isNotEmpty();
 
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
 
     assertThat(stage.hums()).isEmpty();
   }
@@ -3527,7 +3667,7 @@ class PlayGameTest {
 
     assertThat(stage.ambience()).isNotEmpty();
 
-    game.onPress(TOP_EDGE, SCREEN);
+    game.onFingerDown(0, TOP_EDGE, SCREEN);
     walkFrames(20);
 
     assertThat(stage.ambience()).isNotEmpty().isNotEqualTo(storyAmbienceAt(STORY_START));
@@ -3538,7 +3678,7 @@ class PlayGameTest {
     startStory();
     walkFrames(1);
 
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     assertThat(stage.ambience()).isEmpty();
     continueFromThePause();
     walkFrames(1);
@@ -3584,7 +3724,7 @@ class PlayGameTest {
   void swipe_up_in_the_story_mode_tells_only_the_status() {
     startStory();
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.lastSpoken()).isEqualTo("Pistole, 15 von 15 Schuss. 3 von 3 Leben.");
   }
@@ -3615,16 +3755,16 @@ class PlayGameTest {
         .startsWith("Level 1 geschafft. ")
         .endsWith("Tippe, um Level 2 zu starten.");
     String result = speaker.lastSpoken();
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
     assertThat(speaker.lastSpoken()).isEqualTo(result);
 
     heading.turnTo(FRONT + 120);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(display.lastScreen())
         .isEqualTo(
             LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY)
                 .shownAt(SpeechRate.NORMAL));
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken()).isEqualTo(LEVEL_TWO_STARTED);
     assertThat(music.calls())
@@ -3649,11 +3789,11 @@ class PlayGameTest {
         .endsWith("Tippe, um das Hauptmenü zu öffnen.");
     assertThat(highscores.load()).isEmpty();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo(STORY_STARTED);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(stage.listener()).isEqualTo(STORY_START);
   }
 
@@ -3670,7 +3810,7 @@ class PlayGameTest {
     game.onFrame();
 
     assertThat(speaker.lastSpoken()).startsWith("Du bist tot. ");
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
   }
 
@@ -3680,13 +3820,13 @@ class PlayGameTest {
     finishLevelOne();
     startLevelTwo();
 
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     heading.turnTo(FRONT + 60);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo(STORY_STARTED);
   }
 
@@ -3705,7 +3845,7 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken()).isEqualTo(LEVEL_TWO_STARTED);
     assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 6, false, 1));
     assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.HEARTBEAT);
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
     assertThat(speaker.lastSpoken()).endsWith("Pistole, 6 von 15 Schuss. 1 von 3 Leben.");
   }
 
@@ -3715,12 +3855,12 @@ class PlayGameTest {
     finishLevelOneWithSixRoundsAndOneBiteLeft();
     startLevelTwo();
 
-    game.onTouch(tap(), SCREEN);
+    twoFingerTap(game);
     heading.turnTo(FRONT + 60);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
+    touch(game, tap());
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken()).isEqualTo(STORY_STARTED);
     assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 15, false, 3));
@@ -3733,7 +3873,7 @@ class PlayGameTest {
     playUntilHeard(Sound.PLAYER_HURT);
     shootUntilHeard(90, Sound.ZOMBIE_DEATH, Sound.UNICORN_SNORT);
     while (!display.lastScreen().equals(roundScreen(WeaponKind.PISTOL, 6, false, 1))) {
-      game.onTouch(swipeDown(), SCREEN);
+      touch(game, swipeDown());
       walkFrames(1);
     }
     walkFacing(90, 9000);
@@ -3742,8 +3882,8 @@ class PlayGameTest {
 
   private void startLevelTwo() {
     heading.turnTo(FRONT);
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
+    touch(game, tap());
   }
 
   private void walkAlong(List<Position> route) {
@@ -3760,7 +3900,7 @@ class PlayGameTest {
           new Position(3.5, 13.5));
 
   private void walkTo(Position target) {
-    game.onPress(TOP_EDGE, SCREEN);
+    game.onFingerDown(0, TOP_EDGE, SCREEN);
     for (int frame = 0; frame < 300; frame++) {
       Position here = stage.listener();
       if (here.distanceTo(target).meters() < 0.1 || display.lastScreen() instanceof RecordScreen) {
@@ -3769,7 +3909,7 @@ class PlayGameTest {
       heading.turnTo(FRONT + here.bearingTo(target).degrees());
       walkFrames(1);
     }
-    game.onRelease();
+    releaseTopEdge(game);
   }
 
   private void finishLevelOne() {
@@ -3781,8 +3921,8 @@ class PlayGameTest {
 
   private void startStory() {
     openMenu();
-    game.onTouch(tap(), SCREEN);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
+    touch(game, tap());
   }
 
   private void walkFrames(int frames) {
@@ -3795,16 +3935,16 @@ class PlayGameTest {
   private void walkFacing(double degreesFromFront, long millis) {
     heading.turnTo(FRONT + degreesFromFront);
     game.onFrame();
-    game.onPress(TOP_EDGE, SCREEN);
+    game.onFingerDown(0, TOP_EDGE, SCREEN);
     walkFrames((int) (millis / 100));
-    game.onRelease();
+    releaseTopEdge(game);
   }
 
   private void shootUntilHeard(double degreesFromFront, Sound... awaited) {
     heading.turnTo(FRONT + degreesFromFront);
     for (int shot = 0; shot < 15; shot++) {
       stage.takePlayed();
-      game.onTouch(swipeDown(), SCREEN);
+      touch(game, swipeDown());
       walkFrames(10);
       if (Arrays.stream(awaited).anyMatch(stage::hasPlayed)) {
         return;

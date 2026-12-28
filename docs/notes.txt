@@ -156,6 +156,7 @@ x Gegnerbewegung grundsätzlich überdenken, sobald Spielerbewegung und Wände d
 x Raumgeräusche, offene Fenster mit heulendem Wind, blinkende Neonröhren, etc.
 x Wand-Dotz-Sound nur, wenn der Winkel frontal <= 45° ist.
 x Randomize-Modus einbauen: Levelgröße und Anzahl der Gegner wählbar machen.
+x Rückwärts laufen.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -209,6 +210,5 @@ m Musik für Startscreens ändern.
   tot, kommt der erste Hund als Endgegner, vielleicht etwas stärker als normale Hunde.
 - Level 4: Keller, weil der Haupteingang versperrt ist. Hier vielleicht die Geräuschkulisse ändern, da es keine
   Fenster mehr gibt.
-- Rückwärts laufen.
 - Zombies stehen wieder auf.
 - Tresorrätsel.

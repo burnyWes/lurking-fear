@@ -11,7 +11,7 @@ public final class GestureRecognizer {
   }
 
   public Optional<Gesture> recognize(TouchTrace trace, ScreenSize screen) {
-    if (isTap(trace)) {
+    if (recognizesTap(trace)) {
       return Optional.of(
           screen.isInUpperHalf(trace.start()) ? Gesture.TAP_TOP : Gesture.TAP_BOTTOM);
     }
@@ -21,7 +21,7 @@ public final class GestureRecognizer {
     return Optional.empty();
   }
 
-  private boolean isTap(TouchTrace trace) {
+  public boolean recognizesTap(TouchTrace trace) {
     return trace.travel().isAtMost(thresholds.tapTravelLimit())
         && trace.duration().isAtMost(thresholds.tapDurationLimit());
   }

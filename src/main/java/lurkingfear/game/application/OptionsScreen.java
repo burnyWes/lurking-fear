@@ -132,7 +132,7 @@ final class OptionsScreen {
       case TAP_TOP, TAP_BOTTOM -> switchSelected();
       case SWIPE_RIGHT -> menu.selected().ifPresent(this::raise);
       case SWIPE_LEFT -> menu.selected().ifPresent(this::lower);
-      case SWIPE_DOWN, SWIPE_UP -> {}
+      case SWIPE_DOWN, SWIPE_UP, TWO_FINGER_TAP -> {}
     }
   }
 

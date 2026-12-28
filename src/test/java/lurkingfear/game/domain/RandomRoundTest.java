@@ -53,7 +53,7 @@ class RandomRoundTest {
         new GeneratedLevel(CORRIDOR, START_TILE, EXIT_TILE, List.of(), List.of());
     Round round = Round.random(empty, START, new FixedRandomness(0));
 
-    round.startWalking(START);
+    round.startWalking(START, WalkDirection.FORWARD);
     for (long millis = 0; millis <= 8000 && !round.isOver(); millis += 100) {
       round.advance(new Moment(millis), EAST);
     }

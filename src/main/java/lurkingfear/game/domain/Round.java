@@ -16,7 +16,6 @@ public final class Round {
   private static final Milliseconds SHOVE_DELAY = new Milliseconds(500);
   private static final Milliseconds BITE_PROTECTION = new Milliseconds(2000);
   private static final Milliseconds KNOCKBACK_FLIGHT = new Milliseconds(300);
-  private static final Milliseconds STEP_INTERVAL = new Milliseconds(500);
   private static final Milliseconds EXIT_PING_INTERVAL = new Milliseconds(3000);
 
   private final RoundRules rules;
@@ -41,7 +40,7 @@ public final class Round {
   private int shotsFired;
   private int hits;
   private int headshots;
-  private boolean walking;
+  private Optional<WalkDirection> walking = Optional.empty();
   private boolean leaningOnWall;
   private Moment lastWalked;
   private Moment nextStep;
@@ -97,18 +96,18 @@ public final class Round {
     return rules.walkingPace().isPresent() && !isOver();
   }
 
-  public void startWalking(Moment now) {
+  public void startWalking(Moment now, WalkDirection direction) {
     if (!allowsWalking()) {
       return;
     }
-    walking = true;
+    walking = Optional.of(direction);
     leaningOnWall = false;
     lastWalked = now;
     nextStep = now;
   }
 
   public void stopWalking() {
-    walking = false;
+    walking = Optional.empty();
     leaningOnWall = false;
   }
 
@@ -242,18 +241,20 @@ public final class Round {
   }
 
   private List<SoundCue> walk(Moment now, Angle aim) {
-    if (!walking) {
+    if (walking.isEmpty()) {
       return List.of();
     }
-    Speed pace = rules.walkingPace().orElseThrow();
-    Stride stride = rules.arena().walk(player, aim, pace.over(now.since(lastWalked)));
+    WalkDirection direction = walking.get();
+    Speed pace = direction.paceFrom(rules.walkingPace().orElseThrow());
+    Stride stride =
+        rules.arena().walk(player, direction.heading(aim), pace.over(now.since(lastWalked)));
     lastWalked = now;
     player = stride.reached();
     List<SoundCue> cues = new ArrayList<>();
     boolean stepDue = now.hasReached(nextStep);
     if (stepDue) {
       cues.add(SoundCue.atListener(randomness.oneOf(Sound.PLAYER_STEPS)));
-      nextStep = now.plus(STEP_INTERVAL);
+      nextStep = now.plus(direction.stepInterval());
     }
     if (stride.headOn() && (stepDue || !leaningOnWall)) {
       cues.add(SoundCue.atListener(Sound.WALL_BUMP));

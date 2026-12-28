@@ -95,7 +95,7 @@ final class RandomScreen {
       }
       case SWIPE_RIGHT -> raise(item);
       case SWIPE_LEFT -> lower(item);
-      case SWIPE_DOWN, SWIPE_UP -> {}
+      case SWIPE_DOWN, SWIPE_UP, TWO_FINGER_TAP -> {}
     }
   }
 

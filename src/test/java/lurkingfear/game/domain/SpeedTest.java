@@ -22,4 +22,9 @@ class SpeedTest {
     assertThat(new Speed(0).isStationary()).isTrue();
     assertThat(new Speed(0.5).isStationary()).isFalse();
   }
+
+  @Test
+  void scaling_by_a_half_halves_the_speed() {
+    assertThat(new Speed(3).scaledBy(0.5)).isEqualTo(new Speed(1.5));
+  }
 }

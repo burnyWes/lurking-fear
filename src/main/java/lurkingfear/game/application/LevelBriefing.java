@@ -17,22 +17,10 @@ final class LevelBriefing {
   private static final String SHOWN_SEPARATOR = " — ";
   private static final String SPOKEN_SEPARATOR = ", ";
 
-  private static final List<String> GESTURES =
-      List.of(
-          "Nach unten wischen schießt,",
-          "nach rechts wischen lädt nach,",
-          "nach links wischen wechselt die Waffe,",
-          "nach oben wischen sagt den Status an,",
-          "unten tippen pausiert.");
   private static final List<String> HOW_TO_REACH_THE_LIFT =
-      List.of(
-          "Der Fahrstuhl pingt alle drei Sekunden.",
-          "Halte den oberen Rand gedrückt, um in Blickrichtung zu laufen.");
+      List.of("Der Fahrstuhl pingt alle drei Sekunden.", SpokenControls.WALKING);
   private static final List<String> HOW_TO_WALK_AND_FIGHT =
-      Stream.concat(
-              Stream.of("Halte den oberen Rand gedrückt, um in Blickrichtung zu laufen."),
-              GESTURES.stream())
-          .toList();
+      Stream.concat(Stream.of(SpokenControls.WALKING), SpokenControls.GESTURES.stream()).toList();
   private static final List<String> CARRIED_OVER =
       List.of(
           "Waffen und Gesundheit hast du aus Level 1 mitgenommen.",
@@ -99,7 +87,8 @@ final class LevelBriefing {
                   "Ist es versorgt, taucht das nächste auf, jedes Mal ein Stück weiter hinten.",
                   "Fünf sind es insgesamt.");
         };
-    return new LevelBriefing(List.of("Tutorial", "Der Gang"), List.of(corridor, GESTURES));
+    return new LevelBriefing(
+        List.of("Tutorial", "Der Gang"), List.of(corridor, SpokenControls.GESTURES));
   }
 
   private static LevelBriefing story(StoryLevel storyLevel, Mood mood) {

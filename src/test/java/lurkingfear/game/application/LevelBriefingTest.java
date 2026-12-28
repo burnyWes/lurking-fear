@@ -19,10 +19,12 @@ class LevelBriefingTest {
 
   private static final String GESTURES =
       "Nach unten wischen schießt, nach rechts wischen lädt nach, nach links wischen wechselt"
-          + " die Waffe, nach oben wischen sagt den Status an, unten tippen pausiert.";
+          + " die Waffe, nach oben wischen sagt den Status an, mit zwei Fingern tippen pausiert.";
+  private static final String WALKING =
+      "Halte den oberen Rand gedrückt, um vorwärts zu laufen, den unteren Rand, um rückwärts zu"
+          + " gehen.";
   private static final String HOW_TO_REACH_THE_LIFT =
-      "Der Fahrstuhl pingt alle drei Sekunden. Halte den oberen Rand gedrückt, um in"
-          + " Blickrichtung zu laufen.";
+      "Der Fahrstuhl pingt alle drei Sekunden. " + WALKING;
   private static final String CARRIED_OVER =
       "Waffen und Gesundheit hast du aus Level 1 mitgenommen. Auch der zweite Fahrstuhl pingt"
           + " alle drei Sekunden.";
@@ -228,7 +230,7 @@ class LevelBriefingTest {
             UNKNOWN_FLOOR_SCARY
                 + "Du bist nicht allein: 3 Zombies warten in der Dunkelheit. Sie schlafen, bis sie"
                 + " dich sehen.",
-            "Halte den oberen Rand gedrückt, um in Blickrichtung zu laufen. " + GESTURES);
+            WALKING + " " + GESTURES);
   }
 
   @Test

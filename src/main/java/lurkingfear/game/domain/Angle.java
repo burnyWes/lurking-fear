@@ -24,6 +24,10 @@ public record Angle(double degrees) {
     return new Angle(degrees - other.degrees);
   }
 
+  public Angle opposite() {
+    return new Angle(degrees + HALF_TURN);
+  }
+
   public Angle reducedBy(double degreesLess) {
     double reducedMagnitude = Math.max(0, magnitude() - degreesLess);
     return new Angle(Math.copySign(reducedMagnitude, degrees));

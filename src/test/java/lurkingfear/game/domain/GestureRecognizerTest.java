@@ -78,6 +78,17 @@ class GestureRecognizerTest {
     assertThat(recognizer.recognize(move(0, minimum, 200), SCREEN)).contains(Gesture.SWIPE_DOWN);
   }
 
+  @Test
+  void recognizes_a_short_still_touch_as_a_tap() {
+    assertThat(recognizer.recognizesTap(touchAt(CENTER_Y, 5, 120))).isTrue();
+  }
+
+  @Test
+  void a_touch_held_too_long_or_moved_too_far_is_no_tap() {
+    assertThat(recognizer.recognizesTap(touchAt(CENTER_Y, 0, 500))).isFalse();
+    assertThat(recognizer.recognizesTap(touchAt(CENTER_Y, 30, 120))).isFalse();
+  }
+
   private static TouchTrace move(double horizontal, double vertical, long millis) {
     return new TouchTrace(
         new TouchSample(CENTER_X, CENTER_Y, 1000),

@@ -45,8 +45,10 @@ import lurkingfear.game.domain.Speaker;
 import lurkingfear.game.domain.SplashScreen;
 import lurkingfear.game.domain.StoryLevel;
 import lurkingfear.game.domain.TitleScreen;
+import lurkingfear.game.domain.TouchOutcome;
 import lurkingfear.game.domain.TouchSample;
-import lurkingfear.game.domain.TouchTrace;
+import lurkingfear.game.domain.TouchSession;
+import lurkingfear.game.domain.WalkDirection;
 
 public final class PlayGame {
 
@@ -59,13 +61,7 @@ public final class PlayGame {
           "TalkBack jetzt ausschalten, dazu beide Lautstärketasten drei Sekunden gedrückt"
               + " halten. Halte das Handy vor dich und tippe, um das Hauptmenü zu öffnen.");
   private static final Announcement MAIN_MENU = new Announcement("Hauptmenü.");
-  private static final Announcement GESTURES =
-      Announcement.of(
-          "Nach unten wischen schießt,",
-          "nach rechts wischen lädt nach,",
-          "nach links wischen wechselt die Waffe,",
-          "nach oben wischen sagt den Status an,",
-          "unten tippen pausiert.");
+  private static final Announcement GESTURES = new Announcement(SpokenControls.GESTURES);
 
   private enum Phase {
     AWAITING_MENU,
@@ -95,7 +91,8 @@ public final class PlayGame {
   private final HighscoreScreen highscoreScreen;
   private final PauseScreen pauseScreen;
   private final RandomScreen randomScreen;
-  private final GestureRecognizer recognizer = new GestureRecognizer(GestureThresholds.standard());
+  private final TouchSession touches =
+      new TouchSession(new GestureRecognizer(GestureThresholds.standard()));
   private final DialMenu<MainMenuItem> mainMenu =
       new DialMenu<>(MainMenuItem.fromLeftToRight(), MainMenuItem.front());
   private Phase phase = Phase.AWAITING_MENU;
@@ -186,25 +183,56 @@ public final class PlayGame {
     }
   }
 
-  public void onPress(TouchSample sample, ScreenSize screen) {
-    if (phase == Phase.IN_ROUND && round.allowsWalking() && screen.isInTopQuarter(sample)) {
-      round.startWalking(roundNow());
-      walkingTouch = true;
+  public void onFingerDown(int finger, TouchSample sample, ScreenSize screen) {
+    respondTo(touches.fingerDown(finger, sample, screen));
+  }
+
+  public void onFingerUp(int finger, TouchSample sample, ScreenSize screen) {
+    respondTo(touches.fingerUp(finger, sample, screen));
+  }
+
+  public void onFingerCancelled(int finger) {
+    respondTo(touches.fingerCancelled(finger));
+  }
+
+  private void respondTo(List<TouchOutcome> outcomes) {
+    boolean holdWalked = false;
+    for (TouchOutcome outcome : outcomes) {
+      switch (outcome) {
+        case TouchOutcome.HoldStarted hold -> startWalkingFrom(hold.start(), hold.screen());
+        case TouchOutcome.HoldEnded ended -> holdWalked = stopWalkingTouch();
+        case TouchOutcome.Recognized recognized -> {
+          if (!holdWalked) {
+            respondTo(recognized.gesture());
+          }
+        }
+      }
     }
   }
 
-  public void onRelease() {
-    if (walkingTouch) {
-      walkingTouch = false;
-      round.stopWalking();
-    }
-  }
-
-  public void onTouch(TouchTrace trace, ScreenSize screen) {
-    if (walkingTouch) {
+  private void startWalkingFrom(TouchSample start, ScreenSize screen) {
+    if (phase != Phase.IN_ROUND || !round.allowsWalking()) {
       return;
     }
-    recognizer.recognize(trace, screen).ifPresent(this::respondTo);
+    if (screen.isInTopQuarter(start)) {
+      startWalking(WalkDirection.FORWARD);
+    } else if (screen.isInBottomQuarter(start)) {
+      startWalking(WalkDirection.BACKWARD);
+    }
+  }
+
+  private void startWalking(WalkDirection direction) {
+    round.startWalking(roundNow(), direction);
+    walkingTouch = true;
+  }
+
+  private boolean stopWalkingTouch() {
+    if (!walkingTouch) {
+      return false;
+    }
+    walkingTouch = false;
+    round.stopWalking();
+    return true;
   }
 
   private void respondTo(Gesture gesture) {
@@ -329,8 +357,8 @@ public final class PlayGame {
         play(round.switchWeapon(roundNow()));
         showRoundIfChanged();
       }
-      case TAP_BOTTOM -> pause();
-      case SWIPE_UP, TAP_TOP -> {}
+      case TWO_FINGER_TAP -> pause();
+      case SWIPE_UP, TAP_TOP, TAP_BOTTOM -> {}
     }
   }
 

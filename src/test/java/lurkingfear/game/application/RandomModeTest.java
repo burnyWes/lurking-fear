@@ -37,6 +37,7 @@ class RandomModeTest {
   private static final double RANDOM_MENU_FRONT = FRONT + 30;
   private static final long SEED = 11;
   private static final TouchSample TOP_EDGE = new TouchSample(200, 100, 0);
+  private static final TouchSample TOP_EDGE_RELEASED = new TouchSample(200, 100, 60_000);
   private static final String HOW_TO_USE =
       "Dreh dich, um zu wählen, wische nach rechts oder links zum Ändern, tippe zum Bestätigen.";
 
@@ -107,14 +108,14 @@ class RandomModeTest {
     openRandomMenu();
     turnInRandomMenu(-60);
 
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Groß");
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Groß");
-    game.onTouch(swipeLeft(), SCREEN);
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
+    touch(game, swipeLeft());
     assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Klein");
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
     assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Klein");
     assertThat(randomSetups.stored())
         .contains(new RandomSetup(LevelSize.SMALL, new ZombieCount.Exact(3)));
@@ -126,17 +127,17 @@ class RandomModeTest {
     turnInRandomMenu(-30);
 
     for (int swipe = 0; swipe < 4; swipe++) {
-      game.onTouch(swipeLeft(), SCREEN);
+      touch(game, swipeLeft());
     }
     assertThat(speaker.lastSpoken()).isEqualTo("Zombies: 0");
 
     for (int swipe = 0; swipe < 10; swipe++) {
-      game.onTouch(swipeRight(), SCREEN);
+      touch(game, swipeRight());
     }
     assertThat(speaker.lastSpoken()).isEqualTo("Zombies: 10");
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Zombies: Zufällig");
-    game.onTouch(swipeRight(), SCREEN);
+    touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Zombies: Zufällig");
     assertThat(display.lastScreen())
         .isEqualTo(
@@ -153,7 +154,7 @@ class RandomModeTest {
     openRandomMenu();
     turnInRandomMenu(-60);
 
-    game.onTouch(swipeLeft(), SCREEN);
+    touch(game, swipeLeft());
 
     assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Klein. Zombies auf 5 gesenkt.");
     assertThat(randomSetups.stored())
@@ -184,7 +185,7 @@ class RandomModeTest {
     openRandomMenu();
     turnInRandomMenu(-60);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken()).isEqualTo("Wische nach rechts oder links, um zu ändern.");
   }
@@ -193,7 +194,7 @@ class RandomModeTest {
   void swipe_up_repeats_title_selection_and_how_to_use() {
     openRandomMenu();
 
-    game.onTouch(swipeUp(), SCREEN);
+    touch(game, swipeUp());
 
     assertThat(speaker.lastSpoken())
         .isEqualTo("Zufallsmodus. Start: Mittel, 3 Zombies. " + HOW_TO_USE);
@@ -203,7 +204,7 @@ class RandomModeTest {
   void back_returns_to_the_main_menu_at_the_random_mode() {
     openRandomMenu();
     turnInRandomMenu(-90);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     heading.turnTo(FRONT + 30);
     game.onFrame();
@@ -215,7 +216,7 @@ class RandomModeTest {
     openRandomMenu();
     turnInRandomMenu(-90);
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken()).startsWith("Hauptmenü.");
     assertThat(display.lastScreen()).isNotInstanceOf(MenuScreen.class);
@@ -225,13 +226,13 @@ class RandomModeTest {
   void start_opens_the_briefing_and_a_tap_starts_the_round_with_the_arcade_music() {
     openRandomMenu();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(display.lastScreen()).isInstanceOf(BriefingScreen.class);
     assertThat(((BriefingScreen) display.lastScreen()).heading())
         .isEqualTo("Zufall — Ein unbekanntes Stockwerk");
     assertThat(speaker.lastSpoken()).contains("3 Zombies warten in der Dunkelheit.");
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
     assertThat(music.lastCall()).isEqualTo("play ARCADE");
   }
@@ -241,7 +242,7 @@ class RandomModeTest {
     randomSetups.save(new RandomSetup(LevelSize.SMALL, new ZombieCount.Rolled()));
     openRandomMenu();
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
 
     assertThat(speaker.lastSpoken()).contains("Unbekannt viele Zombies");
   }
@@ -251,9 +252,9 @@ class RandomModeTest {
     randomSetups.save(new RandomSetup(LevelSize.SMALL, new ZombieCount.Exact(0)));
     GeneratedLevel level = MazeGenerator.generate(LevelSize.SMALL, 0, new SeededRandomness(SEED));
     openRandomMenu();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     heading.turnTo(FRONT);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(stage.listener()).isEqualTo(level.arena().centerOf(level.start()));
 
     walkAlong(pathToTheExit(level));
@@ -271,11 +272,11 @@ class RandomModeTest {
     assertThat(highscores.load()).isEmpty();
 
     heading.turnTo(FRONT + 100);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).endsWith("Start: Klein, 0 Zombies.");
     assertThat(music.lastCall()).isEqualTo("play MENU");
 
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
     assertThat(display.lastScreen()).isInstanceOf(BriefingScreen.class);
   }
 
@@ -300,7 +301,7 @@ class RandomModeTest {
   }
 
   private void walkAlong(List<Position> route) {
-    game.onPress(TOP_EDGE, SCREEN);
+    game.onFingerDown(0, TOP_EDGE, SCREEN);
     for (Position target : route) {
       for (int frame = 0; frame < 30; frame++) {
         Position here = stage.listener();
@@ -313,25 +314,34 @@ class RandomModeTest {
         game.onFrame();
       }
     }
-    game.onRelease();
+    releaseTopEdge(game);
   }
 
   private void openMainMenu() {
     game.begin();
     heading.turnTo(FRONT);
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
   }
 
   private void openRandomMenu() {
     openMainMenu();
     heading.turnTo(RANDOM_MENU_FRONT);
     game.onFrame();
-    game.onTouch(tap(), SCREEN);
+    touch(game, tap());
   }
 
   private void turnInRandomMenu(double degreesFromStart) {
     heading.turnTo(RANDOM_MENU_FRONT + degreesFromStart);
     game.onFrame();
+  }
+
+  private static void touch(PlayGame game, TouchTrace trace) {
+    game.onFingerDown(0, trace.start(), SCREEN);
+    game.onFingerUp(0, trace.end(), SCREEN);
+  }
+
+  private static void releaseTopEdge(PlayGame game) {
+    game.onFingerUp(0, TOP_EDGE_RELEASED, SCREEN);
   }
 
   private static TouchTrace tap() {

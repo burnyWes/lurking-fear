@@ -14,6 +14,10 @@ public record Speed(double metersPerSecond) {
     return metersPerSecond == 0;
   }
 
+  public Speed scaledBy(double factor) {
+    return new Speed(metersPerSecond * factor);
+  }
+
   public Distance over(Milliseconds duration) {
     return new Distance(metersPerSecond * duration.value() / MILLIS_PER_SECOND);
   }

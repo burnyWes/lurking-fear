@@ -217,14 +217,14 @@ Laufen, und das Tippen unten pausiert nicht mehr. Danach ist das Spiel vollstän
 bedienbar und das untere Viertel frei.
 
 **Aufgaben**:
-- [ ] `Gesture.TWO_FINGER_TAP` ergänzen; `GestureTest` stellt sicher, dass `isTap()`
+- [x] `Gesture.TWO_FINGER_TAP` ergänzen; `GestureTest` stellt sicher, dass `isTap()`
   dafür `false` ist.
-- [ ] `GestureRecognizer` um eine öffentliche Prüfung `recognizesTap(TouchTrace)`
+- [x] `GestureRecognizer` um eine öffentliche Prüfung `recognizesTap(TouchTrace)`
   erweitern (test-getrieben in `GestureRecognizerTest`), die heutige private `isTap`
   wird darauf umgestellt.
-- [ ] `TouchOutcome` als `sealed interface` mit `HoldStarted`, `HoldEnded`,
+- [x] `TouchOutcome` als `sealed interface` mit `HoldStarted`, `HoldEnded`,
   `Recognized` anlegen.
-- [ ] `TouchSession` test-getrieben in `TouchSessionTest` entwickeln:
+- [x] `TouchSession` test-getrieben in `TouchSessionTest` entwickeln:
   ```java
   public final class TouchSession {
     public TouchSession(GestureRecognizer recognizer) { ... }
@@ -234,59 +234,59 @@ bedienbar und das untere Viertel frei.
   }
   ```
   Testfälle:
-  - [ ] erster Finger auf meldet `HoldStarted` mit Startpunkt und Bildschirm
-  - [ ] erster Finger ab nach einem Wisch meldet `HoldEnded` und die erkannte Geste
-  - [ ] erster Finger ab ohne erkennbare Geste meldet nur `HoldEnded`
-  - [ ] zweiter Finger auf meldet `HoldEnded`
-  - [ ] zweiter Finger tippt kurz, während der erste liegt: `TWO_FINGER_TAP`
-  - [ ] zweiter Finger tippt kurz, während der erste schon lange liegt: `TWO_FINGER_TAP`
-  - [ ] zweiter Finger liegt zu lange oder bewegt sich zu weit: keine Geste
-  - [ ] erster Finger ab nach einem zweiten Finger: keine Geste, auch bei Wischbewegung
-  - [ ] Abheben in umgekehrter Reihenfolge (erster vor zweitem) ergibt trotzdem
+  - [x] erster Finger auf meldet `HoldStarted` mit Startpunkt und Bildschirm
+  - [x] erster Finger ab nach einem Wisch meldet `HoldEnded` und die erkannte Geste
+  - [x] erster Finger ab ohne erkennbare Geste meldet nur `HoldEnded`
+  - [x] zweiter Finger auf meldet `HoldEnded`
+  - [x] zweiter Finger tippt kurz, während der erste liegt: `TWO_FINGER_TAP`
+  - [x] zweiter Finger tippt kurz, während der erste schon lange liegt: `TWO_FINGER_TAP`
+  - [x] zweiter Finger liegt zu lange oder bewegt sich zu weit: keine Geste
+  - [x] erster Finger ab nach einem zweiten Finger: keine Geste, auch bei Wischbewegung
+  - [x] Abheben in umgekehrter Reihenfolge (erster vor zweitem) ergibt trotzdem
     `TWO_FINGER_TAP`
-  - [ ] ein dritter Finger wird ignoriert
-  - [ ] Abbruch des ersten Fingers meldet `HoldEnded` ohne Geste
-  - [ ] nach dem Abheben aller Finger beginnt die nächste Berührung frisch als Ein-Finger-
+  - [x] ein dritter Finger wird ignoriert
+  - [x] Abbruch des ersten Fingers meldet `HoldEnded` ohne Geste
+  - [x] nach dem Abheben aller Finger beginnt die nächste Berührung frisch als Ein-Finger-
     Berührung
-  - [ ] Abheben eines unbekannten Fingers ergibt nichts
-- [ ] `PlayGame`: `onPress`, `onTouch`, `onRelease` durch `onFingerDown(int,
+  - [x] Abheben eines unbekannten Fingers ergibt nichts
+- [x] `PlayGame`: `onPress`, `onTouch`, `onRelease` durch `onFingerDown(int,
   TouchSample, ScreenSize)`, `onFingerUp(int, TouchSample, ScreenSize)` und
   `onFingerCancelled(int)` ersetzen. Sie reichen an `TouchSession` weiter und arbeiten
   die Ergebnisse ab: `HoldStarted` im oberen Viertel einer Runde mit Laufen startet das
   Laufen, `HoldEnded` stoppt es, `Recognized` geht an `respondTo`. Felder `recognizer`
   und `walkingTouch` entfallen.
-- [ ] `PlayGame.respondInRound`: `TWO_FINGER_TAP -> pause()`, `TAP_BOTTOM` und `TAP_TOP`
+- [x] `PlayGame.respondInRound`: `TWO_FINGER_TAP -> pause()`, `TAP_BOTTOM` und `TAP_TOP`
   ohne Wirkung.
-- [ ] `OptionsScreen` und `RandomScreen`: `TWO_FINGER_TAP` im `switch (gesture)` ohne
+- [x] `OptionsScreen` und `RandomScreen`: `TWO_FINGER_TAP` im `switch (gesture)` ohne
   Wirkung ergänzen; übrige Bildschirme prüfen, ob sie über `isTap()` oder Gleichheit
   reagieren (keine Änderung nötig, wenn ja).
-- [ ] `SpokenControls` anlegen mit `GESTURES`, letzte Zeile „mit zwei Fingern tippen
+- [x] `SpokenControls` anlegen mit `GESTURES`, letzte Zeile „mit zwei Fingern tippen
   pausiert.“; `LevelBriefing.GESTURES` und die Gestenliste in `PlayGame` darauf
   umstellen. Der Lauftext wandert unverändert als `WALKING` mit, damit er nur noch an
   einer Stelle steht.
-- [ ] `TouchInput`: alle Finger über ihre ID verfolgen und je Finger `onFingerDown`,
+- [x] `TouchInput`: alle Finger über ihre ID verfolgen und je Finger `onFingerDown`,
   `onFingerUp`, `onFingerCancelled` melden; `touchcancel` meldet jeden abgebrochenen
   Finger aus `getChangedTouches()`.
-- [ ] `LurkingFear`: die drei neuen Rückrufe über `failures.guarding` verdrahten.
-- [ ] `PlayGameTest` und `RandomModeTest` umstellen: Hilfsmethode `touch(game, trace)`,
+- [x] `LurkingFear`: die drei neuen Rückrufe über `failures.guarding` verdrahten.
+- [x] `PlayGameTest` und `RandomModeTest` umstellen: Hilfsmethode `touch(game, trace)`,
   die Finger 0 an Start- und Endpunkt auf- und absetzt, ersetzt alle Aufrufe von
   `onTouch`; die Laufen-Tests nutzen `onFingerDown` und `onFingerUp`. Erwartete
   Gestenliste in `PlayGameTest` und `LevelBriefingTest` auf die neue Pausenzeile
   anpassen.
-- [ ] Neue Tests in `PlayGameTest`:
-  - [ ] Zwei-Finger-Tippen in einer Runde öffnet die Pause
-  - [ ] Tippen unten in einer Runde öffnet keine Pause, auch in Arcade
-  - [ ] Zwei-Finger-Tippen während des Vorwärtslaufens stoppt das Laufen und pausiert
-  - [ ] zweiter Finger, der nicht tippt, stoppt das Laufen ohne Pause
-  - [ ] Zwei-Finger-Tippen im Hauptmenü und in der Pause bewirkt nichts
+- [x] Neue Tests in `PlayGameTest`:
+  - [x] Zwei-Finger-Tippen in einer Runde öffnet die Pause
+  - [x] Tippen unten in einer Runde öffnet keine Pause, auch in Arcade
+  - [x] Zwei-Finger-Tippen während des Vorwärtslaufens stoppt das Laufen und pausiert
+  - [x] zweiter Finger, der nicht tippt, stoppt das Laufen ohne Pause
+  - [x] Zwei-Finger-Tippen im Hauptmenü und in der Pause bewirkt nichts
 
 **Automatisierte Verifikation**:
-- [ ] `TouchSessionTest`, `GestureTest`, `GestureRecognizerTest` grün
-- [ ] neue und angepasste Tests in `PlayGameTest`, `RandomModeTest`, `LevelBriefingTest`
+- [x] `TouchSessionTest`, `GestureTest`, `GestureRecognizerTest` grün
+- [x] neue und angepasste Tests in `PlayGameTest`, `RandomModeTest`, `LevelBriefingTest`
   grün
-- [ ] `gradlew test` grün
-- [ ] `gradlew check -x test` grün (Lint und Architekturtest)
-- [ ] `gradlew build` grün (TeaVM-Übersetzung)
+- [x] `gradlew test` grün
+- [x] `gradlew check -x test` grün (Lint und Architekturtest)
+- [x] `gradlew build` grün (TeaVM-Übersetzung)
 
 **Manuelle Verifikation**:
 - [ ] Auf dem Handy pausiert ein Tippen mit zwei Fingern eine laufende Runde.
@@ -303,9 +303,9 @@ Abhängigkeiten: Phase 1
 Halten im unteren Viertel lässt die Figur mit halbem Tempo rückwärts gehen.
 
 **Aufgaben**:
-- [ ] `Angle.opposite()` test-getrieben in `AngleTest`, Normalform (-180°, 180°]:
+- [x] `Angle.opposite()` test-getrieben in `AngleTest`, Normalform (-180°, 180°]:
   0° wird 180°, 90° wird -90°, -90° wird 90°, 180° wird 0°.
-- [ ] `WalkDirection` test-getrieben in `WalkDirectionTest`:
+- [x] `WalkDirection` test-getrieben in `WalkDirectionTest`:
   ```java
   public enum WalkDirection {
     FORWARD(1.0, new Milliseconds(500)),
@@ -317,32 +317,32 @@ Halten im unteren Viertel lässt die Figur mit halbem Tempo rückwärts gehen.
   }
   ```
   `Speed` bekommt dafür `scaledBy(double)` mit Test in `SpeedTest`.
-- [ ] `ScreenSize.isInBottomQuarter(TouchSample)` mit Test in `ScreenSizeTest`.
-- [ ] `Round.startWalking(Moment, WalkDirection)` test-getrieben in `StoryRoundTest`
+- [x] `ScreenSize.isInBottomQuarter(TouchSample)` mit Test in `ScreenSizeTest`.
+- [x] `Round.startWalking(Moment, WalkDirection)` test-getrieben in `StoryRoundTest`
   bzw. `RandomRoundTest`:
-  - [ ] rückwärts bewegt sich die Figur entgegen der Blickrichtung
-  - [ ] rückwärts legt die Figur in gleicher Zeit die halbe Strecke zurück
-  - [ ] rückwärts folgen Schritte im Abstand von 750 ms, vorwärts weiter 500 ms
-  - [ ] Rückwärtsanstoß an eine Wand spielt `WALL_BUMP` nach denselben Regeln
-  - [ ] bestehende Aufrufe von `startWalking(now)` auf `FORWARD` umstellen
-- [ ] `PlayGame`: `HoldStarted` im unteren Viertel einer Runde mit Laufen startet
+  - [x] rückwärts bewegt sich die Figur entgegen der Blickrichtung
+  - [x] rückwärts legt die Figur in gleicher Zeit die halbe Strecke zurück
+  - [x] rückwärts folgen Schritte im Abstand von 750 ms, vorwärts weiter 500 ms
+  - [x] Rückwärtsanstoß an eine Wand spielt `WALL_BUMP` nach denselben Regeln
+  - [x] bestehende Aufrufe von `startWalking(now)` auf `FORWARD` umstellen
+- [x] `PlayGame`: `HoldStarted` im unteren Viertel einer Runde mit Laufen startet
   `BACKWARD`, im oberen Viertel `FORWARD`.
-- [ ] `SpokenControls.WALKING` auf „Halte den oberen Rand gedrückt, um vorwärts zu
+- [x] `SpokenControls.WALKING` auf „Halte den oberen Rand gedrückt, um vorwärts zu
   laufen, den unteren Rand, um rückwärts zu gehen.“ ändern; erwartete Texte in
   `LevelBriefingTest` anpassen.
-- [ ] Neue Tests in `PlayGameTest`:
-  - [ ] Halten unten in einem Level mit Laufen bewegt die Figur rückwärts
-  - [ ] Halten unten in Arcade bewegt nichts und pausiert nicht
-  - [ ] Loslassen unten stoppt das Rückwärtslaufen
-- [ ] `docs/notes.txt`: „Rückwärts laufen.“ auf `x` setzen und nach DONE verschieben.
+- [x] Neue Tests in `PlayGameTest`:
+  - [x] Halten unten in einem Level mit Laufen bewegt die Figur rückwärts
+  - [x] Halten unten in Arcade bewegt nichts und pausiert nicht
+  - [x] Loslassen unten stoppt das Rückwärtslaufen
+- [x] `docs/notes.txt`: „Rückwärts laufen.“ auf `x` setzen und nach DONE verschieben.
 
 **Automatisierte Verifikation**:
-- [ ] `AngleTest`, `SpeedTest`, `WalkDirectionTest`, `ScreenSizeTest` grün
-- [ ] neue Fälle in `StoryRoundTest`, `RandomRoundTest`, `PlayGameTest`,
+- [x] `AngleTest`, `SpeedTest`, `WalkDirectionTest`, `ScreenSizeTest` grün
+- [x] neue Fälle in `StoryRoundTest`, `RandomRoundTest`, `PlayGameTest`,
   `LevelBriefingTest` grün
-- [ ] `gradlew test` grün
-- [ ] `gradlew check -x test` grün
-- [ ] `gradlew build` grün
+- [x] `gradlew test` grün
+- [x] `gradlew check -x test` grün
+- [x] `gradlew build` grün
 
 **Manuelle Verifikation**:
 - [ ] Auf dem Handy läuft man im Zufallsmodus rückwärts, solange man unten hält, und
@@ -351,6 +351,15 @@ Halten im unteren Viertel lässt die Figur mit halbem Tempo rückwärts gehen.
 - [ ] Die Briefings sagen den neuen Lauftext und die neue Pausenzeile an.
 
 ## Notizen zur Umsetzung
+
+- `PlayGame` behält ein Feld `walkingTouch`: Endet ein Halten, das gelaufen ist, darf die
+  zugleich gemeldete Ein-Finger-Geste nicht ausgelöst werden (Wisch am Ende eines Laufens).
+  `TouchSession` meldet `HoldEnded` und `Recognized` unabhängig davon, ob gelaufen wurde,
+  denn ob ein Halten läuft, entscheidet erst `PlayGame` je nach Runde und Zone.
+- Die Rückrufe von `TouchInput` nutzen das neue Interface `FingerListener`;
+  `FailureReport.guarding` hat dafür und für `IntConsumer` je eine Überladung.
+- Rückwärts fallen die Schritte bei 100-ms-Frames auf 0, 800, 1600 … ms, weil der nächste
+  Schritt 750 ms nach dem Frame fällig wird, in dem der vorige klang.
 
 ## Verweise
 

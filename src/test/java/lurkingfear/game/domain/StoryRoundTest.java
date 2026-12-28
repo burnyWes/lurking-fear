@@ -29,7 +29,7 @@ class StoryRoundTest {
 
   @Test
   void walking_moves_the_player_at_one_meter_per_second_in_the_aimed_direction() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
 
     story.advance(new Moment(1000), NORTH);
 
@@ -39,7 +39,7 @@ class StoryRoundTest {
 
   @Test
   void stopping_holds_the_player_where_they_are() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
     story.advance(new Moment(500), NORTH);
 
     story.stopWalking();
@@ -52,7 +52,7 @@ class StoryRoundTest {
   void rounds_without_a_walking_pace_do_not_walk() {
     Round tutorial = Round.tutorial(START, new FixedRandomness(0));
 
-    tutorial.startWalking(START);
+    tutorial.startWalking(START, WalkDirection.FORWARD);
     tutorial.advance(new Moment(1000), NORTH);
 
     assertThat(tutorial.allowsWalking()).isFalse();
@@ -61,7 +61,7 @@ class StoryRoundTest {
 
   @Test
   void the_first_step_sounds_at_once_and_then_every_half_second() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
 
     assertThat(sounds(story.advance(START, NORTH))).contains(Sound.PLAYER_STEP_1);
     assertThat(sounds(story.advance(new Moment(499), NORTH)))
@@ -71,16 +71,49 @@ class StoryRoundTest {
   }
 
   @Test
+  void walking_backward_moves_the_player_away_from_the_aim_at_half_the_pace() {
+    story.startWalking(START, WalkDirection.BACKWARD);
+
+    story.advance(new Moment(1000), SOUTH);
+
+    assertThat(story.playerPosition().rightMeters()).isCloseTo(1.5, within(1e-9));
+    assertThat(story.playerPosition().aheadMeters()).isCloseTo(1.0, within(1e-9));
+  }
+
+  @Test
+  void backward_steps_sound_every_three_quarters_of_a_second() {
+    story.startWalking(START, WalkDirection.BACKWARD);
+
+    assertThat(sounds(story.advance(START, SOUTH))).contains(Sound.PLAYER_STEP_1);
+    assertThat(sounds(story.advance(new Moment(749), SOUTH)))
+        .doesNotContainAnyElementsOf(Sound.PLAYER_STEPS);
+    assertThat(sounds(story.advance(new Moment(750), SOUTH))).contains(Sound.PLAYER_STEP_1);
+  }
+
+  @Test
+  void backing_head_on_into_a_wall_bumps_at_once_and_with_every_further_step() {
+    story.startWalking(START, WalkDirection.BACKWARD);
+    List<Sound> approach = sounds(advanceInSteps(story, START, new Moment(4700), SOUTH));
+
+    List<Sound> pressing = sounds(advanceInSteps(story, new Moment(4800), new Moment(7800), SOUTH));
+
+    assertThat(approach).doesNotContain(Sound.WALL_BUMP);
+    assertThat(pressing).filteredOn(Sound.WALL_BUMP::equals).hasSize(4);
+    assertThat(pressing).filteredOn(Sound.PLAYER_STEPS::contains).hasSize(4);
+    assertThat(story.playerPosition().aheadMeters()).isCloseTo(2.9, within(1e-9));
+  }
+
+  @Test
   void the_steps_vary_at_random() {
     Round walker = Round.story(StoryLevel.ONE, START, new FixedRandomness(0.9));
-    walker.startWalking(START);
+    walker.startWalking(START, WalkDirection.FORWARD);
 
     assertThat(sounds(walker.advance(START, NORTH))).contains(Sound.PLAYER_STEP_3);
   }
 
   @Test
   void standing_still_makes_no_steps() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
     story.advance(START, NORTH);
     story.stopWalking();
 
@@ -90,7 +123,7 @@ class StoryRoundTest {
 
   @Test
   void pressing_head_on_against_a_wall_bumps_with_every_step() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
     List<Sound> approach = sounds(advanceInSteps(story, START, new Moment(2400), NORTH));
 
     List<Sound> pressing = sounds(advanceInSteps(story, new Moment(2500), new Moment(5000), NORTH));
@@ -103,7 +136,7 @@ class StoryRoundTest {
 
   @Test
   void a_first_contact_on_a_step_bumps_only_once() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
     advanceInSteps(story, START, new Moment(2400), NORTH);
 
     List<Sound> heard = sounds(story.advance(new Moment(2500), NORTH));
@@ -114,7 +147,7 @@ class StoryRoundTest {
 
   @Test
   void a_first_contact_between_steps_bumps_at_once() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
     advanceInSteps(story, START, new Moment(1500), STEEP_TOWARDS_THE_WEST_WALL);
 
     List<Sound> heard = sounds(story.advance(new Moment(1700), STEEP_TOWARDS_THE_WEST_WALL));
@@ -124,7 +157,7 @@ class StoryRoundTest {
 
   @Test
   void the_bump_sounds_again_after_a_frame_off_the_wall() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
     advanceInSteps(story, START, new Moment(3000), NORTH);
 
     story.advance(new Moment(3100), SOUTH);
@@ -137,11 +170,11 @@ class StoryRoundTest {
 
   @Test
   void the_bump_sounds_again_after_walking_anew() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
     advanceInSteps(story, START, new Moment(3000), NORTH);
 
     story.stopWalking();
-    story.startWalking(new Moment(3100));
+    story.startWalking(new Moment(3100), WalkDirection.FORWARD);
 
     assertThat(story.advance(new Moment(3200), NORTH))
         .contains(SoundCue.atListener(Sound.WALL_BUMP));
@@ -149,7 +182,7 @@ class StoryRoundTest {
 
   @Test
   void sliding_along_a_wall_at_a_shallow_angle_makes_no_bump() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
 
     List<Sound> heard =
         sounds(advanceInSteps(story, START, new Moment(5000), SHALLOW_ALONG_THE_WEST_WALL));
@@ -160,7 +193,7 @@ class StoryRoundTest {
 
   @Test
   void turning_towards_the_wall_while_sliding_along_it_bumps_from_the_next_step_on() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
     advanceInSteps(story, START, new Moment(5000), SHALLOW_ALONG_THE_WEST_WALL);
 
     List<Sound> turning = sounds(advanceInSteps(story, new Moment(5100), new Moment(5400), WEST));
@@ -172,7 +205,7 @@ class StoryRoundTest {
 
   @Test
   void running_into_a_wall_at_a_steep_slant_bumps_at_once_and_with_every_further_step() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
 
     List<Sound> heard =
         sounds(advanceInSteps(story, START, new Moment(3000), STEEP_TOWARDS_THE_WEST_WALL));
@@ -183,7 +216,7 @@ class StoryRoundTest {
 
   @Test
   void the_walls_hum_around_the_player() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
     story.advance(new Moment(2000), NORTH);
 
     assertThat(story.wallHums())
@@ -236,7 +269,7 @@ class StoryRoundTest {
 
   @Test
   void the_ambience_follows_the_player_into_the_corridor() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
     advanceInSteps(story, START, new Moment(1000), WEST);
     advanceInSteps(story, new Moment(1100), new Moment(6000), NORTH);
     Position inTheCorridor = story.playerPosition();
@@ -267,7 +300,7 @@ class StoryRoundTest {
     Round nearTheExit =
         Round.under(
             withoutEnemies(placedAt(new Position(7.5, 9.5))), START, new FixedRandomness(0));
-    nearTheExit.startWalking(START);
+    nearTheExit.startWalking(START, WalkDirection.FORWARD);
 
     advanceInSteps(nearTheExit, START, new Moment(1600), EAST);
 
@@ -325,7 +358,7 @@ class StoryRoundTest {
 
   @Test
   void a_drip_out_of_earshot_stays_silent_and_still_waits_for_its_next_turn() {
-    story.startWalking(START);
+    story.startWalking(START, WalkDirection.FORWARD);
     advanceInSteps(story, START, new Moment(1000), WEST);
 
     List<SoundCue> whileFarAway = advanceInSteps(story, new Moment(1100), new Moment(2900), NORTH);
@@ -343,7 +376,7 @@ class StoryRoundTest {
     Round nearTheExit =
         Round.under(
             withoutEnemies(placedAt(new Position(7.5, 9.5))), START, new FixedRandomness(0));
-    nearTheExit.startWalking(START);
+    nearTheExit.startWalking(START, WalkDirection.FORWARD);
     advanceInSteps(nearTheExit, START, new Moment(1600), EAST);
 
     assertThat(sounds(advanceInSteps(nearTheExit, new Moment(1700), new Moment(20_000), EAST)))
@@ -391,7 +424,7 @@ class StoryRoundTest {
     Round nearTheExit =
         Round.under(
             withoutEnemies(placedAt(new Position(7.5, 9.5))), START, new FixedRandomness(0));
-    nearTheExit.startWalking(START);
+    nearTheExit.startWalking(START, WalkDirection.FORWARD);
 
     advanceInSteps(nearTheExit, START, new Moment(1600), EAST);
 
@@ -408,7 +441,7 @@ class StoryRoundTest {
             withoutEnemies(placedAt(new Position(8.85, 9.5))), START, new FixedRandomness(0));
     nearTheExit.advance(START, WEST);
     nearTheExit.shoot(WEST, new Moment(1000));
-    nearTheExit.startWalking(new Moment(1000));
+    nearTheExit.startWalking(new Moment(1000), WalkDirection.FORWARD);
 
     nearTheExit.advance(new Moment(1200), EAST);
 
@@ -561,7 +594,7 @@ class StoryRoundTest {
             new Loadout(WeaponKind.PISTOL, 4, 3, new PlayerHealth(2)));
     nearTheExit.advance(START, EAST);
     nearTheExit.reload(START);
-    nearTheExit.startWalking(START);
+    nearTheExit.startWalking(START, WalkDirection.FORWARD);
 
     advanceInSteps(nearTheExit, START, new Moment(1600), EAST);
 

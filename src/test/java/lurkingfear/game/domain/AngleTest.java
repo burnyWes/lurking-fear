@@ -48,4 +48,12 @@ class AngleTest {
     assertThat(new Angle(0.2).reducedBy(0.3).degrees()).isZero();
     assertThat(new Angle(-0.2).reducedBy(0.3).magnitude()).isZero();
   }
+
+  @Test
+  void the_opposite_points_the_other_way() {
+    assertThat(new Angle(0).opposite()).isEqualTo(new Angle(180));
+    assertThat(new Angle(90).opposite()).isEqualTo(new Angle(-90));
+    assertThat(new Angle(-90).opposite()).isEqualTo(new Angle(90));
+    assertThat(new Angle(180).opposite()).isEqualTo(new Angle(0));
+  }
 }
