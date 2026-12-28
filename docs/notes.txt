@@ -209,3 +209,6 @@ m Musik für Startscreens ändern.
   tot, kommt der erste Hund als Endgegner, vielleicht etwas stärker als normale Hunde.
 - Level 4: Keller, weil der Haupteingang versperrt ist. Hier vielleicht die Geräuschkulisse ändern, da es keine
   Fenster mehr gibt.
+- Rückwärts laufen.
+- Zombies stehen wieder auf.
+- Tresorrätsel.
