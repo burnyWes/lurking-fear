@@ -5,7 +5,7 @@ branch: main
 story: LF-037
 topic: "Tastatursteuerung am PC"
 tags: [plan, input, keyboard, platform, dial-menu, options, pause, map, speech]
-status: implemented
+status: done
 ---
 
 # PLAN: LF-037 — Tastatursteuerung am PC

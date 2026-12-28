@@ -5,7 +5,7 @@ branch: main
 story: LF-038
 topic: "Mündungsblitz beim Schießen"
 tags: [plan, display, effects, weapon, page]
-status: ready
+status: done
 ---
 
 # PLAN: LF-038 — Mündungsblitz beim Schießen
