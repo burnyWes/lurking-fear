@@ -162,6 +162,7 @@ x Karte im Pausemenü.
 x Zombies stehen wieder auf.
 x Buttons anpassen, z. B. roter statt weißer Rahmen.
 x Buttontexte größer.
+n Wände in Draufsicht im Spiel.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -204,7 +205,6 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   - Bewegung des Spielers (später): flüssig, nicht springend von Kachel zu Kachel. Positionen sind deshalb
   nicht an Kachelmitten gebunden.
 - Android (LF-011): Richtungshören (M1) und Zielgenauigkeit (M4) auf einem echten Android-Gerät prüfen.
-- Wände in Draufsicht im Spiel.
 - Raumklänge im niedlichen Modus eventuell anpassen.
 m Musik für Startscreens ändern.
 - Wegfindung für den Hund durchdenken: Bisher ist sie nur für Zombies gelöst (LF-028). Wie verhalten sich Anlauf,
