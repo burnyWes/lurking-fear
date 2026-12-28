@@ -52,7 +52,7 @@ Jeder Schuss lässt den Bildschirm kurz hell aufblitzen, mit dunklem Rand: der B
 - [x] `gradlew check -x test` und `gradlew build` grün
 
 **Manuelle Verifikation**:
-- [ ] Pistole und Schrotflinte blitzen sichtbar unterschiedlich.
-- [ ] Im invertierten Modus ist die Mitte schwarz und der Rand weiß.
-- [ ] Treffer-Vignette und Herzschlag-Puls sind während des Blitzes sichtbar.
-- [ ] Ein leerer Schuss blitzt nicht.
+- [x] Pistole und Schrotflinte blitzen sichtbar unterschiedlich.
+- [x] Im invertierten Modus ist die Mitte schwarz und der Rand weiß.
+- [x] Treffer-Vignette und Herzschlag-Puls sind während des Blitzes sichtbar.
+- [x] Ein leerer Schuss blitzt nicht.
