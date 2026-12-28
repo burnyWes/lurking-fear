@@ -37,19 +37,19 @@ Jeder Schuss lässt den Bildschirm kurz hell aufblitzen, mit dunklem Rand: der B
 ## Umsetzung
 
 **Aufgaben**:
-- [ ] `PlayGameTest` (zuerst rot): Ein Pistolenschuss liefert `Flash.PISTOL_SHOT`, ein Schrotflintenschuss liefert `Flash.SHOTGUN_SHOT`. Das gilt auch im niedlichen Modus, ein leerer Schuss liefert keinen Blitz.
-- [ ] `domain/Flash.java`: `PISTOL_SHOT` und `SHOTGUN_SHOT` ergänzen.
-- [ ] `application/SeenSoundStage.flashOf`: `PISTOL_SHOT` und `SHOTGUN_SHOT` auf die neuen Blitze abbilden.
-- [ ] Bestehende Tests mit `containsExactly` auf `display.flashes()` nachziehen, falls dort geschossen wird.
-- [ ] `index.html`: `<div id="muzzle" class="effect"></div>` vor `#pulse`.
+- [x] `PlayGameTest` (zuerst rot): Ein Pistolenschuss liefert `Flash.PISTOL_SHOT`, ein Schrotflintenschuss liefert `Flash.SHOTGUN_SHOT`. Das gilt auch im niedlichen Modus, ein leerer Schuss liefert keinen Blitz.
+- [x] `domain/Flash.java`: `PISTOL_SHOT` und `SHOTGUN_SHOT` ergänzen.
+- [x] `application/SeenSoundStage.flashOf`: `PISTOL_SHOT` und `SHOTGUN_SHOT` auf die neuen Blitze abbilden.
+- [x] Bestehende Tests mit `containsExactly` auf `display.flashes()` nachziehen, falls dort geschossen wird.
+- [x] `index.html`: `<div id="muzzle" class="effect"></div>` vor `#pulse`.
   `#muzzle.pistol { background: radial-gradient(circle, var(--ink) 15%, var(--surface) 70%); }`
   `#muzzle.shotgun { background: radial-gradient(circle, var(--ink) 35%, var(--surface) 90%); }`
-- [ ] `PageEffects`: `MUZZLE_ID` ergänzen. `flash` setzt die Waffenklasse und blendet aus (150 ms bzw. 300 ms, `ease-out`). `clear()` setzt auch `#muzzle` zurück.
-- [ ] `PageLayoutTest.the_surface_holds_the_effects`: um `MUZZLE_ID` erweitern und prüfen, dass `#muzzle` vor `#pulse` steht.
+- [x] `PageEffects`: `MUZZLE_ID` ergänzen. `flash` setzt die Waffenklasse und blendet aus (150 ms bzw. 300 ms, `ease-out`). `clear()` setzt auch `#muzzle` zurück.
+- [x] `PageLayoutTest.the_surface_holds_the_effects`: um `MUZZLE_ID` erweitern und prüfen, dass `#muzzle` vor `#pulse` steht.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` grün, insbesondere die neuen Fälle in `PlayGameTest` und `PageLayoutTest`
-- [ ] `gradlew check -x test` und `gradlew build` grün
+- [x] `gradlew test` grün, insbesondere die neuen Fälle in `PlayGameTest` und `PageLayoutTest`
+- [x] `gradlew check -x test` und `gradlew build` grün
 
 **Manuelle Verifikation**:
 - [ ] Pistole und Schrotflinte blitzen sichtbar unterschiedlich.

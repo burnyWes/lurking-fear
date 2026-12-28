@@ -87,6 +87,8 @@
     .weapon.pistol { aspect-ratio: 1; mask-image: url('images/beretta.png'); -webkit-mask-image: url('images/beretta.png'); }
     .weapon.shotgun { aspect-ratio: 19 / 7; mask-image: url('images/shotgun.png'); -webkit-mask-image: url('images/shotgun.png'); }
     #surface > .effect { position: absolute; inset: 0; grid-area: auto; pointer-events: none; opacity: 0; }
+    #muzzle.pistol { background: radial-gradient(circle, var(--ink) 15%, var(--surface) 70%); }
+    #muzzle.shotgun { background: radial-gradient(circle, var(--ink) 35%, var(--surface) 90%); }
     #pulse { background: var(--accent); }
     #vignette { background: radial-gradient(ellipse at center, transparent 45%, var(--accent) 100%); }
     #surface > :not(.effect) { position: relative; }
@@ -113,6 +115,7 @@
     <p id="update-announcement" class="visually-hidden" role="status" aria-live="polite"></p>
   </main>
   <div id="surface" hidden>
+    <div id="muzzle" class="effect"></div>
     <div id="pulse" class="effect"></div>
     <div id="vignette" class="effect"></div>
     <h2 id="heading" class="heading"></h2>

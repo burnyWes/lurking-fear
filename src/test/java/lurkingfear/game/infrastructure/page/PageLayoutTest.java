@@ -73,7 +73,35 @@ class PageLayoutTest {
     String page = Files.readString(PAGE);
 
     assertThat(page)
-        .contains("id=\"" + PageEffects.PULSE_ID + "\"", "id=\"" + PageEffects.VIGNETTE_ID + "\"");
+        .contains(
+            "id=\"" + PageEffects.MUZZLE_ID + "\"",
+            "id=\"" + PageEffects.PULSE_ID + "\"",
+            "id=\"" + PageEffects.VIGNETTE_ID + "\"");
+  }
+
+  @Test
+  void the_muzzle_flash_lies_beneath_pulse_and_vignette() throws IOException {
+    String page = Files.readString(PAGE);
+
+    assertThat(page.indexOf("id=\"" + PageEffects.MUZZLE_ID + "\""))
+        .isLessThan(page.indexOf("id=\"" + PageEffects.PULSE_ID + "\""))
+        .isLessThan(page.indexOf("id=\"" + PageEffects.VIGNETTE_ID + "\""));
+  }
+
+  @Test
+  void the_muzzle_flash_is_styled_for_both_weapons() throws IOException {
+    String page = Files.readString(PAGE);
+
+    for (String weaponClass : new String[] {PageEffects.PISTOL_CLASS, PageEffects.SHOTGUN_CLASS}) {
+      assertThat(page)
+          .as(weaponClass)
+          .containsPattern(
+              "#"
+                  + PageEffects.MUZZLE_ID
+                  + "\\."
+                  + weaponClass
+                  + "\\s*\\{[^}]*var\\(--ink\\)[^}]*var\\(--surface\\)");
+    }
   }
 
   @Test

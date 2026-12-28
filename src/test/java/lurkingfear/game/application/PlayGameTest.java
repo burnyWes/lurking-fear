@@ -1317,6 +1317,18 @@ class PlayGameTest {
   }
 
   @Test
+  void the_previewed_shot_flashes_nothing() {
+    openOptions();
+    turnToOption(90);
+    touch(game, tap());
+
+    touch(game, swipeLeft());
+
+    assertThat(stage.previews()).isNotEmpty();
+    assertThat(display.flashes()).isEmpty();
+  }
+
+  @Test
   void louder_than_one_hundred_percent_is_refused() {
     openOptions();
     turnToOption(90);
@@ -2939,6 +2951,55 @@ class PlayGameTest {
     touch(game, tap());
 
     assertThat(display.flashes()).isEmpty();
+  }
+
+  @Test
+  void a_pistol_shot_flashes_the_muzzle() {
+    startRound();
+
+    touch(game, swipeDown());
+
+    assertThat(display.flashes()).containsExactly(Flash.PISTOL_SHOT);
+  }
+
+  @Test
+  void a_shotgun_shot_flashes_the_bigger_muzzle() {
+    startRound();
+    touch(game, swipeLeft());
+    clock.advance(500);
+
+    touch(game, swipeDown());
+
+    assertThat(display.flashes()).containsExactly(Flash.SHOTGUN_SHOT);
+  }
+
+  @Test
+  void a_shot_flashes_the_muzzle_in_the_cute_mood_too() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    startRound();
+
+    touch(game, swipeDown());
+
+    assertThat(display.flashes()).containsExactly(Flash.PISTOL_SHOT);
+  }
+
+  @Test
+  void an_empty_magazine_flashes_nothing() {
+    startRound();
+    heading.turnTo(FRONT + 180);
+    touch(game, swipeLeft());
+    for (int shot = 0; shot < WeaponKind.SHOTGUN.magazineCapacity(); shot++) {
+      clock.advance(3400);
+      touch(game, swipeDown());
+    }
+    int flashesBefore = display.flashes().size();
+    stage.takePlayed();
+
+    clock.advance(3400);
+    touch(game, swipeDown());
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.SHOTGUN_EMPTY));
+    assertThat(display.flashes()).hasSize(flashesBefore);
   }
 
   @Test
