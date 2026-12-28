@@ -159,6 +159,7 @@ x Randomize-Modus einbauen: Levelgröße und Anzahl der Gegner wählbar machen.
 x Rückwärts laufen.
 x Karte im Pausemenü.
 x Zombies stehen wieder auf.
+x Buttons anpassen, z. B. roter statt weißer Rahmen.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -213,4 +214,3 @@ m Musik für Startscreens ändern.
   Fenster mehr gibt.
 - Tresorrätsel.
 - PC-Modus einbauen, damit man das Spiel auch auf dem PC mit Tastatur spielen kann.
-- Buttons anpassen, z. B. roter statt weißer Rahmen.

@@ -30,7 +30,8 @@ class PagePaletteTest {
           Pattern.CASE_INSENSITIVE);
 
   @Test
-  void the_palette_consists_of_surface_ink_accent_and_the_map_colors() throws IOException {
+  void the_palette_consists_of_surface_ink_accent_button_frame_and_the_map_colors()
+      throws IOException {
     Map<String, String> normal = variablesIn(NORMAL_PALETTE, styleOf(page()));
 
     assertThat(normal)
@@ -39,6 +40,7 @@ class PagePaletteTest {
                 "--surface", "000000",
                 "--ink", "ffffff",
                 "--accent", "a0102a",
+                "--button-frame", "ff2040",
                 "--map-floor", "102aa0",
                 "--map-wall", "ffffff",
                 "--map-player", "80ff80",

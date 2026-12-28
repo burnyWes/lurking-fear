@@ -16,6 +16,7 @@
       --surface: #000000;
       --ink: #ffffff;
       --accent: #a0102a;
+      --button-frame: #ff2040;
       --map-floor: #102aa0;
       --map-wall: #ffffff;
       --map-player: #80ff80;
@@ -25,6 +26,7 @@
       --surface: #ffffff;
       --ink: #000000;
       --accent: #5fefd5;
+      --button-frame: #00dfbf;
       --map-floor: #efd55f;
       --map-wall: #000000;
       --map-player: #7f007f;
@@ -33,7 +35,7 @@
     html, body { margin: 0; height: 100%; background: var(--surface); color: var(--ink); font-family: system-ui, sans-serif; overscroll-behavior: none; }
     #intro { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; min-height: 100%; padding: 1rem; box-sizing: border-box; text-align: center; }
     #intro[hidden], #surface[hidden], #update[hidden], #heading[hidden], #map-frame[hidden] { display: none; }
-    button, .button { box-sizing: border-box; font: inherit; font-weight: 700; font-size: 2rem; padding: 1.5rem 2rem; border-radius: 1rem; border: 4px solid var(--ink); background: var(--accent); color: var(--ink); }
+    button, .button { box-sizing: border-box; font: inherit; font-weight: 700; font-size: 2rem; padding: 1.5rem 2rem; border-radius: 1rem; border: 4px solid var(--button-frame); background: var(--accent); color: var(--ink); }
     .title, .heading { margin: 0; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.1; }
     .title { color: var(--accent); text-shadow: 0.05em 0.05em 0.04em var(--ink); font-size: clamp(2rem, 9vw, 6rem); white-space: nowrap; position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: min(100%, 48rem, 60dvh); margin-inline: auto; aspect-ratio: 4 / 3; }
     .title::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('images/title-eye.jpg') center / cover no-repeat; }
