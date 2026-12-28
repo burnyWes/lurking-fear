@@ -5,7 +5,7 @@ branch: main
 story: LF-002
 topic: "Tutorial-Level: fünf stehende Zombies erschießen"
 tags: [plan, tutorial, combat, web-audio, game]
-status: ready
+status: done
 ---
 
 # LF-002 – Tutorial-Level: fünf stehende Zombies erschießen

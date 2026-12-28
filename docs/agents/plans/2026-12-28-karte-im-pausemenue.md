@@ -5,7 +5,7 @@ branch: main
 story: LF-035
 topic: "Karte im Pausemenü, Umgebungsansage und einheitliche Menüklänge"
 tags: [plan, pause, map, surroundings, speech, round, arena, touch-session, gestures, page-screen, canvas, sounds, menus, options, settings, random-menu]
-status: ready
+status: done
 ---
 
 # PLAN: LF-035 — Karte im Pausemenü
@@ -498,10 +498,10 @@ von Werten einheitlich.
 - [x] `gradlew build` grün
 
 **Manuelle Verifikation**:
-- [ ] Auf dem Handy klingen Pause öffnen, Hauptmenüeinträge und „Start“ mit dem neuen
+- [x] Auf dem Handy klingen Pause öffnen, Hauptmenüeinträge und „Start“ mit dem neuen
   Öffnen-Klang.
-- [ ] „Weiter“, „Hauptmenü“ und alle „Zurück“ klingen mit dem Schließen-Klang.
-- [ ] Werte ändern klingt wie der Wechsel eines Menüpunkts.
+- [x] „Weiter“, „Hauptmenü“ und alle „Zurück“ klingen mit dem Schließen-Klang.
+- [x] Werte ändern klingt wie der Wechsel eines Menüpunkts.
 
 ### Phase 2: Karte anzeigen
 
@@ -608,15 +608,15 @@ Ausgang, zentriert auf den Spieler und mit Zoom 5. Gesten gibt es noch keine.
 - [x] `gradlew build` grün (TeaVM)
 
 **Manuelle Verifikation**:
-- [ ] Im Story-Level 2 zeigt die Pause nach einigen Schritten die erkundeten Gänge in
+- [x] Im Story-Level 2 zeigt die Pause nach einigen Schritten die erkundeten Gänge in
   Blau mit weißen Wänden, und ein Gang ins Unbekannte endet offen.
-- [ ] Der grüne Pfeil steht in der Mitte und zeigt in die Blickrichtung. Die Kerbe
+- [x] Der grüne Pfeil steht in der Mitte und zeigt in die Blickrichtung. Die Kerbe
   hinten ist klar zu erkennen.
-- [ ] Der Ausgang blinkt rot und weiß, sobald man ihn aufgedeckt hat.
-- [ ] Mit invertierten Farben (Optionen aus der Pause) erscheinen gelber Boden, schwarze
+- [x] Der Ausgang blinkt rot und weiß, sobald man ihn aufgedeckt hat.
+- [x] Mit invertierten Farben (Optionen aus der Pause) erscheinen gelber Boden, schwarze
   Wände und ein magentafarbener Pfeil.
-- [ ] Beim Drehen gleitet nur der Knopf, die Karte bleibt stehen.
-- [ ] In Arcade sieht die Pause aus wie bisher.
+- [x] Beim Drehen gleitet nur der Knopf, die Karte bleibt stehen.
+- [x] In Arcade sieht die Pause aus wie bisher.
 
 ### Phase 3: Zoomen und verschieben
 
@@ -707,16 +707,16 @@ Zoomstufe bleibt bis zum Neuladen erhalten.
 - [x] `gradlew build` grün
 
 **Manuelle Verifikation**:
-- [ ] Auf dem Handy zoomt die Karte mit zwei Fingern flüssig, und der Punkt zwischen
+- [x] Auf dem Handy zoomt die Karte mit zwei Fingern flüssig, und der Punkt zwischen
   den Fingern bleibt stehen.
-- [ ] Bei jeder ganzen Kachelzahl klingt ein Zoom-Klang, am Anschlag nicht.
-- [ ] Mit einem Finger lässt sich die Karte in alle Richtungen verschieben. Sie stoppt,
+- [x] Bei jeder ganzen Kachelzahl klingt ein Zoom-Klang, am Anschlag nicht.
+- [x] Mit einem Finger lässt sich die Karte in alle Richtungen verschieben. Sie stoppt,
   wenn die Rahmenmitte den Rand des Aufgedeckten erreicht.
-- [ ] Nach „Weiter“ und erneutem Pausieren ist der Zoom unverändert, und der Spieler
+- [x] Nach „Weiter“ und erneutem Pausieren ist der Zoom unverändert, und der Spieler
   steht in der Mitte.
-- [ ] Nach oben wischen über der Überschrift oder dem Knopf sagt den Status an, auf der
+- [x] Nach oben wischen über der Überschrift oder dem Knopf sagt den Status an, auf der
   Karte nicht.
-- [ ] Browser und Screen-Reader zoomen oder scrollen die Seite dabei nicht.
+- [x] Browser und Screen-Reader zoomen oder scrollen die Seite dabei nicht.
 
 ### Phase 4: Umgebungsansage
 
@@ -857,11 +857,11 @@ Richtungen um.
 - [x] `gradlew build` grün
 
 **Manuelle Verifikation**:
-- [ ] Im Zufallsmodus beschreibt ein Zwei-Finger-Tippen in der Pause Blickrichtung,
+- [x] Im Zufallsmodus beschreibt ein Zwei-Finger-Tippen in der Pause Blickrichtung,
   Wände, Raum bzw. Gang und, wenn aufgedeckt, den Ausgang, und zwar passend zur Karte.
-- [ ] Nach dem Umschalten der Option auf „relativ“ nennt die Ansage vorne, rechts,
+- [x] Nach dem Umschalten der Option auf „relativ“ nennt die Ansage vorne, rechts,
   hinten und links. Die Einleitung mit der Himmelsrichtung bleibt.
-- [ ] Die Ansage ist kurz genug, um sie in der Pause bequem anzuhören.
+- [x] Die Ansage ist kurz genug, um sie in der Pause bequem anzuhören.
 
 ## Notizen zur Umsetzung
 

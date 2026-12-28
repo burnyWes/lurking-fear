@@ -5,7 +5,7 @@ branch: main
 story: LF-034
 topic: "Rückwärts laufen und Pause mit zwei Fingern"
 tags: [plan, touch-input, gestures, touch-session, round, walking, pause, briefing, play-game, docs]
-status: ready
+status: done
 ---
 
 # PLAN: LF-034 — Rückwärts laufen
@@ -289,11 +289,11 @@ bedienbar und das untere Viertel frei.
 - [x] `gradlew build` grün (TeaVM-Übersetzung)
 
 **Manuelle Verifikation**:
-- [ ] Auf dem Handy pausiert ein Tippen mit zwei Fingern eine laufende Runde.
-- [ ] Während man oben hält und läuft, pausiert ein kurzes Tippen mit einem zweiten
+- [x] Auf dem Handy pausiert ein Tippen mit zwei Fingern eine laufende Runde.
+- [x] Während man oben hält und läuft, pausiert ein kurzes Tippen mit einem zweiten
   Finger, und die Figur bleibt stehen.
-- [ ] Ein Tippen unten pausiert nicht mehr.
-- [ ] Screen-Reader und Browser lösen beim Zwei-Finger-Tippen keine eigene Aktion aus
+- [x] Ein Tippen unten pausiert nicht mehr.
+- [x] Screen-Reader und Browser lösen beim Zwei-Finger-Tippen keine eigene Aktion aus
   (Zoom, Scrollen).
 
 ### Phase 2: Rückwärts laufen
@@ -345,10 +345,10 @@ Halten im unteren Viertel lässt die Figur mit halbem Tempo rückwärts gehen.
 - [x] `gradlew build` grün
 
 **Manuelle Verifikation**:
-- [ ] Auf dem Handy läuft man im Zufallsmodus rückwärts, solange man unten hält, und
+- [x] Auf dem Handy läuft man im Zufallsmodus rückwärts, solange man unten hält, und
   hört dabei langsamere Schritte.
-- [ ] Rückwärts gegen eine Wand klingt der Wandanstoß.
-- [ ] Die Briefings sagen den neuen Lauftext und die neue Pausenzeile an.
+- [x] Rückwärts gegen eine Wand klingt der Wandanstoß.
+- [x] Die Briefings sagen den neuen Lauftext und die neue Pausenzeile an.
 
 ## Notizen zur Umsetzung
 

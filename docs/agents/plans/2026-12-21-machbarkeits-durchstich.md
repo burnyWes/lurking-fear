@@ -5,7 +5,7 @@ branch: main
 story: LF-001
 topic: "Machbarkeits-Durchstich: Raumklang, Gesten und Zielen im iPhone-Browser"
 tags: [plan, setup, teavm, web-audio, perception, spike]
-status: ready
+status: done
 ---
 
 # PLAN: LF-001 — Machbarkeits-Durchstich: Raumklang, Gesten und Zielen im iPhone-Browser

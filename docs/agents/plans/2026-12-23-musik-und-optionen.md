@@ -5,7 +5,7 @@ branch: main
 story: LF-008
 topic: "Musik, Optionsmenü mit Lautstärken und Informationen per Wisch nach oben"
 tags: [plan, music, menu, options, settings, gesture, status, play-game, audio, speech]
-status: ready
+status: done
 ---
 
 # PLAN: LF-008 — Musik, Optionsmenü und Wisch nach oben

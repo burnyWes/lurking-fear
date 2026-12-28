@@ -5,7 +5,7 @@ branch: main
 story: LF-009
 topic: "Pause-Menü mit Weiter und Hauptmenü"
 tags: [plan, pause, menu, round-time, music, play-game, visibility]
-status: ready
+status: done
 ---
 
 # PLAN: LF-009 — Pause-Menü

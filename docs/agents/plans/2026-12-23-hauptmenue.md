@@ -5,7 +5,7 @@ branch: main
 story: LF-005
 topic: "Hauptmenü mit Auswahl durch Drehen"
 tags: [plan, main-menu, play-game, heading, sound]
-status: ready
+status: done
 ---
 
 # PLAN: LF-005 — Hauptmenü mit Auswahl durch Drehen

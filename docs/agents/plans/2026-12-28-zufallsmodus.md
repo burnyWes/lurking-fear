@@ -5,7 +5,7 @@ branch: main
 story: LF-033
 topic: "Zufallsmodus mit wählbarer Levelgröße und Zombiezahl"
 tags: [plan, main-menu, random-menu, maze-generator, arena, round-rules, briefing, statistics, settings, play-game, docs]
-status: ready
+status: done
 ---
 
 # PLAN: LF-033 — Zufallsmodus
@@ -372,13 +372,13 @@ und Raumklänge) und über das Ergebnis zurück ins Zufallsmenü.
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Auf dem Handy: Zufallsmodus liegt rechts von Story, Menü vorne auf „Start“,
+- [x] Auf dem Handy: Zufallsmodus liegt rechts von Story, Menü vorne auf „Start“,
   Ansagen und Kappung wie beschrieben.
-- [ ] App neu laden: Größe und Zombies sind erhalten.
-- [ ] Ein mittleres Labyrinth mit 3 Zombies durchspielen: Ausgangs-Ping führt zum Ziel,
+- [x] App neu laden: Größe und Zombies sind erhalten.
+- [x] Ein mittleres Labyrinth mit 3 Zombies durchspielen: Ausgangs-Ping führt zum Ziel,
   Zombies wachen erst bei Sichtkontakt auf, Ergebnis zeigt „x von 3“, Tippen führt ins
   Zufallsmenü.
-- [ ] Mit „Zufällig“ spielen: Briefing nennt keine Zahl, Ergebnis verrät sie.
+- [x] Mit „Zufällig“ spielen: Briefing nennt keine Zahl, Ergebnis verrät sie.
 
 ### Phase 2: Räume
 
@@ -408,9 +408,9 @@ Der Generator räumt nach dem Labyrinth Räume frei.
 - [x] `gradlew check -x test` läuft grün.
 
 **Manuelle Verifikation**:
-- [ ] Auf dem Handy ein großes Level mit 15 Zombies spielen: kein spürbares Ruckeln
+- [x] Auf dem Handy ein großes Level mit 15 Zombies spielen: kein spürbares Ruckeln
   beim Gehen und Drehen, Wandsummen klingen sauber.
-- [ ] Räume sind beim Durchlaufen hörbar (Wandsummen verschwinden in der Raummitte).
+- [x] Räume sind beim Durchlaufen hörbar (Wandsummen verschwinden in der Raummitte).
 
 ### Phase 3: Raumklänge und Dokumentation
 
@@ -449,9 +449,9 @@ dokumentiert.
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Auf dem Handy mehrere Level aller Größen spielen: Fenster, Neonröhren und Tropfen
+- [x] Auf dem Handy mehrere Level aller Größen spielen: Fenster, Neonröhren und Tropfen
   sind verteilt hörbar, überlagern sich nicht und helfen bei der Orientierung.
-- [ ] Im niedlichen Modus: Briefing, Menüansagen und Ergebnis sprechen von Einhörnern.
+- [x] Im niedlichen Modus: Briefing, Menüansagen und Ergebnis sprechen von Einhörnern.
 
 ## Notizen zur Umsetzung
 

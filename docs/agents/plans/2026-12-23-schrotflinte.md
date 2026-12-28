@@ -5,7 +5,7 @@ branch: main
 story: LF-007
 topic: "Schrotflinte als zweite Waffe mit Waffenwechsel"
 tags: [plan, weapon, arsenal, round, bullet, zombie, play-game, sound]
-status: implemented
+status: done
 ---
 
 # PLAN: LF-007 — Schrotflinte als zweite Waffe mit Waffenwechsel

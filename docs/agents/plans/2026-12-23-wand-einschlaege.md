@@ -5,7 +5,7 @@ branch: main
 story: LF-004
 topic: "Fehlschüsse schlagen hörbar in der Wand ein"
 tags: [plan, arena, bullet, tutorial-round, sound]
-status: ready
+status: done
 ---
 
 # PLAN: LF-004 — Fehlschüsse schlagen hörbar in der Wand ein

@@ -5,7 +5,7 @@ branch: main
 story: LF-025
 topic: "Arcade mit Zombies und Hunden nach Zeitplan"
 tags: [plan, arcade, round, round-rules, spawn, dog, zombie]
-status: ready
+status: done
 ---
 
 # PLAN: LF-025 — Arcade mit Zombies und Hunden nach Zeitplan
