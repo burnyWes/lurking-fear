@@ -160,6 +160,7 @@ x Rückwärts laufen.
 x Karte im Pausemenü.
 x Zombies stehen wieder auf.
 x Buttons anpassen, z. B. roter statt weißer Rahmen.
+x Buttontexte größer.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -214,4 +215,3 @@ m Musik für Startscreens ändern.
   Fenster mehr gibt.
 - Tresorrätsel.
 - PC-Modus einbauen, damit man das Spiel auch auf dem PC mit Tastatur spielen kann.
-- Buttontexte größer.

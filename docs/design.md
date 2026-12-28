@@ -1140,7 +1140,11 @@ Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
 - Invertiert gilt das exakte Komplement: Weiß, Schwarz, helles Türkis (`#5fefd5`). Im
   invertierten Modus gibt es also kein Rot. Bis zur Nachjustierung war der Akzent reines
   Rot `#ff0000`. `PagePaletteTest` wacht über Palette und Komplement.
-- Knöpfe: Fläche `--accent`, dicker Rahmen und Schrift in `--ink`.
+- Knöpfe: Fläche `--accent`, dicker Rahmen in `--button-frame`, Schrift in `--ink`.
+- Alle Knopftexte, Beschriftung wie Wert, teilen eine Größe `--button-text-size`. Sie ist so
+  groß, dass das breiteste Wort („Himmelsrichtungen“, etwa 8,6 em) mit Puffer für die
+  iPhone-Schrift ungetrennt in die Knopfbreite passt, und durch die Bildschirmhöhe begrenzt,
+  damit Beschriftung und zweizeiliger Wert in die mittlere Zeile passen.
 - Titel und Überschriften: `system-ui`, Stärke 900, Versalien per
   `text-transform: uppercase`. Im Code stehen sie in natürlicher Schreibung („Pause“,
   „Game over“). Der Titel LURKING FEAR steht in `--accent` in einer Zeile, dahinter ein

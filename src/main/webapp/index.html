@@ -32,10 +32,11 @@
       --map-player: #7f007f;
       --map-exit-blink: #000000;
     }
+    html { --button-text-size: min(calc((100vw - 4rem) / 9.5), calc((100dvh - 9.5rem) / 13.5)); }
     html, body { margin: 0; height: 100%; background: var(--surface); color: var(--ink); font-family: system-ui, sans-serif; overscroll-behavior: none; }
     #intro { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; min-height: 100%; padding: 1rem; box-sizing: border-box; text-align: center; }
     #intro[hidden], #surface[hidden], #update[hidden], #heading[hidden], #map-frame[hidden] { display: none; }
-    button, .button { box-sizing: border-box; font: inherit; font-weight: 700; font-size: 2rem; padding: 1.5rem 2rem; border-radius: 1rem; border: 4px solid var(--button-frame); background: var(--accent); color: var(--ink); }
+    button, .button { box-sizing: border-box; font: inherit; font-weight: 700; font-size: var(--button-text-size); padding: 1.5rem 1rem; border-radius: 1rem; border: 4px solid var(--button-frame); background: var(--accent); color: var(--ink); }
     .title, .heading { margin: 0; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.1; }
     .title { color: var(--accent); text-shadow: 0.05em 0.05em 0.04em var(--ink); font-size: clamp(2rem, 9vw, 6rem); white-space: nowrap; position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: min(100%, 48rem, 60dvh); margin-inline: auto; aspect-ratio: 4 / 3; }
     .title::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('images/title-eye.jpg') center / cover no-repeat; }
@@ -50,9 +51,9 @@
     #heading.splash { grid-row: 1 / -1; translate: 0 -10dvh; }
     #content { grid-row: 2; position: relative; }
     .slot { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
-    .slot .button { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.5em; padding: 1rem; }
-    .button-label { font-size: clamp(1.75rem, 8vw, 5rem); hyphens: auto; overflow-wrap: anywhere; }
-    .button-value { font-size: clamp(1.5rem, 8vw, 3.5rem); font-weight: 400; }
+    .slot .button { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.5em; padding: 1rem 0.5rem; }
+    .button-label { hyphens: auto; overflow-wrap: anywhere; }
+    .button-value { font-weight: 400; hyphens: auto; overflow-wrap: anywhere; }
     .record { margin: auto; border-collapse: collapse; font-size: clamp(1.25rem, 6.5vw, 2.5rem); }
     .record th { text-align: left; font-weight: 400; color: var(--ink); padding: 0.2em 1em 0.2em 0; }
     .record td { text-align: right; font-weight: 700; color: var(--accent); }
@@ -69,9 +70,8 @@
     .heading.map-heading { font-size: clamp(1.75rem, 8vw, 3.5rem); padding-bottom: 0.5rem; }
     #map-frame { grid-row: 2; min-height: 0; border: 2px solid var(--ink); }
     #map { display: block; width: 100%; height: 100%; }
-    #surface[data-screen='map'] #content { grid-row: 3; height: clamp(4.5rem, 12dvh, 7rem); margin-top: 0.75rem; }
+    #surface[data-screen='map'] #content { grid-row: 3; height: calc(1.4 * var(--button-text-size) + 1rem); margin-top: 0.75rem; }
     #surface[data-screen='map'] .slot .button { padding: 0.25rem 1rem; gap: 0.25em; }
-    #surface[data-screen='map'] .button-label { font-size: clamp(1.5rem, 6vw, 2.5rem); }
     #surface[data-screen='map'] #footer { grid-row: 4; margin-top: 0.75rem; }
     #announcement { margin: 0; font-size: 1rem; }
     #ammo { grid-row: 1; justify-self: end; align-self: start; }
