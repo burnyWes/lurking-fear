@@ -86,11 +86,11 @@ class FirearmTest {
   }
 
   @Test
-  void the_shotgun_is_not_ready_again_until_three_point_three_seconds_after_a_shot() {
+  void the_shotgun_is_not_ready_again_until_two_seconds_after_a_shot() {
     shotgun.pullTrigger(NOW);
 
-    assertThat(shotgun.pullTrigger(after(3299))).isEqualTo(TriggerPull.NOT_READY);
-    assertThat(shotgun.pullTrigger(after(3300))).isEqualTo(TriggerPull.FIRED);
+    assertThat(shotgun.pullTrigger(after(1999))).isEqualTo(TriggerPull.NOT_READY);
+    assertThat(shotgun.pullTrigger(after(2000))).isEqualTo(TriggerPull.FIRED);
   }
 
   @Test
@@ -98,17 +98,17 @@ class FirearmTest {
     shotgun.pullTrigger(NOW);
 
     assertThat(shotgun.reload(NOW)).isEqualTo(ReloadAttempt.STARTED);
-    assertThat(shotgun.pullTrigger(after(3300))).isEqualTo(TriggerPull.BLOCKED_BY_RELOAD);
-    assertThat(shotgun.pullTrigger(after(6200))).isEqualTo(TriggerPull.FIRED);
+    assertThat(shotgun.pullTrigger(after(2000))).isEqualTo(TriggerPull.BLOCKED_BY_RELOAD);
+    assertThat(shotgun.pullTrigger(after(4000))).isEqualTo(TriggerPull.FIRED);
   }
 
   @Test
-  void the_shotgun_magazine_is_full_after_six_point_two_seconds() {
+  void the_shotgun_magazine_is_full_after_four_seconds() {
     shotgun.pullTrigger(NOW);
     shotgun.reload(NOW);
 
-    assertThat(shotgun.reload(after(6199))).isEqualTo(ReloadAttempt.ALREADY_RELOADING);
-    assertThat(shotgun.reload(after(6200))).isEqualTo(ReloadAttempt.MAGAZINE_ALREADY_FULL);
+    assertThat(shotgun.reload(after(3999))).isEqualTo(ReloadAttempt.ALREADY_RELOADING);
+    assertThat(shotgun.reload(after(4000))).isEqualTo(ReloadAttempt.MAGAZINE_ALREADY_FULL);
   }
 
   @Test

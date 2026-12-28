@@ -48,7 +48,7 @@ class RoundTest {
   private static final Moment SECOND_BITE = new Moment(26_000);
   private static final Moment THIRD_BITE = new Moment(34_000);
   private static final Moment SHOTGUN_READY = new Moment(500);
-  private static final Milliseconds SHOTGUN_PUMP = new Milliseconds(3300);
+  private static final Milliseconds SHOTGUN_PUMP = new Milliseconds(2000);
   private static final Moment POINT_BLANK_APPROACH = new Moment(17_200);
   private static final Milliseconds FRAME = new Milliseconds(25);
   private static final Moment SECOND_SPAWN = new Moment(3000);
@@ -825,7 +825,7 @@ class RoundTest {
 
     assertThat(round.shoot(STRAIGHT_AHEAD, SHOTGUN_READY))
         .containsExactly(SoundCue.atListener(Sound.SHOTGUN_SHOT));
-    assertThat(round.shoot(STRAIGHT_AHEAD, SHOTGUN_READY.plus(new Milliseconds(3299)))).isEmpty();
+    assertThat(round.shoot(STRAIGHT_AHEAD, SHOTGUN_READY.plus(new Milliseconds(1999)))).isEmpty();
     assertThat(round.shoot(STRAIGHT_AHEAD, SHOTGUN_READY.plus(SHOTGUN_PUMP)))
         .containsExactly(SoundCue.atListener(Sound.SHOTGUN_SHOT));
   }
@@ -852,14 +852,14 @@ class RoundTest {
         .extracting(SoundCue::sound)
         .doesNotContain(Sound.ZOMBIE_DEATH);
 
-    arcade.shoot(STRAIGHT_AHEAD, new Moment(3000));
+    arcade.shoot(STRAIGHT_AHEAD, new Moment(2000));
     Moment secondShot = SHOTGUN_READY.plus(SHOTGUN_PUMP);
     arcade.advance(secondShot, LOOKING_AWAY);
     arcade.shoot(STRAIGHT_AHEAD, secondShot);
-    Moment death = secondShot.plus(new Milliseconds(440));
-    assertThat(arcade.advance(death, LOOKING_AWAY))
+    Moment death = secondShot.plus(ARCADE_FLIGHT_END.since(START));
+    assertThat(advanceInSteps(arcade, secondShot, death))
         .extracting(SoundCue::sound)
-        .containsExactly(Sound.BODY_IMPACT, Sound.ZOMBIE_DEATH);
+        .containsSubsequence(Sound.BODY_IMPACT, Sound.ZOMBIE_DEATH);
 
     biteToDeath(arcade, death.plus(new Milliseconds(3000)));
     assertThat(arcade.statistics().shotsFired()).isEqualTo(2);
@@ -879,9 +879,9 @@ class RoundTest {
     assertThat(round.shoot(FAR_OFF, shot))
         .containsExactly(SoundCue.atListener(Sound.SHOTGUN_EMPTY));
     assertThat(round.reload(shot)).containsExactly(SoundCue.atListener(Sound.SHOTGUN_MAGAZINE_OUT));
-    assertThat(round.advance(shot.plus(new Milliseconds(4999)), LOOKING_AWAY))
+    assertThat(round.advance(shot.plus(new Milliseconds(2799)), LOOKING_AWAY))
         .doesNotContain(SoundCue.atListener(Sound.SHOTGUN_MAGAZINE_IN));
-    assertThat(round.advance(shot.plus(new Milliseconds(5000)), LOOKING_AWAY))
+    assertThat(round.advance(shot.plus(new Milliseconds(2800)), LOOKING_AWAY))
         .contains(SoundCue.atListener(Sound.SHOTGUN_MAGAZINE_IN));
   }
 

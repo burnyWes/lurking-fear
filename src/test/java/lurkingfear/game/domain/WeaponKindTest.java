@@ -114,10 +114,10 @@ class WeaponKindTest {
   }
 
   @Test
-  void shotgun_holds_six_rounds_reloads_in_six_point_two_seconds_and_pumps_for_three_point_three() {
+  void shotgun_holds_six_rounds_reloads_in_four_seconds_and_pumps_for_two() {
     assertThat(SHOTGUN.magazineCapacity()).isEqualTo(6);
-    assertThat(SHOTGUN.reloadDuration()).isEqualTo(new Milliseconds(6200));
-    assertThat(SHOTGUN.cycleTime()).isEqualTo(new Milliseconds(3300));
+    assertThat(SHOTGUN.reloadDuration()).isEqualTo(new Milliseconds(4000));
+    assertThat(SHOTGUN.cycleTime()).isEqualTo(new Milliseconds(2000));
     assertThat(SHOTGUN.damage()).isEqualTo(new Damage(3));
     assertThat(SHOTGUN.muzzleVelocity()).isEqualTo(new Speed(20));
   }
@@ -139,7 +139,7 @@ class WeaponKindTest {
   @Test
   void the_magazine_goes_in_so_that_its_sound_ends_as_the_weapon_is_ready() {
     assertThat(PISTOL.magazineInStart()).isEqualTo(new Milliseconds(1900));
-    assertThat(SHOTGUN.magazineInStart()).isEqualTo(new Milliseconds(5000));
+    assertThat(SHOTGUN.magazineInStart()).isEqualTo(new Milliseconds(2800));
   }
 
   @Test

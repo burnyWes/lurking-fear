@@ -14,8 +14,8 @@ public enum WeaponKind {
       Sound.PISTOL_SWITCH),
   SHOTGUN(
       6,
-      new Milliseconds(6200),
-      new Milliseconds(3300),
+      new Milliseconds(4000),
+      new Milliseconds(2000),
       new Damage(3),
       new Distance(1.5),
       Sound.SHOTGUN_SHOT,

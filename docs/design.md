@@ -554,8 +554,8 @@ Plan LF-007 (`docs/agents/plans/2026-12-23-schrotflinte.md`).
 | | Pistole | Schrotflinte |
 |---|---|---|
 | Magazin | 15 | 6 |
-| Nachladen | 3,1 s | 6,2 s, ganzes Magazin auf einmal |
-| Feuerpause | keine | 3,3 s |
+| Nachladen | 3,1 s | 4 s, ganzes Magazin auf einmal |
+| Feuerpause | keine | 2 s |
 | Geschwindigkeit | 20 m/s | 20 m/s |
 | Schaden | 1 | 3 |
 | Treffer | Körperspanne der Silhouette | Körperspanne + 3° |
@@ -597,8 +597,8 @@ Optionen.
 
 ### Schrotflinte
 
-- Nach jedem Schuss bleibt ein Wischen nach unten 3,3 s lang stumm. Das entspricht der
-  Länge von `shot.wav` einschließlich Repetieren.
+- Nach jedem Schuss bleibt ein Wischen nach unten 2 s lang stumm. `shot.wav` ist mit
+  3,34 s länger, ein schneller Folgeschuss überlagert also das Repetieren.
 - Nachladen ist auch in der Feuerpause erlaubt. Geschossen wird erst, wenn Nachladen
   und Feuerpause beide abgelaufen sind.
 - Die Ladung streut ohne Zufall in einem Kegel: Sie trifft, wenn die Zielabweichung

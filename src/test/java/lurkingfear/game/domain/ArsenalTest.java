@@ -48,7 +48,7 @@ class ArsenalTest {
     arsenal.switchWeapon(NOW);
     Moment shotgunReady = after(500);
     for (int round = 0; round < 6; round++) {
-      Moment shot = shotgunReady.plus(new Milliseconds(3300L * round));
+      Moment shot = shotgunReady.plus(new Milliseconds(2000L * round));
       assertThat(arsenal.pullTrigger(shot)).isEqualTo(TriggerPull.FIRED);
     }
     Moment back = after(30_000);
@@ -80,8 +80,8 @@ class ArsenalTest {
     arsenal.switchWeapon(after(600));
     arsenal.switchWeapon(after(1200));
 
-    assertThat(arsenal.pullTrigger(after(3799))).isEqualTo(TriggerPull.NOT_READY);
-    assertThat(arsenal.pullTrigger(after(3800))).isEqualTo(TriggerPull.FIRED);
+    assertThat(arsenal.pullTrigger(after(2499))).isEqualTo(TriggerPull.NOT_READY);
+    assertThat(arsenal.pullTrigger(after(2500))).isEqualTo(TriggerPull.FIRED);
   }
 
   @Test
