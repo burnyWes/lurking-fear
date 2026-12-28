@@ -1,0 +1,329 @@
+---
+date: 2026-12-28T10:43:32+00:00
+git_commit: fa07e13debbf7b4930255940b4159c5405f99346
+branch: main
+story: LF-036
+topic: "Zombies stehen wieder auf"
+tags: [plan, zombie, zombie-kind, round, round-rules, kills, sounds, story, random-mode]
+status: ready
+---
+
+# PLAN: LF-036 — Zombies stehen wieder auf
+
+Im Story- und im Zufallsmodus kann ein erschossener Zombie nach einer Weile wieder
+aufstehen. Er stöhnt, wartet kurz und jagt den Spieler erneut. Zuerst wird mit
+Testwerten gebaut (100 %, genau 10 Sekunden), nach dem Handytest werden die
+endgültigen Werte gesetzt (30 %, 10 Sekunden bis 2 Minuten).
+
+Grundlage ist das Gespräch vom 28.12.2026.
+
+## Akzeptanzkriterien
+
+- Zombies stehen nur im Story- und im Zufallsmodus wieder auf. Tutorial und Arcade
+  bleiben unverändert.
+- Ein kritisch getöteter Zombie steht nie wieder auf. Kritisch ist jeder Treffer mit
+  `ShotOutcome.CRITICAL`, also der Kopfschuss mit der Pistole und die Schrotflinte aus
+  weniger als 1 Meter.
+- Ein Zombie steht höchstens 2-mal auf.
+- Bei jedem Aufstehen bekommt er neu gewürfelte 1–4 Lebenspunkte, also 1–4
+  Pistolentreffer.
+- Solange er liegt:
+  - macht er keine Geräusche,
+  - beißt er nicht,
+  - wird er beim Biss eines anderen nicht weggestoßen,
+  - fliegen Kugeln über ihn hinweg,
+  - ignoriert ihn die Zielhilfe.
+- Ablauf beim Aufstehen, gemessen ab dem Aufstehtermin:
+  - 0 s: Aufstehklang `ZOMBIE_RISE` an seiner Stelle
+  - 1 s: ein Stöhnen
+  - 2 s: er läuft los, mit dem ersten Schlurfschritt
+  - danach stöhnt er wie gewohnt alle 2–5 s
+- Ein aufgestandener Zombie jagt den Spieler sofort, auch ohne Sichtkontakt.
+- Ein Kill zählt erst, wenn der Zombie endgültig liegen bleibt. Wer bei Rundenende noch
+  auf das Aufstehen wartet, zählt nicht als Kill.
+- Todesschrei und Hinfallgeräusch klingen bei jedem Umfallen wie heute.
+- `sounds/enemies/zombie/rise.wav` ist `fall.wav` rückwärts, mit Faktor 0,75 langsamer
+  und dadurch tiefer.
+- In der Stimmung „niedlich“ bleibt der Aufstehklang unverändert, so wie heute das
+  Hinfallgeräusch. Das Stöhnen wird dort wie gewohnt zum Wiehern.
+- Phase 1: Aufstehwahrscheinlichkeit 100 %, Wartezeit genau 10 Sekunden.
+- Phase 2: Aufstehwahrscheinlichkeit 30 %, Wartezeit zufällig zwischen 10 Sekunden und
+  2 Minuten.
+
+## Wesentliche Entscheidungen und Abwägungen
+
+1. **Kills zählen erst beim endgültigen Tod.**
+   - Warum: Wunsch des Nutzers. „X von Y Zombies“ im Zufallsmodus kann so nie über Y
+     steigen.
+   - Auswirkung: Ein liegender Zombie mit Aufstehtermin bleibt in der Gegnerliste der
+     Runde und wird erst beim endgültigen Tod begraben.
+2. **Neues Value Object `ZombieRevival`, als `Optional` an `ZombieKind`.**
+   - Warum: `ZombieKind` beschreibt schon heute, was einen Zombie ausmacht.
+     `RoundRules.walkingToTheExit` setzt es für Story und Zufall. Tutorial und Arcade
+     bekommen es nicht.
+   - Auswirkung: Die Test- und Endwerte stehen an genau einer Stelle. Phase 2 ändert nur
+     dort.
+3. **Der Zombie verwaltet seinen Zustand selbst: stehend, liegend mit Aufstehtermin
+   oder endgültig tot.**
+   - Warum: Das Aufstehen ist eine Regel des Zombies, nicht der Runde.
+   - Auswirkung: Die Entscheidung fällt beim tödlichen Treffer. Dafür bekommt
+     `Enemy.take` zusätzlich `Moment now` und `Randomness randomness`. `Dog` nimmt die
+     neuen Parameter entgegen und nutzt sie nicht.
+4. **`isDead()` heißt künftig „endgültig tot“, neu ist `isDown()` für „liegt am
+   Boden“.**
+   - Warum: Die Runde braucht beide Fragen: Wer wird begraben? Wer zählt im Kampf mit?
+   - Auswirkung: Treffer, Zielhilfe und Wegstoßen in `Round` beachten nur Gegner, die
+     nicht `isDown()` sind.
+5. **Die Aufstehklänge kommen aus `Zombie.soundsDue`, das Warten über `restingUntil`.**
+   - Warum: So entstehen heute schon Stöhnen und Schritte. Die Ruhe nach dem Aufstehen
+     nutzt die vorhandene Mechanik.
+   - Auswirkung: `awake` bleibt beim Umfallen gesetzt, damit er sofort weiterjagt.
+6. **Der Aufstehklang wird einmalig mit `ffmpeg` erzeugt und als Datei eingecheckt.**
+   - Warum: Das ist einfacher als Rückwärtsspielen zur Laufzeit in Web Audio.
+   - Auswirkung: `fall.wav` hat keinen Eintrag in `sounds/CREDITS.txt`. Deshalb braucht
+     auch `rise.wav` keinen.
+
+## Ausgangslage
+
+Heute verläuft der tödliche Treffer so (`Round.strike`, `Round.java:466`):
+
+```
+Treffer → enemy.take(outcome, damage)
+        → enemy.isDead()?
+            ja → ZOMBIE_DEATH sofort
+               → ZOMBIE_FALL nach 1 s (FALL_DELAY, geplant über schedule)
+               → bury(): aus enemies und emitters entfernen, kills + 1,
+                         Zielhilfe neu ausrichten, Rundenende oder nächster Spawn
+```
+
+- `Zombie` merkt sich `lifePoints`, `awake`, `restingUntil`, `nextMoan` und `nextStep`.
+- `hunt()` bewegt den Zombie erst, wenn `awake` gesetzt ist und er nicht mehr ruht.
+- `soundsDue()` liefert Stöhnen und Schlurfen. Bei `isDead()` liefert es nichts.
+- `ZombieKind(pace, fewestHits, mostHits)` hat zwei Fabriken: `tutorial()` und
+  `arcade()`. Story und Zufall nutzen `ZombieKind.arcade()` über
+  `RoundRules.walkingToTheExit` (`RoundRules.java:85`).
+- Die Pistole macht 1 Schaden, die Schrotflinte 3. `CRITICAL` setzt die Lebenspunkte
+  sofort auf 0.
+
+## Zielbild
+
+Zustände eines Zombies:
+
+```
+            tödlicher Treffer
+ STEHEND ─────────────────────────┐
+    ▲                             ▼
+    │                ┌── kritisch, oder schon 2-mal aufgestanden,
+    │                │   oder kein ZombieRevival, oder Wurf ≥ Wahrscheinlichkeit
+    │                │        → ENDGÜLTIG TOT (isDead, isDown)
+    │                │
+    │                └── sonst → LIEGEND (isDown, nicht isDead)
+    │                             Aufstehtermin = jetzt + Wartezeit
+    │                             Lebenspunkte danach schon gewürfelt (1–4)
+    │   Aufstehtermin erreicht        │
+    └─────────────────────────────────┘
+        risings + 1, ruht bis Termin + 2 s
+```
+
+Zeitstrahl beim Aufstehen:
+
+```
+Termin+0 s   ZOMBIE_RISE           (soundsDue)
+Termin+1 s   Stöhnen               (nextMoan = Termin + 1 s)
+Termin+2 s   Schlurfschritt, jagt  (restingUntil = Termin + 2 s, awake bleibt true)
+```
+
+`Round` beim Treffer:
+
+```
+strike → target.take(outcome, damage, now, randomness)
+       → target.isDown()?
+           ja → ZOMBIE_DEATH, ZOMBIE_FALL nach 1 s, aimNeedsSettling = true
+                target.isDead()? ja → bury (kills + 1, ggf. Spawn oder Rundenende)
+                                 nein → bleibt in enemies, steht später von selbst auf
+```
+
+## Abstraktionen und Wiederverwendung
+
+- `src/main/java/lurkingfear/game/domain`
+  - `ZombieRevival.java` - neu, Record mit `chance` (0..1), `shortestDelay`,
+    `longestDelay`, `mostRisings`, `fewestHitsAfterRising`, `mostHitsAfterRising`.
+    Validierung im kompakten Konstruktor.
+    - `inTheMaze()` - Fabrik mit den Werten für Story und Zufall
+    - `allowsRisingAfter(int risingsSoFar, ShotOutcome fatalShot, Randomness)` -
+      kritisch → `false`; `risingsSoFar >= mostRisings` → `false`; sonst
+      `randomness.fraction() < chance`
+    - `delay(Randomness)` - nutzt `Randomness.durationBetween`
+    - `lifePointsAfterRising(Randomness)` - nutzt `Randomness.wholeNumberBetween`
+  - `ZombieKind.java` - neue Komponente `Optional<ZombieRevival> revival`.
+    `tutorial()` und `arcade()` setzen `Optional.empty()`. Neu ist
+    `withRevival(ZombieRevival)`.
+  - `Zombie.java` - Zustand liegend mit Aufstehtermin, Zählung der Wiederauferstehungen,
+    Aufstehklang und Stöhnen nach dem Aufstehen
+    - `take(outcome, damage, now, randomness)` - beim Erreichen von 0 Lebenspunkten
+      fällt die Entscheidung über `ZombieRevival`
+    - `isDown()` und `isDead()` - neu geschnitten
+    - `hunt()` - steht bei erreichtem Termin auf und ruht dann bis Termin + 2 s
+    - `soundsDue()` - liegend still, am Aufstehtermin `ZOMBIE_RISE`
+  - `Enemy.java` - `take` bekommt `Moment now, Randomness randomness`, neu ist
+    `boolean isDown()`.
+  - `Dog.java` - neue Signatur von `take`, `isDown()` liefert `isDead()`.
+  - `Round.java` - `strike`, `targetsDueToJudge`, `enemiesInSight` und
+    `shoveAwayAround` beachten nur stehende Gegner.
+  - `RoundRules.java` - `walkingToTheExit` nutzt
+    `ZombieKind.arcade().withRevival(ZombieRevival.inTheMaze())`.
+  - `Sound.java` - neuer Eintrag `ZOMBIE_RISE`.
+- `src/main/java/lurkingfear/game/infrastructure/audio`
+  - `SoundFiles.java` - `ZOMBIE_RISE -> "enemies/zombie/rise.wav"`
+  - `SoundMix.java` - `ZOMBIE_RISE` in dieselbe Gruppe wie `ZOMBIE_FALL`
+    (`ZOMBIE_LANDING`)
+- `src/main/webapp/sounds/enemies/zombie/rise.wav` - neu, erzeugt mit `ffmpeg`
+- `Mood.cuteVoiceOf` bleibt unverändert, der `default`-Zweig gibt `ZOMBIE_RISE` durch.
+
+Vorhandene Testhilfen: `FixedRandomness` (`settleOn`) und `SeededRandomness` in
+`src/test/java/lurkingfear/game/domain`.
+
+## Umsetzung
+
+### Phase 1: Zombies stehen wieder auf (Testwerte)
+
+Abhängigkeiten: keine
+
+Das gesamte Verhalten entsteht mit den Testwerten `chance = 1.0` und einer festen
+Wartezeit von 10 s (`shortestDelay = longestDelay = 10 000 ms`). Domäne und Runde
+werden test-getrieben gebaut: erst der fehlschlagende Test, dann der Code.
+
+**Aufgaben**:
+- [ ] `ZombieRevivalTest` schreiben, dann `ZombieRevival` anlegen:
+  - [ ] Die Validierung lehnt ungültige Werte ab: `chance` außerhalb 0..1,
+    `longestDelay < shortestDelay`, `mostRisings < 0`, `fewestHitsAfterRising < 1`,
+    `mostHitsAfterRising < fewestHitsAfterRising`.
+  - [ ] `CRITICAL` verhindert das Aufstehen immer.
+  - [ ] Nach `mostRisings` Wiederauferstehungen ist Schluss.
+  - [ ] Der Wurf `fraction() < chance` entscheidet.
+  - [ ] Die Lebenspunkte liegen zwischen 1 und 4.
+  - [ ] `inTheMaze()` liefert 100 %, 10 s, höchstens 2-mal, 1–4 Treffer.
+- [ ] `ZombieKind` um `Optional<ZombieRevival> revival` und `withRevival` erweitern und
+  in `ZombieKindTest` abdecken. `tutorial()` und `arcade()` sind ohne Revival.
+- [ ] `Enemy.take` auf `take(ShotOutcome, Damage, Moment, Randomness)` umstellen und
+  `boolean isDown()` ergänzen. Für `Dog` gilt `isDown() == isDead()`. Alle
+  Aufrufer in Haupt- und Testcode anpassen (etwa 22 Stellen in den Tests).
+- [ ] `ZombieTest` um diese Fälle erweitern, dann `Zombie` umbauen:
+  - [ ] Ohne Revival ist ein Zombie bei 0 Lebenspunkten wie heute `isDead()` und
+    `isDown()`.
+  - [ ] Mit Revival und einem nicht-kritischen tödlichen Treffer ist er `isDown()`,
+    aber nicht `isDead()`.
+  - [ ] Ein kritischer Treffer heißt `isDead()`, auch mit Revival.
+  - [ ] Liegend liefern `hunt()` keinen Biss und keine Bewegung und `soundsDue()`
+    nichts.
+  - [ ] Am Aufstehtermin liefert `soundsDue()` `ZOMBIE_RISE` an seiner Position und
+    1 s später ein Stöhnen, vorher keines.
+  - [ ] Zwischen Termin und Termin + 2 s bewegt er sich nicht und schlurft nicht.
+    Danach jagt er und schlurft.
+  - [ ] Er jagt auch, wenn der Spieler nicht in Sicht ist (`awake` bleibt gesetzt).
+  - [ ] Nach dem Aufstehen hat er die vorab gewürfelten 1–4 Lebenspunkte. Mit
+    `FixedRandomness` lässt sich prüfen, dass genau so viele Pistolentreffer nötig
+    sind.
+  - [ ] Nach dem 2. Aufstehen ist der nächste tödliche Treffer endgültig.
+  - [ ] `take` auf einen liegenden oder toten Zombie wirft `IllegalStateException`.
+  - [ ] `shoveAwayFrom` und `stagger` lassen einen liegenden Zombie unberührt. Die
+    Runde ruft sie nicht auf, aber der Zombie schützt sich selbst.
+- [ ] `Round` umbauen, test-getrieben in `StoryRoundTest` und `RandomRoundTest`:
+  - [ ] Ein nicht-kritisch erschossener Story-Zombie spielt Todesschrei und
+    Hinfallgeräusch, zählt aber nicht als Kill.
+  - [ ] Nach 10 s ist `ZOMBIE_RISE` zu hören.
+  - [ ] Ein kritisch erschossener Zombie zählt sofort als Kill und steht nicht auf.
+  - [ ] Ein Zombie, der zweimal aufgestanden ist, zählt beim dritten Tod als Kill.
+  - [ ] Kugeln fliegen über einen liegenden Zombie hinweg und treffen den Zombie
+    dahinter.
+  - [ ] Die Zielhilfe meldet für einen liegenden Zombie nichts.
+  - [ ] Beißt ein anderer Zombie, wird der liegende nicht weggestoßen.
+  - [ ] Wird der Ausgang erreicht, während ein Zombie liegt, zählt er nicht in
+    `statistics().kills()`.
+  - [ ] Tutorial und Arcade: Ein erschossener Zombie wird wie bisher sofort begraben
+    (`RoundTest` bleibt grün).
+- [ ] Bestehende Story- und Zufallstests, die Zombies erschießen und Kills oder
+  Rundenende erwarten, an das Aufstehen anpassen: die Treffer kritisch machen oder die
+  Erwartung bewusst umstellen. Keine Tests löschen, um grün zu werden.
+- [ ] `RoundRules.walkingToTheExit` auf
+  `ZombieKind.arcade().withRevival(ZombieRevival.inTheMaze())` umstellen und in
+  `RoundRulesTest` absichern: Story und Zufall mit Revival, Tutorial und Arcade ohne.
+- [ ] `Sound.ZOMBIE_RISE` anlegen, in `SoundFiles.fileOf` auf
+  `enemies/zombie/rise.wav` abbilden und in `SoundMix` der Gruppe `ZOMBIE_LANDING`
+  zuordnen.
+- [ ] Klangdatei erzeugen (Mono, 48 kHz wie `fall.wav`):
+  ```
+  ffmpeg -i src/main/webapp/sounds/enemies/zombie/fall.wav \
+    -af "areverse,asetrate=36000,aresample=48000" \
+    src/main/webapp/sounds/enemies/zombie/rise.wav
+  ```
+- [ ] Prüfen, dass `docs/notes.txt` keinen Eintrag hat, der durch diese Story erledigt
+  ist. Wenn doch, auf `x` setzen und nach DONE verschieben.
+
+**Automatisierte Verifikation**:
+- [ ] `ZombieRevivalTest`, `ZombieKindTest`, `ZombieTest`, `StoryRoundTest`,
+  `RandomRoundTest`, `RoundRulesTest` und `RoundTest` laufen grün.
+- [ ] `SoundFilesTest` läuft grün, die Datei für `ZOMBIE_RISE` existiert also.
+- [ ] `ffprobe` zeigt für `rise.wav` Mono, 48 000 Hz und eine Länge von etwa 0,55 s
+  (0,415 s / 0,75).
+- [ ] `gradlew test` läuft grün.
+- [ ] `gradlew check -x test` läuft grün, Lint und Architekturtest eingeschlossen.
+- [ ] `gradlew build` läuft durch, die TeaVM-Übersetzung eingeschlossen.
+
+**Manuelle Verifikation** (Handy, Story- oder Zufallsmodus):
+- [ ] Ein Zombie, der mit dem Körper erschossen wird, steht nach etwa 10 s wieder auf.
+  Erst kommt der Aufstehklang, dann das Stöhnen, dann läuft er nach etwa 2 s los.
+- [ ] Der Aufstehklang ist gut erkennbar und wirkt wie ein schwerfälliges Aufrichten.
+- [ ] Der aufgestandene Zombie fällt nach 1–4 Pistolentreffern wieder um.
+- [ ] Nach dem zweiten Aufstehen bleibt er liegen.
+- [ ] Ein Kopfschuss lässt ihn sofort endgültig liegen.
+- [ ] Solange er liegt, gibt die Zielhilfe keinen Ton für ihn.
+- [ ] Ein aufgestandener Zombie findet den Spieler auch um Ecken herum.
+- [ ] Im Tutorial und in Arcade steht kein Zombie wieder auf.
+
+Hier hält die Umsetzung an, bis der Nutzer die Testwerte freigibt.
+
+### Phase 2: Endgültige Werte
+
+Abhängigkeiten: Phase 1, und der Nutzer hat die manuelle Verifikation bestätigt.
+
+`ZombieRevival.inTheMaze()` bekommt die endgültigen Werte.
+
+**Aufgaben**:
+- [ ] `ZombieRevivalTest` auf die Endwerte umstellen: `inTheMaze()` liefert 30 %,
+  10 s bis 120 s, höchstens 2-mal, 1–4 Treffer. Danach `inTheMaze()` anpassen.
+- [ ] Testfälle ergänzen: Mit `fraction() = 0.29` steht er auf, mit `0.3` nicht.
+  Die Wartezeit liegt bei `fraction() = 0` bei 10 s und bei `fraction()` nahe 1 knapp
+  unter 120 s.
+- [ ] Story- und Zufallstests aus Phase 1, die stillschweigend auf 100 % und genau 10 s
+  bauen, auf eine gesteuerte Zufallsquelle (`FixedRandomness`) oder eigene
+  `RoundRules` mit festem `ZombieRevival` umstellen.
+
+**Automatisierte Verifikation**:
+- [ ] `ZombieRevivalTest`, `ZombieTest`, `StoryRoundTest` und `RandomRoundTest` laufen
+  grün.
+- [ ] `gradlew test` läuft grün.
+- [ ] `gradlew check -x test` läuft grün.
+- [ ] `gradlew build` läuft durch.
+
+**Manuelle Verifikation** (Handy):
+- [ ] Über mehrere Story- oder Zufallsrunden steht etwa jeder dritte mit dem Körper
+  erschossene Zombie wieder auf, mit spürbar unterschiedlicher Wartezeit.
+
+## Notizen zur Umsetzung
+
+Hier während der Umsetzung Rückmeldungen, Probleme und Entscheidungen festhalten.
+
+## Verweise
+
+- `src/main/java/lurkingfear/game/domain/Round.java` — `strike`, `bury`,
+  `targetsDueToJudge`, `enemiesInSight`, `shoveAwayAround`
+- `src/main/java/lurkingfear/game/domain/Zombie.java`
+- `src/main/java/lurkingfear/game/domain/ZombieKind.java`
+- `src/main/java/lurkingfear/game/domain/RoundRules.java` — `walkingToTheExit`
+- `src/main/java/lurkingfear/game/domain/WeaponKind.java` — `judgeCharge`, also
+  kritische Schrotflintentreffer
+- `src/main/java/lurkingfear/game/application/ShownRecord.java:37` — Anzeige „X von Y
+  Zombies“
+- `src/main/java/lurkingfear/game/infrastructure/audio/SoundMix.java`,
+  `SoundFiles.java`
