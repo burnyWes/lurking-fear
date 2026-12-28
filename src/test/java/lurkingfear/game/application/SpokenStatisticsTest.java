@@ -2,12 +2,15 @@ package lurkingfear.game.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Optional;
 import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
+import lurkingfear.game.domain.RandomRanking;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
+import lurkingfear.game.domain.Share;
 import lurkingfear.game.domain.StoryLevel;
 import lurkingfear.game.domain.ZombieCount;
 import org.junit.jupiter.api.Test;
@@ -325,5 +328,101 @@ class SpokenStatisticsTest {
                 .text())
         .startsWith("Du bist verknuddelt. 0 von 1 Einhorn in ")
         .endsWith("Tippe, um zum Zufallsmodus zurückzukehren.");
+  }
+
+  private static final RandomRanking RANKED_WITH_ZOMBIES =
+      new RandomRanking(new Share(0.95), new Share(0.6875), Optional.of(new Share(1.0)));
+  private static final RandomRanking RANKED_WITHOUT_ZOMBIES =
+      new RandomRanking(new Share(1.0), new Share(0.82), Optional.empty());
+
+  @Test
+  void a_random_level_reached_announces_the_ranks_and_the_exploration() {
+    assertThat(
+            SpokenStatistics.of(
+                    exitReachedWith(Kills.none().plus(EnemyKind.ZOMBIE, 2), 192_000),
+                    false,
+                    Mood.SCARY,
+                    LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3)),
+                    ControlScheme.TOUCH,
+                    Optional.of(RANKED_WITH_ZOMBIES))
+                .text())
+        .isEqualTo(
+            "Fahrstuhl erreicht. Rang A. Zeit S, Erkundung B, Zombies S. 2 von 3 Zombies in"
+                + " 3 Minuten 12. 68 Prozent erkundet. 10 Schüsse, 8 Treffer, davon 2"
+                + " Kopfschüsse. Tippe, um zum Zufallsmodus zurückzukehren.");
+  }
+
+  @Test
+  void the_cute_mood_ranks_the_unicorns_and_counts_heart_hits() {
+    assertThat(
+            SpokenStatistics.of(
+                    exitReachedWith(Kills.none().plus(EnemyKind.ZOMBIE, 2), 192_000),
+                    false,
+                    Mood.CUTE,
+                    LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3)),
+                    ControlScheme.TOUCH,
+                    Optional.of(RANKED_WITH_ZOMBIES))
+                .text())
+        .contains("Zeit S, Erkundung B, Einhörner S. 2 von 3 Einhörner in")
+        .contains("davon 2 Herztreffer.");
+  }
+
+  @Test
+  void a_random_level_without_zombies_leaves_out_the_zombie_rank() {
+    assertThat(
+            SpokenStatistics.of(
+                    exitReachedWith(Kills.none(), 160_000),
+                    false,
+                    Mood.SCARY,
+                    LevelBriefingTest.randomLevel(0, new ZombieCount.Exact(0)),
+                    ControlScheme.TOUCH,
+                    Optional.of(RANKED_WITHOUT_ZOMBIES))
+                .text())
+        .isEqualTo(
+            "Fahrstuhl erreicht. Rang S. Zeit S, Erkundung A. 0 von 0 Zombies in 2 Minuten 40."
+                + " 82 Prozent erkundet. 0 Schüsse, 0 Treffer, davon 0 Kopfschüsse. Tippe, um"
+                + " zum Zufallsmodus zurückzukehren.");
+  }
+
+  @Test
+  void a_ranked_random_level_on_the_pc_asks_to_press_enter() {
+    assertThat(
+            SpokenStatistics.of(
+                    exitReachedWith(Kills.none(), 160_000),
+                    false,
+                    Mood.SCARY,
+                    LevelBriefingTest.randomLevel(0, new ZombieCount.Exact(0)),
+                    ControlScheme.KEYBOARD,
+                    Optional.of(RANKED_WITHOUT_ZOMBIES))
+                .text())
+        .startsWith("Fahrstuhl erreicht. Rang S.")
+        .endsWith("Drücke Enter, um zum Zufallsmodus zurückzukehren.");
+  }
+
+  @Test
+  void a_death_in_a_random_level_names_no_rank() {
+    assertThat(
+            SpokenStatistics.of(
+                    statisticsWith(Kills.none()),
+                    false,
+                    Mood.SCARY,
+                    LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3)),
+                    ControlScheme.TOUCH,
+                    Optional.empty())
+                .text())
+        .isEqualTo(
+            "Du bist tot. 0 von 3 Zombies in 3 Minuten 12. 40 Schüsse, 30 Treffer, davon 4"
+                + " Kopfschüsse. Tippe, um zum Zufallsmodus zurückzukehren.");
+  }
+
+  private static RoundStatistics exitReachedWith(Kills kills, long millis) {
+    int hits = kills.total() == 0 ? 0 : 8;
+    return new RoundStatistics(
+        RoundEnding.EXIT_REACHED,
+        kills,
+        new Milliseconds(millis),
+        kills.total() == 0 ? 0 : 10,
+        hits,
+        kills.total() == 0 ? 0 : 2);
   }
 }

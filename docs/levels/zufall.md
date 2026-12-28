@@ -50,6 +50,33 @@ wählbaren Zahlen kommt das nicht vor (200 Startwerte je Größe im Test).
 Ein großes Level hat im Test höchstens 264 Wandflächen, die Obergrenze im Test ist 300,
 damit spätere Änderungen die Last der Wandsummen nicht unbemerkt erhöhen.
 
+## Ranking
+
+Plan LF-040 (`docs/agents/plans/2026-12-28-ranking-im-zufallsmodus.md`). Nur wer den
+Fahrstuhl erreicht, bekommt einen Rang (`RandomRanking`). Jeder Wert ist ein Anteil
+zwischen 0 und 1 (`Share`), der Rang folgt aus den Schwellen (`Rank`):
+
+- S ab 0,90, A ab 0,75, B ab 0,60, C ab 0,40, darunter D. Gerechnet wird mit dem genauen
+  Anteil, angezeigt und angesagt wird abgerundet auf ganze Prozent.
+- **Zeit:** Sollzeit T = Bodenkacheln × 1 s, gespielte Zeit t ohne Pausen.
+  - t ≤ T → 1
+  - T < t < 3 T → 1 − (t − T) / (2 T)
+  - t ≥ 3 T → 0
+- **Erkundung:** aufgedeckte Bodenkacheln / alle Bodenkacheln (`ExploredMap.exploration`).
+- **Zombies:** endgültig getötete Zombies / Zombies im Level. Bei 0 Zombies entfällt der
+  Wert.
+- **Gesamtrang:** Durchschnitt der vorhandenen Anteile, dieselben Schwellen.
+
+Beispiel mit Sollzeit 3:00 (180 Bodenkacheln):
+
+- 3:36 → 90 % (S)
+- 4:30 → 75 % (A)
+- 5:24 → 60 % (B)
+- 6:36 → 40 % (C)
+- ab 9:00 → 0 % (D)
+
+Das Beispiel-Level unten hat 82 Bodenkacheln, also eine Sollzeit von 1:22.
+
 ## Beispiel-Level (Klein, 3 Zombies)
 
 ```

@@ -100,6 +100,17 @@ class ExploredMapTest {
     assertThat(picture.view()).isEqualTo(view);
   }
 
+  @Test
+  void the_exploration_is_the_share_of_revealed_floor_tiles() {
+    ExploredMap map = new ExploredMap(Arena.drawn(List.of("000000")), Optional.empty());
+
+    map.reveal(new Tile(1, 0));
+    assertThat(map.exploration()).isEqualTo(Share.of(3, 6));
+
+    map.reveal(new Tile(4, 0));
+    assertThat(map.exploration()).isEqualTo(new Share(1.0));
+  }
+
   private static WallLine line(int fromRight, int fromAhead, int toRight, int toAhead) {
     return new WallLine(new Position(fromRight, fromAhead), new Position(toRight, toAhead));
   }

@@ -45,6 +45,10 @@ public final class ExploredMap {
     return Set.copyOf(revealed);
   }
 
+  public Share exploration() {
+    return Share.of(revealed.size(), arena.floorTiles().size());
+  }
+
   public List<WallLine> wallLines() {
     List<WallLine> lines = new ArrayList<>();
     revealed.stream()

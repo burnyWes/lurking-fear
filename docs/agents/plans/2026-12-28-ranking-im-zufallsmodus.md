@@ -202,45 +202,45 @@ Nach erreichtem Fahrstuhl im Zufallsmodus werden Einzelränge, Gesamtrang und Er
 angesagt und als normale Tabellenzeilen angezeigt (noch ohne große Schrift).
 
 **Aufgaben**:
-- [ ] `Share` test-getrieben: `of(3, 4)` = 0,75; `of(0, 0)` wirft; Werte außerhalb 0…1
+- [x] `Share` test-getrieben: `of(3, 4)` = 0,75; `of(0, 0)` wirft; Werte außerhalb 0…1
   werfen; `wholePercent()` rundet ab (0,896 → 89, 1,0 → 100); `average` von 0,76 / 0,61 /
   1,0 ≈ 0,79.
-- [ ] `Rank` test-getrieben: Grenzen genau auf und knapp unter jeder Schwelle (0,90 → S,
+- [x] `Rank` test-getrieben: Grenzen genau auf und knapp unter jeder Schwelle (0,90 → S,
   0,8999 → A, 0,75 → A, 0,60 → B, 0,40 → C, 0,3999 → D, 0 → D); `letter()` liefert „S“ …
   „D“.
-- [ ] `RandomRanking.timeShare` test-getrieben mit Sollzeit 180 s (180 Bodenkacheln):
+- [x] `RandomRanking.timeShare` test-getrieben mit Sollzeit 180 s (180 Bodenkacheln):
   0 s und 180 s → 1,0; 216 s → 0,9; 270 s → 0,75; 540 s → 0; 900 s → 0.
-- [ ] `RandomRanking.of` test-getrieben: Zombieanteil = `kills.countOf(ZOMBIE)` /
+- [x] `RandomRanking.of` test-getrieben: Zombieanteil = `kills.countOf(ZOMBIE)` /
   `level.zombies().size()`; bei 0 Zombies `zombies()` leer und `overall()` aus Zeit und
   Erkundung; Beispiel Zeit 0,76, Erkundung 0,61, Zombies 1,0 → `overall()` A; Ränge je
   Einzelwert. Level für den Test über `MazeGenerator.generate` mit `SeededRandomness`
   oder ein kleines `GeneratedLevel` aus `Arena.withFloor`.
-- [ ] `ExploredMap.exploration()` test-getrieben in `ExploredMapTest`: Start in einem
+- [x] `ExploredMap.exploration()` test-getrieben in `ExploredMapTest`: Start in einem
   Gang deckt nur Nachbarn auf → Anteil < 1; nach Ablaufen aller Kacheln → 1,0.
-- [ ] `SpokenStatistics.of` um `Optional<RandomRanking> ranking` erweitern. Mit Ranking:
+- [x] `SpokenStatistics.of` um `Optional<RandomRanking> ranking` erweitern. Mit Ranking:
   nach „Fahrstuhl erreicht.“ folgt „Rang A.“, dann „Zeit S, Erkundung B, Zombies S.“
   (ohne Zombies: „Zeit S, Erkundung A.“), nach der Dauer „68 Prozent erkundet.“.
   Bisherige Aufrufer übergeben `Optional.empty()`. Tests in `SpokenStatisticsTest`:
   gruselig mit Zombies, niedlich („Einhörner S“), 0 Zombies, Tod ohne Ranking unverändert,
   PC-Schluss „Drücke Enter“.
-- [ ] `ShownRecord.rowsOf(round, mood, level, Optional<RandomRanking>)`: mit Ranking Zeilen
+- [x] `ShownRecord.rowsOf(round, mood, level, Optional<RandomRanking>)`: mit Ranking Zeilen
   „Rang“ = Buchstabe, „Zeit“ = „S, 3:12“, „Erkundung“ = „B, 68 %“, Zombiezeile
   „S, 2 von 3“ (bei 0 Zombies „0 von 0“), dann Schüsse, Treffer, Kopfschüsse; ohne
   Ranking unverändert. Tests in `ShownRecordTest`.
-- [ ] `PlayGame` (`PlayGame.java:893–900`): bei `PlayedLevel.Random` und `EXIT_REACHED`
+- [x] `PlayGame` (`PlayGame.java:893–900`): bei `PlayedLevel.Random` und `EXIT_REACHED`
   `RandomRanking.of(random.level(), statistics, round.exploredMap().exploration())`
   berechnen und an `SpokenStatistics` und `ShownRecord` geben, sonst `Optional.empty()`.
-- [ ] `RandomModeTest`: der vorhandene echte Lauf bis zum Fahrstuhl sagt „Rang “ an und
+- [x] `RandomModeTest`: der vorhandene echte Lauf bis zum Fahrstuhl sagt „Rang “ an und
   zeigt die Zeilen „Rang“, „Zeit“, „Erkundung“; ein Tod im Zufallsmodus zeigt keinen Rang.
-- [ ] `docs/design.md`, Abschnitt „Zufallsmodus“ (`design.md:373`): Ergebnis mit Rang,
+- [x] `docs/design.md`, Abschnitt „Zufallsmodus“ (`design.md:373`): Ergebnis mit Rang,
   Sollzeit, Schwellen, Erkundung, 0-Zombie-Fall, keine Rangangabe bei Tod.
-- [ ] `docs/levels/zufall.md`: Abschnitt „Ranking“ mit Formeln und dem Sollzeit-Beispiel.
+- [x] `docs/levels/zufall.md`: Abschnitt „Ranking“ mit Formeln und dem Sollzeit-Beispiel.
 
 **Automatisierte Verifikation**:
-- [ ] `ShareTest`, `RankTest`, `RandomRankingTest`, `ExploredMapTest`,
+- [x] `ShareTest`, `RankTest`, `RandomRankingTest`, `ExploredMapTest`,
   `SpokenStatisticsTest`, `ShownRecordTest`, `RandomModeTest` laufen grün.
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün (inklusive `ArchitectureTest`).
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün (inklusive `ArchitectureTest`).
 
 **Manuelle Verifikation**:
 - [ ] Auf dem Handy ein kleines Zufallslevel bis zum Fahrstuhl spielen: Ansage beginnt

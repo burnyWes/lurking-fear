@@ -1,0 +1,50 @@
+package lurkingfear.game.application;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import lurkingfear.game.domain.EnemyKind;
+import lurkingfear.game.domain.Kills;
+import lurkingfear.game.domain.Milliseconds;
+import lurkingfear.game.domain.RoundEnding;
+import lurkingfear.game.domain.RoundStatistics;
+import lurkingfear.game.domain.Share;
+import lurkingfear.game.domain.StoryLevel;
+import lurkingfear.game.domain.ZombieCount;
+import org.junit.jupiter.api.Test;
+
+class PlayedLevelTest {
+
+  private static final Share HALF_EXPLORED = new Share(0.5);
+
+  @Test
+  void a_random_level_is_ranked_once_the_lift_is_reached() {
+    PlayedLevel random = LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3));
+
+    assertThat(random.rankingOf(endedBy(RoundEnding.EXIT_REACHED), HALF_EXPLORED))
+        .hasValueSatisfying(ranking -> {
+          assertThat(ranking.exploration()).isEqualTo(HALF_EXPLORED);
+          assertThat(ranking.zombies()).contains(Share.of(1, 3));
+        });
+  }
+
+  @Test
+  void a_death_in_a_random_level_is_not_ranked() {
+    PlayedLevel random = LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3));
+
+    assertThat(random.rankingOf(endedBy(RoundEnding.PLAYER_KILLED), HALF_EXPLORED)).isEmpty();
+  }
+
+  @Test
+  void the_other_modes_are_not_ranked() {
+    RoundStatistics reached = endedBy(RoundEnding.EXIT_REACHED);
+
+    assertThat(new PlayedLevel.Story(StoryLevel.ONE).rankingOf(reached, HALF_EXPLORED)).isEmpty();
+    assertThat(new PlayedLevel.Arcade().rankingOf(reached, HALF_EXPLORED)).isEmpty();
+    assertThat(new PlayedLevel.Tutorial().rankingOf(reached, HALF_EXPLORED)).isEmpty();
+  }
+
+  private static RoundStatistics endedBy(RoundEnding ending) {
+    return new RoundStatistics(
+        ending, Kills.none().plus(EnemyKind.ZOMBIE, 1), new Milliseconds(60_000), 3, 2, 1);
+  }
+}

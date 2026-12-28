@@ -2,11 +2,13 @@ package lurkingfear.game.application;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
+import lurkingfear.game.domain.RandomRanking;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
 
@@ -26,27 +28,64 @@ final class SpokenStatistics {
       Mood mood,
       PlayedLevel level,
       ControlScheme controls) {
+    return of(statistics, newHighscore, mood, level, controls, Optional.empty());
+  }
+
+  static Announcement of(
+      RoundStatistics statistics,
+      boolean newHighscore,
+      Mood mood,
+      PlayedLevel level,
+      ControlScheme controls,
+      Optional<RandomRanking> ranking) {
     Announcement opening = new Announcement(openingFor(statistics.ending(), mood, level));
+    Announcement ranked = ranking.map(shown -> opening.then(ranksOf(shown, mood))).orElse(opening);
     Announcement summary =
         level instanceof PlayedLevel.Random random
-            ? summaryOf(statistics, mood, zombiesOutOf(statistics.kills(), random, mood))
+            ? summaryOf(
+                statistics,
+                mood,
+                zombiesOutOf(statistics.kills(), random, mood),
+                ranking.map(SpokenStatistics::explorationOf))
             : summaryOf(statistics, mood);
-    return (newHighscore ? opening.then(NEW_HIGHSCORE) : opening)
+    return (newHighscore ? ranked.then(NEW_HIGHSCORE) : ranked)
         .then(summary)
         .then(closingFor(statistics.ending(), level, controls));
   }
 
   static Announcement summaryOf(RoundStatistics statistics, Mood mood) {
-    return summaryOf(statistics, mood, countedEnemies(statistics.kills(), mood));
+    return summaryOf(statistics, mood, countedEnemies(statistics.kills(), mood), Optional.empty());
   }
 
   private static Announcement summaryOf(
-      RoundStatistics statistics, Mood mood, List<String> countedEnemies) {
-    return new Announcement(countedEnemies)
-        .then("in " + spokenDuration(statistics.duration()) + ".")
+      RoundStatistics statistics,
+      Mood mood,
+      List<String> countedEnemies,
+      Optional<String> exploration) {
+    Announcement timed =
+        new Announcement(countedEnemies).then("in " + spokenDuration(statistics.duration()) + ".");
+    return exploration
+        .map(timed::then)
+        .orElse(timed)
         .then(counted(statistics.shotsFired(), "Schuss", "Schüsse") + ",")
         .then(counted(statistics.hits(), "Treffer", "Treffer") + ",")
         .then("davon " + countedHeadshots(statistics.headshots(), mood) + ".");
+  }
+
+  private static Announcement ranksOf(RandomRanking ranking, Mood mood) {
+    List<String> ranks = new ArrayList<>();
+    ranks.add("Zeit " + ranking.timeRank().letter());
+    ranks.add("Erkundung " + ranking.explorationRank().letter());
+    ranking
+        .zombieRank()
+        .ifPresent(rank ->
+            ranks.add(EnemyNames.of(EnemyKind.ZOMBIE, mood).plural() + " " + rank.letter()));
+    return Announcement.of("Rang " + ranking.overall().letter() + ".")
+        .then(String.join(", ", ranks) + ".");
+  }
+
+  private static String explorationOf(RandomRanking ranking) {
+    return ranking.exploration().wholePercent() + " Prozent erkundet.";
   }
 
   private static String openingFor(RoundEnding ending, Mood mood, PlayedLevel level) {

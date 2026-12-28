@@ -1,13 +1,18 @@
 package lurkingfear.game.application;
 
 import java.util.Objects;
+import java.util.Optional;
 import lurkingfear.game.domain.GeneratedLevel;
 import lurkingfear.game.domain.Loadout;
 import lurkingfear.game.domain.Moment;
 import lurkingfear.game.domain.Music;
+import lurkingfear.game.domain.RandomRanking;
 import lurkingfear.game.domain.RandomSetup;
 import lurkingfear.game.domain.Randomness;
 import lurkingfear.game.domain.Round;
+import lurkingfear.game.domain.RoundEnding;
+import lurkingfear.game.domain.RoundStatistics;
+import lurkingfear.game.domain.Share;
 import lurkingfear.game.domain.StoryLevel;
 
 sealed interface PlayedLevel {
@@ -31,6 +36,12 @@ sealed interface PlayedLevel {
 
   default boolean countsForTheHighscore() {
     return this instanceof Arcade;
+  }
+
+  default Optional<RandomRanking> rankingOf(RoundStatistics statistics, Share exploration) {
+    return this instanceof Random random && statistics.ending() == RoundEnding.EXIT_REACHED
+        ? Optional.of(RandomRanking.of(random.level(), statistics, exploration))
+        : Optional.empty();
   }
 
   record Tutorial() implements PlayedLevel {}

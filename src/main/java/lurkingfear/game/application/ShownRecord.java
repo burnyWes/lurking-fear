@@ -2,12 +2,15 @@ package lurkingfear.game.application;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.Highscore;
 import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
+import lurkingfear.game.domain.RandomRanking;
+import lurkingfear.game.domain.Rank;
 import lurkingfear.game.domain.RecordRow;
 import lurkingfear.game.domain.RoundStatistics;
 
@@ -16,6 +19,9 @@ final class ShownRecord {
   static final String HEADING = "Highscore";
   static final String NO_RECORD = "Noch kein Highscore.";
 
+  private static final String RANK = "Rang";
+  private static final String TIME = "Zeit";
+  private static final String EXPLORATION = "Erkundung";
   private static final long SECONDS_PER_MINUTE = 60;
 
   private ShownRecord() {}
@@ -34,20 +40,61 @@ final class ShownRecord {
     if (level instanceof PlayedLevel.Random random) {
       RecordRow zombies =
           new RecordRow(
-              EnemyNames.of(EnemyKind.ZOMBIE, mood).plural(),
-              round.kills().countOf(EnemyKind.ZOMBIE) + " von " + random.zombiesInAll());
+              EnemyNames.of(EnemyKind.ZOMBIE, mood).plural(), zombiesOutOfAll(round, random));
       return rowsOf(round, mood, List.of(zombies));
     }
     return rowsOf(round, mood);
   }
 
+  static List<RecordRow> rowsOf(
+      RoundStatistics round, Mood mood, PlayedLevel level, Optional<RandomRanking> ranking) {
+    if (level instanceof PlayedLevel.Random random && ranking.isPresent()) {
+      return rankedRowsOf(round, mood, random, ranking.get());
+    }
+    return rowsOf(round, mood, level);
+  }
+
+  private static List<RecordRow> rankedRowsOf(
+      RoundStatistics round, Mood mood, PlayedLevel.Random level, RandomRanking ranking) {
+    String zombiesOutOfAll = zombiesOutOfAll(round, level);
+    List<RecordRow> rows = new ArrayList<>();
+    rows.add(new RecordRow(RANK, ranking.overall().letter()));
+    rows.add(new RecordRow(TIME, ranked(ranking.timeRank(), durationOf(round.duration()))));
+    rows.add(
+        new RecordRow(
+            EXPLORATION,
+            ranked(ranking.explorationRank(), ranking.exploration().wholePercent() + " %")));
+    rows.add(
+        new RecordRow(
+            EnemyNames.of(EnemyKind.ZOMBIE, mood).plural(),
+            ranking
+                .zombieRank()
+                .map(rank -> ranked(rank, zombiesOutOfAll))
+                .orElse(zombiesOutOfAll)));
+    rows.addAll(shotRowsOf(round, mood));
+    return List.copyOf(rows);
+  }
+
+  private static String ranked(Rank rank, String figure) {
+    return rank.letter() + ", " + figure;
+  }
+
+  private static String zombiesOutOfAll(RoundStatistics round, PlayedLevel.Random level) {
+    return round.kills().countOf(EnemyKind.ZOMBIE) + " von " + level.zombiesInAll();
+  }
+
   private static List<RecordRow> rowsOf(RoundStatistics round, Mood mood, List<RecordRow> kills) {
     List<RecordRow> rows = new ArrayList<>(kills);
     rows.add(new RecordRow("Dauer", durationOf(round.duration())));
-    rows.add(new RecordRow("Schüsse", String.valueOf(round.shotsFired())));
-    rows.add(new RecordRow("Treffer", String.valueOf(round.hits())));
-    rows.add(new RecordRow(headshotsOf(mood), String.valueOf(round.headshots())));
+    rows.addAll(shotRowsOf(round, mood));
     return List.copyOf(rows);
+  }
+
+  private static List<RecordRow> shotRowsOf(RoundStatistics round, Mood mood) {
+    return List.of(
+        new RecordRow("Schüsse", String.valueOf(round.shotsFired())),
+        new RecordRow("Treffer", String.valueOf(round.hits())),
+        new RecordRow(headshotsOf(mood), String.valueOf(round.headshots())));
   }
 
   private static List<RecordRow> killRowsOf(Kills kills, Mood mood) {

@@ -267,9 +267,15 @@ class RandomModeTest {
 
     RecordScreen result = (RecordScreen) display.lastScreen();
     assertThat(result.heading()).isEqualTo("Fahrstuhl erreicht");
-    assertThat(result.rows()).first().isEqualTo(new RecordRow("Zombies", "0 von 0"));
+    assertThat(result.rows())
+        .extracting(RecordRow::label)
+        .containsExactly(
+            "Rang", "Zeit", "Erkundung", "Zombies", "Schüsse", "Treffer", "Kopfschüsse");
+    assertThat(result.rows()).contains(new RecordRow("Zombies", "0 von 0"));
     assertThat(speaker.lastSpoken())
-        .startsWith("Fahrstuhl erreicht. 0 von 0 Zombies in ")
+        .startsWith("Fahrstuhl erreicht. Rang ")
+        .contains("Prozent erkundet.")
+        .doesNotContain("Zombies S")
         .endsWith("Tippe, um zum Zufallsmodus zurückzukehren.");
     assertThat(highscores.load()).isEmpty();
 

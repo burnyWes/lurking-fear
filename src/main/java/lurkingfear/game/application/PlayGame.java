@@ -33,6 +33,7 @@ import lurkingfear.game.domain.Music;
 import lurkingfear.game.domain.MusicPlayer;
 import lurkingfear.game.domain.PauseMenuItem;
 import lurkingfear.game.domain.PlayerStatus;
+import lurkingfear.game.domain.RandomRanking;
 import lurkingfear.game.domain.RandomSetup;
 import lurkingfear.game.domain.RandomSetupStore;
 import lurkingfear.game.domain.Randomness;
@@ -891,13 +892,15 @@ public final class PlayGame {
     }
     if (round.statisticsDue(roundNow())) {
       RoundStatistics statistics = round.statistics();
+      Optional<RandomRanking> ranking =
+          level.rankingOf(statistics, round.exploredMap().exploration());
       awaitingInformation =
           SpokenStatistics.of(
-              statistics, isNewHighscore(statistics), options.mood(), level, controls);
+              statistics, isNewHighscore(statistics), options.mood(), level, controls, ranking);
       display.show(
           new RecordScreen(
               ShownResult.headingOf(statistics.ending(), level),
-              ShownRecord.rowsOf(statistics, options.mood(), level)));
+              ShownRecord.rowsOf(statistics, options.mood(), level, ranking)));
       speaker.say(awaitingInformation);
       playResultMusicAfter(statistics.ending());
       nextStoryLevel = storyLevelAfter(statistics.ending());

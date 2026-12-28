@@ -374,6 +374,25 @@ ein Beispiel-Level stehen in `docs/levels/zufall.md`.
   Treffer, Kopfschüsse. Bei „Zufällig“ wird y erst hier verraten. Kein Highscore, weil
   Zufallslevel ungleich schwer sind. Tippen führt zurück ins Zufallsmenü, „Start“ ist
   gewählt.
+- Ranking (seit LF-040, Plan `docs/agents/plans/2026-12-28-ranking-im-zufallsmodus.md`,
+  Formeln in `docs/levels/zufall.md`): Nur bei erreichtem Fahrstuhl bewertet das Spiel die
+  Runde mit drei Einzelrängen und einem Gesamtrang auf der Skala S (ab 90 %), A (ab 75 %),
+  B (ab 60 %), C (ab 40 %), D (darunter).
+  - Zeit: Sollzeit 1 Sekunde je Bodenkachel; bis zur Sollzeit 100 %, danach gerade fallend
+    bis 0 % beim Dreifachen. Pausen zählen nicht.
+  - Erkundung: aufgedeckte Bodenkacheln der Karte (wie im Pausemenü) durch alle
+    Bodenkacheln.
+  - Zombies: endgültig getötete durch alle Zombies des Levels. Bei 0 Zombies entfällt der
+    Wert in Rechnung, Ansage und Anzeige.
+  - Gesamtrang: Durchschnitt der vorhandenen Prozentwerte, dieselben Schwellen.
+  - Ansage: „Fahrstuhl erreicht. Rang A. Zeit S, Erkundung B, Zombies S. 2 von 3 Zombies
+    in 3 Minuten 12. 68 Prozent erkundet. 10 Schüsse, …“; niedlich „Einhörner S“.
+  - Tabelle: Rang, Zeit („S, 3:12“), Erkundung („B, 68 %“), Zombies („S, 2 von 3“, ohne
+    Zombies „0 von 0“), Schüsse, Treffer, Kopfschüsse. „Dauer“ wird zu „Zeit“.
+  - Prozente werden abgerundet (89,6 % → „89 %“, Rang A), damit Anzeige und Rang sich nicht
+    widersprechen.
+  - Bei Tod gibt es keinen Rang, das Ergebnis bleibt wie oben. Briefing und Zufallsmenü
+    verraten die Sollzeit nicht.
 
 ## Arcade
 
