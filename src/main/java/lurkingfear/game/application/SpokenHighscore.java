@@ -11,7 +11,6 @@ import lurkingfear.game.domain.Mood;
 final class SpokenHighscore {
 
   static final String TITLE = ShownRecord.HEADING + ".";
-  static final String HOW_TO_RETURN = "Dreh dich nach links und tippe, um zurückzukehren.";
 
   private static final String NO_HIGHSCORE =
       "Noch kein Highscore. Spiele den Arcade-Modus, um einen aufzustellen.";
@@ -34,6 +33,11 @@ final class SpokenHighscore {
 
   private SpokenHighscore() {}
 
+  static String howToReturn(ControlScheme controls) {
+    return controls.either(
+        "Dreh dich nach links und tippe, um zurückzukehren.", "Escape kehrt zurück.");
+  }
+
   static Announcement nameOf(HighscoreItem item, Optional<Highscore> highscore, Mood mood) {
     return switch (item) {
       case BACK -> new Announcement(BACK);
@@ -41,9 +45,15 @@ final class SpokenHighscore {
     };
   }
 
-  static Announcement describe(HighscoreItem item, Optional<Highscore> highscore, Mood mood) {
+  static Announcement describe(
+      HighscoreItem item, Optional<Highscore> highscore, Mood mood, ControlScheme controls) {
     return switch (item) {
-      case BACK -> new Announcement("Zurück. Tippe, um zum Hauptmenü zurückzukehren.");
+      case BACK ->
+          Announcement.of(
+              "Zurück.",
+              controls.either(
+                  "Tippe, um zum Hauptmenü zurückzukehren.",
+                  "Enter oder Escape kehrt zum Hauptmenü zurück."));
       case RECORD -> recordOf(highscore, mood);
     };
   }

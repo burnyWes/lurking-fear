@@ -1043,8 +1043,8 @@ Plan LF-011 (`docs/agents/plans/2026-12-23-android.md`).
 
 - Chrome auf Android, die Seite unter `https://burnywes.github.io/lurking-fear/` als Web-App
   installiert. Kein nativer Wrapper, kein Store.
-- Erkannt wird Android an „Android“ in `navigator.userAgent` (`PlatformDetection`). Alles
-  andere, auch der Desktop, zählt als iPhone.
+- Erkannt wird Android an „Android“ in `navigator.userAgent` (`PlatformDetection`). Bis
+  LF-037 zählte alles andere, auch der Desktop, als iPhone, seither siehe „Steuerung am PC“.
 
 ### Unterschiede zum iPhone
 
@@ -1084,6 +1084,73 @@ Ein Android-Gerät gibt es nicht, geprüft wird im Emulator von Android Studio.
 - Drehen: „Extended Controls → Virtual sensors“, dort das Gerät um die Hochachse drehen.
 - Gesten mit der Maus: Ziehen für Wischen, Klicken für Tippen.
 - Richtungshören und Zielgenauigkeit lassen sich im Emulator nicht beurteilen.
+
+## Steuerung am PC
+
+Plan LF-037 (`docs/agents/plans/2026-12-28-tastatursteuerung-am-pc.md`).
+
+### Erkennung
+
+- `PlatformDetection` liest einmal beim Start `navigator.userAgent` und
+  `navigator.maxTouchPoints`:
+  - „Android“ ergibt Android.
+  - „iPhone“ oder „iPad“ ergibt iPhone, ebenso „Macintosh“ mit mehr als einem Touchpunkt,
+    denn so meldet sich iPadOS (https://developer.apple.com/forums/thread/119186).
+  - Alles andere ergibt `PC`.
+- Am PC wird keine Lagesensor-Freigabe angefragt, `TouchInput` und `BackNavigationGuard`
+  werden nicht angebunden. Die Blickrichtung kommt aus `KeyboardHeading`.
+- Die Startansage lautet „Screenreader jetzt ausschalten, bei NVDA mit NVDA plus Q. Drücke
+  Enter, um das Hauptmenü zu öffnen.“ Ein `role="application"` gibt es nicht.
+- Alle gesprochenen Hilfen nennen am PC Tasten statt Gesten (`ControlScheme`).
+
+### Tastenbelegung
+
+Gelesen wird `KeyboardEvent.code`, also die Position der Taste, damit WASD bei jeder
+Belegung gleich liegt. Mit Strg, Alt oder Meta gedrückte Tasten gehören dem Browser.
+Pfeile, Leertaste und die übrigen belegten Tasten scrollen die Seite nicht.
+
+- Startbildschirm: Enter oder Leertaste öffnet das Hauptmenü, I wiederholt, Escape tut
+  nichts.
+- Drehmenüs (Hauptmenü, Optionen, Pause, Highscore, Zufallsmenü):
+  - Pfeil links und rechts springen genau einen Punkt (30°) weiter, mit Ansage, Klang und
+    Gleitbewegung wie beim Drehen. Am Rand bleibt die Auswahl stehen und der Punkt wird
+    erneut angesagt. Tastenwiederholungen zählen nicht.
+  - Enter und Leertaste bestätigen oder schalten um wie Tippen, I ersetzt „nach oben
+    wischen“.
+  - Escape springt in Optionen, Highscore und Zufallsmenü sofort zurück, als wäre „Zurück“
+    gewählt, und zwar auf den Punkt, von dem aus man das Untermenü geöffnet hat. Im
+    Hauptmenü sagt es „Hauptmenü.“ und den gewählten Punkt an.
+- Optionen und Zufallsmenü: Pfeil hoch erhöht, Pfeil runter senkt den Wert, wie nach rechts
+  bzw. links wischen. Gehalten wiederholt sich die Änderung.
+- Briefing und Ergebnis: Enter, Leertaste und Escape machen weiter.
+- Runde:
+  - Pfeil links und rechts drehen gleichmäßig mit dem Drehtempo, solange sie gedrückt sind,
+    mit Umschalt dreimal so schnell. Sind beide gedrückt, gilt der zuletzt gedrückte.
+  - Pfeil hoch läuft vorwärts, Pfeil runter rückwärts, solange gedrückt. Nach der Pause
+    beginnt das Laufen erst mit einem neuen Druck.
+  - Leertaste schießt einmal je Druck, R lädt nach, C wechselt die Waffe, I sagt den Status
+    an, Escape pausiert.
+- Pause: Escape spielt weiter, mit derselben Blickrichtung wie vor der Pause.
+  - Mit Karte verschieben W, A, S und D sie um eine Bildbreite je Sekunde, bis an ihren
+    Rand.
+  - Pfeil hoch zoomt hinein, Pfeil runter heraus, 3,5 Kacheln je Sekunde zwischen 3 und 10
+    Kacheln. Der Zoomklang erklingt bei jeder ganzen Kachel.
+  - U sagt die Umgebung an.
+- Verliert das Fenster den Fokus, gelten alle Tasten als losgelassen: Laufen, Drehen und
+  Kartenbewegung stoppen.
+
+### Drehtempo
+
+- Neuer Punkt „Drehtempo“ in den Optionen, nur am PC, an der Stelle von „Vibration“:
+  Zurück · Sprechtempo · Sprachlautstärke · Effektlautstärke · Musiklautstärke · Zielhilfe ·
+  Richtungen · Drehtempo · Farben · Stimmung.
+- 45 bis 180 Grad pro Sekunde in Schritten von 15, voreingestellt 90. Schnelldrehen ist
+  immer das Dreifache.
+- Angesagt wird „Drehtempo 90 Grad pro Sekunde, schnell 270.“, gezeigt „Drehtempo 90°/s“.
+  Pfeil hoch und runter ändern, Enter setzt auf 90 zurück. Am Rand „Schneller geht es
+  nicht.“ bzw. „Langsamer geht es nicht.“
+- Gespeichert als `turn=90`. Fehlt der Wert oder ist er ungültig, gilt 90, die übrigen
+  Einstellungen bleiben.
 
 ## Updates und Offline
 

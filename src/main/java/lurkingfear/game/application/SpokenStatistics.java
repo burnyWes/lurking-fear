@@ -18,13 +18,14 @@ final class SpokenStatistics {
   private SpokenStatistics() {}
 
   private static final String NEW_HIGHSCORE = "Neuer Highscore!";
-  private static final String HOW_TO_OPEN_MAIN_MENU = "Tippe, um das Hauptmenü zu öffnen.";
-  private static final String HOW_TO_RETURN_TO_RANDOM_MODE =
-      "Tippe, um zum Zufallsmodus zurückzukehren.";
   private static final String NO_ENEMIES = "Keine " + EnemyNames.ALL_ENEMIES;
 
   static Announcement of(
-      RoundStatistics statistics, boolean newHighscore, Mood mood, PlayedLevel level) {
+      RoundStatistics statistics,
+      boolean newHighscore,
+      Mood mood,
+      PlayedLevel level,
+      ControlScheme controls) {
     Announcement opening = new Announcement(openingFor(statistics.ending(), mood, level));
     Announcement summary =
         level instanceof PlayedLevel.Random random
@@ -32,7 +33,7 @@ final class SpokenStatistics {
             : summaryOf(statistics, mood);
     return (newHighscore ? opening.then(NEW_HIGHSCORE) : opening)
         .then(summary)
-        .then(closingFor(statistics.ending(), level));
+        .then(closingFor(statistics.ending(), level, controls));
   }
 
   static Announcement summaryOf(RoundStatistics statistics, Mood mood) {
@@ -71,18 +72,20 @@ final class SpokenStatistics {
     };
   }
 
-  private static String closingFor(RoundEnding ending, PlayedLevel level) {
+  private static String closingFor(RoundEnding ending, PlayedLevel level, ControlScheme controls) {
+    String press = controls.either("Tippe", "Drücke Enter");
+    String openMainMenu = press + ", um das Hauptmenü zu öffnen.";
     return switch (level) {
-      case PlayedLevel.Random random -> HOW_TO_RETURN_TO_RANDOM_MODE;
+      case PlayedLevel.Random random -> press + ", um zum Zufallsmodus zurückzukehren.";
       case PlayedLevel.Story story ->
           story
               .level()
               .next()
               .filter(next -> ending == RoundEnding.EXIT_REACHED)
-              .map(next -> "Tippe, um Level " + next.number() + " zu starten.")
-              .orElse(HOW_TO_OPEN_MAIN_MENU);
-      case PlayedLevel.Tutorial tutorial -> HOW_TO_OPEN_MAIN_MENU;
-      case PlayedLevel.Arcade arcade -> HOW_TO_OPEN_MAIN_MENU;
+              .map(next -> press + ", um Level " + next.number() + " zu starten.")
+              .orElse(openMainMenu);
+      case PlayedLevel.Tutorial tutorial -> openMainMenu;
+      case PlayedLevel.Arcade arcade -> openMainMenu;
     };
   }
 

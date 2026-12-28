@@ -34,6 +34,16 @@ public record MapView(double tilesAcross, Position center) {
     return new MapView(tilesAcross, bounds.clamp(moved));
   }
 
+  public MapView shifted(double rightMeters, double aheadMeters, TileBounds bounds) {
+    Position moved =
+        new Position(center.rightMeters() + rightMeters, center.aheadMeters() + aheadMeters);
+    return new MapView(tilesAcross, bounds.clamp(moved));
+  }
+
+  public MapView zoomed(double tilesAcrossDelta, TileBounds bounds) {
+    return new MapView(withinZoomLimits(tilesAcross + tilesAcrossDelta), bounds.clamp(center));
+  }
+
   public MapView pinched(
       ScreenPoint midpointBefore,
       ScreenPoint midpointAfter,
@@ -43,10 +53,7 @@ public record MapView(double tilesAcross, Position center) {
     if (spread <= 0) {
       throw new IllegalArgumentException("a pinch must spread by a positive factor");
     }
-    MapView zoomed =
-        new MapView(
-            Math.max(CLOSEST_TILES_ACROSS, Math.min(FARTHEST_TILES_ACROSS, tilesAcross / spread)),
-            center);
+    MapView zoomed = new MapView(withinZoomLimits(tilesAcross / spread), center);
     Position held = pointUnder(midpointBefore, frame);
     Position landed = zoomed.pointUnder(midpointAfter, frame);
     Position shifted =
@@ -74,6 +81,10 @@ public record MapView(double tilesAcross, Position center) {
       return Optional.of(Sound.MAP_ZOOM_OUT);
     }
     return Optional.empty();
+  }
+
+  private static double withinZoomLimits(double tiles) {
+    return Math.max(CLOSEST_TILES_ACROSS, Math.min(FARTHEST_TILES_ACROSS, tiles));
   }
 
   private double metersPerPixelIn(ScreenArea frame) {

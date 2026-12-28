@@ -280,7 +280,10 @@ class PlayGameTest {
 
     assertThat(speaker.spoken()).hasSize(spokenBefore + 1);
     assertThat(speaker.lastSpoken())
-        .isEqualTo(LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY).spoken().text());
+        .isEqualTo(
+            LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY, ControlScheme.TOUCH)
+                .spoken()
+                .text());
     assertThat(stage.listener()).isEqualTo(new Position(10, 10));
     assertThat(stage.takePlayed())
         .containsExactly(
@@ -315,7 +318,8 @@ class PlayGameTest {
     clock.advance(5000);
     game.onFrame();
 
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY, ControlScheme.TOUCH);
     assertThat(display.lastScreen()).isEqualTo(briefing.shownAt(SpeechRate.NORMAL));
     assertThat(speaker.lastSpoken()).isEqualTo(briefing.spoken().text());
     assertThat(display.screens()).noneMatch(RoundScreen.class::isInstance);
@@ -328,7 +332,8 @@ class PlayGameTest {
     openMenu();
     touch(game, tap());
 
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY, ControlScheme.TOUCH);
     assertThat(display.lastScreen()).isEqualTo(briefing.shownAt(SpeechRate.NORMAL));
     assertThat(speaker.phrasesOfLastSpoken()).isEqualTo(briefing.spoken().phrases());
     assertThat(stage.listener()).isNull();
@@ -341,7 +346,8 @@ class PlayGameTest {
     game.onFrame();
     touch(game, tap());
 
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY, ControlScheme.TOUCH);
     assertThat(display.lastScreen()).isEqualTo(briefing.shownAt(SpeechRate.NORMAL));
     assertThat(speaker.lastSpoken()).isEqualTo(briefing.spoken().text());
     assertThat(display.screens()).noneMatch(RoundScreen.class::isInstance);
@@ -374,7 +380,8 @@ class PlayGameTest {
   @Test
   void a_swipe_up_on_the_briefing_shows_and_reads_it_again() {
     openTutorialBriefing();
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY, ControlScheme.TOUCH);
     int shownBefore = display.screens().size();
 
     touch(game, swipeUp());
@@ -410,7 +417,10 @@ class PlayGameTest {
     touch(game, swipeUp());
 
     assertThat(spokenAtStart)
-        .isEqualTo(LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY).spoken().text());
+        .isEqualTo(
+            LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY, ControlScheme.TOUCH)
+                .spoken()
+                .text());
     assertThat(speaker.lastSpoken()).startsWith(GESTURES);
   }
 
@@ -434,7 +444,8 @@ class PlayGameTest {
 
     assertThat(display.lastScreen())
         .isEqualTo(
-            LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY).shownAt(new SpeechRate(110)));
+            LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY, ControlScheme.TOUCH)
+                .shownAt(new SpeechRate(110)));
   }
 
   @Test
@@ -443,7 +454,8 @@ class PlayGameTest {
 
     openTutorialBriefing();
 
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.CUTE);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.CUTE, ControlScheme.TOUCH);
     assertThat(display.lastScreen()).isEqualTo(briefing.shownAt(SpeechRate.NORMAL));
     assertThat(speaker.lastSpoken()).isEqualTo(briefing.spoken().text());
   }
@@ -2358,7 +2370,10 @@ class PlayGameTest {
     startRound();
 
     assertThat(speaker.lastSpoken())
-        .isEqualTo(LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.CUTE).spoken().text());
+        .isEqualTo(
+            LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.CUTE, ControlScheme.TOUCH)
+                .spoken()
+                .text());
   }
 
   @Test
@@ -3809,7 +3824,9 @@ class PlayGameTest {
   }
 
   private static final String STORY_STARTED =
-      LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY).spoken().text();
+      LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY, ControlScheme.TOUCH)
+          .spoken()
+          .text();
   private static final TouchSample TOP_EDGE = new TouchSample(200, 100, 0);
   private static final TouchSample TOP_EDGE_RELEASED = new TouchSample(200, 100, 60_000);
   private static final TouchSample MIDDLE = new TouchSample(200, 400, 0);
@@ -4099,7 +4116,7 @@ class PlayGameTest {
     touch(game, tap());
     assertThat(display.lastScreen())
         .isEqualTo(
-            LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY)
+            LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY, ControlScheme.TOUCH)
                 .shownAt(SpeechRate.NORMAL));
     touch(game, tap());
 
@@ -4168,7 +4185,9 @@ class PlayGameTest {
   }
 
   private static final String LEVEL_TWO_STARTED =
-      LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY).spoken().text();
+      LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY, ControlScheme.TOUCH)
+          .spoken()
+          .text();
   private static final Position LEVEL_TWO_START = new Position(1.5, 0.5);
 
   @Test

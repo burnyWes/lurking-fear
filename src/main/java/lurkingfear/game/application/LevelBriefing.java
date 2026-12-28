@@ -12,15 +12,9 @@ import lurkingfear.game.domain.ZombieCount;
 
 final class LevelBriefing {
 
-  static final String PROMPT = "Tippe auf den Bildschirm, um zu starten.";
-
   private static final String SHOWN_SEPARATOR = " — ";
   private static final String SPOKEN_SEPARATOR = ", ";
 
-  private static final List<String> HOW_TO_REACH_THE_LIFT =
-      List.of("Der Fahrstuhl pingt alle drei Sekunden.", SpokenControls.WALKING);
-  private static final List<String> HOW_TO_WALK_AND_FIGHT =
-      Stream.concat(Stream.of(SpokenControls.WALKING), SpokenControls.GESTURES.stream()).toList();
   private static final List<String> CARRIED_OVER =
       List.of(
           "Waffen und Gesundheit hast du aus Level 1 mitgenommen.",
@@ -28,19 +22,27 @@ final class LevelBriefing {
 
   private final List<String> title;
   private final List<List<String>> sentencesByParagraph;
+  private final String prompt;
 
-  private LevelBriefing(List<String> title, List<List<String>> sentencesByParagraph) {
+  private LevelBriefing(
+      List<String> title, List<List<String>> sentencesByParagraph, ControlScheme controls) {
     this.title = title;
     this.sentencesByParagraph = sentencesByParagraph;
+    this.prompt = promptFor(controls);
   }
 
-  static LevelBriefing of(PlayedLevel level, Mood mood) {
+  static LevelBriefing of(PlayedLevel level, Mood mood, ControlScheme controls) {
     return switch (level) {
-      case PlayedLevel.Tutorial tutorial -> tutorial(mood);
-      case PlayedLevel.Story story -> story(story.level(), mood);
-      case PlayedLevel.Arcade arcade -> arcade(mood);
-      case PlayedLevel.Random random -> random(random, mood);
+      case PlayedLevel.Tutorial tutorial -> tutorial(mood, controls);
+      case PlayedLevel.Story story -> story(story.level(), mood, controls);
+      case PlayedLevel.Arcade arcade -> arcade(mood, controls);
+      case PlayedLevel.Random random -> random(random, mood, controls);
     };
+  }
+
+  static String promptFor(ControlScheme controls) {
+    return controls.either(
+        "Tippe auf den Bildschirm, um zu starten.", "Drücke Enter, um zu starten.");
   }
 
   String heading() {
@@ -56,16 +58,19 @@ final class LevelBriefing {
         Stream.of(
                 Stream.of(String.join(SPOKEN_SEPARATOR, title) + "."),
                 sentencesByParagraph.stream().flatMap(List::stream),
-                Stream.of(PROMPT))
+                Stream.of(prompt))
             .flatMap(phrases -> phrases)
             .toList());
   }
 
   BriefingScreen shownAt(SpeechRate pace) {
-    return new BriefingScreen(heading(), paragraphs(), PROMPT, pace);
+    return new BriefingScreen(heading(), paragraphs(), prompt, pace);
   }
 
-  private static LevelBriefing tutorial(Mood mood) {
+  private static LevelBriefing tutorial(Mood mood, ControlScheme controls) {
+    String turnThere =
+        controls.either(
+            "dreh dich mit dem Handy dorthin", "dreh dich mit Pfeil links und rechts dorthin");
     List<String> corridor =
         switch (mood) {
           case SCARY ->
@@ -73,8 +78,7 @@ final class LevelBriefing {
                   "Bevor du dich hinauswagst, übst du hier, in einem langen, leeren Gang.",
                   "Vor dir steht ein Zombie.",
                   "Er rührt sich nicht.",
-                  "Hör genau hin, woher sein Stöhnen kommt, dreh dich mit dem Handy dorthin und"
-                      + " schieß.",
+                  "Hör genau hin, woher sein Stöhnen kommt, " + turnThere + " und schieß.",
                   "Fällt er, steht der nächste auf, jedes Mal ein Stück weiter hinten.",
                   "Fünf sind es insgesamt.");
           case CUTE ->
@@ -82,24 +86,40 @@ final class LevelBriefing {
                   "Bevor du dich hinauswagst, übst du hier, in einem langen, leeren Gang.",
                   "Vor dir steht ein Einhorn.",
                   "Es rührt sich nicht und wartet nur darauf, dich zu verknuddeln.",
-                  "Hör genau hin, woher sein Schnauben kommt, dreh dich mit dem Handy dorthin und"
-                      + " schieß.",
+                  "Hör genau hin, woher sein Schnauben kommt, " + turnThere + " und schieß.",
                   "Ist es versorgt, taucht das nächste auf, jedes Mal ein Stück weiter hinten.",
                   "Fünf sind es insgesamt.");
         };
     return new LevelBriefing(
-        List.of("Tutorial", "Der Gang"), List.of(corridor, SpokenControls.GESTURES));
+        List.of("Tutorial", "Der Gang"),
+        List.of(corridor, SpokenControls.fighting(controls)),
+        controls);
   }
 
-  private static LevelBriefing story(StoryLevel storyLevel, Mood mood) {
+  private static LevelBriefing story(StoryLevel storyLevel, Mood mood, ControlScheme controls) {
     return switch (storyLevel) {
       case ONE ->
           new LevelBriefing(
-              List.of("Level 1", "Der 13. Stock"), List.of(levelOne(mood), HOW_TO_REACH_THE_LIFT));
+              List.of("Level 1", "Der 13. Stock"),
+              List.of(levelOne(mood), howToReachTheLift(controls)),
+              controls);
       case TWO ->
           new LevelBriefing(
-              List.of("Level 2", "Der 11. Stock"), List.of(levelTwo(mood), CARRIED_OVER));
+              List.of("Level 2", "Der 11. Stock"), List.of(levelTwo(mood), CARRIED_OVER), controls);
     };
+  }
+
+  private static List<String> howToReachTheLift(ControlScheme controls) {
+    return Stream.concat(
+            Stream.of("Der Fahrstuhl pingt alle drei Sekunden."),
+            SpokenControls.walking(controls).stream())
+        .toList();
+  }
+
+  private static List<String> howToWalkAndFight(ControlScheme controls) {
+    return Stream.concat(
+            SpokenControls.walking(controls).stream(), SpokenControls.fighting(controls).stream())
+        .toList();
   }
 
   private static List<String> levelOne(Mood mood) {
@@ -160,7 +180,7 @@ final class LevelBriefing {
     };
   }
 
-  private static LevelBriefing arcade(Mood mood) {
+  private static LevelBriefing arcade(Mood mood, ControlScheme controls) {
     List<String> hall =
         switch (mood) {
           case SCARY ->
@@ -178,10 +198,10 @@ final class LevelBriefing {
                   "Halte so lange durch, wie du kannst.",
                   "Jeder Treffer zählt für den Highscore.");
         };
-    return new LevelBriefing(List.of("Arcade"), List.of(hall));
+    return new LevelBriefing(List.of("Arcade"), List.of(hall), controls);
   }
 
-  private static LevelBriefing random(PlayedLevel.Random level, Mood mood) {
+  private static LevelBriefing random(PlayedLevel.Random level, Mood mood, ControlScheme controls) {
     List<String> floor = new ArrayList<>();
     floor.add("Der Fahrstuhl hält, wo er will.");
     floor.add("Die Türen öffnen sich auf ein Stockwerk, das du nicht kennst.");
@@ -198,7 +218,9 @@ final class LevelBriefing {
     floor.add("Klingt er dumpf, liegen Wände zwischen dir und ihm.");
     floor.addAll(company(level, mood));
     return new LevelBriefing(
-        List.of("Zufall", "Ein unbekanntes Stockwerk"), List.of(floor, HOW_TO_WALK_AND_FIGHT));
+        List.of("Zufall", "Ein unbekanntes Stockwerk"),
+        List.of(floor, howToWalkAndFight(controls)),
+        controls);
   }
 
   private static List<String> company(PlayedLevel.Random level, Mood mood) {

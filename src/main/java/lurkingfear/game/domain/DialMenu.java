@@ -5,7 +5,7 @@ import java.util.Optional;
 
 public final class DialMenu<I> {
 
-  static final double ITEM_WIDTH = 30;
+  public static final double ITEM_WIDTH = 30;
   static final double HOLD_MARGIN = 5;
 
   private final List<I> items;
@@ -37,6 +37,13 @@ public final class DialMenu<I> {
 
   public Optional<I> selected() {
     return selected;
+  }
+
+  public boolean canStep(Turn turn) {
+    return selected
+        .map(item -> items.indexOf(item) + (turn == Turn.RIGHT ? 1 : -1))
+        .filter(neighbour -> neighbour >= 0 && neighbour < items.size())
+        .isPresent();
   }
 
   public Optional<MenuChange<I>> turnTo(Heading heading) {

@@ -8,19 +8,47 @@ final class SpokenPause {
   static final String HEADING = "Pause";
   static final String TITLE = HEADING + ".";
   static final String CONTINUED = "Weiter.";
-  static final Announcement HOW_TO_CHOOSE_REPEAT_AND_DESCRIBE =
-      Announcement.of(
-          SpokenMenu.TURN_TO_CHOOSE,
-          "tippe zum Bestätigen,",
-          "nach oben wischen wiederholt,",
-          SpokenPause.HOW_TO_DESCRIBE);
-  static final Announcement HOW_TO_CHOOSE_AND_DESCRIBE =
-      Announcement.of(
-          SpokenMenu.TURN_TO_CHOOSE, "tippe zum Bestätigen,", SpokenPause.HOW_TO_DESCRIBE);
 
-  private static final String HOW_TO_DESCRIBE = "mit zwei Fingern tippen beschreibt die Umgebung.";
+  private static final String HOW_TO_DESCRIBE_BY_TOUCH =
+      "mit zwei Fingern tippen beschreibt die Umgebung.";
+  private static final String HOW_TO_CONTINUE_BY_KEYS = "Escape spielt weiter.";
+  private static final String HOW_TO_EXPLORE_THE_MAP_BY_KEYS =
+      "W, A, S und D verschieben die Karte, Pfeil hoch und runter zoomen, U sagt die Umgebung"
+          + " an.";
 
   private SpokenPause() {}
+
+  static Announcement howToChooseAndRepeat(ControlScheme controls, boolean withMap) {
+    return switch (controls) {
+      case TOUCH ->
+          withMap
+              ? Announcement.of(
+                  SpokenMenu.turnToChoose(controls),
+                  SpokenMenu.tapToConfirm(controls) + ",",
+                  SpokenMenu.swipeUpRepeats(controls) + ",",
+                  HOW_TO_DESCRIBE_BY_TOUCH)
+              : SpokenMenu.howToChooseAndRepeat(controls);
+      case KEYBOARD -> SpokenMenu.howToChooseAndRepeat(controls).then(keyboardExtras(withMap));
+    };
+  }
+
+  static Announcement howToChoose(ControlScheme controls, boolean withMap) {
+    return switch (controls) {
+      case TOUCH ->
+          withMap
+              ? Announcement.of(
+                  SpokenMenu.turnToChoose(controls),
+                  SpokenMenu.tapToConfirm(controls) + ",",
+                  HOW_TO_DESCRIBE_BY_TOUCH)
+              : SpokenMenu.howToChoose(controls);
+      case KEYBOARD -> SpokenMenu.howToChoose(controls).then(keyboardExtras(withMap));
+    };
+  }
+
+  private static Announcement keyboardExtras(boolean withMap) {
+    Announcement continuing = new Announcement(HOW_TO_CONTINUE_BY_KEYS);
+    return withMap ? continuing.then(HOW_TO_EXPLORE_THE_MAP_BY_KEYS) : continuing;
+  }
 
   static String nameOf(PauseMenuItem item) {
     return switch (item) {

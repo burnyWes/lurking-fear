@@ -153,6 +153,30 @@ class DialMenuTest {
         .isInstanceOf(IllegalArgumentException.class);
   }
 
+  @Test
+  void cannot_step_beyond_the_first_or_last_item() {
+    DialMenu<String> three = new DialMenu<>(List.of(LEFT, "middle", RIGHT), "middle");
+    three.open();
+
+    assertThat(three.canStep(Turn.LEFT)).isTrue();
+    assertThat(three.canStep(Turn.RIGHT)).isTrue();
+
+    three.turnTo(heading(-30));
+
+    assertThat(three.canStep(Turn.LEFT)).isFalse();
+    assertThat(three.canStep(Turn.RIGHT)).isTrue();
+
+    three.turnTo(heading(30));
+
+    assertThat(three.canStep(Turn.RIGHT)).isFalse();
+  }
+
+  @Test
+  void cannot_step_without_a_selection() {
+    assertThat(menu.canStep(Turn.LEFT)).isFalse();
+    assertThat(menu.canStep(Turn.RIGHT)).isFalse();
+  }
+
   private static Heading heading(double degrees) {
     return new Heading(new Angle(degrees));
   }

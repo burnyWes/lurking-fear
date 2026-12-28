@@ -37,7 +37,8 @@ class GameSettingsTest {
                 AimAssistSetting.defaults(),
                 Mood.SCARY,
                 ColorScheme.NORMAL,
-                DirectionStyle.COMPASS));
+                DirectionStyle.COMPASS,
+                TurnSpeed.standard()));
   }
 
   @Test
@@ -82,7 +83,8 @@ class GameSettingsTest {
                 HIT,
                 Mood.CUTE,
                 ColorScheme.NORMAL,
-                DirectionStyle.COMPASS));
+                DirectionStyle.COMPASS,
+                TurnSpeed.standard()));
   }
 
   @Test
@@ -116,7 +118,8 @@ class GameSettingsTest {
                 HIT,
                 Mood.CUTE,
                 ColorScheme.INVERTED,
-                DirectionStyle.COMPASS));
+                DirectionStyle.COMPASS,
+                TurnSpeed.standard()));
   }
 
   @Test
@@ -150,5 +153,15 @@ class GameSettingsTest {
     assertThat(inverted.withAimAssist(HIT).colors()).isEqualTo(ColorScheme.INVERTED);
     assertThat(inverted.withAudio(AudioSettings.defaults().slower()).colors())
         .isEqualTo(ColorScheme.INVERTED);
+  }
+
+  @Test
+  void the_turn_speed_starts_at_ninety_and_changes_alone() {
+    GameSettings faster = GameSettings.defaults().withTurnSpeed(new TurnSpeed(120));
+
+    assertThat(GameSettings.defaults().turnSpeed()).isEqualTo(TurnSpeed.standard());
+    assertThat(faster).isEqualTo(GameSettings.defaults().withTurnSpeed(new TurnSpeed(120)));
+    assertThat(faster.withTurnSpeed(TurnSpeed.standard())).isEqualTo(GameSettings.defaults());
+    assertThat(faster.withMood(Mood.CUTE).turnSpeed()).isEqualTo(new TurnSpeed(120));
   }
 }

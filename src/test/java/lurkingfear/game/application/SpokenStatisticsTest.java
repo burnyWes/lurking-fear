@@ -27,7 +27,8 @@ class SpokenStatisticsTest {
                         3),
                     false,
                     Mood.SCARY,
-                    new PlayedLevel.Arcade())
+                    new PlayedLevel.Arcade(),
+                    ControlScheme.TOUCH)
                 .text())
         .isEqualTo(
             "Tutorial geschafft. 5 Zombies in 1 Minute 42. 23 Schüsse, 14 Treffer, davon 3"
@@ -41,7 +42,8 @@ class SpokenStatisticsTest {
                     statisticsWith(Kills.none().plus(EnemyKind.ZOMBIE, 2).plus(EnemyKind.DOG, 5)),
                     true,
                     Mood.SCARY,
-                    new PlayedLevel.Arcade())
+                    new PlayedLevel.Arcade(),
+                    ControlScheme.TOUCH)
                 .phrases())
         .containsExactly(
             "Du bist tot.",
@@ -68,7 +70,8 @@ class SpokenStatisticsTest {
                         5),
                     false,
                     Mood.SCARY,
-                    new PlayedLevel.Arcade())
+                    new PlayedLevel.Arcade(),
+                    ControlScheme.TOUCH)
                 .text())
         .contains("5 Zombies in 42 Sekunden.");
   }
@@ -86,7 +89,8 @@ class SpokenStatisticsTest {
                         5),
                     false,
                     Mood.SCARY,
-                    new PlayedLevel.Arcade())
+                    new PlayedLevel.Arcade(),
+                    ControlScheme.TOUCH)
                 .text())
         .contains("in 2 Minuten.");
   }
@@ -104,7 +108,8 @@ class SpokenStatisticsTest {
                         1),
                     false,
                     Mood.SCARY,
-                    new PlayedLevel.Arcade())
+                    new PlayedLevel.Arcade(),
+                    ControlScheme.TOUCH)
                 .text())
         .contains("1 Zombie in 1 Minute 1. 1 Schuss, 1 Treffer, davon 1 Kopfschuss.");
   }
@@ -122,7 +127,8 @@ class SpokenStatisticsTest {
                         4),
                     false,
                     Mood.SCARY,
-                    new PlayedLevel.Arcade())
+                    new PlayedLevel.Arcade(),
+                    ControlScheme.TOUCH)
                 .text())
         .isEqualTo(
             "Du bist tot. 7 Zombies in 3 Minuten 12. 40 Schüsse, 30 Treffer, davon 4"
@@ -142,7 +148,8 @@ class SpokenStatisticsTest {
                         9),
                     true,
                     Mood.SCARY,
-                    new PlayedLevel.Arcade())
+                    new PlayedLevel.Arcade(),
+                    ControlScheme.TOUCH)
                 .text())
         .isEqualTo(
             "Du bist tot. Neuer Highscore! 23 Zombies in 4 Minuten 12. 80 Schüsse, 60 Treffer,"
@@ -162,7 +169,8 @@ class SpokenStatisticsTest {
                         4),
                     false,
                     Mood.CUTE,
-                    new PlayedLevel.Arcade())
+                    new PlayedLevel.Arcade(),
+                    ControlScheme.TOUCH)
                 .text())
         .isEqualTo(
             "Du bist verknuddelt. 7 Einhörner in 3 Minuten 12. 40 Schüsse, 30 Treffer, davon 4"
@@ -182,7 +190,8 @@ class SpokenStatisticsTest {
                         1),
                     false,
                     Mood.CUTE,
-                    new PlayedLevel.Arcade())
+                    new PlayedLevel.Arcade(),
+                    ControlScheme.TOUCH)
                 .text())
         .contains("1 Einhorn in 1 Minute 1. 1 Schuss, 1 Treffer, davon 1 Herztreffer.");
   }
@@ -218,13 +227,15 @@ class SpokenStatisticsTest {
                     statisticsWith(Kills.none().plus(EnemyKind.ZOMBIE, 2).plus(EnemyKind.DOG, 5)),
                     false,
                     Mood.CUTE,
-                    new PlayedLevel.Arcade())
+                    new PlayedLevel.Arcade(),
+                    ControlScheme.TOUCH)
                 .text())
         .contains("Du bist verknuddelt. 5 Welpen und 2 Einhörner in 3 Minuten 12.");
   }
 
   private static String spokenScaryKills(Kills kills) {
-    return SpokenStatistics.of(statisticsWith(kills), false, Mood.SCARY, new PlayedLevel.Arcade())
+    return SpokenStatistics.of(
+            statisticsWith(kills), false, Mood.SCARY, new PlayedLevel.Arcade(), ControlScheme.TOUCH)
         .text();
   }
 
@@ -240,7 +251,8 @@ class SpokenStatisticsTest {
                     exitReachedAfterEightySeconds(),
                     false,
                     Mood.SCARY,
-                    new PlayedLevel.Story(StoryLevel.ONE))
+                    new PlayedLevel.Story(StoryLevel.ONE),
+                    ControlScheme.TOUCH)
                 .text())
         .isEqualTo(
             "Level 1 geschafft. 1 Zombie in 1 Minute 20. 9 Schüsse, 5 Treffer, davon 1"
@@ -254,7 +266,8 @@ class SpokenStatisticsTest {
                     exitReachedAfterEightySeconds(),
                     false,
                     Mood.SCARY,
-                    new PlayedLevel.Story(StoryLevel.TWO))
+                    new PlayedLevel.Story(StoryLevel.TWO),
+                    ControlScheme.TOUCH)
                 .text())
         .isEqualTo(
             "Level 2 geschafft. 1 Zombie in 1 Minute 20. 9 Schüsse, 5 Treffer, davon 1"
@@ -268,7 +281,8 @@ class SpokenStatisticsTest {
                     statisticsWith(Kills.none()),
                     false,
                     Mood.SCARY,
-                    new PlayedLevel.Story(StoryLevel.ONE))
+                    new PlayedLevel.Story(StoryLevel.ONE),
+                    ControlScheme.TOUCH)
                 .text())
         .startsWith("Du bist tot. ")
         .endsWith("Tippe, um das Hauptmenü zu öffnen.");
@@ -291,7 +305,8 @@ class SpokenStatisticsTest {
                     exitReachedAfterEightySeconds(),
                     false,
                     Mood.SCARY,
-                    LevelBriefingTest.randomLevel(3, new ZombieCount.Rolled()))
+                    LevelBriefingTest.randomLevel(3, new ZombieCount.Rolled()),
+                    ControlScheme.TOUCH)
                 .text())
         .isEqualTo(
             "Fahrstuhl erreicht. 1 von 3 Zombies in 1 Minute 20. 9 Schüsse, 5 Treffer, davon 1"
@@ -305,7 +320,8 @@ class SpokenStatisticsTest {
                     statisticsWith(Kills.none()),
                     false,
                     Mood.CUTE,
-                    LevelBriefingTest.randomLevel(1, new ZombieCount.Exact(1)))
+                    LevelBriefingTest.randomLevel(1, new ZombieCount.Exact(1)),
+                    ControlScheme.TOUCH)
                 .text())
         .startsWith("Du bist verknuddelt. 0 von 1 Einhorn in ")
         .endsWith("Tippe, um zum Zufallsmodus zurückzukehren.");

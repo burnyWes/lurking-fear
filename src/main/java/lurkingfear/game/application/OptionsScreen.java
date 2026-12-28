@@ -29,6 +29,8 @@ import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.Speaker;
 import lurkingfear.game.domain.SpeechRate;
+import lurkingfear.game.domain.Turn;
+import lurkingfear.game.domain.TurnSpeed;
 import lurkingfear.game.domain.Volume;
 
 final class OptionsScreen {
@@ -43,6 +45,7 @@ final class OptionsScreen {
   private final Display display;
   private final SettingsStore store;
   private final Clock clock;
+  private final ControlScheme controls;
   private final DialMenu<OptionsItem> menu;
   private final Set<OptionsItem> explained = EnumSet.noneOf(OptionsItem.class);
   private GameSettings settings = GameSettings.defaults();
@@ -57,6 +60,7 @@ final class OptionsScreen {
       SettingsStore store,
       Clock clock,
       DevicePlatform platform) {
+    this.controls = ControlScheme.of(platform);
     this.speaker = speaker;
     this.stage = stage;
     this.music = music;
@@ -79,7 +83,7 @@ final class OptionsScreen {
     showSelection();
     speaker.say(
         TITLE
-            .then(SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT)
+            .then(SpokenMenu.howToChooseAndRepeat(controls))
             .then(SpokenOptions.stateOf(OptionsItem.BACK, settings)));
   }
 
@@ -112,6 +116,10 @@ final class OptionsScreen {
     return settings.directions();
   }
 
+  TurnSpeed turnSpeed() {
+    return settings.turnSpeed();
+  }
+
   OptionsOrigin origin() {
     return origin;
   }
@@ -122,6 +130,17 @@ final class OptionsScreen {
 
   void turnTo(Heading heading) {
     menu.turnTo(heading).ifPresent(this::announce);
+  }
+
+  boolean canStep(Turn turn) {
+    return menu.canStep(turn);
+  }
+
+  void repeatSelected() {
+    say(
+        menu.selected()
+            .map(item -> SpokenOptions.stateOf(item, settings))
+            .orElse(SpokenMenu.NOTHING_SELECTED));
   }
 
   void describe() {
@@ -135,10 +154,18 @@ final class OptionsScreen {
   void respondTo(Gesture gesture) {
     switch (gesture) {
       case TAP_TOP, TAP_BOTTOM -> switchSelected();
-      case SWIPE_RIGHT -> menu.selected().ifPresent(this::raise);
-      case SWIPE_LEFT -> menu.selected().ifPresent(this::lower);
+      case SWIPE_RIGHT -> raiseSelected();
+      case SWIPE_LEFT -> lowerSelected();
       case SWIPE_DOWN, SWIPE_UP, TWO_FINGER_TAP -> {}
     }
+  }
+
+  void raiseSelected() {
+    menu.selected().ifPresent(this::raise);
+  }
+
+  void lowerSelected() {
+    menu.selected().ifPresent(this::lower);
   }
 
   private void raise(OptionsItem item) {
@@ -152,6 +179,8 @@ final class OptionsScreen {
       changeAimAssist(settings.aimAssist().more());
     } else if (item == OptionsItem.SPEECH_RATE) {
       changeSpeechRate(audio().faster(), SpokenOptions::fasterLimit);
+    } else if (item == OptionsItem.TURN_SPEED) {
+      changeTurnSpeed(turnSpeed().faster(), SpokenOptions.TURN_SPEED_LIMIT_FASTER);
     } else {
       item.channel()
           .ifPresent(channel ->
@@ -170,6 +199,8 @@ final class OptionsScreen {
       changeAimAssist(settings.aimAssist().less());
     } else if (item == OptionsItem.SPEECH_RATE) {
       changeSpeechRate(audio().slower(), SpokenOptions::slowerLimit);
+    } else if (item == OptionsItem.TURN_SPEED) {
+      changeTurnSpeed(turnSpeed().slower(), SpokenOptions.TURN_SPEED_LIMIT_SLOWER);
     } else {
       item.channel()
           .ifPresent(channel ->
@@ -191,7 +222,7 @@ final class OptionsScreen {
     }
   }
 
-  private void switchSelected() {
+  void switchSelected() {
     menu.selected().ifPresentOrElse(this::tapOn, () -> say(SpokenMenu.NOTHING_SELECTED));
   }
 
@@ -202,6 +233,7 @@ final class OptionsScreen {
         say(SpokenOptions.stateOf(item, settings));
       }
       case VIBRATION -> switchVibrationOnOrOff();
+      case TURN_SPEED -> changeTurnSpeedAudibly(TurnSpeed.standard());
       case AIM_ASSIST -> changeAimAssist(settings.aimAssist().toggled());
       case COLORS -> changeColors(settings.colors().toggled());
       case DIRECTIONS -> changeDirections(settings.directions().toggled());
@@ -217,6 +249,22 @@ final class OptionsScreen {
       stage.sampleVibration();
     }
     say(SpokenOptions.stateOf(OptionsItem.VIBRATION, settings));
+  }
+
+  private void changeTurnSpeed(TurnSpeed changed, String limitReached) {
+    if (changed.equals(turnSpeed())) {
+      say(limitReached);
+    } else {
+      changeTurnSpeedAudibly(changed);
+    }
+  }
+
+  private void changeTurnSpeedAudibly(TurnSpeed changed) {
+    if (!changed.equals(turnSpeed())) {
+      change(settings.withTurnSpeed(changed));
+      playValueChanged();
+    }
+    say(SpokenOptions.stateOf(OptionsItem.TURN_SPEED, settings));
   }
 
   private void changeAimAssist(AimAssistSetting changed) {
@@ -357,7 +405,7 @@ final class OptionsScreen {
 
   private Announcement stateAndHintOf(OptionsItem item) {
     return new Announcement(SpokenOptions.stateOf(item, settings))
-        .then(SpokenOptions.hintFor(item, origin));
+        .then(SpokenOptions.hintFor(item, origin, controls));
   }
 
   private void say(String text) {

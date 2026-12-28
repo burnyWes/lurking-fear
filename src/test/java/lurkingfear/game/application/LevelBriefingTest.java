@@ -31,7 +31,8 @@ class LevelBriefingTest {
 
   @Test
   void the_scary_tutorial_shows_the_corridor_with_a_zombie() {
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY, ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Tutorial — Der Gang");
     assertThat(briefing.paragraphs())
@@ -45,7 +46,8 @@ class LevelBriefingTest {
 
   @Test
   void the_cute_tutorial_shows_the_corridor_with_a_unicorn() {
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.CUTE);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.CUTE, ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Tutorial — Der Gang");
     assertThat(briefing.paragraphs())
@@ -60,7 +62,8 @@ class LevelBriefingTest {
 
   @Test
   void the_scary_level_one_tells_of_the_outbreak() {
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY, ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Level 1 — Der 13. Stock");
     assertThat(briefing.paragraphs())
@@ -76,7 +79,8 @@ class LevelBriefingTest {
 
   @Test
   void the_cute_level_one_tells_of_the_runaway_unicorns() {
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.CUTE);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.CUTE, ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Level 1 — Der 13. Stock");
     assertThat(briefing.paragraphs())
@@ -93,7 +97,8 @@ class LevelBriefingTest {
 
   @Test
   void the_scary_level_two_tells_of_the_stuck_lift() {
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY, ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Level 2 — Der 11. Stock");
     assertThat(briefing.paragraphs())
@@ -110,7 +115,8 @@ class LevelBriefingTest {
 
   @Test
   void the_cute_level_two_tells_of_the_squeaking_lift() {
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.CUTE);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.CUTE, ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Level 2 — Der 11. Stock");
     assertThat(briefing.paragraphs())
@@ -128,7 +134,8 @@ class LevelBriefingTest {
 
   @Test
   void the_scary_arcade_tells_of_zombies_and_dogs() {
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY, ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Arcade");
     assertThat(briefing.paragraphs())
@@ -140,7 +147,8 @@ class LevelBriefingTest {
 
   @Test
   void the_cute_arcade_tells_of_unicorns_and_puppies() {
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Arcade(), Mood.CUTE);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Arcade(), Mood.CUTE, ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Arcade");
     assertThat(briefing.paragraphs())
@@ -154,7 +162,9 @@ class LevelBriefingTest {
   @Test
   void speaks_heading_sentences_and_prompt_as_separate_phrases() {
     List<String> phrases =
-        LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY).spoken().phrases();
+        LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY, ControlScheme.TOUCH)
+            .spoken()
+            .phrases();
 
     assertThat(phrases)
         .containsExactly(
@@ -164,23 +174,26 @@ class LevelBriefingTest {
                 + " immer mehr, immer schneller.",
             "Halte so lange durch, wie du kannst.",
             "Jeder Treffer zählt für den Highscore.",
-            LevelBriefing.PROMPT);
+            LevelBriefing.promptFor(ControlScheme.TOUCH));
   }
 
   @Test
   void speaks_the_heading_with_a_comma_instead_of_the_dash() {
     List<String> phrases =
-        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY).spoken().phrases();
+        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY, ControlScheme.TOUCH)
+            .spoken()
+            .phrases();
 
     assertThat(phrases.getFirst()).isEqualTo("Level 2, Der 11. Stock.");
     assertThat(phrases).contains("Du zählst mit: 11. Stock.", "Du bist nicht allein.");
-    assertThat(phrases.getLast()).isEqualTo(LevelBriefing.PROMPT);
+    assertThat(phrases.getLast()).isEqualTo(LevelBriefing.promptFor(ControlScheme.TOUCH));
   }
 
   @Test
   void speaks_exactly_what_it_shows() {
     for (Mood mood : Mood.values()) {
-      LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), mood);
+      LevelBriefing briefing =
+          LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), mood, ControlScheme.TOUCH);
       List<String> phrases = briefing.spoken().phrases();
 
       assertThat(String.join(" ", phrases.subList(1, phrases.size() - 1)))
@@ -190,17 +203,22 @@ class LevelBriefingTest {
 
   @Test
   void shows_its_paragraphs_with_the_prompt_at_the_given_pace() {
-    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Arcade(), Mood.CUTE);
+    LevelBriefing briefing =
+        LevelBriefing.of(new PlayedLevel.Arcade(), Mood.CUTE, ControlScheme.TOUCH);
 
     assertThat(briefing.shownAt(new SpeechRate(150)))
         .isEqualTo(
             new BriefingScreen(
-                "Arcade", briefing.paragraphs(), LevelBriefing.PROMPT, new SpeechRate(150)));
+                "Arcade",
+                briefing.paragraphs(),
+                LevelBriefing.promptFor(ControlScheme.TOUCH),
+                new SpeechRate(150)));
   }
 
   @Test
   void the_prompt_invites_to_tap() {
-    assertThat(LevelBriefing.PROMPT).isEqualTo("Tippe auf den Bildschirm, um zu starten.");
+    assertThat(LevelBriefing.promptFor(ControlScheme.TOUCH))
+        .isEqualTo("Tippe auf den Bildschirm, um zu starten.");
   }
 
   @Test
@@ -222,7 +240,8 @@ class LevelBriefingTest {
 
   @Test
   void a_random_level_is_an_unknown_floor_with_walking_and_gestures() {
-    LevelBriefing briefing = LevelBriefing.of(randomLevel(3, new ZombieCount.Exact(3)), Mood.SCARY);
+    LevelBriefing briefing =
+        LevelBriefing.of(randomLevel(3, new ZombieCount.Exact(3)), Mood.SCARY, ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Zufall — Ein unbekanntes Stockwerk");
     assertThat(briefing.paragraphs())
@@ -273,7 +292,9 @@ class LevelBriefingTest {
   }
 
   private static String firstParagraph(int zombies, ZombieCount chosen, Mood mood) {
-    return LevelBriefing.of(randomLevel(zombies, chosen), mood).paragraphs().getFirst();
+    return LevelBriefing.of(randomLevel(zombies, chosen), mood, ControlScheme.TOUCH)
+        .paragraphs()
+        .getFirst();
   }
 
   static PlayedLevel.Random randomLevel(int zombies, ZombieCount chosen) {

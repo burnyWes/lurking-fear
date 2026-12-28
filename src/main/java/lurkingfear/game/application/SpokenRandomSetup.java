@@ -13,17 +13,24 @@ import lurkingfear.game.domain.ZombieCount;
 final class SpokenRandomSetup {
 
   static final String TITLE = "Zufallsmodus";
-  static final String HOW_TO_CHANGE = "Wische nach rechts oder links, um zu ändern.";
-  static final Announcement HOW_TO_USE =
-      Announcement.of(
-          "Dreh dich, um zu wählen,",
-          "wische nach rechts oder links zum Ändern,",
-          "tippe zum Bestätigen.");
 
   private static final String ROLLED = "Zufällig";
   private static final String ROLLED_MANY = "zufällig viele";
 
   private SpokenRandomSetup() {}
+
+  static String howToChange(ControlScheme controls) {
+    return controls.either(
+        "Wische nach rechts oder links, um zu ändern.", "Pfeil hoch oder runter ändert den Wert.");
+  }
+
+  static Announcement howToUse(ControlScheme controls) {
+    return Announcement.of(
+        SpokenMenu.turnToChoose(controls),
+        controls.either(
+            "wische nach rechts oder links zum Ändern,", "Pfeil hoch oder runter zum Ändern,"),
+        SpokenMenu.tapToConfirm(controls) + ".");
+  }
 
   static String nameOf(LevelSize size) {
     return switch (size) {

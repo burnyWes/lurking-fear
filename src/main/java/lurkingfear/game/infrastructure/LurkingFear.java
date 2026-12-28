@@ -1,6 +1,7 @@
 package lurkingfear.game.infrastructure;
 
 import lurkingfear.game.application.PlayGame;
+import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.infrastructure.audio.SharedAudioContext;
 import lurkingfear.game.infrastructure.audio.WebAudioMusicPlayer;
 import lurkingfear.game.infrastructure.audio.WebAudioSoundStage;
@@ -10,6 +11,7 @@ import lurkingfear.game.infrastructure.browser.NavigatorVibration;
 import lurkingfear.game.infrastructure.browser.PlatformDetection;
 import lurkingfear.game.infrastructure.browser.ScreenWakeLock;
 import lurkingfear.game.infrastructure.highscore.LocalStorageHighscoreStore;
+import lurkingfear.game.infrastructure.keyboard.KeyboardInput;
 import lurkingfear.game.infrastructure.page.FailureReport;
 import lurkingfear.game.infrastructure.page.GameSurface;
 import lurkingfear.game.infrastructure.page.PageColors;
@@ -44,6 +46,7 @@ public final class LurkingFear {
     WebAudioMusicPlayer music = new WebAudioMusicPlayer(audio, failures::report);
     DeviceOrientationHeading heading = new DeviceOrientationHeading();
     PageScreen screen = PageScreen.current();
+    DevicePlatform platform = PlatformDetection.current();
     PlayGame game =
         new PlayGame(
             speaker,
@@ -58,32 +61,43 @@ public final class LurkingFear {
             new SystemClock(),
             new BrowserCalendar(),
             new JavaRandomness(),
-            PlatformDetection.current());
+            platform);
 
-    StartPage.current(failures)
-        .onStart(
-            () -> {
-              surface.replaceIntro();
-              stage.wakeAndLoad(failures::report);
-              music.loadBufferedLoops();
-              game.begin();
-              ScreenWakeLock.keepAwake();
-              BackNavigationGuard.arm(surface.touchArea());
-              TouchInput.attach(
-                  surface.touchArea(),
-                  failures.guarding(game::onFingerDown),
-                  failures.guarding(game::onFingerMoved),
-                  failures.guarding(game::onFingerUp),
-                  failures.guarding(game::onFingerCancelled),
-                  screen::mapFrame);
-              FrameLoop.start(failures.guardingEachFrame(game::onFrame));
-              PageVisibility.watch(
-                  failures.guarding(game::onHidden),
-                  failures.guarding(() -> {
-                    ScreenWakeLock.keepAwake();
-                    game.onVisible();
-                  }));
-            },
-            heading::startListening);
+    Runnable start =
+        () -> {
+          surface.replaceIntro();
+          stage.wakeAndLoad(failures::report);
+          music.loadBufferedLoops();
+          game.begin();
+          ScreenWakeLock.keepAwake();
+          if (platform.usesKeyboard()) {
+            KeyboardInput.attach(
+                failures.guarding(game::onKeyPressed),
+                failures.guardingConsumer(game::onKeyReleased),
+                failures.guarding(game::onKeysReleased));
+          } else {
+            BackNavigationGuard.arm(surface.touchArea());
+            TouchInput.attach(
+                surface.touchArea(),
+                failures.guarding(game::onFingerDown),
+                failures.guarding(game::onFingerMoved),
+                failures.guarding(game::onFingerUp),
+                failures.guarding(game::onFingerCancelled),
+                screen::mapFrame);
+          }
+          FrameLoop.start(failures.guardingEachFrame(game::onFrame));
+          PageVisibility.watch(
+              failures.guarding(game::onHidden),
+              failures.guarding(() -> {
+                ScreenWakeLock.keepAwake();
+                game.onVisible();
+              }));
+        };
+    StartPage startPage = StartPage.current(failures);
+    if (platform.usesKeyboard()) {
+      startPage.onStartWithoutOrientation(start);
+    } else {
+      startPage.onStart(start, heading::startListening);
+    }
   }
 }

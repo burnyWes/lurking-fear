@@ -5,7 +5,7 @@ branch: main
 story: LF-037
 topic: "Tastatursteuerung am PC"
 tags: [plan, input, keyboard, platform, dial-menu, options, pause, map, speech]
-status: ready
+status: implemented
 ---
 
 # PLAN: LF-037 — Tastatursteuerung am PC
@@ -314,20 +314,20 @@ Drehmenüs, die Optionen, das Zufallsmenü und die Highscores mit der Tastatur. 
 Ergebnisbildschirm lassen sich mit der Tastatur weiterschalten.
 
 **Aufgaben**:
-- [ ] `DevicePlatform`: Wert `PC` und `usesKeyboard()` hinzufügen. Die `switch`-Ausdrücke über
+- [x] `DevicePlatform`: Wert `PC` und `usesKeyboard()` hinzufügen. Die `switch`-Ausdrücke über
   `DevicePlatform` ergänzen, etwa `PlayGame.howToOpenMenuOn`.
-- [ ] `PlatformDetection`: Die Erkennung wird als reine Funktion `of(String userAgent, int
+- [x] `PlatformDetection`: Die Erkennung wird als reine Funktion `of(String userAgent, int
   maxTouchPoints)` herausgelöst. Sie erkennt Android, iPhone und iPad, auch ein iPad, das sich
   als „Macintosh“ mit `maxTouchPoints > 1` meldet, sonst `PC`. `current()` liest beide Werte aus
   dem Browser und ruft `of` auf.
-- [ ] `Key` und `HeldKeys` in `domain` test-getrieben anlegen. Zuerst `press` mit dem
+- [x] `Key` und `HeldKeys` in `domain` test-getrieben anlegen. Zuerst `press` mit dem
   Rückgabewert „neu gedrückt“, `release` und `releaseAll`. Die Richtungsabfragen kommen in
   Phase 2.
-- [ ] `KeyboardHeading` in `domain` test-getrieben anlegen: `currentFacing()` und
+- [x] `KeyboardHeading` in `domain` test-getrieben anlegen: `currentFacing()` und
   `turnBy(Angle)` mit Umbruch.
-- [ ] `DialMenu.canStep(Turn)` test-getrieben ergänzen. Am vordersten oder letzten Punkt ist es
+- [x] `DialMenu.canStep(Turn)` test-getrieben ergänzen. Am vordersten oder letzten Punkt ist es
   falsch, ebenso wenn nichts ausgewählt ist. `ITEM_WIDTH` wird `public`.
-- [ ] `KeyCommand`, `KeyContext` und `KeyboardControls` in `application` test-getrieben
+- [x] `KeyCommand`, `KeyContext` und `KeyboardControls` in `application` test-getrieben
   anlegen, zunächst für die Kontexte `SPLASH`, `AWAITING`, `MAIN_MENU`, `ADJUSTABLE_MENU` und
   `PLAIN_MENU`:
   - Enter und Leertaste ergeben `CONFIRM`.
@@ -336,7 +336,7 @@ Ergebnisbildschirm lassen sich mit der Tastatur weiterschalten.
   - Pfeil links und rechts ergeben `STEP_LEFT` und `STEP_RIGHT`.
   - Pfeil hoch und runter ergeben in `ADJUSTABLE_MENU` `RAISE` und `LOWER`.
   - Wiederholungen werden außer bei `RAISE` und `LOWER` verworfen.
-- [ ] `PlayGame`: `onKeyPressed(Key, boolean repeated)`, `onKeyReleased(Key)` und
+- [x] `PlayGame`: `onKeyPressed(Key, boolean repeated)`, `onKeyReleased(Key)` und
   `onKeysReleased()` ergänzen und die Befehle auf die vorhandenen Aktionen abbilden:
   - `CONFIRM` wirkt wie Tippen in der jeweiligen Phase. Das Briefing startet damit, die Phasen
     `AWAITING_*` gehen weiter.
@@ -349,16 +349,16 @@ Ergebnisbildschirm lassen sich mit der Tastatur weiterschalten.
     `KeyboardControls`.
   - Die Gesten-Phasenlogik in benannte Methoden herauslösen, damit beide Wege dieselben
     Aktionen aufrufen.
-- [ ] `PlayGame`: Ist `platform.usesKeyboard()`, wird intern ein `KeyboardHeading` als
+- [x] `PlayGame`: Ist `platform.usesKeyboard()`, wird intern ein `KeyboardHeading` als
   Blickrichtung genutzt. `fixFront`, `currentHeading` und `onFrame` bleiben unverändert.
-- [ ] `OptionsScreen` und `RandomScreen`: `raiseSelected()`, `lowerSelected()` und
+- [x] `OptionsScreen` und `RandomScreen`: `raiseSelected()`, `lowerSelected()` und
   `switchSelected()` aus `respondTo(Gesture)` herauslösen und für `RAISE`, `LOWER` und
   `CONFIRM` nutzen.
-- [ ] `HighscoreScreen`: `CONFIRM` wirkt wie Tippen, der gewählte Punkt wird also erneut
+- [x] `HighscoreScreen`: `CONFIRM` wirkt wie Tippen, der gewählte Punkt wird also erneut
   angesagt.
-- [ ] `ControlScheme` anlegen. Die Startansage `HOW_TO_OPEN_MENU_ON_PC` lautet „Screenreader
+- [x] `ControlScheme` anlegen. Die Startansage `HOW_TO_OPEN_MENU_ON_PC` lautet „Screenreader
   jetzt ausschalten, bei NVDA mit NVDA plus Q. Drücke Enter, um das Hauptmenü zu öffnen.“
-- [ ] Menü-Hilfetexte mit Tastenfassung je `ControlScheme`:
+- [x] Menü-Hilfetexte mit Tastenfassung je `ControlScheme`:
   - `SpokenMenu`: `HOW_TO_CHOOSE` und `HOW_TO_CHOOSE_AND_REPEAT`, zum Beispiel „Wähle mit Pfeil
     links und rechts, bestätige mit Enter, I wiederholt.“
   - `SpokenOptions`: `hintFor`, `HOW_TO_SWITCH`, `HOW_TO_TOGGLE`, `HOW_TO_CHANGE_VOLUME`,
@@ -367,25 +367,25 @@ Ergebnisbildschirm lassen sich mit der Tastatur weiterschalten.
   - `SpokenRandomSetup`, `SpokenHighscore`, `SpokenStatistics` (Hinweis zum Weitermachen),
     `LevelBriefing` (Hinweis zum Starten).
   - Die Screen-Klassen bekommen das `ControlScheme` über den Konstruktor aus `PlayGame`.
-- [ ] `KeyCodes.keyOf(String code)` und `KeyboardInput` in `infrastructure/keyboard` anlegen:
+- [x] `KeyCodes.keyOf(String code)` und `KeyboardInput` in `infrastructure/keyboard` anlegen:
   - Listener auf `window` für `keydown`, `keyup` und `blur`
   - `preventDefault` für Pfeiltasten und Leertaste
   - `event.repeat` wird weitergereicht
-- [ ] `StartPage.onStart`: Am PC wird `OrientationPermission.request` übersprungen.
+- [x] `StartPage.onStart`: Am PC wird `OrientationPermission.request` übersprungen.
   `LurkingFear` bindet am PC `KeyboardInput` an, `TouchInput` und `BackNavigationGuard` nur auf
   Handys.
-- [ ] `docs/design.md`: Neuer Abschnitt „Steuerung am PC“ mit der Erkennung, der Startansage und
+- [x] `docs/design.md`: Neuer Abschnitt „Steuerung am PC“ mit der Erkennung, der Startansage und
   der Tastenbelegung für die Menüs.
 
 **Automatisierte Verifikation**:
-- [ ] `DialMenuTest`: `canStep` ist am Rand falsch und in der Mitte wahr, ebenso ohne Auswahl
+- [x] `DialMenuTest`: `canStep` ist am Rand falsch und in der Mitte wahr, ebenso ohne Auswahl
   falsch.
-- [ ] `HeldKeysTest`: Ein erneuter Druck ohne Loslassen ist kein neuer Druck. `releaseAll`
+- [x] `HeldKeysTest`: Ein erneuter Druck ohne Loslassen ist kein neuer Druck. `releaseAll`
   leert alles.
-- [ ] `KeyboardHeadingTest`: `turnBy(30)` von 350° ergibt 20°.
-- [ ] `KeyboardControlsTest`: Die Tabelle für die Menükontexte stimmt, auch dass
+- [x] `KeyboardHeadingTest`: `turnBy(30)` von 350° ergibt 20°.
+- [x] `KeyboardControlsTest`: Die Tabelle für die Menükontexte stimmt, auch dass
   Wiederholungen verworfen werden.
-- [ ] `PcPlayGameTest`:
+- [x] `PcPlayGameTest`:
   - Die Startansage nennt NVDA und Enter.
   - Enter öffnet das Hauptmenü.
   - Ausgangspunkt ist „Storymodus“. Pfeil rechts wählt nach einem Frame „Zufallsmodus“, mit
@@ -400,14 +400,14 @@ Ergebnisbildschirm lassen sich mit der Tastatur weiterschalten.
   - Escape im Highscore und im Zufallsmenü springt zurück.
   - Escape und Enter im Briefing starten die Runde.
   - Escape im Hauptmenü sagt „Hauptmenü“ an.
-- [ ] `PlatformDetectionTest`: Windows-Chrome ergibt `PC`, iPadOS-Safari (Macintosh, 5
+- [x] `PlatformDetectionTest`: Windows-Chrome ergibt `PC`, iPadOS-Safari (Macintosh, 5
   Touchpunkte) ergibt `IPHONE`, Android-Chrome ergibt `ANDROID`, macOS-Safari ohne Touchpunkte
   ergibt `PC`.
-- [ ] `KeyCodesTest`: `KeyW` ergibt `W`, `ShiftRight` ergibt `SHIFT`, `F5` ergibt nichts.
-- [ ] Ein Test über alle Menüansagen mit `ControlScheme.KEYBOARD` stellt sicher, dass kein
+- [x] `KeyCodesTest`: `KeyW` ergibt `W`, `ShiftRight` ergibt `SHIFT`, `F5` ergibt nichts.
+- [x] Ein Test über alle Menüansagen mit `ControlScheme.KEYBOARD` stellt sicher, dass kein
   „wisch“, „tipp“ und „Finger“ vorkommt.
-- [ ] Die bestehenden Tests mit iPhone und Android bleiben grün.
-- [ ] `gradlew build` läuft durch.
+- [x] Die bestehenden Tests mit iPhone und Android bleiben grün.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Am PC in Chrome: „Spiel starten“, die Startansage ertönt, es kommt keine
@@ -423,20 +423,20 @@ Mit der Tastatur kann man in der Runde drehen, laufen, schießen, nachladen, die
 den Status abfragen und pausieren. Escape in der Pause setzt das Spiel fort.
 
 **Aufgaben**:
-- [ ] `HeldKeys.turn()` und `HeldKeys.walkDirection()` test-getrieben ergänzen. Ist nur eine
+- [x] `HeldKeys.turn()` und `HeldKeys.walkDirection()` test-getrieben ergänzen. Ist nur eine
   Taste gedrückt, gilt deren Richtung. Sind beide gedrückt, gilt die zuletzt gedrückte. Wird
   sie losgelassen, gilt wieder die andere.
-- [ ] `TurnSpeed` test-getrieben anlegen: Grenzen 45 und 180, Schritt 15, `standard()` ist 90,
+- [x] `TurnSpeed` test-getrieben anlegen: Grenzen 45 und 180, Schritt 15, `standard()` ist 90,
   `fast()` das Dreifache, `angleAfter(Milliseconds, fast)`.
-- [ ] `KeyboardHeading.turn(Turn, Angle)` ergänzen.
-- [ ] `KeyboardControls`, Kontexte `ROUND` und `PAUSE`:
+- [x] `KeyboardHeading.turn(Turn, Angle)` ergänzen.
+- [x] `KeyboardControls`, Kontexte `ROUND` und `PAUSE`:
   - In `ROUND` ergibt die Leertaste `SHOOT`, R ergibt `RELOAD`, C ergibt `SWITCH_WEAPON`, I
     ergibt `INFORM` und Escape ergibt `PAUSE`.
   - In `PAUSE` ergeben Enter und Leertaste `CONFIRM`, Escape ergibt `BACK` (also weiter), I
     ergibt `INFORM` und die Pfeile links und rechts ergeben `STEP_*`.
   - Pfeil hoch und runter erzeugen in der Runde keinen Befehl, weil sie über `HeldKeys`
     wirken.
-- [ ] `PlayGame`:
+- [x] `PlayGame`:
   - `SHOOT`, `RELOAD` und `SWITCH_WEAPON` rufen dieselben Aktionen auf wie die Wischgesten.
   - `PAUSE` ruft `pause()` auf, `BACK` im Pausemenü ruft `resumeRound()` auf.
   - Laufen: Drücken oder Loslassen von Pfeil hoch oder runter in `IN_ROUND` setzt
@@ -444,27 +444,27 @@ den Status abfragen und pausieren. Escape in der Pause setzt das Spiel fort.
     `HeldKeys.walkDirection()`, wenn `round.allowsWalking()`.
   - Werden in der Runde alle Tasten losgelassen (`onKeysReleased`), stoppt das Laufen.
   - Nach `resumeRound` startet das Laufen erst mit einem neuen Druck, wie beim Touch-Weg.
-- [ ] `PlayGame.onFrame` in `IN_ROUND`, wenn die Tastatur genutzt wird: Vor `advanceRound()`
+- [x] `PlayGame.onFrame` in `IN_ROUND`, wenn die Tastatur genutzt wird: Vor `advanceRound()`
   dreht `keyboardHeading.turn(turn, turnSpeed.angleAfter(sinceLastFrame,
   heldKeys.isHeld(SHIFT)))`. Den Zeitpunkt des letzten Frames liefert `clock`. Beim Eintritt in
   die Runde und nach der Pause wird er neu gesetzt, damit es keinen Sprung gibt.
   `turnSpeed` kommt in dieser Phase noch aus `TurnSpeed.standard()`.
-- [ ] Hilfetexte mit Tastenfassung:
+- [x] Hilfetexte mit Tastenfassung:
   - `SpokenControls.GESTURES` und `WALKING` bekommen eine Tastenfassung, zum Beispiel
     „Leertaste schießt, R lädt nach, C wechselt die Waffe, I sagt den Status an, Escape
     pausiert. Pfeil links und rechts drehen, mit Umschalt schneller. Pfeil hoch läuft vorwärts,
     Pfeil runter rückwärts.“
   - Dazu die Tutorial- und Level-Ansagen in `LevelBriefing` und in `PlayGame.describeRound`.
   - `SpokenPause` bekommt die Hinweise ohne Karte, zum Beispiel „Escape spielt weiter.“
-- [ ] `docs/design.md`, Abschnitt „Steuerung am PC“: um die Runde und das Drehtempo ergänzen.
+- [x] `docs/design.md`, Abschnitt „Steuerung am PC“: um die Runde und das Drehtempo ergänzen.
 
 **Automatisierte Verifikation**:
-- [ ] `HeldKeysTest`: Die zuletzt gedrückte Richtung gewinnt, beim Loslassen gilt die andere.
-- [ ] `TurnSpeedTest`: Die Grenzen halten, `fast` ist 270 bei 90, `angleAfter(500 ms)` ergibt
+- [x] `HeldKeysTest`: Die zuletzt gedrückte Richtung gewinnt, beim Loslassen gilt die andere.
+- [x] `TurnSpeedTest`: Die Grenzen halten, `fast` ist 270 bei 90, `angleAfter(500 ms)` ergibt
   45°.
-- [ ] `KeyboardControlsTest`: Die Tabelle für `ROUND` und `PAUSE` stimmt, Wiederholungen der
+- [x] `KeyboardControlsTest`: Die Tabelle für `ROUND` und `PAUSE` stimmt, Wiederholungen der
   Leertaste werden verworfen.
-- [ ] `PcPlayGameTest`:
+- [x] `PcPlayGameTest`:
   - Im Tutorial: Pfeil rechts eine halbe Sekunde lang gedrückt dreht um 45°, mit Umschalt um
     135°.
   - Die Leertaste schießt einmal, eine Wiederholung schießt nicht.
@@ -474,9 +474,9 @@ den Status abfragen und pausieren. Escape in der Pause setzt das Spiel fort.
   - Escape pausiert, Escape im Pausemenü setzt fort.
   - `onKeysReleased` stoppt Laufen und Drehen.
   - I sagt den Status an.
-- [ ] Ein Test über die Runden- und Tutorialansagen mit `ControlScheme.KEYBOARD` stellt sicher,
+- [x] Ein Test über die Runden- und Tutorialansagen mit `ControlScheme.KEYBOARD` stellt sicher,
   dass keine Gestenwörter vorkommen.
-- [ ] `gradlew build` läuft durch.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Am PC Tutorial und Story-Level 1 spielen:
@@ -493,41 +493,41 @@ Am PC lässt sich die Karte in der Pause mit WASD verschieben und mit Pfeil hoch
 zoomen. U sagt die Umgebung an.
 
 **Aufgaben**:
-- [ ] `MapView.shifted(rightMeters, aheadMeters, bounds)` und
+- [x] `MapView.shifted(rightMeters, aheadMeters, bounds)` und
   `MapView.zoomed(tilesAcrossDelta, bounds)` test-getrieben ergänzen. Der Zoom wird auf 3 bis 10
   Kacheln geklemmt und bleibt um die Mitte, die Mitte wird auf die Grenzen geklemmt.
-- [ ] `PauseScreen.shift(...)` und `PauseScreen.zoom(...)`: zeichnen neu und spielen
+- [x] `PauseScreen.shift(...)` und `PauseScreen.zoom(...)`: zeichnen neu und spielen
   `zoomSoundTowards`. Ohne Karte tun sie nichts.
-- [ ] `KeyboardControls` in `PAUSE`: U ergibt `DESCRIBE_SURROUNDINGS`. W, A, S, D und Pfeil
+- [x] `KeyboardControls` in `PAUSE`: U ergibt `DESCRIBE_SURROUNDINGS`. W, A, S, D und Pfeil
   hoch und runter erzeugen keinen Befehl, weil sie über `HeldKeys` wirken.
-- [ ] `HeldKeys`: `mapShift()` gibt den Rechts- und Vorwärtsanteil aus W, A, S, D zurück, jeweils
+- [x] `HeldKeys`: `mapShift()` gibt den Rechts- und Vorwärtsanteil aus W, A, S, D zurück, jeweils
   −1, 0 oder 1. `zoomDirection()` gibt `Optional` mit hinein oder heraus aus Pfeil hoch und
   runter zurück.
-- [ ] `PlayGame.onFrame` in `PAUSED`, wenn die Tastatur genutzt wird:
+- [x] `PlayGame.onFrame` in `PAUSED`, wenn die Tastatur genutzt wird:
   - Verschieben um `tilesAcross × Sekunden` Meter.
   - Zoomen um `3,5 × Sekunden` Kacheln. Pfeil hoch verringert `tilesAcross`, die Karte zoomt
     also hinein.
   - Der Zeitpunkt des letzten Frames wird beim Öffnen der Pause neu gesetzt.
-- [ ] `PlayGame`: `DESCRIBE_SURROUNDINGS` ruft `pauseScreen.describeSurroundings(...)` auf.
-- [ ] `SpokenPause`: Die Hinweise mit Karte bekommen eine Tastenfassung, zum Beispiel „W, A, S
+- [x] `PlayGame`: `DESCRIBE_SURROUNDINGS` ruft `pauseScreen.describeSurroundings(...)` auf.
+- [x] `SpokenPause`: Die Hinweise mit Karte bekommen eine Tastenfassung, zum Beispiel „W, A, S
   und D verschieben die Karte, Pfeil hoch und runter zoomen, U sagt die Umgebung an.“
-- [ ] `docs/design.md`, Abschnitt „Steuerung am PC“: um die Karte ergänzen.
+- [x] `docs/design.md`, Abschnitt „Steuerung am PC“: um die Karte ergänzen.
 
 **Automatisierte Verifikation**:
-- [ ] `MapViewTest`:
+- [x] `MapViewTest`:
   - `shifted` verschiebt um Meter und klemmt an den Grenzen.
   - `zoomed(-10)` bleibt bei 3 Kacheln, `zoomed(+10)` bei 10 Kacheln.
-- [ ] `HeldKeysTest`: `mapShift` mit W und D zugleich ergibt (1, 1), mit A und D zugleich
+- [x] `HeldKeysTest`: `mapShift` mit W und D zugleich ergibt (1, 1), mit A und D zugleich
   (0, 0).
-- [ ] `PcPlayGameTest`:
+- [x] `PcPlayGameTest`:
   - In der Pause von Level 1 verschiebt D, eine Sekunde gehalten, die Kartenmitte um 5 m
     nach rechts.
   - Pfeil hoch, eine Sekunde gehalten, verringert die Kacheln von 5 auf 3. Dabei erklingen
     `MAP_ZOOM_IN`-Klänge.
   - U sagt die Umgebung an.
-- [ ] Ein Test über die Pauseansagen mit `ControlScheme.KEYBOARD` stellt sicher, dass keine
+- [x] Ein Test über die Pauseansagen mit `ControlScheme.KEYBOARD` stellt sicher, dass keine
   Gestenwörter vorkommen.
-- [ ] `gradlew build` läuft durch.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Am PC in der Pause von Level 1: Die Karte gleitet mit WASD gleichmäßig, Zoom und
@@ -540,47 +540,67 @@ Abhängigkeiten: Phase 2
 Das Drehtempo lässt sich am PC in den Optionen einstellen und wird gespeichert.
 
 **Aufgaben**:
-- [ ] `GameSettings`: Feld `turnSpeed` mit `TurnSpeed.standard()` als Standard und
+- [x] `GameSettings`: Feld `turnSpeed` mit `TurnSpeed.standard()` als Standard und
   `withTurnSpeed(TurnSpeed)` ergänzen. Alle `with…`-Methoden und Aufrufer anpassen.
-- [ ] `OptionsItem.TURN_SPEED` zwischen `DIRECTIONS` und `VIBRATION` einfügen. `isOfferedOn`
+- [x] `OptionsItem.TURN_SPEED` zwischen `DIRECTIONS` und `VIBRATION` einfügen. `isOfferedOn`
   zeigt ihn nur, wenn `platform.usesKeyboard()`. `channel()` liefert für ihn nichts.
-- [ ] `OptionsScreen`:
+- [x] `OptionsScreen`:
   - `RAISE` ergibt `turnSpeed.faster()`, `LOWER` ergibt `slower()`, `CONFIRM` ergibt
     `standard()`.
   - An der Grenze kommt eine Grenzansage wie beim Sprechtempo.
   - Jede Änderung spielt den `MENU_SELECT`-Klang.
   - Der Getter `turnSpeed()` kommt dazu.
-- [ ] `SpokenOptions`:
+- [x] `SpokenOptions`:
   - `stateOf(TURN_SPEED)` lautet „Drehtempo 90 Grad pro Sekunde, schnell 270.“
   - `hintFor(TURN_SPEED)` lautet „Pfeil hoch für schneller, Pfeil runter für langsamer, Enter
     setzt auf 90 zurück.“
   - Die Grenzansagen lauten „Schneller geht es nicht.“ und „Langsamer geht es nicht.“, im Stil
     der vorhandenen `fasterLimit` und `slowerLimit`.
-- [ ] `ShownOptions.buttonOf(TURN_SPEED, …)` zeigt zum Beispiel „Drehtempo 90°/s“.
-- [ ] `PlayGame.onFrame` nutzt `options.turnSpeed()` statt `TurnSpeed.standard()`.
-- [ ] `SettingsFormat`: Das Feld `turn` speichert die Grad pro Sekunde. Fehlt es oder ist es
+- [x] `ShownOptions.buttonOf(TURN_SPEED, …)` zeigt zum Beispiel „Drehtempo 90°/s“.
+- [x] `PlayGame.onFrame` nutzt `options.turnSpeed()` statt `TurnSpeed.standard()`.
+- [x] `SettingsFormat`: Das Feld `turn` speichert die Grad pro Sekunde. Fehlt es oder ist es
   ungültig, gilt der Standard.
-- [ ] `docs/design.md`, Abschnitt „Steuerung am PC“: das Drehtempo in den Optionen ergänzen.
-- [ ] `docs/notes.txt`: „PC-Modus einbauen, …“ auf `x` setzen und nach DONE verschieben.
+- [x] `docs/design.md`, Abschnitt „Steuerung am PC“: das Drehtempo in den Optionen ergänzen.
+- [x] `docs/notes.txt`: „PC-Modus einbauen, …“ auf `x` setzen und nach DONE verschieben.
 
 **Automatisierte Verifikation**:
-- [ ] `OptionsItemTest`: Am PC enthält die Liste `TURN_SPEED` und nicht `VIBRATION`. Auf
+- [x] `OptionsItemTest`: Am PC enthält die Liste `TURN_SPEED` und nicht `VIBRATION`. Auf
   Android enthält sie `VIBRATION` und nicht `TURN_SPEED`. Auf dem iPhone fehlen beide.
-- [ ] `GameSettingsTest`: Standard ist 90, `withTurnSpeed` ändert nur das Drehtempo.
-- [ ] `SettingsFormatTest`: Hin und zurück mit 120 klappt. Alte Einstellungen ohne `turn`
+- [x] `GameSettingsTest`: Standard ist 90, `withTurnSpeed` ändert nur das Drehtempo.
+- [x] `SettingsFormatTest`: Hin und zurück mit 120 klappt. Alte Einstellungen ohne `turn`
   ergeben 90.
-- [ ] `PcPlayGameTest`:
+- [x] `PcPlayGameTest`:
   - In den Optionen auf „Drehtempo“ macht Pfeil hoch daraus 105, mit der Ansage
     „Drehtempo 105 Grad pro Sekunde, schnell 315.“
   - Enter setzt auf 90 zurück.
   - In der Runde dreht Pfeil rechts bei 180 in einer halben Sekunde um 90°.
-- [ ] `gradlew build` läuft durch.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Am PC das Drehtempo auf 45 stellen und eine Runde spielen: Drehen ist spürbar langsamer.
   Nach einem Neuladen ist der Wert noch da.
 
 ## Notizen zur Umsetzung
+
+- Escape und „Zurück“ setzen am PC die Tastatur-Blickrichtung auf den Punkt zurück, an dem das
+  Untermenü geöffnet wurde (`KeyboardHeading.faceAgain`). So landet man im Hauptmenü wieder auf
+  „Optionen“, „Highscore“ oder „Zufallsmodus“ und nicht auf einem leeren Bereich. Ebenso setzt
+  „Weiter“ in der Pause die Blickrichtung von vor der Pause wieder her.
+- Ein Pfeildruck im Drehmenü wertet die neue Auswahl sofort aus und nicht erst im nächsten
+  Frame. Zwei schnelle Drücke zwischen zwei Frames können so nicht über den Rand hinaus führen.
+- `HeldKeys.zoomDirection()` liefert `ZoomDirection`, `mapShift()` den neuen Wert `MapShift`.
+  `TurnSpeed.fast()` heißt `fastDegreesPerSecond()`, weil 270 kein gültiges Drehtempo ist.
+- `KeyboardInput` ignoriert Tasten mit Strg, Alt oder Meta, damit etwa Strg+R weiter neu lädt.
+  `preventDefault` gilt für alle belegten Tasten, und beim Start wird der Fokus vom
+  Startknopf genommen, damit Enter ihn nicht erneut auslöst. `NumpadEnter` zählt als Enter.
+- Die Grenzansagen des Drehtempos lauten wörtlich „Schneller geht es nicht.“ und „Langsamer
+  geht es nicht.“
+- Am PC nennt das Tutorial „dreh dich mit Pfeil links und rechts dorthin“ statt „mit dem
+  Handy“. Die Laufhilfe nennt am PC auch das Drehen, weil Level 1 sonst nichts dazu sagt.
+- Der Kartentest nutzt W und D für 0,2 Sekunden, weil die erkundete Karte im Tutorial nur
+  wenige Kacheln groß ist und die Mitte sonst an ihrem Rand hängen bleibt.
+- Der Introtext in `index.html` spricht weiter vom Handy und vom Lagesensor. Er wird nicht
+  vorgelesen und blieb unverändert.
 
 ## Verweise
 

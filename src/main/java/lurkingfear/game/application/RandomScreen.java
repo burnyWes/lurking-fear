@@ -16,6 +16,7 @@ import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
+import lurkingfear.game.domain.Turn;
 import lurkingfear.game.domain.ZombieCount;
 
 final class RandomScreen {
@@ -26,12 +27,19 @@ final class RandomScreen {
   private final SoundStage stage;
   private final Display display;
   private final RandomSetupStore store;
+  private final ControlScheme controls;
   private final DialMenu<RandomMenuItem> menu =
       new DialMenu<>(RandomMenuItem.fromLeftToRight(), RandomMenuItem.front());
   private RandomSetup setup = RandomSetup.defaults();
   private Mood mood = Mood.SCARY;
 
-  RandomScreen(Speaker speaker, SoundStage stage, Display display, RandomSetupStore store) {
+  RandomScreen(
+      Speaker speaker,
+      SoundStage stage,
+      Display display,
+      RandomSetupStore store,
+      ControlScheme controls) {
+    this.controls = controls;
     this.speaker = speaker;
     this.stage = stage;
     this.display = display;
@@ -48,7 +56,7 @@ final class RandomScreen {
     showSelection();
     speaker.say(
         TITLE
-            .then(SpokenRandomSetup.HOW_TO_USE)
+            .then(SpokenRandomSetup.howToUse(controls))
             .then(SpokenRandomSetup.stateOf(RandomMenuItem.START, setup, mood) + "."));
   }
 
@@ -74,29 +82,47 @@ final class RandomScreen {
             menu.selected()
                 .map(item ->
                     new Announcement(SpokenRandomSetup.stateOf(item, setup, mood) + ".")
-                        .then(SpokenRandomSetup.HOW_TO_USE))
+                        .then(SpokenRandomSetup.howToUse(controls)))
                 .orElse(new Announcement(SpokenMenu.NOTHING_SELECTED))));
   }
 
+  boolean canStep(Turn turn) {
+    return menu.canStep(turn);
+  }
+
+  void repeatSelected() {
+    say(
+        menu.selected()
+            .map(item -> SpokenRandomSetup.stateOf(item, setup, mood))
+            .orElse(SpokenMenu.NOTHING_SELECTED));
+  }
+
+  void raiseSelected() {
+    menu.selected().ifPresent(this::raise);
+  }
+
+  void lowerSelected() {
+    menu.selected().ifPresent(this::lower);
+  }
+
   void respondTo(Gesture gesture) {
-    Optional<RandomMenuItem> selected = menu.selected();
-    if (selected.isEmpty()) {
-      if (gesture.isTap()) {
-        say(SpokenMenu.NOTHING_SELECTED);
-      }
-      return;
-    }
-    RandomMenuItem item = selected.get();
     switch (gesture) {
-      case TAP_TOP, TAP_BOTTOM -> {
-        if (item == RandomMenuItem.SIZE || item == RandomMenuItem.ZOMBIES) {
-          say(SpokenRandomSetup.HOW_TO_CHANGE);
-        }
-      }
-      case SWIPE_RIGHT -> raise(item);
-      case SWIPE_LEFT -> lower(item);
+      case TAP_TOP, TAP_BOTTOM -> confirmSelected();
+      case SWIPE_RIGHT -> raiseSelected();
+      case SWIPE_LEFT -> lowerSelected();
       case SWIPE_DOWN, SWIPE_UP, TWO_FINGER_TAP -> {}
     }
+  }
+
+  void confirmSelected() {
+    menu.selected()
+        .ifPresentOrElse(
+            item -> {
+              if (item == RandomMenuItem.SIZE || item == RandomMenuItem.ZOMBIES) {
+                say(SpokenRandomSetup.howToChange(controls));
+              }
+            },
+            () -> say(SpokenMenu.NOTHING_SELECTED));
   }
 
   private void raise(RandomMenuItem item) {

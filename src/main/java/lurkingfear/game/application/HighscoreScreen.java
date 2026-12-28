@@ -20,6 +20,7 @@ import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
+import lurkingfear.game.domain.Turn;
 
 final class HighscoreScreen {
 
@@ -31,11 +32,18 @@ final class HighscoreScreen {
   private final SoundStage stage;
   private final HighscoreStore store;
   private final Display display;
+  private final ControlScheme controls;
   private final DialMenu<HighscoreItem> menu = new DialMenu<>(HighscoreItem.fromLeftToRight());
   private Optional<Highscore> highscore = Optional.empty();
   private Mood mood = Mood.SCARY;
 
-  HighscoreScreen(Speaker speaker, SoundStage stage, HighscoreStore store, Display display) {
+  HighscoreScreen(
+      Speaker speaker,
+      SoundStage stage,
+      HighscoreStore store,
+      Display display,
+      ControlScheme controls) {
+    this.controls = controls;
     this.speaker = speaker;
     this.stage = stage;
     this.store = store;
@@ -47,7 +55,10 @@ final class HighscoreScreen {
     highscore = store.load();
     menu.open();
     showSelection();
-    say(TITLE.then(SpokenHighscore.recordOf(highscore, mood)).then(SpokenHighscore.HOW_TO_RETURN));
+    say(
+        TITLE
+            .then(SpokenHighscore.recordOf(highscore, mood))
+            .then(SpokenHighscore.howToReturn(controls)));
   }
 
   boolean isBackSelected() {
@@ -62,17 +73,25 @@ final class HighscoreScreen {
     say(
         TITLE.then(
             menu.selected()
-                .map(item -> SpokenHighscore.describe(item, highscore, mood))
+                .map(item -> SpokenHighscore.describe(item, highscore, mood, controls))
                 .orElse(NOTHING_SELECTED)));
   }
 
   void respondTo(Gesture gesture) {
     if (gesture.isTap()) {
-      say(
-          menu.selected()
-              .map(item -> SpokenHighscore.nameOf(item, highscore, mood))
-              .orElse(NOTHING_SELECTED));
+      repeatSelected();
     }
+  }
+
+  boolean canStep(Turn turn) {
+    return menu.canStep(turn);
+  }
+
+  void repeatSelected() {
+    say(
+        menu.selected()
+            .map(item -> SpokenHighscore.nameOf(item, highscore, mood))
+            .orElse(NOTHING_SELECTED));
   }
 
   private void announce(MenuChange<HighscoreItem> change) {

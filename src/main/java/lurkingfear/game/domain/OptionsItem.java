@@ -12,6 +12,7 @@ public enum OptionsItem {
   MUSIC,
   AIM_ASSIST,
   DIRECTIONS,
+  TURN_SPEED,
   VIBRATION,
   COLORS,
   MOOD;
@@ -22,7 +23,8 @@ public enum OptionsItem {
 
   public Optional<AudioChannel> channel() {
     return switch (this) {
-      case BACK, SPEECH_RATE, AIM_ASSIST, DIRECTIONS, VIBRATION, COLORS, MOOD -> Optional.empty();
+      case BACK, SPEECH_RATE, AIM_ASSIST, DIRECTIONS, TURN_SPEED, VIBRATION, COLORS, MOOD ->
+          Optional.empty();
       case MUSIC -> Optional.of(AudioChannel.MUSIC);
       case SPEECH -> Optional.of(AudioChannel.SPEECH);
       case EFFECTS -> Optional.of(AudioChannel.EFFECTS);
@@ -30,6 +32,10 @@ public enum OptionsItem {
   }
 
   private boolean isOfferedOn(DevicePlatform platform) {
-    return this != VIBRATION || platform.canVibrate();
+    return switch (this) {
+      case VIBRATION -> platform.canVibrate();
+      case TURN_SPEED -> platform.usesKeyboard();
+      case BACK, SPEECH_RATE, SPEECH, EFFECTS, MUSIC, AIM_ASSIST, DIRECTIONS, COLORS, MOOD -> true;
+    };
   }
 }

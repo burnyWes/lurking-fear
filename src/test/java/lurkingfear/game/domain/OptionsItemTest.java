@@ -32,6 +32,35 @@ class OptionsItemTest {
   }
 
   @Test
+  void the_pc_offers_the_turn_speed_instead_of_the_vibration() {
+    assertThat(OptionsItem.fromLeftToRightOn(DevicePlatform.PC))
+        .containsExactly(
+            OptionsItem.BACK,
+            OptionsItem.SPEECH_RATE,
+            OptionsItem.SPEECH,
+            OptionsItem.EFFECTS,
+            OptionsItem.MUSIC,
+            OptionsItem.AIM_ASSIST,
+            OptionsItem.DIRECTIONS,
+            OptionsItem.TURN_SPEED,
+            OptionsItem.COLORS,
+            OptionsItem.MOOD);
+  }
+
+  @Test
+  void phones_offer_no_turn_speed() {
+    assertThat(OptionsItem.fromLeftToRightOn(DevicePlatform.ANDROID))
+        .doesNotContain(OptionsItem.TURN_SPEED);
+    assertThat(OptionsItem.fromLeftToRightOn(DevicePlatform.IPHONE))
+        .doesNotContain(OptionsItem.TURN_SPEED, OptionsItem.VIBRATION);
+  }
+
+  @Test
+  void the_turn_speed_is_no_audio_channel() {
+    assertThat(OptionsItem.TURN_SPEED.channel()).isEmpty();
+  }
+
+  @Test
   void the_vibration_is_no_audio_channel() {
     assertThat(OptionsItem.VIBRATION.channel()).isEmpty();
   }

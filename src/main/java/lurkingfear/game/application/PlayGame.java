@@ -17,12 +17,17 @@ import lurkingfear.game.domain.Haptics;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.HeadingReference;
 import lurkingfear.game.domain.HeadingSource;
+import lurkingfear.game.domain.HeldKeys;
 import lurkingfear.game.domain.Highscore;
 import lurkingfear.game.domain.HighscoreStore;
+import lurkingfear.game.domain.Key;
+import lurkingfear.game.domain.KeyboardHeading;
 import lurkingfear.game.domain.Loadout;
 import lurkingfear.game.domain.MainMenuItem;
+import lurkingfear.game.domain.MapShift;
 import lurkingfear.game.domain.MazeGenerator;
 import lurkingfear.game.domain.MenuChange;
+import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Moment;
 import lurkingfear.game.domain.Music;
 import lurkingfear.game.domain.MusicPlayer;
@@ -49,6 +54,7 @@ import lurkingfear.game.domain.TitleScreen;
 import lurkingfear.game.domain.TouchOutcome;
 import lurkingfear.game.domain.TouchSample;
 import lurkingfear.game.domain.TouchSession;
+import lurkingfear.game.domain.Turn;
 import lurkingfear.game.domain.WalkDirection;
 
 public final class PlayGame {
@@ -61,8 +67,11 @@ public final class PlayGame {
       new Announcement(
           "TalkBack jetzt ausschalten, dazu beide Lautstärketasten drei Sekunden gedrückt"
               + " halten. Halte das Handy vor dich und tippe, um das Hauptmenü zu öffnen.");
+  private static final Announcement HOW_TO_OPEN_MENU_ON_PC =
+      new Announcement(
+          "Screenreader jetzt ausschalten, bei NVDA mit NVDA plus Q. Drücke Enter, um das"
+              + " Hauptmenü zu öffnen.");
   private static final Announcement MAIN_MENU = new Announcement("Hauptmenü.");
-  private static final Announcement GESTURES = new Announcement(SpokenControls.GESTURES);
 
   private enum Phase {
     AWAITING_MENU,
@@ -83,6 +92,9 @@ public final class PlayGame {
   private final SoundStage stage;
   private final MusicPlayer music;
   private final HeadingSource headingSource;
+  private final KeyboardHeading keyboardHeading = new KeyboardHeading();
+  private final HeldKeys heldKeys = new HeldKeys();
+  private final ControlScheme controls;
   private final Clock clock;
   private final Calendar calendar;
   private final HighscoreStore highscores;
@@ -113,6 +125,8 @@ public final class PlayGame {
   private Optional<PlayerStatus> shownStatus = Optional.empty();
   private boolean walkingTouch;
   private boolean randomMenuOpenedFromMainMenu;
+  private boolean mainMenuOpenedBefore;
+  private Moment lastFrame = new Moment(0);
   private Angle pausedFacing = new Angle(0);
 
   public PlayGame(
@@ -135,7 +149,8 @@ public final class PlayGame {
     this.stage = new SeenSoundStage(felt, display);
     MoodMusic moodMusic = new MoodMusic(music);
     this.music = moodMusic;
-    this.headingSource = headingSource;
+    this.controls = ControlScheme.of(platform);
+    this.headingSource = platform.usesKeyboard() ? keyboardHeading : headingSource;
     this.clock = clock;
     this.calendar = calendar;
     this.highscores = highscores;
@@ -144,9 +159,9 @@ public final class PlayGame {
     this.awaitingInformation = howToOpenMenu;
     this.options =
         new OptionsScreen(speaker, felt, moodMusic, display, settingsStore, clock, platform);
-    this.highscoreScreen = new HighscoreScreen(speaker, felt, highscores, display);
-    this.pauseScreen = new PauseScreen(speaker, felt, display);
-    this.randomScreen = new RandomScreen(speaker, felt, display, randomSetups);
+    this.highscoreScreen = new HighscoreScreen(speaker, felt, highscores, display, controls);
+    this.pauseScreen = new PauseScreen(speaker, felt, display, controls);
+    this.randomScreen = new RandomScreen(speaker, felt, display, randomSetups, controls);
   }
 
   public void begin() {
@@ -159,18 +174,248 @@ public final class PlayGame {
 
   public void onFrame() {
     switch (phase) {
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL, AWAITING_RANDOM_MENU, BRIEFING -> {}
-      case IN_MENU -> mainMenu.turnTo(currentHeading()).ifPresent(this::announce);
+      case AWAITING_MENU, AWAITING_NEXT_LEVEL, AWAITING_RANDOM_MENU, BRIEFING, SUSPENDED -> {}
+      case IN_MENU, IN_HIGHSCORE, IN_RANDOM_MENU -> followHeadingInMenu();
       case IN_OPTIONS -> {
-        options.turnTo(currentHeading());
+        followHeadingInMenu();
         options.playDueSample();
       }
+      case IN_ROUND -> {
+        turnByHeldKeys();
+        advanceRound();
+      }
+      case PAUSED -> {
+        moveMapByHeldKeys();
+        followHeadingInMenu();
+      }
+    }
+  }
+
+  private void followHeadingInMenu() {
+    switch (phase) {
+      case IN_MENU -> mainMenu.turnTo(currentHeading()).ifPresent(this::announce);
+      case IN_OPTIONS -> options.turnTo(currentHeading());
       case IN_HIGHSCORE -> highscoreScreen.turnTo(currentHeading());
       case IN_RANDOM_MENU -> randomScreen.turnTo(currentHeading());
-      case IN_ROUND -> advanceRound();
-      case SUSPENDED -> {}
       case PAUSED -> pauseScreen.turnTo(currentHeading());
+      case AWAITING_MENU,
+          AWAITING_NEXT_LEVEL,
+          AWAITING_RANDOM_MENU,
+          BRIEFING,
+          IN_ROUND,
+          SUSPENDED -> {}
     }
+  }
+
+  public void onKeyPressed(Key key, boolean repeated) {
+    if (repeated && !heldKeys.isHeld(key)) {
+      return;
+    }
+    boolean newlyPressed = heldKeys.press(key);
+    if (newlyPressed && isWalkingKey(key)) {
+      walkAsHeld();
+    }
+    keyContext()
+        .flatMap(context -> KeyboardControls.commandFor(key, context, !newlyPressed))
+        .ifPresent(this::perform);
+  }
+
+  public void onKeyReleased(Key key) {
+    heldKeys.release(key);
+    if (isWalkingKey(key)) {
+      walkAsHeld();
+    }
+  }
+
+  public void onKeysReleased() {
+    heldKeys.releaseAll();
+    if (phase == Phase.IN_ROUND) {
+      round.stopWalking();
+    }
+  }
+
+  private static boolean isWalkingKey(Key key) {
+    return key == Key.ARROW_UP || key == Key.ARROW_DOWN;
+  }
+
+  private void walkAsHeld() {
+    if (phase != Phase.IN_ROUND) {
+      return;
+    }
+    heldKeys
+        .walkDirection()
+        .filter(direction -> round.allowsWalking())
+        .ifPresentOrElse(
+            direction -> round.startWalking(roundNow(), direction), round::stopWalking);
+  }
+
+  private Optional<KeyContext> keyContext() {
+    return switch (phase) {
+      case AWAITING_MENU ->
+          Optional.of(mainMenuOpenedBefore ? KeyContext.AWAITING : KeyContext.SPLASH);
+      case AWAITING_NEXT_LEVEL, AWAITING_RANDOM_MENU, BRIEFING -> Optional.of(KeyContext.AWAITING);
+      case IN_MENU -> Optional.of(KeyContext.MAIN_MENU);
+      case IN_OPTIONS, IN_RANDOM_MENU -> Optional.of(KeyContext.ADJUSTABLE_MENU);
+      case IN_HIGHSCORE -> Optional.of(KeyContext.PLAIN_MENU);
+      case IN_ROUND -> Optional.of(KeyContext.ROUND);
+      case PAUSED -> Optional.of(KeyContext.PAUSE);
+      case SUSPENDED -> Optional.empty();
+    };
+  }
+
+  private void perform(KeyCommand command) {
+    switch (command) {
+      case CONFIRM -> confirmInPhase();
+      case INFORM -> inform();
+      case BACK -> goBack();
+      case STEP_LEFT -> step(Turn.LEFT);
+      case STEP_RIGHT -> step(Turn.RIGHT);
+      case RAISE -> raiseSelected();
+      case LOWER -> lowerSelected();
+      case SHOOT -> whileRoundRuns(this::shoot);
+      case RELOAD -> whileRoundRuns(this::reload);
+      case SWITCH_WEAPON -> whileRoundRuns(this::switchWeapon);
+      case PAUSE -> whileRoundRuns(this::pause);
+      case DESCRIBE_SURROUNDINGS -> describeSurroundings();
+    }
+  }
+
+  private void whileRoundRuns(Runnable action) {
+    if (phase == Phase.IN_ROUND && !round.isOver()) {
+      action.run();
+    }
+  }
+
+  private void step(Turn turn) {
+    if (activeMenuCanStep(turn)) {
+      keyboardHeading.turn(turn, new Angle(DialMenu.ITEM_WIDTH));
+      followHeadingInMenu();
+    } else {
+      repeatSelected();
+    }
+  }
+
+  private boolean activeMenuCanStep(Turn turn) {
+    return switch (phase) {
+      case IN_MENU -> mainMenu.canStep(turn);
+      case IN_OPTIONS -> options.canStep(turn);
+      case IN_HIGHSCORE -> highscoreScreen.canStep(turn);
+      case IN_RANDOM_MENU -> randomScreen.canStep(turn);
+      case PAUSED -> pauseScreen.canStep(turn);
+      case AWAITING_MENU,
+          AWAITING_NEXT_LEVEL,
+          AWAITING_RANDOM_MENU,
+          BRIEFING,
+          IN_ROUND,
+          SUSPENDED ->
+          false;
+    };
+  }
+
+  private void repeatSelected() {
+    switch (phase) {
+      case IN_MENU ->
+          speaker.say(
+              new Announcement(
+                  mainMenu.selected().map(PlayGame::nameOf).orElse(SpokenMenu.NOTHING_SELECTED)));
+      case IN_OPTIONS -> options.repeatSelected();
+      case IN_HIGHSCORE -> highscoreScreen.repeatSelected();
+      case IN_RANDOM_MENU -> randomScreen.repeatSelected();
+      case PAUSED -> pauseScreen.repeatSelected();
+      case AWAITING_MENU,
+          AWAITING_NEXT_LEVEL,
+          AWAITING_RANDOM_MENU,
+          BRIEFING,
+          IN_ROUND,
+          SUSPENDED -> {}
+    }
+  }
+
+  private void raiseSelected() {
+    switch (phase) {
+      case IN_OPTIONS -> options.raiseSelected();
+      case IN_RANDOM_MENU -> randomScreen.raiseSelected();
+      case AWAITING_MENU,
+          AWAITING_NEXT_LEVEL,
+          AWAITING_RANDOM_MENU,
+          BRIEFING,
+          IN_MENU,
+          IN_HIGHSCORE,
+          IN_ROUND,
+          SUSPENDED,
+          PAUSED -> {}
+    }
+  }
+
+  private void lowerSelected() {
+    switch (phase) {
+      case IN_OPTIONS -> options.lowerSelected();
+      case IN_RANDOM_MENU -> randomScreen.lowerSelected();
+      case AWAITING_MENU,
+          AWAITING_NEXT_LEVEL,
+          AWAITING_RANDOM_MENU,
+          BRIEFING,
+          IN_MENU,
+          IN_HIGHSCORE,
+          IN_ROUND,
+          SUSPENDED,
+          PAUSED -> {}
+    }
+  }
+
+  private void goBack() {
+    switch (phase) {
+      case IN_MENU -> speaker.say(mainMenuWithSelection());
+      case IN_OPTIONS -> returnFromOptions();
+      case IN_HIGHSCORE -> returnToMainMenu();
+      case IN_RANDOM_MENU -> returnFromRandomMenu();
+      case PAUSED -> resumeRound();
+      case AWAITING_MENU,
+          AWAITING_NEXT_LEVEL,
+          AWAITING_RANDOM_MENU,
+          BRIEFING,
+          IN_ROUND,
+          SUSPENDED -> {}
+    }
+  }
+
+  private void describeSurroundings() {
+    if (phase == Phase.PAUSED) {
+      pauseScreen.describeSurroundings(options.directions());
+    }
+  }
+
+  private void turnByHeldKeys() {
+    Milliseconds elapsed = sinceLastFrame();
+    heldKeys
+        .turn()
+        .ifPresent(turn ->
+            keyboardHeading.turn(
+                turn, options.turnSpeed().angleAfter(elapsed, heldKeys.isHeld(Key.SHIFT))));
+  }
+
+  private void moveMapByHeldKeys() {
+    double seconds = sinceLastFrame().seconds();
+    MapShift shift = heldKeys.mapShift();
+    if (!shift.isNone()) {
+      pauseScreen.shift(shift, seconds);
+    }
+    heldKeys.zoomDirection().ifPresent(direction -> pauseScreen.zoom(direction, seconds));
+  }
+
+  private Milliseconds sinceLastFrame() {
+    Moment now = clock.now();
+    Milliseconds elapsed = now.since(lastFrame);
+    lastFrame = now;
+    return elapsed;
+  }
+
+  private void restartFrameTiming() {
+    lastFrame = clock.now();
+  }
+
+  private void faceSubmenuFrontAgain() {
+    keyboardHeading.faceAgain(front.startFacing());
   }
 
   public void onHidden() {
@@ -257,47 +502,72 @@ public final class PlayGame {
       return;
     }
     switch (phase) {
-      case AWAITING_MENU -> {
+      case AWAITING_MENU,
+          AWAITING_NEXT_LEVEL,
+          AWAITING_RANDOM_MENU,
+          BRIEFING,
+          IN_MENU,
+          IN_HIGHSCORE -> {
         if (gesture.isTap()) {
-          openMainMenu();
+          confirmInPhase();
         }
       }
-      case AWAITING_NEXT_LEVEL -> {
+      case IN_OPTIONS -> {
         if (gesture.isTap()) {
-          nextStoryLevel.ifPresent(
-              next -> openBriefing(new PlayedLevel.Story(next), carriedLoadout));
+          confirmInPhase();
+        } else {
+          options.respondTo(gesture);
         }
       }
-      case AWAITING_RANDOM_MENU -> {
+      case IN_RANDOM_MENU -> {
         if (gesture.isTap()) {
-          openRandomMenuAfterRound();
+          confirmInPhase();
+        } else {
+          randomScreen.respondTo(gesture);
         }
       }
-      case BRIEFING -> {
-        if (gesture.isTap()) {
-          speaker.silence();
-          startRound(briefedLevel, briefedLoadout);
-        }
-      }
-      case IN_MENU -> {
-        if (gesture.isTap()) {
-          confirmSelection();
-        }
-      }
-      case IN_OPTIONS -> respondInOptions(gesture);
-      case IN_HIGHSCORE -> respondInHighscore(gesture);
-      case IN_RANDOM_MENU -> respondInRandomMenu(gesture);
       case IN_ROUND -> respondInRound(gesture);
       case SUSPENDED -> {}
-      case PAUSED -> respondInPause(gesture);
+      case PAUSED -> {
+        if (gesture == Gesture.TWO_FINGER_TAP) {
+          describeSurroundings();
+        } else if (gesture.isTap()) {
+          confirmInPhase();
+        }
+      }
     }
   }
 
-  private void respondInOptions(Gesture gesture) {
-    if (gesture.isTap() && options.isBackSelected()) {
+  private void confirmInPhase() {
+    switch (phase) {
+      case AWAITING_MENU -> openMainMenu();
+      case AWAITING_NEXT_LEVEL ->
+          nextStoryLevel.ifPresent(
+              next -> openBriefing(new PlayedLevel.Story(next), carriedLoadout));
+      case AWAITING_RANDOM_MENU -> openRandomMenuAfterRound();
+      case BRIEFING -> {
+        speaker.silence();
+        startRound(briefedLevel, briefedLoadout);
+      }
+      case IN_MENU -> confirmSelection();
+      case IN_OPTIONS -> confirmInOptions();
+      case IN_HIGHSCORE -> confirmInHighscore();
+      case IN_RANDOM_MENU -> confirmInRandomMenu();
+      case IN_ROUND, SUSPENDED -> {}
+      case PAUSED ->
+          pauseScreen
+              .selected()
+              .ifPresentOrElse(
+                  this::confirmInPause,
+                  () -> speaker.say(new Announcement(SpokenMenu.NOTHING_SELECTED)));
+    }
+  }
+
+  private void confirmInOptions() {
+    if (options.isBackSelected()) {
       returnFromOptions();
     } else {
-      options.respondTo(gesture);
+      options.switchSelected();
     }
   }
 
@@ -309,18 +579,18 @@ public final class PlayGame {
     }
   }
 
-  private void respondInHighscore(Gesture gesture) {
-    if (gesture.isTap() && highscoreScreen.isBackSelected()) {
+  private void confirmInHighscore() {
+    if (highscoreScreen.isBackSelected()) {
       returnToMainMenu();
     } else {
-      highscoreScreen.respondTo(gesture);
+      highscoreScreen.repeatSelected();
     }
   }
 
-  private void respondInRandomMenu(Gesture gesture) {
-    if (gesture.isTap() && randomScreen.isBackSelected()) {
+  private void confirmInRandomMenu() {
+    if (randomScreen.isBackSelected()) {
       returnFromRandomMenu();
-    } else if (gesture.isTap() && randomScreen.isStartSelected()) {
+    } else if (randomScreen.isStartSelected()) {
       stage.play(SoundCue.atListener(Sound.MENU_OPEN));
       RandomSetup setup = randomScreen.setup();
       openBriefing(
@@ -329,7 +599,7 @@ public final class PlayGame {
               setup),
           Loadout.fresh());
     } else {
-      randomScreen.respondTo(gesture);
+      randomScreen.confirmSelected();
     }
   }
 
@@ -361,33 +631,27 @@ public final class PlayGame {
       return;
     }
     switch (gesture) {
-      case SWIPE_DOWN -> {
-        play(round.shoot(currentHeading().direction(), roundNow()));
-        showRoundIfChanged();
-      }
-      case SWIPE_RIGHT -> {
-        play(round.reload(roundNow()));
-        showRoundIfChanged();
-      }
-      case SWIPE_LEFT -> {
-        play(round.switchWeapon(roundNow()));
-        showRoundIfChanged();
-      }
+      case SWIPE_DOWN -> shoot();
+      case SWIPE_RIGHT -> reload();
+      case SWIPE_LEFT -> switchWeapon();
       case TWO_FINGER_TAP -> pause();
       case SWIPE_UP, TAP_TOP, TAP_BOTTOM -> {}
     }
   }
 
-  private void respondInPause(Gesture gesture) {
-    if (gesture == Gesture.TWO_FINGER_TAP) {
-      pauseScreen.describeSurroundings(options.directions());
-    } else if (gesture.isTap()) {
-      pauseScreen
-          .selected()
-          .ifPresentOrElse(
-              this::confirmInPause,
-              () -> speaker.say(new Announcement(SpokenMenu.NOTHING_SELECTED)));
-    }
+  private void shoot() {
+    play(round.shoot(currentHeading().direction(), roundNow()));
+    showRoundIfChanged();
+  }
+
+  private void reload() {
+    play(round.reload(roundNow()));
+    showRoundIfChanged();
+  }
+
+  private void switchWeapon() {
+    play(round.switchWeapon(roundNow()));
+    showRoundIfChanged();
   }
 
   private void pause() {
@@ -408,6 +672,7 @@ public final class PlayGame {
   private void openPause() {
     roundFront = front;
     fixFront();
+    restartFrameTiming();
     phase = Phase.PAUSED;
     pauseScreen.open(pausedMap());
   }
@@ -440,7 +705,9 @@ public final class PlayGame {
 
   private void returnToPause() {
     stage.play(SoundCue.atListener(Sound.MENU_CLOSE));
+    faceSubmenuFrontAgain();
     front = pauseFront;
+    restartFrameTiming();
     phase = Phase.PAUSED;
     pauseScreen.resumeAt(currentHeading());
   }
@@ -449,7 +716,9 @@ public final class PlayGame {
     stage.play(SoundCue.atListener(Sound.MENU_CLOSE));
     roundTime.resume(clock.now());
     music.unmuffle();
+    faceSubmenuFrontAgain();
     front = roundFront;
+    restartFrameTiming();
     round.settleAim();
     phase = Phase.IN_ROUND;
     showRound();
@@ -479,13 +748,16 @@ public final class PlayGame {
     return MAIN_MENU.then(
         mainMenu
             .selected()
-            .map(item -> new Announcement(nameOf(item) + ".").then(SpokenMenu.HOW_TO_CHOOSE))
+            .map(
+                item -> new Announcement(nameOf(item) + ".").then(SpokenMenu.howToChoose(controls)))
             .orElse(new Announcement(SpokenMenu.NOTHING_SELECTED)));
   }
 
   private Announcement describeRound() {
     Announcement status = roundStatus();
-    return level instanceof PlayedLevel.Tutorial ? GESTURES.then(status) : status;
+    return level instanceof PlayedLevel.Tutorial
+        ? new Announcement(SpokenControls.fighting(controls)).then(status)
+        : status;
   }
 
   private Announcement roundStatus() {
@@ -504,12 +776,15 @@ public final class PlayGame {
 
   private void openMainMenu() {
     fixFront();
+    mainMenuOpenedBefore = true;
     mainMenu.open();
     showMainMenu();
     phase = Phase.IN_MENU;
     music.play(Music.MENU);
     speaker.say(
-        MAIN_MENU.then(SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT).then(nameOf(MainMenuItem.front())));
+        MAIN_MENU
+            .then(SpokenMenu.howToChooseAndRepeat(controls))
+            .then(nameOf(MainMenuItem.front())));
   }
 
   private void showMainMenu() {
@@ -557,19 +832,23 @@ public final class PlayGame {
 
   private void returnToMainMenu() {
     stage.play(SoundCue.atListener(Sound.MENU_CLOSE));
+    faceSubmenuFrontAgain();
     front = mainMenuFront;
     mainMenu.resumeAt(currentHeading());
     showMainMenu();
     phase = Phase.IN_MENU;
-    speaker.say(
-        MAIN_MENU.then(
-            mainMenu.selected().map(PlayGame::nameOf).orElse(SpokenMenu.NOTHING_SELECTED)));
+    speaker.say(mainMenuWithSelection());
+  }
+
+  private Announcement mainMenuWithSelection() {
+    return MAIN_MENU.then(
+        mainMenu.selected().map(PlayGame::nameOf).orElse(SpokenMenu.NOTHING_SELECTED));
   }
 
   private void openBriefing(PlayedLevel chosen, Loadout loadout) {
     briefedLevel = chosen;
     briefedLoadout = loadout;
-    briefing = LevelBriefing.of(chosen, options.mood());
+    briefing = LevelBriefing.of(chosen, options.mood(), controls);
     awaitingInformation = briefing.spoken();
     phase = Phase.BRIEFING;
     music.play(Music.BRIEFING);
@@ -587,6 +866,7 @@ public final class PlayGame {
     nextStoryLevel = Optional.empty();
     carriedLoadout = Loadout.fresh();
     roundTime = RoundTime.startingAt(clock.now());
+    restartFrameTiming();
     round = chosen.startAt(roundNow(), randomness, loadout);
     phase = Phase.IN_ROUND;
     showRound();
@@ -612,7 +892,8 @@ public final class PlayGame {
     if (round.statisticsDue(roundNow())) {
       RoundStatistics statistics = round.statistics();
       awaitingInformation =
-          SpokenStatistics.of(statistics, isNewHighscore(statistics), options.mood(), level);
+          SpokenStatistics.of(
+              statistics, isNewHighscore(statistics), options.mood(), level, controls);
       display.show(
           new RecordScreen(
               ShownResult.headingOf(statistics.ending(), level),
@@ -677,6 +958,7 @@ public final class PlayGame {
     return switch (platform) {
       case IPHONE -> HOW_TO_OPEN_MENU_ON_IPHONE;
       case ANDROID -> HOW_TO_OPEN_MENU_ON_ANDROID;
+      case PC -> HOW_TO_OPEN_MENU_ON_PC;
     };
   }
 

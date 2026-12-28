@@ -8,6 +8,7 @@ import lurkingfear.game.domain.DirectionStyle;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.MapScreen;
+import lurkingfear.game.domain.MapShift;
 import lurkingfear.game.domain.MapView;
 import lurkingfear.game.domain.MenuChange;
 import lurkingfear.game.domain.MenuScreen;
@@ -18,19 +19,24 @@ import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
 import lurkingfear.game.domain.TouchOutcome;
+import lurkingfear.game.domain.Turn;
+import lurkingfear.game.domain.ZoomDirection;
 
 final class PauseScreen {
 
   private static final Announcement TITLE = new Announcement(SpokenPause.TITLE);
+  private static final double TILES_ZOOMED_PER_SECOND = 3.5;
 
   private final Speaker speaker;
   private final SoundStage stage;
   private final Display display;
+  private final ControlScheme controls;
   private final DialMenu<PauseMenuItem> menu = new DialMenu<>(PauseMenuItem.fromLeftToRight());
   private MapView view = MapView.standard();
   private Optional<PausedMap> map = Optional.empty();
 
-  PauseScreen(Speaker speaker, SoundStage stage, Display display) {
+  PauseScreen(Speaker speaker, SoundStage stage, Display display, ControlScheme controls) {
+    this.controls = controls;
     this.speaker = speaker;
     this.stage = stage;
     this.display = display;
@@ -44,10 +50,7 @@ final class PauseScreen {
     stage.play(SoundCue.atListener(Sound.MENU_OPEN));
     speaker.say(
         TITLE
-            .then(
-                map.isPresent()
-                    ? SpokenPause.HOW_TO_CHOOSE_REPEAT_AND_DESCRIBE
-                    : SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT)
+            .then(SpokenPause.howToChooseAndRepeat(controls, map.isPresent()))
             .then(SpokenPause.nameOf(PauseMenuItem.CONTINUE) + "."));
   }
 
@@ -80,6 +83,26 @@ final class PauseScreen {
     });
   }
 
+  void shift(MapShift direction, double seconds) {
+    map.ifPresent(shown -> {
+      double meters = view.tilesAcross() * seconds;
+      moveViewTo(
+          view.shifted(
+              direction.rightward() * meters, direction.ahead() * meters, shown.map().bounds()),
+          shown);
+    });
+  }
+
+  void zoom(ZoomDirection direction, double seconds) {
+    map.ifPresent(shown -> {
+      double tiles = TILES_ZOOMED_PER_SECOND * seconds;
+      MapView zoomed =
+          view.zoomed(direction == ZoomDirection.IN ? -tiles : tiles, shown.map().bounds());
+      view.zoomSoundTowards(zoomed).ifPresent(sound -> stage.play(SoundCue.atListener(sound)));
+      moveViewTo(zoomed, shown);
+    });
+  }
+
   void describeSurroundings(DirectionStyle style) {
     map.ifPresent(shown ->
         speaker.say(
@@ -102,6 +125,14 @@ final class PauseScreen {
     menu.turnTo(heading).ifPresent(this::announce);
   }
 
+  boolean canStep(Turn turn) {
+    return menu.canStep(turn);
+  }
+
+  void repeatSelected() {
+    say(menu.selected().map(SpokenPause::nameOf).orElse(SpokenMenu.NOTHING_SELECTED));
+  }
+
   void describe(Announcement roundStatus) {
     speaker.say(
         TITLE
@@ -109,10 +140,7 @@ final class PauseScreen {
                 menu.selected()
                     .map(item ->
                         new Announcement(SpokenPause.nameOf(item) + ".")
-                            .then(
-                                map.isPresent()
-                                    ? SpokenPause.HOW_TO_CHOOSE_AND_DESCRIBE
-                                    : SpokenMenu.HOW_TO_CHOOSE))
+                            .then(SpokenPause.howToChoose(controls, map.isPresent())))
                     .orElse(new Announcement(SpokenMenu.NOTHING_SELECTED)))
             .then(roundStatus));
   }

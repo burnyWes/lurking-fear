@@ -2,6 +2,7 @@ package lurkingfear.game.infrastructure.page;
 
 import java.util.Objects;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Speaker;
@@ -24,6 +25,16 @@ public final class FailureReport {
     return (first, second) -> {
       try {
         action.accept(first, second);
+      } catch (RuntimeException failure) {
+        report(failure.getMessage());
+      }
+    };
+  }
+
+  public <T> Consumer<T> guardingConsumer(Consumer<T> action) {
+    return value -> {
+      try {
+        action.accept(value);
       } catch (RuntimeException failure) {
         report(failure.getMessage());
       }

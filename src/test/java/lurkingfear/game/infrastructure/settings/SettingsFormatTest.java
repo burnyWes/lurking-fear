@@ -11,6 +11,7 @@ import lurkingfear.game.domain.DirectionStyle;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.SpeechRate;
+import lurkingfear.game.domain.TurnSpeed;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -22,7 +23,7 @@ class SettingsFormatTest {
     assertThat(SettingsFormat.write(GameSettings.defaults()))
         .isEqualTo(
             "music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=off:critical;mood=scary"
-                + ";colors=normal;directions=compass");
+                + ";colors=normal;directions=compass;turn=90");
   }
 
   @Test
@@ -38,7 +39,8 @@ class SettingsFormatTest {
             new AimAssistSetting(true, AimAssistLevel.HIT),
             Mood.CUTE,
             ColorScheme.INVERTED,
-            DirectionStyle.RELATIVE);
+            DirectionStyle.RELATIVE,
+            TurnSpeed.standard());
 
     assertThat(SettingsFormat.read(SettingsFormat.write(changed))).contains(changed);
   }
@@ -203,5 +205,28 @@ class SettingsFormatTest {
     assertThat(SettingsFormat.read("music=on:50;speech=10;effects=on:100")).isEmpty();
     assertThat(SettingsFormat.read("music=on:50;speech=laut;effects=on:100")).isEmpty();
     assertThat(SettingsFormat.read("music=on;speech=100;effects=on:100")).isEmpty();
+  }
+
+  @Test
+  void reads_the_turn_speed_it_wrote() {
+    GameSettings faster = GameSettings.defaults().withTurnSpeed(new TurnSpeed(120));
+
+    assertThat(SettingsFormat.read(SettingsFormat.write(faster))).contains(faster);
+  }
+
+  @Test
+  void older_settings_without_turn_speed_turn_at_the_standard_speed() {
+    assertThat(
+            SettingsFormat.read("music=on:50;speech=100;effects=on:100").orElseThrow().turnSpeed())
+        .isEqualTo(TurnSpeed.standard());
+  }
+
+  @Test
+  void an_invalid_turn_speed_falls_back_to_the_standard() {
+    assertThat(
+            SettingsFormat.read("music=on:50;speech=100;effects=on:100;turn=100")
+                .orElseThrow()
+                .turnSpeed())
+        .isEqualTo(TurnSpeed.standard());
   }
 }

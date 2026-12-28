@@ -16,6 +16,10 @@ public record Milliseconds(long value) {
     return new Milliseconds(value - other.value);
   }
 
+  public double seconds() {
+    return value / 1000.0;
+  }
+
   public boolean isAtMost(Milliseconds limit) {
     return value <= limit.value;
   }

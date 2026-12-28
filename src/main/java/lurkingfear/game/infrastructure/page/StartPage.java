@@ -30,6 +30,16 @@ public final class StartPage {
     });
   }
 
+  public void onStartWithoutOrientation(Runnable start) {
+    startButton.onClick(click -> {
+      try {
+        start.run();
+      } catch (RuntimeException failure) {
+        failures.report(failure.getMessage());
+      }
+    });
+  }
+
   private void reportOrientation(Outcome outcome, Runnable onOrientationGranted) {
     switch (outcome) {
       case GRANTED -> onOrientationGranted.run();

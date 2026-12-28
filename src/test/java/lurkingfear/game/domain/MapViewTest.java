@@ -130,4 +130,25 @@ class MapViewTest {
     assertThatIllegalArgumentException().isThrownBy(() -> new MapView(2.9, new Position(0, 0)));
     assertThatIllegalArgumentException().isThrownBy(() -> new MapView(10.1, new Position(0, 0)));
   }
+
+  @Test
+  void shifting_moves_the_center_by_meters() {
+    MapView shifted = AT_FIVE.shifted(5, -2, WIDE);
+
+    assertThat(shifted).isEqualTo(new MapView(5, new Position(55, 48)));
+  }
+
+  @Test
+  void shifting_stops_at_the_bounds() {
+    MapView shifted = AT_FIVE.shifted(500, -500, WIDE);
+
+    assertThat(shifted.center()).isEqualTo(new Position(100, 0));
+  }
+
+  @Test
+  void zooming_keeps_the_center_and_stays_between_three_and_ten_tiles() {
+    assertThat(AT_FIVE.zoomed(-1.5, WIDE)).isEqualTo(new MapView(3.5, new Position(50, 50)));
+    assertThat(AT_FIVE.zoomed(-10, WIDE).tilesAcross()).isEqualTo(3);
+    assertThat(AT_FIVE.zoomed(10, WIDE).tilesAcross()).isEqualTo(10);
+  }
 }

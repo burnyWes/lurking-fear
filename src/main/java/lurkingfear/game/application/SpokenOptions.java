@@ -19,10 +19,8 @@ final class SpokenOptions {
   static final String TITLE = "Optionen.";
   static final String SPEECH_ALWAYS_ON = "Die Sprache lässt sich nicht ausschalten.";
 
-  private static final String HOW_TO_SWITCH = "Tippe zum Ein- und Ausschalten.";
-  private static final String HOW_TO_TOGGLE = "Tippe zum Umschalten.";
-  private static final Announcement HOW_TO_CHANGE_VOLUME =
-      Announcement.of("Wische nach rechts für lauter,", "nach links für leiser.");
+  static final String TURN_SPEED_LIMIT_FASTER = "Schneller geht es nicht.";
+  static final String TURN_SPEED_LIMIT_SLOWER = "Langsamer geht es nicht.";
 
   private SpokenOptions() {}
 
@@ -35,6 +33,7 @@ final class SpokenOptions {
       case MUSIC -> "Musiklautstärke";
       case AIM_ASSIST -> "Zielhilfe";
       case DIRECTIONS -> "Richtungen";
+      case TURN_SPEED -> "Drehtempo";
       case VIBRATION -> "Vibration";
       case COLORS -> "Farben";
       case MOOD -> "Stimmung";
@@ -46,6 +45,13 @@ final class SpokenOptions {
       case SPEECH_RATE ->
           nameOf(item) + " " + percent(settings.audio().speechRate().percent()) + ".";
       case VIBRATION -> nameOf(item) + switchedOnOrOff(settings.vibration());
+      case TURN_SPEED ->
+          nameOf(item)
+              + " "
+              + settings.turnSpeed().degreesPerSecond()
+              + " Grad pro Sekunde, schnell "
+              + settings.turnSpeed().fastDegreesPerSecond()
+              + ".";
       case AIM_ASSIST -> nameOf(item) + " " + adjectiveOf(settings.aimAssist()) + ".";
       case DIRECTIONS -> nameOf(item) + " " + adjectiveOf(settings.directions()) + ".";
       case COLORS -> nameOf(item) + " " + adjectiveOf(settings.colors()) + ".";
@@ -57,45 +63,62 @@ final class SpokenOptions {
     };
   }
 
-  static Announcement hintFor(OptionsItem item, OptionsOrigin origin) {
+  static Announcement hintFor(OptionsItem item, OptionsOrigin origin, ControlScheme controls) {
+    String switching =
+        controls.either("Tippe zum Ein- und Ausschalten.", "Enter schaltet ein und aus.");
+    String toggling = controls.either("Tippe zum Umschalten.", "Enter schaltet um.");
+    String raising = controls.either("Wische nach rechts für", "Pfeil hoch für");
+    String lowering = controls.either("nach links für", "Pfeil runter für");
+    String loweringFirst = controls.either("Wische nach links für", "Pfeil runter für");
+    String raisingSecond = controls.either("nach rechts für", "Pfeil hoch für");
+    Announcement changingVolume = Announcement.of(raising + " lauter,", lowering + " leiser.");
     return switch (item) {
-      case BACK -> new Announcement(howToReturnTo(origin));
+      case BACK -> new Announcement(howToReturnTo(origin, controls));
       case SPEECH_RATE ->
           Announcement.of(
-              "Tippe, um auf 100 Prozent zurückzusetzen.",
-              "Wische nach rechts für schneller,",
-              "nach links für langsamer.");
-      case MUSIC, EFFECTS -> new Announcement(HOW_TO_SWITCH).then(HOW_TO_CHANGE_VOLUME);
-      case VIBRATION -> new Announcement(HOW_TO_SWITCH);
+              controls.either(
+                  "Tippe, um auf 100 Prozent zurückzusetzen.",
+                  "Enter setzt auf 100 Prozent zurück."),
+              raising + " schneller,",
+              lowering + " langsamer.");
+      case MUSIC, EFFECTS -> new Announcement(switching).then(changingVolume);
+      case VIBRATION -> new Announcement(switching);
+      case TURN_SPEED ->
+          Announcement.of(
+              raising + " schneller,",
+              lowering + " langsamer,",
+              controls.either("tippe", "Enter") + " setzt auf 90 zurück.");
       case AIM_ASSIST ->
           Announcement.of(
-              HOW_TO_SWITCH,
-              "Wische nach rechts für mehr,",
-              "nach links für weniger Zielhilfe.",
+              switching,
+              raising + " mehr,",
+              lowering + " weniger Zielhilfe.",
               "Bei Treffer hörst du einen tiefen Ton, sobald dein Schuss treffen würde,",
               "bei kritisch einen hohen, sobald er kritisch treffen würde.",
               "Verlässt du das Ziel, folgt jeweils ein zweiter Ton.");
-      case SPEECH -> HOW_TO_CHANGE_VOLUME;
+      case SPEECH -> changingVolume;
       case DIRECTIONS ->
           Announcement.of(
-              HOW_TO_TOGGLE,
-              "Wische nach links für relativ,",
-              "nach rechts für Himmelsrichtungen.",
+              toggling,
+              loweringFirst + " relativ,",
+              raisingSecond + " Himmelsrichtungen.",
               "Die Richtungen gelten für die Umgebungsansage in der Pause.");
       case COLORS ->
-          Announcement.of(
-              HOW_TO_TOGGLE, "Wische nach links für invertiert,", "nach rechts für normal.");
+          Announcement.of(toggling, loweringFirst + " invertiert,", raisingSecond + " normal.");
       case MOOD ->
-          Announcement.of(
-              HOW_TO_TOGGLE, "Wische nach links für niedlich,", "nach rechts für gruselig.");
+          Announcement.of(toggling, loweringFirst + " niedlich,", raisingSecond + " gruselig.");
     };
   }
 
-  private static String howToReturnTo(OptionsOrigin origin) {
-    return switch (origin) {
-      case MAIN_MENU -> "Tippe, um zum Hauptmenü zurückzukehren.";
-      case PAUSE -> "Tippe, um zur Pause zurückzukehren.";
-    };
+  private static String howToReturnTo(OptionsOrigin origin, ControlScheme controls) {
+    String destination =
+        switch (origin) {
+          case MAIN_MENU -> "zum Hauptmenü";
+          case PAUSE -> "zur Pause";
+        };
+    return controls.either(
+        "Tippe, um " + destination + " zurückzukehren.",
+        "Enter oder Escape kehrt " + destination + " zurück.");
   }
 
   static String moodLimit(Mood mood) {

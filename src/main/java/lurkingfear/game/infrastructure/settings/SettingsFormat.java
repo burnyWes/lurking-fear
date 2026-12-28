@@ -12,6 +12,7 @@ import lurkingfear.game.domain.DirectionStyle;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.SpeechRate;
+import lurkingfear.game.domain.TurnSpeed;
 import lurkingfear.game.domain.Volume;
 
 final class SettingsFormat {
@@ -34,6 +35,7 @@ final class SettingsFormat {
   private static final String DIRECTIONS = "directions";
   private static final String COMPASS = "compass";
   private static final String RELATIVE = "relative";
+  private static final String TURN = "turn";
   private static final String ON = "on";
   private static final String OFF = "off";
 
@@ -60,7 +62,11 @@ final class SettingsFormat {
         + ";"
         + DIRECTIONS
         + "="
-        + nameOf(settings.directions());
+        + nameOf(settings.directions())
+        + ";"
+        + TURN
+        + "="
+        + settings.turnSpeed().degreesPerSecond();
   }
 
   static Optional<GameSettings> read(String text) {
@@ -73,7 +79,8 @@ final class SettingsFormat {
               aimAssistOf(fields),
               moodOf(fields),
               colorsOf(fields),
-              directionsOf(fields)));
+              directionsOf(fields),
+              turnSpeedOf(fields)));
     } catch (IllegalArgumentException invalid) {
       return Optional.empty();
     }
@@ -199,6 +206,18 @@ final class SettingsFormat {
       case COMPASS -> COMPASS;
       case RELATIVE -> RELATIVE;
     };
+  }
+
+  private static TurnSpeed turnSpeedOf(Map<String, String> fields) {
+    String degreesPerSecond = fields.get(TURN);
+    if (degreesPerSecond == null) {
+      return TurnSpeed.standard();
+    }
+    try {
+      return new TurnSpeed(Integer.parseInt(degreesPerSecond));
+    } catch (IllegalArgumentException invalid) {
+      return TurnSpeed.standard();
+    }
   }
 
   private static String switchable(ChannelSetting setting) {

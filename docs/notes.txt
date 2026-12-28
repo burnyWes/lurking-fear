@@ -17,6 +17,7 @@ TODO-List
 --------- 
 DONE 
 ----------------------------------------------------------------------------------------------------------------------------------
+x PC-Modus einbauen, damit man das Spiel auch auf dem PC mit Tastatur spielen kann.
 x Sprachausgabe auf dem iPhone stumm, schon seit LF-006 Phase 1. SpeechSynthesisSpeaker und index.html sind seit LF-005
   unverändert, Ursache noch unklar.
 x Wann beginnt er, sich zu bewegen? (Entfernung?, Geräusche?)
@@ -214,5 +215,4 @@ m Musik für Startscreens ändern.
 - Level 4: Keller, weil der Haupteingang versperrt ist. Hier vielleicht die Geräuschkulisse ändern, da es keine
   Fenster mehr gibt.
 - Tresorrätsel.
-- PC-Modus einbauen, damit man das Spiel auch auf dem PC mit Tastatur spielen kann.
 - Untermenüs in den Optionen, wenn der Kreis voll ist.
