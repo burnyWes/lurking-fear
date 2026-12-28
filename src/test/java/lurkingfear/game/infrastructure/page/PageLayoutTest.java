@@ -74,6 +74,7 @@ class PageLayoutTest {
 
     assertThat(page)
         .contains(
+            "id=\"" + PageEffects.SHADES_ID + "\"",
             "id=\"" + PageEffects.MUZZLE_ID + "\"",
             "id=\"" + PageEffects.PULSE_ID + "\"",
             "id=\"" + PageEffects.VIGNETTE_ID + "\"");
@@ -86,6 +87,27 @@ class PageLayoutTest {
     assertThat(page.indexOf("id=\"" + PageEffects.MUZZLE_ID + "\""))
         .isLessThan(page.indexOf("id=\"" + PageEffects.PULSE_ID + "\""))
         .isLessThan(page.indexOf("id=\"" + PageEffects.VIGNETTE_ID + "\""));
+  }
+
+  @Test
+  void the_wall_shades_lie_beneath_all_other_effects() throws IOException {
+    String page = Files.readString(PAGE);
+
+    assertThat(page.indexOf("id=\"" + PageEffects.SHADES_ID + "\""))
+        .isPositive()
+        .isLessThan(page.indexOf("id=\"" + PageEffects.MUZZLE_ID + "\""));
+  }
+
+  @Test
+  void the_wall_shades_stay_visible_while_the_other_effects_wait() throws IOException {
+    assertThat(Files.readString(PAGE))
+        .containsPattern("#surface > #" + PageEffects.SHADES_ID + "\\s*\\{[^}]*opacity:\\s*1");
+  }
+
+  @Test
+  void the_wall_shade_is_painted_in_its_own_color() throws IOException {
+    assertThat(Files.readString(PAGE))
+        .containsPattern("\\." + PageEffects.SHADE_CLASS + "\\s*\\{[^}]*var\\(--wall-shade\\)");
   }
 
   @Test

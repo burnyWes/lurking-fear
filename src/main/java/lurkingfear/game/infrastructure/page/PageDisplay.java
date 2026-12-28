@@ -1,5 +1,6 @@
 package lurkingfear.game.infrastructure.page;
 
+import java.util.List;
 import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Flash;
@@ -7,6 +8,7 @@ import lurkingfear.game.domain.MapPicture;
 import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.Screen;
 import lurkingfear.game.domain.Turn;
+import lurkingfear.game.domain.WallShade;
 
 public final class PageDisplay implements Display {
 
@@ -45,6 +47,11 @@ public final class PageDisplay implements Display {
   @Override
   public void redraw(MapPicture picture) {
     screen.redraw(picture);
+  }
+
+  @Override
+  public void shade(List<WallShade> shades) {
+    effects.shade(shades);
   }
 
   private void clearEffectsLeaving(Screen shown) {

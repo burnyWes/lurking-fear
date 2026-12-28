@@ -4076,6 +4076,38 @@ class PlayGameTest {
   }
 
   @Test
+  void the_wall_behind_the_start_casts_its_shade_once_faced() {
+    startStory();
+    walkFrames(1);
+    assertThat(display.shades()).isEmpty();
+
+    heading.turnTo(FRONT + 180);
+    walkFrames(1);
+
+    assertThat(display.shades()).isNotEmpty();
+  }
+
+  @Test
+  void the_wall_shades_vanish_in_the_pause() {
+    startStory();
+    heading.turnTo(FRONT + 180);
+    walkFrames(1);
+    assertThat(display.shades()).isNotEmpty();
+
+    twoFingerTap(game);
+
+    assertThat(display.shades()).isEmpty();
+  }
+
+  @Test
+  void the_arcade_casts_no_wall_shades() {
+    startArcade();
+    walkFrames(1);
+
+    assertThat(display.shades()).isEmpty();
+  }
+
+  @Test
   void the_stage_hears_the_room_ambience_every_frame_in_the_story_mode() {
     startStory();
     walkFrames(1);

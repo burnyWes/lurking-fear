@@ -138,7 +138,7 @@ Keine Änderungen.
 ## Umsetzung
 
 **Aufgaben**:
-- [ ] `domain/WallShadeTest` (zuerst rot). Der Spieler steht im Ursprung und blickt nach Norden:
+- [x] `domain/WallShadeTest` (zuerst rot). Der Spieler steht im Ursprung und blickt nach Norden:
   - Eine Wand genau vorne mit voller Lautstärke ergibt Mitte 0,5, Breite 1,0 und Deckkraft 1,0.
   - Eine Wand links (−90°) ergibt Mitte 0,0, eine Wand rechts ergibt Mitte 1,0.
   - Eine Wand bei 45° rechts ergibt Mitte 0,75.
@@ -146,28 +146,28 @@ Keine Änderungen.
   - Bei 100° steht der Schemen am Rand (Mitte 1,0) und hat die halbe Deckkraft.
   - Bei 110° und direkt hinten (180°) gibt es keinen Schemen.
   - Wer nach Osten blickt, sieht eine Wand im Osten in der Mitte.
-- [ ] `domain/WallShade.java` anlegen, bis `WallShadeTest` grün ist.
-- [ ] `domain/Display.java`: `shade(List<WallShade>)` ergänzen. `RecordingDisplay` hält dazu den letzten Stand vor und bietet `shades()` an.
-- [ ] `PlayGameTest` (zuerst rot):
+- [x] `domain/WallShade.java` anlegen, bis `WallShadeTest` grün ist.
+- [x] `domain/Display.java`: `shade(List<WallShade>)` ergänzen. `RecordingDisplay` hält dazu den letzten Stand vor und bietet `shades()` an.
+- [x] `PlayGameTest` (zuerst rot):
   - Nach dem Start von Level 1 und einem Bild ist `display.shades()` nicht leer.
   - Nach dem Tipp mit zwei Fingern zur Pause ist die Liste leer, analog zu `the_walls_fall_silent_in_the_pause`.
   - Im Arcade bleibt die Liste leer.
-- [ ] `application/SeenSoundStage.java`: Position und Blickrichtung merken, in `hum` die Schemen berechnen und an `display.shade` geben.
-- [ ] `index.html`:
+- [x] `application/SeenSoundStage.java`: Position und Blickrichtung merken, in `hum` die Schemen berechnen und an `display.shade` geben.
+- [x] `index.html`:
   - Variable `--wall-shade` in beiden Paletten ergänzen.
   - `#shades` als erstes Kind von `#surface` vor `#muzzle` einfügen.
   - CSS für `#shades` und `.shade` ergänzen.
-- [ ] `PageEffects`: `SHADES_ID`, `SHADE_CLASS` und `shade(...)` ergänzen. Die `div`s werden per `@JSBody` angelegt und gestaltet, mit `left` und `width` in Prozent und `opacity` als Zahl. `clear()` blendet die Schemen aus.
-- [ ] `PageDisplay.shade` leitet an `effects.shade` weiter.
-- [ ] `PageLayoutTest`:
+- [x] `PageEffects`: `SHADES_ID`, `SHADE_CLASS` und `shade(...)` ergänzen. Die `div`s werden per `@JSBody` angelegt und gestaltet, mit `left` und `width` in Prozent und `opacity` als Zahl. `clear()` blendet die Schemen aus.
+- [x] `PageDisplay.shade` leitet an `effects.shade` weiter.
+- [x] `PageLayoutTest`:
   - `the_surface_holds_the_effects` um `SHADES_ID` erweitern.
   - Neuer Test `the_wall_shades_lie_beneath_all_other_effects`: `#shades` steht vor `#muzzle`.
   - Neuer Test: `.shade` nutzt `var(--wall-shade)`.
-- [ ] `docs/design.md`: den Unterabschnitt „Wandschemen“ unter „Wandsummen“ ergänzen, mit Farbe, Winkelabbildung, Ausblenden zwischen 90° und 110°, Breite, Deckkraft und Ebene.
+- [x] `docs/design.md`: den Unterabschnitt „Wandschemen“ unter „Wandsummen“ ergänzen, mit Farbe, Winkelabbildung, Ausblenden zwischen 90° und 110°, Breite, Deckkraft und Ebene.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` ist grün, insbesondere `WallShadeTest`, die neuen Fälle in `PlayGameTest` und `PageLayoutTest` sowie `PagePaletteTest` mit dem Komplement von `--wall-shade`.
-- [ ] `gradlew check -x test` und `gradlew build` sind grün.
+- [x] `gradlew test` ist grün, insbesondere `WallShadeTest`, die neuen Fälle in `PlayGameTest` und `PageLayoutTest` sowie `PagePaletteTest` mit dem Komplement von `--wall-shade`.
+- [x] `gradlew check -x test` und `gradlew build` sind grün.
 
 **Manuelle Verifikation**:
 - [ ] In Level 1 erscheint beim Gehen auf eine Wand zu ein Schemen in der Mitte, der mit der Nähe kräftiger und breiter wird.
@@ -179,6 +179,11 @@ Keine Änderungen.
 - [ ] In der Pause und auf dem Ergebnisbildschirm sind keine Schemen zu sehen.
 
 ## Notizen zur Umsetzung
+
+- Beim Start von Level 1 liegt die einzige summende Wand genau hinter dem Spieler (180°), es gibt also zu Recht keinen Schemen. Der Test in `PlayGameTest` dreht sich deshalb erst zur Wand um (`the_wall_behind_the_start_casts_its_shade_once_faced`). Der Pausentest macht das genauso.
+- `WallShade` klemmt mit `Math.max`/`Math.min` statt mit `Math.clamp`, weil nicht sicher ist, dass TeaVM 0.17 `Math.clamp` kennt.
+- `PagePaletteTest` erwartet die neue Variable `--wall-shade` in der Palette.
+- Zusätzlicher Layouttest: `#surface > #shades` setzt `opacity: 1`.
 
 ## Verweise
 

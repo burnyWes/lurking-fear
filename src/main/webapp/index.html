@@ -21,6 +21,7 @@
       --map-wall: #ffffff;
       --map-player: #80ff80;
       --map-exit-blink: #ffffff;
+      --wall-shade: #050d30;
     }
     :root[data-colors='inverted'] {
       --surface: #ffffff;
@@ -31,6 +32,7 @@
       --map-wall: #000000;
       --map-player: #7f007f;
       --map-exit-blink: #000000;
+      --wall-shade: #faf2cf;
     }
     html { --button-text-size: min(calc((100vw - 4rem) / 9.5), calc((100dvh - 9.5rem) / 13.5)); }
     html, body { margin: 0; height: 100%; background: var(--surface); color: var(--ink); font-family: system-ui, sans-serif; overscroll-behavior: none; }
@@ -87,6 +89,8 @@
     .weapon.pistol { aspect-ratio: 1; mask-image: url('images/beretta.png'); -webkit-mask-image: url('images/beretta.png'); }
     .weapon.shotgun { aspect-ratio: 19 / 7; mask-image: url('images/shotgun.png'); -webkit-mask-image: url('images/shotgun.png'); }
     #surface > .effect { position: absolute; inset: 0; grid-area: auto; pointer-events: none; opacity: 0; }
+    #surface > #shades { opacity: 1; }
+    .shade { position: absolute; top: 0; bottom: 0; background: linear-gradient(to right, transparent, var(--wall-shade) 35%, var(--wall-shade) 65%, transparent); }
     #muzzle.pistol { background: radial-gradient(circle, var(--ink) 15%, var(--surface) 70%); }
     #muzzle.shotgun { background: radial-gradient(circle, var(--ink) 35%, var(--surface) 90%); }
     #pulse { background: var(--accent); }
@@ -115,6 +119,7 @@
     <p id="update-announcement" class="visually-hidden" role="status" aria-live="polite"></p>
   </main>
   <div id="surface" hidden>
+    <div id="shades" class="effect"></div>
     <div id="muzzle" class="effect"></div>
     <div id="pulse" class="effect"></div>
     <div id="vignette" class="effect"></div>

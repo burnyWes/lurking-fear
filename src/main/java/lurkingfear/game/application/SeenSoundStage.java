@@ -3,6 +3,7 @@ package lurkingfear.game.application;
 import java.util.List;
 import java.util.Optional;
 import lurkingfear.game.domain.AmbientSound;
+import lurkingfear.game.domain.Angle;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Emitter;
 import lurkingfear.game.domain.Flash;
@@ -13,11 +14,14 @@ import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Volume;
 import lurkingfear.game.domain.WallHum;
+import lurkingfear.game.domain.WallShade;
 
 final class SeenSoundStage implements SoundStage {
 
   private final SoundStage heard;
   private final Display display;
+  private Position listener = new Position(0, 0);
+  private Heading heading = new Heading(new Angle(0));
 
   SeenSoundStage(SoundStage heard, Display display) {
     this.heard = heard;
@@ -26,11 +30,13 @@ final class SeenSoundStage implements SoundStage {
 
   @Override
   public void placeListener(Position position) {
+    listener = position;
     heard.placeListener(position);
   }
 
   @Override
   public void face(Heading heading) {
+    this.heading = heading;
     heard.face(heading);
   }
 
@@ -52,6 +58,7 @@ final class SeenSoundStage implements SoundStage {
 
   @Override
   public void hum(List<WallHum> hums) {
+    display.shade(shadesOf(hums));
     heard.hum(hums);
   }
 
@@ -63,6 +70,13 @@ final class SeenSoundStage implements SoundStage {
   @Override
   public void preview(Sound sound, Volume volume) {
     heard.preview(sound, volume);
+  }
+
+  private List<WallShade> shadesOf(List<WallHum> hums) {
+    return hums.stream()
+        .map(hum -> WallShade.of(hum, listener, heading))
+        .flatMap(Optional::stream)
+        .toList();
   }
 
   private static Optional<Flash> flashOf(Sound sound) {

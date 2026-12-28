@@ -1,5 +1,7 @@
 package lurkingfear.game.domain;
 
+import java.util.List;
+
 public interface Display {
 
   void show(ColorScheme scheme);
@@ -11,4 +13,6 @@ public interface Display {
   void flash(Flash flash);
 
   void redraw(MapPicture picture);
+
+  void shade(List<WallShade> shades);
 }
