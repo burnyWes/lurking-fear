@@ -41,7 +41,7 @@ class PagePaletteTest {
                 "--accent", "a0102a",
                 "--map-floor", "102aa0",
                 "--map-wall", "ffffff",
-                "--map-player", "00ff00",
+                "--map-player", "80ff80",
                 "--map-exit-blink", "ffffff"));
   }
 
