@@ -214,3 +214,4 @@ m Musik für Startscreens ändern.
   Fenster mehr gibt.
 - Tresorrätsel.
 - PC-Modus einbauen, damit man das Spiel auch auf dem PC mit Tastatur spielen kann.
+- Buttontexte größer.
