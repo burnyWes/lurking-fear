@@ -15,7 +15,7 @@ public final class Zombie implements Enemy {
   private static final Milliseconds LONGEST_STEP = new Milliseconds(1200);
   private static final Milliseconds SHORTEST_MOAN_PAUSE = new Milliseconds(2000);
   private static final Milliseconds LONGEST_MOAN_PAUSE = new Milliseconds(5000);
-  private static final Milliseconds MOAN_AFTER_RISING = new Milliseconds(1000);
+  private static final Milliseconds MOAN_AFTER_RISING = new Milliseconds(750);
   private static final Milliseconds REST_AFTER_RISING = new Milliseconds(2000);
   private static final double BODY_WIDTH_METERS = 0.6;
   private static final double HEAD_WIDTH_METERS = 0.14;

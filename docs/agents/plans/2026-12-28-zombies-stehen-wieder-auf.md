@@ -35,14 +35,14 @@ Grundlage ist das Gespräch vom 28.12.2026.
   - ignoriert ihn die Zielhilfe.
 - Ablauf beim Aufstehen, gemessen ab dem Aufstehtermin:
   - 0 s: Aufstehklang `ZOMBIE_RISE` an seiner Stelle
-  - 1 s: ein Stöhnen
+  - 0,75 s: ein Stöhnen
   - 2 s: er läuft los, mit dem ersten Schlurfschritt
   - danach stöhnt er wie gewohnt alle 2–5 s
 - Ein aufgestandener Zombie jagt den Spieler sofort, auch ohne Sichtkontakt.
 - Ein Kill zählt erst, wenn der Zombie endgültig liegen bleibt. Wer bei Rundenende noch
   auf das Aufstehen wartet, zählt nicht als Kill.
 - Todesschrei und Hinfallgeräusch klingen bei jedem Umfallen wie heute.
-- `sounds/enemies/zombie/rise.wav` ist `fall.wav` rückwärts, mit Faktor 0,6 langsamer
+- `sounds/enemies/zombie/rise.wav` ist `fall.wav` rückwärts, auf genau 1 s gestreckt
   und dadurch tiefer.
 - In der Stimmung „niedlich“ bleibt der Aufstehklang unverändert, so wie heute das
   Hinfallgeräusch. Das Stöhnen wird dort wie gewohnt zum Wiehern.
@@ -129,7 +129,7 @@ Zeitstrahl beim Aufstehen:
 
 ```
 Termin+0 s   ZOMBIE_RISE           (soundsDue)
-Termin+1 s   Stöhnen               (nextMoan = Termin + 1 s)
+Termin+0,75 s Stöhnen               (nextMoan = Termin + 0,75 s)
 Termin+2 s   Schlurfschritt, jagt  (restingUntil = Termin + 2 s, awake bleibt true)
 ```
 
@@ -217,7 +217,7 @@ werden test-getrieben gebaut: erst der fehlschlagende Test, dann der Code.
   - [x] Liegend liefern `hunt()` keinen Biss und keine Bewegung und `soundsDue()`
     nichts.
   - [x] Am Aufstehtermin liefert `soundsDue()` `ZOMBIE_RISE` an seiner Position und
-    1 s später ein Stöhnen, vorher keines.
+    0,75 s später ein Stöhnen, vorher keines.
   - [x] Zwischen Termin und Termin + 2 s bewegt er sich nicht und schlurft nicht.
     Danach jagt er und schlurft.
   - [x] Er jagt auch, wenn der Spieler nicht in Sicht ist (`awake` bleibt gesetzt).
@@ -254,7 +254,7 @@ werden test-getrieben gebaut: erst der fehlschlagende Test, dann der Code.
 - [x] Klangdatei erzeugen (Mono, 48 kHz wie `fall.wav`):
   ```
   ffmpeg -i src/main/webapp/sounds/enemies/zombie/fall.wav \
-    -af "areverse,asetrate=28800,aresample=48000" \
+    -af "areverse,asetrate=19924,aresample=48000" \
     src/main/webapp/sounds/enemies/zombie/rise.wav
   ```
 - [x] Prüfen, dass `docs/notes.txt` keinen Eintrag hat, der durch diese Story erledigt
@@ -264,8 +264,8 @@ werden test-getrieben gebaut: erst der fehlschlagende Test, dann der Code.
 - [x] `ZombieRevivalTest`, `ZombieKindTest`, `ZombieTest`, `StoryRoundTest`,
   `RandomRoundTest`, `RoundRulesTest` und `RoundTest` laufen grün.
 - [x] `SoundFilesTest` läuft grün, die Datei für `ZOMBIE_RISE` existiert also.
-- [x] `ffprobe` zeigt für `rise.wav` Mono, 48 000 Hz und eine Länge von etwa 0,69 s
-  (0,415 s / 0,6).
+- [x] `ffprobe` zeigt für `rise.wav` Mono, 48 000 Hz und eine Länge von genau 1 s
+  (0,415 s / 0,415).
 - [x] `gradlew test` läuft grün.
 - [x] `gradlew check -x test` läuft grün, Lint und Architekturtest eingeschlossen.
 - [x] `gradlew build` läuft durch, die TeaVM-Übersetzung eingeschlossen.
@@ -322,6 +322,8 @@ Hier während der Umsetzung Rückmeldungen, Probleme und Entscheidungen festhalt
   bis Phase 2 abgeschlossen ist.
 - Handytest Phase 1: Der Aufstehklang soll langsamer sein. Faktor von 0,75 auf 0,6
   gesenkt (`asetrate=28800`), Länge jetzt etwa 0,69 s.
+- Handytest Phase 1: Aufstehklang auf genau 1 s gestreckt (`asetrate=19924`, also
+  48 000 × 0,415), das Stöhnen kommt schon 0,75 s nach dem Aufstehtermin.
 
 ## Verweise
 

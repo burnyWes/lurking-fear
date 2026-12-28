@@ -531,15 +531,15 @@ class ZombieTest {
   }
 
   @Test
-  void rises_with_its_rising_sound_and_moans_a_second_later() {
+  void rises_with_its_rising_sound_and_moans_three_quarters_of_a_second_later() {
     Zombie riser = risingZombie();
     downedAt(riser, after(1000));
 
     assertThat(riser.soundsDue(after(11_000), randomness))
         .containsExactly(SoundCue.at(Sound.ZOMBIE_RISE, ARCADE_SPAWN));
     assertThat(riser.isDown()).isFalse();
-    assertThat(riser.soundsDue(after(11_999), randomness)).isEmpty();
-    assertThat(riser.soundsDue(after(12_000), randomness))
+    assertThat(riser.soundsDue(after(11_749), randomness)).isEmpty();
+    assertThat(riser.soundsDue(after(11_750), randomness))
         .containsExactly(SoundCue.at(Sound.ZOMBIE_MOAN_1, ARCADE_SPAWN));
   }
 
