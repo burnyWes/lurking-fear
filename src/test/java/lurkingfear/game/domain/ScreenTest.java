@@ -74,4 +74,22 @@ class ScreenTest {
 
     assertThat(screen.rows()).containsExactly(new RecordRow("Zombies", "12"));
   }
+
+  @Test
+  void a_record_screen_keeps_its_highlight_apart_from_the_rows() {
+    RecordScreen screen =
+        new RecordScreen(
+            "Fahrstuhl erreicht",
+            Optional.of(new RecordRow("Rang", "A")),
+            List.of(new RecordRow("Zeit", "S, 3:12")));
+
+    assertThat(screen.highlight()).contains(new RecordRow("Rang", "A"));
+    assertThat(screen.rows()).containsExactly(new RecordRow("Zeit", "S, 3:12"));
+  }
+
+  @Test
+  void a_record_screen_without_highlight_shows_only_its_rows() {
+    assertThat(new RecordScreen("Highscore", List.of(new RecordRow("Zombies", "12"))).highlight())
+        .isEmpty();
+  }
 }

@@ -163,6 +163,7 @@ x Zombies stehen wieder auf.
 x Buttons anpassen, z. B. roter statt weißer Rahmen.
 x Buttontexte größer.
 n Wände in Draufsicht im Spiel.
+x Levelerkundung im Zufallslevel.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -218,4 +219,3 @@ m Musik für Startscreens ändern.
 - Untermenüs in den Optionen, wenn der Kreis voll ist.
 - Blaue Schemen als Wand: Keine Draufsicht. Nähert man sich einer Wand, erscheint sie als verschwommener blauer
   Schemen, der deutlicher wird, je näher man kommt.
-- Levelerkundung im Zufallslevel.

@@ -176,6 +176,7 @@ class PageLayoutTest {
           PageScreen.BUTTON_LABEL_CLASS,
           PageScreen.BUTTON_VALUE_CLASS,
           PageScreen.RECORD_CLASS,
+          PageScreen.RECORD_HIGHLIGHT_CLASS,
           PageScreen.NOTICE_CLASS,
           PageScreen.BRIEFING_CLASS,
           PageScreen.BRIEFING_TEXT_CLASS,

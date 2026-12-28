@@ -900,6 +900,7 @@ public final class PlayGame {
       display.show(
           new RecordScreen(
               ShownResult.headingOf(statistics.ending(), level),
+              ShownRecord.highlightOf(ranking),
               ShownRecord.rowsOf(statistics, options.mood(), level, ranking)));
       speaker.say(awaitingInformation);
       playResultMusicAfter(statistics.ending());

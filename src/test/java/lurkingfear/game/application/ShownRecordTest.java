@@ -177,7 +177,6 @@ class ShownRecordTest {
                     new RandomRanking(
                         new Share(0.95), new Share(0.6875), Optional.of(new Share(2.0 / 3))))))
         .containsExactly(
-            new RecordRow("Rang", "A"),
             new RecordRow("Zeit", "S, 3:12"),
             new RecordRow("Erkundung", "B, 68 %"),
             new RecordRow("Zombies", "B, 2 von 3"),
@@ -194,10 +193,7 @@ class ShownRecordTest {
                 Mood.CUTE,
                 LevelBriefingTest.randomLevel(0, new ZombieCount.Exact(0)),
                 Optional.of(new RandomRanking(new Share(1.0), new Share(0.896), Optional.empty()))))
-        .contains(
-            new RecordRow("Rang", "S"),
-            new RecordRow("Erkundung", "A, 89 %"),
-            new RecordRow("Einhörner", "0 von 0"));
+        .contains(new RecordRow("Erkundung", "A, 89 %"), new RecordRow("Einhörner", "0 von 0"));
   }
 
   @Test
@@ -212,5 +208,13 @@ class ShownRecordTest {
   private static RoundStatistics rankedRound(Kills kills) {
     return new RoundStatistics(
         RoundEnding.EXIT_REACHED, kills, new Milliseconds(192_000), 10, 8, 2);
+  }
+
+  @Test
+  void the_overall_rank_is_highlighted_apart_from_the_rows() {
+    RandomRanking ranking = new RandomRanking(new Share(1.0), new Share(0.896), Optional.empty());
+
+    assertThat(ShownRecord.highlightOf(Optional.of(ranking))).contains(new RecordRow("Rang", "S"));
+    assertThat(ShownRecord.highlightOf(Optional.empty())).isEmpty();
   }
 }

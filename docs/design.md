@@ -388,7 +388,9 @@ ein Beispiel-Level stehen in `docs/levels/zufall.md`.
   - Ansage: „Fahrstuhl erreicht. Rang A. Zeit S, Erkundung B, Zombies S. 2 von 3 Zombies
     in 3 Minuten 12. 68 Prozent erkundet. 10 Schüsse, …“; niedlich „Einhörner S“.
   - Tabelle: Rang, Zeit („S, 3:12“), Erkundung („B, 68 %“), Zombies („S, 2 von 3“, ohne
-    Zombies „0 von 0“), Schüsse, Treffer, Kopfschüsse. „Dauer“ wird zu „Zeit“.
+    Zombies „0 von 0“), Schüsse, Treffer, Kopfschüsse. „Dauer“ wird zu „Zeit“. Der
+    Buchstabe des Gesamtrangs steht in der ersten Zeile doppelt so groß wie die übrigen
+    Werte (`RecordScreen.highlight`, CSS-Klasse `record-highlight`).
   - Prozente werden abgerundet (89,6 % → „89 %“, Rang A), damit Anzeige und Rang sich nicht
     widersprechen.
   - Bei Tod gibt es keinen Rang, das Ergebnis bleibt wie oben. Briefing und Zufallsmenü

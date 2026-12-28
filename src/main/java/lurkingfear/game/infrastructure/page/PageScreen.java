@@ -61,6 +61,7 @@ public final class PageScreen {
   static final String BUTTON_LABEL_CLASS = "button-label";
   static final String BUTTON_VALUE_CLASS = "button-value";
   static final String RECORD_CLASS = "record";
+  static final String RECORD_HIGHLIGHT_CLASS = "record-highlight";
   static final String NOTICE_CLASS = "notice";
   static final String TITLE = "Lurking Fear";
 
@@ -232,7 +233,7 @@ public final class PageScreen {
       case TitleScreen title -> title.button().map(this::slotWith);
       case MenuScreen menu -> menu.button().map(this::slotWith);
       case MapScreen shownMap -> shownMap.button().map(this::slotWith);
-      case RecordScreen record -> Optional.of(slotWith(record.rows()));
+      case RecordScreen record -> Optional.of(slotWith(record.highlight(), record.rows()));
       case NoticeScreen notice ->
           Optional.of(
               slot()
@@ -304,19 +305,22 @@ public final class PageScreen {
             });
   }
 
-  private HTMLElement slotWith(List<RecordRow> rows) {
+  private HTMLElement slotWith(Optional<RecordRow> highlight, List<RecordRow> rows) {
     return slot()
         .withChild(
             "table",
             table -> {
               table.setClassName(RECORD_CLASS);
-              rows.forEach(row ->
+              highlight.ifPresent(row ->
                   table.withChild(
-                      "tr",
-                      line ->
-                          line.withChild("th", label -> label.withText(row.label()))
-                              .withChild("td", value -> value.withText(row.value()))));
+                      "tr", line -> rowOf(line.withAttr("class", RECORD_HIGHLIGHT_CLASS), row)));
+              rows.forEach(row -> table.withChild("tr", line -> rowOf(line, row)));
             });
+  }
+
+  private static void rowOf(HTMLElement line, RecordRow row) {
+    line.withChild("th", label -> label.withText(row.label()))
+        .withChild("td", value -> value.withText(row.value()));
   }
 
   @JSBody(params = "element", script = "return element.getBoundingClientRect().left;")

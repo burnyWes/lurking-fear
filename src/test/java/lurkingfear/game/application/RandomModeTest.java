@@ -269,8 +269,9 @@ class RandomModeTest {
     assertThat(result.heading()).isEqualTo("Fahrstuhl erreicht");
     assertThat(result.rows())
         .extracting(RecordRow::label)
-        .containsExactly(
-            "Rang", "Zeit", "Erkundung", "Zombies", "Schüsse", "Treffer", "Kopfschüsse");
+        .containsExactly("Zeit", "Erkundung", "Zombies", "Schüsse", "Treffer", "Kopfschüsse");
+    assertThat(result.highlight())
+        .hasValueSatisfying(rank -> assertThat(rank.label()).isEqualTo("Rang"));
     assertThat(result.rows()).contains(new RecordRow("Zombies", "0 von 0"));
     assertThat(speaker.lastSpoken())
         .startsWith("Fahrstuhl erreicht. Rang ")

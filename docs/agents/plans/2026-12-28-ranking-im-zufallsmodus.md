@@ -255,25 +255,25 @@ Abhängigkeiten: Phase 1
 Der Buchstabe des Gesamtrangs erscheint deutlich größer als die übrigen Tabellenwerte.
 
 **Aufgaben**:
-- [ ] `RecordScreen` um `Optional<RecordRow> highlight` erweitern, Konstruktor
+- [x] `RecordScreen` um `Optional<RecordRow> highlight` erweitern, Konstruktor
   `RecordScreen(heading, rows)` setzt `Optional.empty()`. Test in `ScreenTest`: die
   Hervorhebung wird übernommen, ohne sie bleibt sie leer.
-- [ ] `ShownRecord` liefert die Rangzeile getrennt als Hervorhebung (z. B.
+- [x] `ShownRecord` liefert die Rangzeile getrennt als Hervorhebung (z. B.
   `highlightOf(Optional<RandomRanking>)`) statt als erste normale Zeile; `PlayGame` reicht
   sie an `RecordScreen` weiter. Tests in `ShownRecordTest` und `RandomModeTest` anpassen.
-- [ ] `PageScreen.slotWith(...)`: eine vorhandene Hervorhebung als erste Tabellenzeile mit
+- [x] `PageScreen.slotWith(...)`: eine vorhandene Hervorhebung als erste Tabellenzeile mit
   Klasse `record-highlight` rendern.
-- [ ] `index.html`: `.record-highlight td { font-size: 2.5em; line-height: 1; }` (Wert am
+- [x] `index.html`: `.record-highlight td { font-size: 2.5em; line-height: 1; }` (Wert am
   Handy so wählen, dass Tabelle und Überschrift auf ein iPhone im Hochformat passen).
-- [ ] `docs/design.md`: großer Buchstabe beim Gesamtrang ergänzen.
-- [ ] `docs/notes.txt`: „Levelerkundung im Zufallslevel.“ auf `x` setzen und nach DONE
+- [x] `docs/design.md`: großer Buchstabe beim Gesamtrang ergänzen.
+- [x] `docs/notes.txt`: „Levelerkundung im Zufallslevel.“ auf `x` setzen und nach DONE
   verschieben.
 
 **Automatisierte Verifikation**:
-- [ ] `ScreenTest`, `ShownRecordTest`, `RandomModeTest` laufen grün.
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün.
-- [ ] `gradlew build` läuft durch.
+- [x] `ScreenTest`, `ShownRecordTest`, `RandomModeTest` laufen grün.
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Auf dem Handy im Hochformat: Der Gesamtrang steht als großer Buchstabe in der ersten
@@ -281,6 +281,17 @@ Der Buchstabe des Gesamtrangs erscheint deutlich größer als die übrigen Tabel
 - [ ] Am PC im Browser: dieselbe Anzeige, Enter führt zurück ins Zufallsmenü.
 
 ## Notizen zur Umsetzung
+
+- `SpokenStatistics.of` hat eine zusätzliche Überladung mit `Optional<RandomRanking>`; die
+  bisherige Signatur bleibt und reicht `Optional.empty()` weiter, statt alle Aufrufer zu
+  ändern.
+- Die Regel „Rang nur im Zufallsmodus bei erreichtem Fahrstuhl“ steckt in
+  `PlayedLevel.rankingOf` und ist in `PlayedLevelTest` abgedeckt. Ein echter Tod im
+  Zufallsmodus lässt sich in `RandomModeTest` nicht verlässlich herbeiführen (Zombies
+  schlafen, bis sie den Spieler sehen), deshalb dort kein eigener Todeslauf.
+- Die Hervorhebung nutzt `font-size: 2em` statt 2,5em, damit Überschrift, große Rangzeile
+  und sechs Tabellenzeilen sicher auf ein iPhone im Hochformat passen; bei der manuellen
+  Prüfung ggf. nachjustieren.
 
 ## Verweise
 

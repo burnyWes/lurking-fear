@@ -54,11 +54,14 @@ final class ShownRecord {
     return rowsOf(round, mood, level);
   }
 
+  static Optional<RecordRow> highlightOf(Optional<RandomRanking> ranking) {
+    return ranking.map(shown -> new RecordRow(RANK, shown.overall().letter()));
+  }
+
   private static List<RecordRow> rankedRowsOf(
       RoundStatistics round, Mood mood, PlayedLevel.Random level, RandomRanking ranking) {
     String zombiesOutOfAll = zombiesOutOfAll(round, level);
     List<RecordRow> rows = new ArrayList<>();
-    rows.add(new RecordRow(RANK, ranking.overall().letter()));
     rows.add(new RecordRow(TIME, ranked(ranking.timeRank(), durationOf(round.duration()))));
     rows.add(
         new RecordRow(
