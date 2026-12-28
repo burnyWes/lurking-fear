@@ -410,7 +410,7 @@ Ergebnisbildschirm lassen sich mit der Tastatur weiterschalten.
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Am PC in Chrome: „Spiel starten“, die Startansage ertönt, es kommt keine
+- [x] Am PC in Chrome: „Spiel starten“, die Startansage ertönt, es kommt keine
   Lagesensor-Meldung. Enter öffnet das Hauptmenü, die Pfeiltasten wählen Punkte mit Klang und
   Gleitbewegung. Optionen ändern sich mit Pfeil hoch und runter. Escape springt zurück. Die
   Seite scrollt nicht.
@@ -479,7 +479,7 @@ den Status abfragen und pausieren. Escape in der Pause setzt das Spiel fort.
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Am PC Tutorial und Story-Level 1 spielen:
+- [x] Am PC Tutorial und Story-Level 1 spielen:
   - Drehen fühlt sich gleichmäßig an, mit Umschalt spürbar schneller.
   - Zielhilfe und Richtungsklang folgen dem Drehen.
   - Laufen und Schießen gleichzeitig funktioniert.
@@ -530,7 +530,7 @@ zoomen. U sagt die Umgebung an.
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Am PC in der Pause von Level 1: Die Karte gleitet mit WASD gleichmäßig, Zoom und
+- [x] Am PC in der Pause von Level 1: Die Karte gleitet mit WASD gleichmäßig, Zoom und
   Zoomklang passen, U sagt die Umgebung an.
 
 ### Phase 4: Drehtempo in den Optionen
@@ -577,7 +577,7 @@ Das Drehtempo lässt sich am PC in den Optionen einstellen und wird gespeichert.
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Am PC das Drehtempo auf 45 stellen und eine Runde spielen: Drehen ist spürbar langsamer.
+- [x] Am PC das Drehtempo auf 45 stellen und eine Runde spielen: Drehen ist spürbar langsamer.
   Nach einem Neuladen ist der Wert noch da.
 
 ## Notizen zur Umsetzung
