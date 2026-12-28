@@ -16,6 +16,8 @@ class ZombieTest {
   private static final Damage PISTOL_DAMAGE = new Damage(1);
   private static final Damage SHOTGUN_DAMAGE = new Damage(3);
   private static final Position KNOCKED_TO = new Position(10, 19);
+  private static final ZombieRevival ALWAYS_AFTER_TEN_SECONDS =
+      new ZombieRevival(1.0, new Milliseconds(10_000), new Milliseconds(10_000), 2, 1, 4);
 
   private static final Position LEVEL_ONE_START = new Position(1.5, 0.5);
   private static final Position LEVEL_ONE_ZOMBIE = new Position(8.5, 9.5);
@@ -567,7 +569,7 @@ class ZombieTest {
     Zombie sleeper =
         Zombie.appear(
             LEVEL_ONE_ZOMBIE,
-            ZombieKind.arcade().withRevival(ZombieRevival.inTheMaze()),
+            ZombieKind.arcade().withRevival(ALWAYS_AFTER_TEN_SECONDS),
             APPEARED,
             randomness);
     downedAt(sleeper, after(0));
@@ -647,7 +649,7 @@ class ZombieTest {
     return wokenUp(
         Zombie.appear(
             ARCADE_SPAWN,
-            ZombieKind.arcade().withRevival(ZombieRevival.inTheMaze()),
+            ZombieKind.arcade().withRevival(ALWAYS_AFTER_TEN_SECONDS),
             APPEARED,
             randomness));
   }

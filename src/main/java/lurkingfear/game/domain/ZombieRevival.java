@@ -8,9 +8,9 @@ public record ZombieRevival(
     int fewestHitsAfterRising,
     int mostHitsAfterRising) {
 
-  private static final double CHANCE_IN_THE_MAZE = 1.0;
+  private static final double CHANCE_IN_THE_MAZE = 0.3;
   private static final Milliseconds SHORTEST_DELAY_IN_THE_MAZE = new Milliseconds(10_000);
-  private static final Milliseconds LONGEST_DELAY_IN_THE_MAZE = new Milliseconds(10_000);
+  private static final Milliseconds LONGEST_DELAY_IN_THE_MAZE = new Milliseconds(120_000);
   private static final int MOST_RISINGS_IN_THE_MAZE = 2;
   private static final int FEWEST_HITS_AFTER_RISING_IN_THE_MAZE = 1;
   private static final int MOST_HITS_AFTER_RISING_IN_THE_MAZE = 4;

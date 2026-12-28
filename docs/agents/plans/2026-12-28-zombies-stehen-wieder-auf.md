@@ -271,15 +271,15 @@ werden test-getrieben gebaut: erst der fehlschlagende Test, dann der Code.
 - [x] `gradlew build` läuft durch, die TeaVM-Übersetzung eingeschlossen.
 
 **Manuelle Verifikation** (Handy, Story- oder Zufallsmodus):
-- [ ] Ein Zombie, der mit dem Körper erschossen wird, steht nach etwa 10 s wieder auf.
+- [x] Ein Zombie, der mit dem Körper erschossen wird, steht nach etwa 10 s wieder auf.
   Erst kommt der Aufstehklang, dann das Stöhnen, dann läuft er nach etwa 2 s los.
-- [ ] Der Aufstehklang ist gut erkennbar und wirkt wie ein schwerfälliges Aufrichten.
-- [ ] Der aufgestandene Zombie fällt nach 1–4 Pistolentreffern wieder um.
-- [ ] Nach dem zweiten Aufstehen bleibt er liegen.
-- [ ] Ein Kopfschuss lässt ihn sofort endgültig liegen.
-- [ ] Solange er liegt, gibt die Zielhilfe keinen Ton für ihn.
-- [ ] Ein aufgestandener Zombie findet den Spieler auch um Ecken herum.
-- [ ] Im Tutorial und in Arcade steht kein Zombie wieder auf.
+- [x] Der Aufstehklang ist gut erkennbar und wirkt wie ein schwerfälliges Aufrichten.
+- [x] Der aufgestandene Zombie fällt nach 1–4 Pistolentreffern wieder um.
+- [x] Nach dem zweiten Aufstehen bleibt er liegen.
+- [x] Ein Kopfschuss lässt ihn sofort endgültig liegen.
+- [x] Solange er liegt, gibt die Zielhilfe keinen Ton für ihn.
+- [x] Ein aufgestandener Zombie findet den Spieler auch um Ecken herum.
+- [x] Im Tutorial und in Arcade steht kein Zombie wieder auf.
 
 Hier hält die Umsetzung an, bis der Nutzer die Testwerte freigibt.
 
@@ -290,21 +290,21 @@ Abhängigkeiten: Phase 1, und der Nutzer hat die manuelle Verifikation bestätig
 `ZombieRevival.inTheMaze()` bekommt die endgültigen Werte.
 
 **Aufgaben**:
-- [ ] `ZombieRevivalTest` auf die Endwerte umstellen: `inTheMaze()` liefert 30 %,
+- [x] `ZombieRevivalTest` auf die Endwerte umstellen: `inTheMaze()` liefert 30 %,
   10 s bis 120 s, höchstens 2-mal, 1–4 Treffer. Danach `inTheMaze()` anpassen.
-- [ ] Testfälle ergänzen: Mit `fraction() = 0.29` steht er auf, mit `0.3` nicht.
+- [x] Testfälle ergänzen: Mit `fraction() = 0.29` steht er auf, mit `0.3` nicht.
   Die Wartezeit liegt bei `fraction() = 0` bei 10 s und bei `fraction()` nahe 1 knapp
   unter 120 s.
-- [ ] Story- und Zufallstests aus Phase 1, die stillschweigend auf 100 % und genau 10 s
+- [x] Story- und Zufallstests aus Phase 1, die stillschweigend auf 100 % und genau 10 s
   bauen, auf eine gesteuerte Zufallsquelle (`FixedRandomness`) oder eigene
   `RoundRules` mit festem `ZombieRevival` umstellen.
 
 **Automatisierte Verifikation**:
-- [ ] `ZombieRevivalTest`, `ZombieTest`, `StoryRoundTest` und `RandomRoundTest` laufen
+- [x] `ZombieRevivalTest`, `ZombieTest`, `StoryRoundTest` und `RandomRoundTest` laufen
   grün.
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün.
-- [ ] `gradlew build` läuft durch.
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation** (Handy):
 - [ ] Über mehrere Story- oder Zufallsrunden steht etwa jeder dritte mit dem Körper
@@ -324,6 +324,12 @@ Hier während der Umsetzung Rückmeldungen, Probleme und Entscheidungen festhalt
   gesenkt (`asetrate=28800`), Länge jetzt etwa 0,69 s.
 - Handytest Phase 1: Aufstehklang auf genau 1 s gestreckt (`asetrate=19924`, also
   48 000 × 0,415), das Stöhnen kommt schon 0,75 s nach dem Aufstehtermin.
+- Phase 2: `ZombieTest` und `StoryRoundTest` nutzen jetzt eine eigene feste Regel
+  `ALWAYS_AFTER_TEN_SECONDS` statt `inTheMaze()`. Der Test in `RandomRoundTest` nutzt die
+  echten Regeln mit `FixedRandomness(0)`: Der Wurf 0 liegt unter 30 %, die Wartezeit ist
+  dann genau 10 s.
+- Phase 2: Der Eintrag „Zombies stehen wieder auf.“ in `docs/notes.txt` ist auf `x`
+  gesetzt und nach DONE verschoben.
 
 ## Verweise
 

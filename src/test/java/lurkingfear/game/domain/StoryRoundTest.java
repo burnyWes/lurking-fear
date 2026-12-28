@@ -692,6 +692,8 @@ class StoryRoundTest {
   private static final Position NEAR_ZOMBIE = new Position(3.5, 0.5);
   private static final Position FAR_ZOMBIE = new Position(6.5, 0.5);
   private static final Angle HEAD_ON = EAST;
+  private static final ZombieRevival ALWAYS_AFTER_TEN_SECONDS =
+      new ZombieRevival(1.0, new Milliseconds(10_000), new Milliseconds(10_000), 2, 1, 4);
 
   @Test
   void a_story_zombie_shot_in_the_body_dies_and_falls_but_stays_lying_in_the_round() {
@@ -821,7 +823,7 @@ class StoryRoundTest {
             LONG_CORRIDOR,
             CORRIDOR_START,
             new SpawnPoint.InSequence(List.of(zombieSpots)),
-            new ZombieKind(pace, 1, 1, Optional.of(ZombieRevival.inTheMaze())),
+            new ZombieKind(pace, 1, 1, Optional.of(ALWAYS_AFTER_TEN_SECONDS)),
             DogKind.arcade(),
             SpawnSchedule.only(EnemyKind.ZOMBIE, zombies, new Milliseconds(0), new Milliseconds(0)),
             Optional.empty(),

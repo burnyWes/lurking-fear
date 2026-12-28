@@ -15,15 +15,33 @@ class ZombieRevivalTest {
   }
 
   @Test
-  void in_the_maze_a_zombie_rises_for_sure_after_ten_seconds_at_most_twice_with_one_to_four_hits() {
+  void in_the_maze_a_third_of_the_zombies_rise_after_ten_seconds_to_two_minutes_at_most_twice() {
     ZombieRevival maze = ZombieRevival.inTheMaze();
 
-    assertThat(maze.chance()).isEqualTo(1.0);
+    assertThat(maze.chance()).isEqualTo(0.3);
     assertThat(maze.shortestDelay()).isEqualTo(TEN_SECONDS);
-    assertThat(maze.longestDelay()).isEqualTo(TEN_SECONDS);
+    assertThat(maze.longestDelay()).isEqualTo(TWO_MINUTES);
     assertThat(maze.mostRisings()).isEqualTo(2);
     assertThat(maze.fewestHitsAfterRising()).isEqualTo(1);
     assertThat(maze.mostHitsAfterRising()).isEqualTo(4);
+  }
+
+  @Test
+  void in_the_maze_a_roll_below_three_tenths_lets_the_zombie_rise() {
+    ZombieRevival maze = ZombieRevival.inTheMaze();
+
+    assertThat(maze.allowsRisingAfter(0, ShotOutcome.HIT, new FixedRandomness(0.29))).isTrue();
+    assertThat(maze.allowsRisingAfter(0, ShotOutcome.HIT, new FixedRandomness(0.3))).isFalse();
+  }
+
+  @Test
+  void in_the_maze_the_zombie_lies_from_ten_seconds_to_just_under_two_minutes() {
+    ZombieRevival maze = ZombieRevival.inTheMaze();
+
+    assertThat(maze.delay(new FixedRandomness(0))).isEqualTo(TEN_SECONDS);
+    assertThat(maze.delay(new FixedRandomness(0.9999)))
+        .isEqualTo(new Milliseconds(119_989))
+        .matches(delay -> delay.isShorterThan(TWO_MINUTES));
   }
 
   @Test

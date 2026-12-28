@@ -158,6 +158,7 @@ x Wand-Dotz-Sound nur, wenn der Winkel frontal <= 45° ist.
 x Randomize-Modus einbauen: Levelgröße und Anzahl der Gegner wählbar machen.
 x Rückwärts laufen.
 x Karte im Pausemenü.
+x Zombies stehen wieder auf.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -210,7 +211,6 @@ m Musik für Startscreens ändern.
   tot, kommt der erste Hund als Endgegner, vielleicht etwas stärker als normale Hunde.
 - Level 4: Keller, weil der Haupteingang versperrt ist. Hier vielleicht die Geräuschkulisse ändern, da es keine
   Fenster mehr gibt.
-- Zombies stehen wieder auf.
 - Tresorrätsel.
 - PC-Modus einbauen, damit man das Spiel auch auf dem PC mit Tastatur spielen kann.
 - Buttons anpassen, z. B. roter statt weißer Rahmen.
