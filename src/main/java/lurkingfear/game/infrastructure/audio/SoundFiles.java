@@ -20,6 +20,7 @@ final class SoundFiles {
       case HEADSHOT -> "enemies/zombie/headshot.wav";
       case ZOMBIE_DEATH -> "enemies/zombie/death.wav";
       case ZOMBIE_FALL -> "enemies/zombie/fall.wav";
+      case ZOMBIE_RISE -> "enemies/zombie/rise.wav";
       case ZOMBIE_BITE -> "enemies/zombie/bite.wav";
       case ZOMBIE_SHOVE -> "enemies/zombie/shove.wav";
       case DOG_PAWS_1 -> "enemies/dog/paws-01.wav";

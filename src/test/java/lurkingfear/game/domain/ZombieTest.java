@@ -28,11 +28,11 @@ class ZombieTest {
 
   @Test
   void survives_two_body_hits_and_dies_on_the_third() {
-    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE);
-    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE);
+    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE, APPEARED, randomness);
+    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE, APPEARED, randomness);
     assertThat(zombie.isDead()).isFalse();
 
-    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE);
+    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE, APPEARED, randomness);
     assertThat(zombie.isDead()).isTrue();
   }
 
@@ -40,11 +40,11 @@ class ZombieTest {
   void survives_one_hit_less_than_its_rolled_life_points() {
     Zombie tough = Zombie.appear(SPOT, ZombieKind.arcade(), APPEARED, new FixedRandomness(0.25));
     for (int hit = 0; hit < 4; hit++) {
-      tough.take(ShotOutcome.HIT, PISTOL_DAMAGE);
+      tough.take(ShotOutcome.HIT, PISTOL_DAMAGE, APPEARED, randomness);
     }
     assertThat(tough.isDead()).isFalse();
 
-    tough.take(ShotOutcome.HIT, PISTOL_DAMAGE);
+    tough.take(ShotOutcome.HIT, PISTOL_DAMAGE, APPEARED, randomness);
     assertThat(tough.isDead()).isTrue();
   }
 
@@ -52,7 +52,7 @@ class ZombieTest {
   void dies_at_once_from_a_critical_hit_however_tough() {
     Zombie tough = Zombie.appear(SPOT, ZombieKind.arcade(), APPEARED, new FixedRandomness(0.9999));
 
-    tough.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE);
+    tough.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE, APPEARED, randomness);
 
     assertThat(tough.isDead()).isTrue();
   }
@@ -61,16 +61,16 @@ class ZombieTest {
   void a_zombie_with_four_life_points_survives_one_shotgun_hit_and_dies_on_the_second() {
     Zombie tough = Zombie.appear(SPOT, ZombieKind.arcade(), APPEARED, new FixedRandomness(0));
 
-    tough.take(ShotOutcome.HIT, SHOTGUN_DAMAGE);
+    tough.take(ShotOutcome.HIT, SHOTGUN_DAMAGE, APPEARED, randomness);
     assertThat(tough.isDead()).isFalse();
 
-    tough.take(ShotOutcome.HIT, SHOTGUN_DAMAGE);
+    tough.take(ShotOutcome.HIT, SHOTGUN_DAMAGE, APPEARED, randomness);
     assertThat(tough.isDead()).isTrue();
   }
 
   @Test
   void the_tutorial_zombie_dies_from_one_shotgun_hit() {
-    zombie.take(ShotOutcome.HIT, SHOTGUN_DAMAGE);
+    zombie.take(ShotOutcome.HIT, SHOTGUN_DAMAGE, APPEARED, randomness);
 
     assertThat(zombie.isDead()).isTrue();
   }
@@ -79,32 +79,32 @@ class ZombieTest {
   void a_critical_hit_kills_whatever_the_damage() {
     Zombie tough = Zombie.appear(SPOT, ZombieKind.arcade(), APPEARED, new FixedRandomness(0.9999));
 
-    tough.take(ShotOutcome.CRITICAL, SHOTGUN_DAMAGE);
+    tough.take(ShotOutcome.CRITICAL, SHOTGUN_DAMAGE, APPEARED, randomness);
 
     assertThat(tough.isDead()).isTrue();
   }
 
   @Test
   void dies_at_once_from_a_critical_hit() {
-    zombie.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE);
+    zombie.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE, APPEARED, randomness);
 
     assertThat(zombie.isDead()).isTrue();
   }
 
   @Test
   void ignores_a_miss() {
-    zombie.take(ShotOutcome.MISS, PISTOL_DAMAGE);
-    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE);
-    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE);
+    zombie.take(ShotOutcome.MISS, PISTOL_DAMAGE, APPEARED, randomness);
+    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE, APPEARED, randomness);
+    zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE, APPEARED, randomness);
 
     assertThat(zombie.isDead()).isFalse();
   }
 
   @Test
   void cannot_be_shot_once_dead() {
-    zombie.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE);
+    zombie.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE, APPEARED, randomness);
 
-    assertThatThrownBy(() -> zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE))
+    assertThatThrownBy(() -> zombie.take(ShotOutcome.HIT, PISTOL_DAMAGE, APPEARED, randomness))
         .isInstanceOf(IllegalStateException.class);
   }
 
@@ -173,7 +173,7 @@ class ZombieTest {
 
   @Test
   void falls_silent_when_dead() {
-    zombie.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE);
+    zombie.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE, APPEARED, randomness);
 
     assertThat(zombie.soundsDue(APPEARED, randomness)).isEmpty();
   }
@@ -238,7 +238,7 @@ class ZombieTest {
   @Test
   void a_dead_zombie_stays_where_it_fell() {
     Zombie walker = arcadeZombie();
-    walker.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE);
+    walker.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE, APPEARED, randomness);
 
     walker.hunt(PLAYER, Arena.arcade(), after(2000));
 
@@ -327,7 +327,7 @@ class ZombieTest {
   @Test
   void a_dead_zombie_does_not_bite() {
     Zombie walker = arcadeZombie();
-    walker.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE);
+    walker.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE, APPEARED, randomness);
 
     assertThat(walker.hunt(PLAYER, Arena.arcade(), after(60_000))).isEmpty();
   }
@@ -489,5 +489,172 @@ class ZombieTest {
 
   private static Moment after(long millis) {
     return APPEARED.plus(new Milliseconds(millis));
+  }
+
+  @Test
+  void without_revival_a_zombie_out_of_life_points_is_down_and_dead() {
+    Zombie walker = arcadeZombie();
+
+    downedAt(walker, after(1000));
+
+    assertThat(walker.isDown()).isTrue();
+    assertThat(walker.isDead()).isTrue();
+  }
+
+  @Test
+  void a_zombie_able_to_rise_lies_down_without_being_dead_after_a_body_shot() {
+    Zombie riser = risingZombie();
+
+    downedAt(riser, after(1000));
+
+    assertThat(riser.isDown()).isTrue();
+    assertThat(riser.isDead()).isFalse();
+  }
+
+  @Test
+  void a_critical_shot_kills_a_zombie_for_good_even_if_it_could_rise() {
+    Zombie riser = risingZombie();
+
+    riser.take(ShotOutcome.CRITICAL, PISTOL_DAMAGE, after(1000), randomness);
+
+    assertThat(riser.isDead()).isTrue();
+  }
+
+  @Test
+  void a_lying_zombie_neither_moves_nor_bites_nor_makes_a_sound() {
+    Zombie riser = risingZombie();
+    downedAt(riser, after(1000));
+
+    assertThat(riser.hunt(PLAYER, Arena.arcade(), after(10_999))).isEmpty();
+    assertThat(riser.position()).isEqualTo(ARCADE_SPAWN);
+    assertThat(riser.soundsDue(after(10_999), randomness)).isEmpty();
+  }
+
+  @Test
+  void rises_with_its_rising_sound_and_moans_a_second_later() {
+    Zombie riser = risingZombie();
+    downedAt(riser, after(1000));
+
+    assertThat(riser.soundsDue(after(11_000), randomness))
+        .containsExactly(SoundCue.at(Sound.ZOMBIE_RISE, ARCADE_SPAWN));
+    assertThat(riser.isDown()).isFalse();
+    assertThat(riser.soundsDue(after(11_999), randomness)).isEmpty();
+    assertThat(riser.soundsDue(after(12_000), randomness))
+        .containsExactly(SoundCue.at(Sound.ZOMBIE_MOAN_1, ARCADE_SPAWN));
+  }
+
+  @Test
+  void stands_still_for_two_seconds_after_rising_and_then_hunts_shuffling() {
+    Zombie riser = risingZombie();
+    downedAt(riser, after(1000));
+    riser.hunt(PLAYER, Arena.arcade(), after(11_000));
+    riser.soundsDue(after(11_000), randomness);
+    riser.soundsDue(after(12_000), randomness);
+
+    assertThat(riser.hunt(PLAYER, Arena.arcade(), after(12_999))).isEmpty();
+    assertThat(riser.position()).isEqualTo(ARCADE_SPAWN);
+    assertThat(riser.soundsDue(after(12_999), randomness)).isEmpty();
+
+    assertThat(riser.soundsDue(after(13_000), randomness))
+        .extracting(SoundCue::sound)
+        .containsExactly(Sound.ZOMBIE_SHUFFLE_1);
+    riser.hunt(PLAYER, Arena.arcade(), after(14_000));
+    assertThat(riser.position()).isEqualTo(new Position(10, 19));
+  }
+
+  @Test
+  void a_risen_zombie_hunts_its_prey_even_out_of_sight() {
+    Zombie sleeper =
+        Zombie.appear(
+            LEVEL_ONE_ZOMBIE,
+            ZombieKind.arcade().withRevival(ZombieRevival.inTheMaze()),
+            APPEARED,
+            randomness);
+    downedAt(sleeper, after(0));
+
+    sleeper.hunt(LEVEL_ONE_START, levelOne, after(10_000));
+    sleeper.hunt(LEVEL_ONE_START, levelOne, after(14_000));
+
+    assertThat(sleeper.position()).isNotEqualTo(LEVEL_ONE_ZOMBIE);
+  }
+
+  @Test
+  void rises_with_the_life_points_rolled_when_it_fell() {
+    Zombie riser = risingZombie();
+    randomness.settleOn(0.9999);
+    downedAt(riser, after(1000));
+    riser.hunt(PLAYER, Arena.arcade(), after(11_000));
+
+    for (int hit = 0; hit < 3; hit++) {
+      riser.take(ShotOutcome.HIT, PISTOL_DAMAGE, after(11_000), randomness);
+    }
+    assertThat(riser.isDown()).isFalse();
+
+    riser.take(ShotOutcome.HIT, PISTOL_DAMAGE, after(11_000), randomness);
+    assertThat(riser.isDown()).isTrue();
+  }
+
+  @Test
+  void a_risen_zombie_may_fall_after_a_single_pistol_hit() {
+    Zombie riser = risingZombie();
+    downedAt(riser, after(1000));
+    riser.hunt(PLAYER, Arena.arcade(), after(11_000));
+
+    riser.take(ShotOutcome.HIT, PISTOL_DAMAGE, after(11_000), randomness);
+
+    assertThat(riser.isDown()).isTrue();
+  }
+
+  @Test
+  void stays_down_for_good_after_rising_twice() {
+    Zombie riser = risingZombie();
+    downedAt(riser, after(1000));
+    riser.hunt(PLAYER, Arena.arcade(), after(11_000));
+    riser.take(ShotOutcome.HIT, PISTOL_DAMAGE, after(11_000), randomness);
+    assertThat(riser.isDead()).isFalse();
+    riser.hunt(PLAYER, Arena.arcade(), after(21_000));
+
+    riser.take(ShotOutcome.HIT, PISTOL_DAMAGE, after(21_000), randomness);
+
+    assertThat(riser.isDead()).isTrue();
+    assertThat(riser.hunt(PLAYER, Arena.arcade(), after(60_000))).isEmpty();
+    assertThat(riser.soundsDue(after(60_000), randomness)).isEmpty();
+  }
+
+  @Test
+  void cannot_be_shot_while_lying() {
+    Zombie riser = risingZombie();
+    downedAt(riser, after(1000));
+
+    assertThatThrownBy(() -> riser.take(ShotOutcome.HIT, PISTOL_DAMAGE, after(2000), randomness))
+        .isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
+  void a_lying_zombie_is_neither_shoved_nor_staggered() {
+    Zombie riser = risingZombie();
+    downedAt(riser, after(1000));
+
+    riser.shoveAwayFrom(new Position(10, 18), Arena.arcade(), after(2000));
+    riser.stagger(KNOCKED_TO, after(2000));
+
+    assertThat(riser.position()).isEqualTo(ARCADE_SPAWN);
+    assertThat(riser.soundsDue(after(11_000), randomness))
+        .containsExactly(SoundCue.at(Sound.ZOMBIE_RISE, ARCADE_SPAWN));
+  }
+
+  private Zombie risingZombie() {
+    return wokenUp(
+        Zombie.appear(
+            ARCADE_SPAWN,
+            ZombieKind.arcade().withRevival(ZombieRevival.inTheMaze()),
+            APPEARED,
+            randomness));
+  }
+
+  private void downedAt(Zombie target, Moment when) {
+    while (!target.isDown()) {
+      target.take(ShotOutcome.HIT, SHOTGUN_DAMAGE, when, randomness);
+    }
   }
 }

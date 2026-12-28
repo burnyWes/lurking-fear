@@ -2,6 +2,7 @@ package lurkingfear.game.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,8 @@ class RandomRoundTest {
     assertThat(rules.player()).isEqualTo(new Position(0.5, 0.5));
     assertThat(rules.exit()).contains(EXIT_TILE);
     assertThat(rules.walkingPace()).contains(new Speed(1));
-    assertThat(rules.zombies()).isEqualTo(ZombieKind.arcade());
+    assertThat(rules.zombies())
+        .isEqualTo(ZombieKind.arcade().withRevival(ZombieRevival.inTheMaze()));
     assertThat(rules.enemySpawn())
         .isEqualTo(new SpawnPoint.InSequence(List.of(new Position(6.5, 0.5))));
     assertThat(rules.mostEnemiesInAll()).contains(1);
@@ -89,5 +91,31 @@ class RandomRoundTest {
         Set.copyOf(level.zombies().stream().map(level.arena()::centerOf).toList());
 
     assertThat(Set.copyOf(round.emitterPositions().values())).isEqualTo(zombieSpots);
+  }
+
+  @Test
+  void a_random_zombie_shot_in_the_body_stays_in_the_round_and_rises_again() {
+    GeneratedLevel level =
+        new GeneratedLevel(CORRIDOR, START_TILE, EXIT_TILE, List.of(ZOMBIE_TILE), List.of());
+    Round round = Round.random(level, START, new FixedRandomness(0));
+    round.advance(START, EAST);
+    Angle besideTheHead = new Angle(92.3);
+
+    List<SoundCue> heard = new ArrayList<>();
+    for (long millis = 100; millis <= 13_000; millis += 100) {
+      if (millis % 500 == 0 && millis <= 3000 && !sounds(heard).contains(Sound.ZOMBIE_DEATH)) {
+        heard.addAll(round.shoot(besideTheHead, new Moment(millis)));
+      }
+      heard.addAll(round.advance(new Moment(millis), EAST));
+    }
+
+    assertThat(sounds(heard))
+        .contains(Sound.ZOMBIE_DEATH, Sound.ZOMBIE_RISE)
+        .doesNotContain(Sound.HEADSHOT);
+    assertThat(round.emitterPositions()).hasSize(1);
+  }
+
+  private static List<Sound> sounds(List<SoundCue> cues) {
+    return cues.stream().map(SoundCue::sound).toList();
   }
 }

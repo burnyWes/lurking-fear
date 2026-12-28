@@ -329,9 +329,13 @@ public final class Round {
   }
 
   private List<Enemy> enemiesInSight() {
-    return enemies.stream()
+    return standingEnemies().stream()
         .filter(enemy -> rules.arena().canSee(player, enemy.position()))
         .toList();
+  }
+
+  private List<Enemy> standingEnemies() {
+    return enemies.stream().filter(enemy -> !enemy.isDown()).toList();
   }
 
   private List<SoundCue> suffer(Bite bite, Enemy biter, Moment now) {
@@ -392,7 +396,7 @@ public final class Round {
 
   private void shoveAwayAround(Bite bite, Enemy biter, Moment now) {
     ShoveZone zone = ShoveZone.around(player, bite.spot());
-    for (Enemy enemy : enemies) {
+    for (Enemy enemy : standingEnemies()) {
       if (zone.reaches(enemy.position())) {
         Stride recoil = enemy.shoveAwayFrom(player, rules.arena(), now);
         scheduleWallBumpAfter(recoil, now);
@@ -456,7 +460,7 @@ public final class Round {
   }
 
   private List<Enemy> targetsDueToJudge(Bullet bullet, Moment now) {
-    return enemies.stream()
+    return standingEnemies().stream()
         .filter(target -> bullet.isDueToJudge(target, now))
         .filter(target -> rules.arena().canSee(bullet.origin(), target.position()))
         .sorted(Comparator.comparingDouble(target -> player.distanceTo(target.position()).meters()))
@@ -464,14 +468,17 @@ public final class Round {
   }
 
   private List<SoundCue> strike(Enemy target, ShotOutcome outcome, WeaponKind weapon, Moment now) {
-    target.take(outcome, weapon.damage());
+    target.take(outcome, weapon.damage(), now, randomness);
     count(outcome);
     List<SoundCue> cues = new ArrayList<>();
     cues.add(SoundCue.at(impactOf(outcome), target.position()));
-    if (target.isDead()) {
+    if (target.isDown()) {
       cues.add(SoundCue.at(target.deathSound(), target.position()));
       schedule(SoundCue.at(target.fallSound(), target.position()), now.plus(FALL_DELAY));
-      bury(target, now);
+      aimNeedsSettling = true;
+      if (target.isDead()) {
+        bury(target, now);
+      }
       return cues;
     }
     target.painSound().ifPresent(pain -> cues.add(SoundCue.at(pain, target.position())));

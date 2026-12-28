@@ -194,81 +194,81 @@ Wartezeit von 10 s (`shortestDelay = longestDelay = 10 000 ms`). Domäne und Run
 werden test-getrieben gebaut: erst der fehlschlagende Test, dann der Code.
 
 **Aufgaben**:
-- [ ] `ZombieRevivalTest` schreiben, dann `ZombieRevival` anlegen:
-  - [ ] Die Validierung lehnt ungültige Werte ab: `chance` außerhalb 0..1,
+- [x] `ZombieRevivalTest` schreiben, dann `ZombieRevival` anlegen:
+  - [x] Die Validierung lehnt ungültige Werte ab: `chance` außerhalb 0..1,
     `longestDelay < shortestDelay`, `mostRisings < 0`, `fewestHitsAfterRising < 1`,
     `mostHitsAfterRising < fewestHitsAfterRising`.
-  - [ ] `CRITICAL` verhindert das Aufstehen immer.
-  - [ ] Nach `mostRisings` Wiederauferstehungen ist Schluss.
-  - [ ] Der Wurf `fraction() < chance` entscheidet.
-  - [ ] Die Lebenspunkte liegen zwischen 1 und 4.
-  - [ ] `inTheMaze()` liefert 100 %, 10 s, höchstens 2-mal, 1–4 Treffer.
-- [ ] `ZombieKind` um `Optional<ZombieRevival> revival` und `withRevival` erweitern und
+  - [x] `CRITICAL` verhindert das Aufstehen immer.
+  - [x] Nach `mostRisings` Wiederauferstehungen ist Schluss.
+  - [x] Der Wurf `fraction() < chance` entscheidet.
+  - [x] Die Lebenspunkte liegen zwischen 1 und 4.
+  - [x] `inTheMaze()` liefert 100 %, 10 s, höchstens 2-mal, 1–4 Treffer.
+- [x] `ZombieKind` um `Optional<ZombieRevival> revival` und `withRevival` erweitern und
   in `ZombieKindTest` abdecken. `tutorial()` und `arcade()` sind ohne Revival.
-- [ ] `Enemy.take` auf `take(ShotOutcome, Damage, Moment, Randomness)` umstellen und
+- [x] `Enemy.take` auf `take(ShotOutcome, Damage, Moment, Randomness)` umstellen und
   `boolean isDown()` ergänzen. Für `Dog` gilt `isDown() == isDead()`. Alle
   Aufrufer in Haupt- und Testcode anpassen (etwa 22 Stellen in den Tests).
-- [ ] `ZombieTest` um diese Fälle erweitern, dann `Zombie` umbauen:
-  - [ ] Ohne Revival ist ein Zombie bei 0 Lebenspunkten wie heute `isDead()` und
+- [x] `ZombieTest` um diese Fälle erweitern, dann `Zombie` umbauen:
+  - [x] Ohne Revival ist ein Zombie bei 0 Lebenspunkten wie heute `isDead()` und
     `isDown()`.
-  - [ ] Mit Revival und einem nicht-kritischen tödlichen Treffer ist er `isDown()`,
+  - [x] Mit Revival und einem nicht-kritischen tödlichen Treffer ist er `isDown()`,
     aber nicht `isDead()`.
-  - [ ] Ein kritischer Treffer heißt `isDead()`, auch mit Revival.
-  - [ ] Liegend liefern `hunt()` keinen Biss und keine Bewegung und `soundsDue()`
+  - [x] Ein kritischer Treffer heißt `isDead()`, auch mit Revival.
+  - [x] Liegend liefern `hunt()` keinen Biss und keine Bewegung und `soundsDue()`
     nichts.
-  - [ ] Am Aufstehtermin liefert `soundsDue()` `ZOMBIE_RISE` an seiner Position und
+  - [x] Am Aufstehtermin liefert `soundsDue()` `ZOMBIE_RISE` an seiner Position und
     1 s später ein Stöhnen, vorher keines.
-  - [ ] Zwischen Termin und Termin + 2 s bewegt er sich nicht und schlurft nicht.
+  - [x] Zwischen Termin und Termin + 2 s bewegt er sich nicht und schlurft nicht.
     Danach jagt er und schlurft.
-  - [ ] Er jagt auch, wenn der Spieler nicht in Sicht ist (`awake` bleibt gesetzt).
-  - [ ] Nach dem Aufstehen hat er die vorab gewürfelten 1–4 Lebenspunkte. Mit
+  - [x] Er jagt auch, wenn der Spieler nicht in Sicht ist (`awake` bleibt gesetzt).
+  - [x] Nach dem Aufstehen hat er die vorab gewürfelten 1–4 Lebenspunkte. Mit
     `FixedRandomness` lässt sich prüfen, dass genau so viele Pistolentreffer nötig
     sind.
-  - [ ] Nach dem 2. Aufstehen ist der nächste tödliche Treffer endgültig.
-  - [ ] `take` auf einen liegenden oder toten Zombie wirft `IllegalStateException`.
-  - [ ] `shoveAwayFrom` und `stagger` lassen einen liegenden Zombie unberührt. Die
+  - [x] Nach dem 2. Aufstehen ist der nächste tödliche Treffer endgültig.
+  - [x] `take` auf einen liegenden oder toten Zombie wirft `IllegalStateException`.
+  - [x] `shoveAwayFrom` und `stagger` lassen einen liegenden Zombie unberührt. Die
     Runde ruft sie nicht auf, aber der Zombie schützt sich selbst.
-- [ ] `Round` umbauen, test-getrieben in `StoryRoundTest` und `RandomRoundTest`:
-  - [ ] Ein nicht-kritisch erschossener Story-Zombie spielt Todesschrei und
+- [x] `Round` umbauen, test-getrieben in `StoryRoundTest` und `RandomRoundTest`:
+  - [x] Ein nicht-kritisch erschossener Story-Zombie spielt Todesschrei und
     Hinfallgeräusch, zählt aber nicht als Kill.
-  - [ ] Nach 10 s ist `ZOMBIE_RISE` zu hören.
-  - [ ] Ein kritisch erschossener Zombie zählt sofort als Kill und steht nicht auf.
-  - [ ] Ein Zombie, der zweimal aufgestanden ist, zählt beim dritten Tod als Kill.
-  - [ ] Kugeln fliegen über einen liegenden Zombie hinweg und treffen den Zombie
+  - [x] Nach 10 s ist `ZOMBIE_RISE` zu hören.
+  - [x] Ein kritisch erschossener Zombie zählt sofort als Kill und steht nicht auf.
+  - [x] Ein Zombie, der zweimal aufgestanden ist, zählt beim dritten Tod als Kill.
+  - [x] Kugeln fliegen über einen liegenden Zombie hinweg und treffen den Zombie
     dahinter.
-  - [ ] Die Zielhilfe meldet für einen liegenden Zombie nichts.
-  - [ ] Beißt ein anderer Zombie, wird der liegende nicht weggestoßen.
-  - [ ] Wird der Ausgang erreicht, während ein Zombie liegt, zählt er nicht in
+  - [x] Die Zielhilfe meldet für einen liegenden Zombie nichts.
+  - [x] Beißt ein anderer Zombie, wird der liegende nicht weggestoßen.
+  - [x] Wird der Ausgang erreicht, während ein Zombie liegt, zählt er nicht in
     `statistics().kills()`.
-  - [ ] Tutorial und Arcade: Ein erschossener Zombie wird wie bisher sofort begraben
+  - [x] Tutorial und Arcade: Ein erschossener Zombie wird wie bisher sofort begraben
     (`RoundTest` bleibt grün).
-- [ ] Bestehende Story- und Zufallstests, die Zombies erschießen und Kills oder
+- [x] Bestehende Story- und Zufallstests, die Zombies erschießen und Kills oder
   Rundenende erwarten, an das Aufstehen anpassen: die Treffer kritisch machen oder die
   Erwartung bewusst umstellen. Keine Tests löschen, um grün zu werden.
-- [ ] `RoundRules.walkingToTheExit` auf
+- [x] `RoundRules.walkingToTheExit` auf
   `ZombieKind.arcade().withRevival(ZombieRevival.inTheMaze())` umstellen und in
   `RoundRulesTest` absichern: Story und Zufall mit Revival, Tutorial und Arcade ohne.
-- [ ] `Sound.ZOMBIE_RISE` anlegen, in `SoundFiles.fileOf` auf
+- [x] `Sound.ZOMBIE_RISE` anlegen, in `SoundFiles.fileOf` auf
   `enemies/zombie/rise.wav` abbilden und in `SoundMix` der Gruppe `ZOMBIE_LANDING`
   zuordnen.
-- [ ] Klangdatei erzeugen (Mono, 48 kHz wie `fall.wav`):
+- [x] Klangdatei erzeugen (Mono, 48 kHz wie `fall.wav`):
   ```
   ffmpeg -i src/main/webapp/sounds/enemies/zombie/fall.wav \
     -af "areverse,asetrate=36000,aresample=48000" \
     src/main/webapp/sounds/enemies/zombie/rise.wav
   ```
-- [ ] Prüfen, dass `docs/notes.txt` keinen Eintrag hat, der durch diese Story erledigt
+- [x] Prüfen, dass `docs/notes.txt` keinen Eintrag hat, der durch diese Story erledigt
   ist. Wenn doch, auf `x` setzen und nach DONE verschieben.
 
 **Automatisierte Verifikation**:
-- [ ] `ZombieRevivalTest`, `ZombieKindTest`, `ZombieTest`, `StoryRoundTest`,
+- [x] `ZombieRevivalTest`, `ZombieKindTest`, `ZombieTest`, `StoryRoundTest`,
   `RandomRoundTest`, `RoundRulesTest` und `RoundTest` laufen grün.
-- [ ] `SoundFilesTest` läuft grün, die Datei für `ZOMBIE_RISE` existiert also.
-- [ ] `ffprobe` zeigt für `rise.wav` Mono, 48 000 Hz und eine Länge von etwa 0,55 s
+- [x] `SoundFilesTest` läuft grün, die Datei für `ZOMBIE_RISE` existiert also.
+- [x] `ffprobe` zeigt für `rise.wav` Mono, 48 000 Hz und eine Länge von etwa 0,55 s
   (0,415 s / 0,75).
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün, Lint und Architekturtest eingeschlossen.
-- [ ] `gradlew build` läuft durch, die TeaVM-Übersetzung eingeschlossen.
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün, Lint und Architekturtest eingeschlossen.
+- [x] `gradlew build` läuft durch, die TeaVM-Übersetzung eingeschlossen.
 
 **Manuelle Verifikation** (Handy, Story- oder Zufallsmodus):
 - [ ] Ein Zombie, der mit dem Körper erschossen wird, steht nach etwa 10 s wieder auf.
@@ -313,6 +313,13 @@ Abhängigkeiten: Phase 1, und der Nutzer hat die manuelle Verifikation bestätig
 ## Notizen zur Umsetzung
 
 Hier während der Umsetzung Rückmeldungen, Probleme und Entscheidungen festhalten.
+
+- Phase 1: Keine bestehenden Story- oder Zufallstests mussten angepasst werden. Sie
+  erschießen ihre Zombies per Kopfschuss oder prüfen keine Kills.
+- Phase 1: Der Zombie steht über `riseIfDue` in `hunt`, `soundsDue` und `take` auf, damit
+  der Aufstehtermin nicht von der Reihenfolge der Aufrufe in `Round` abhängt.
+- Phase 1: Der Eintrag „Zombies stehen wieder auf.“ in `docs/notes.txt` bleibt offen,
+  bis Phase 2 abgeschlossen ist.
 
 ## Verweise
 

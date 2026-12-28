@@ -302,11 +302,13 @@ class DogTest {
 
   @Test
   void a_critical_hit_kills_at_once() {
-    dog.take(ShotOutcome.CRITICAL, ONE_LIFE_POINT);
+    dog.take(ShotOutcome.CRITICAL, ONE_LIFE_POINT, START, new FixedRandomness(0));
 
     assertThat(dog.isDead()).isTrue();
+    assertThat(dog.isDown()).isTrue();
     assertThat(dog.soundsDue(START, randomness)).isEmpty();
-    assertThatThrownBy(() -> dog.take(ShotOutcome.HIT, ONE_LIFE_POINT))
+    assertThatThrownBy(
+            () -> dog.take(ShotOutcome.HIT, ONE_LIFE_POINT, START, new FixedRandomness(0)))
         .isInstanceOf(IllegalStateException.class);
   }
 
@@ -374,7 +376,7 @@ class DogTest {
 
   private static void hitTimes(Dog dog, int hits) {
     for (int hit = 0; hit < hits; hit++) {
-      dog.take(ShotOutcome.HIT, ONE_LIFE_POINT);
+      dog.take(ShotOutcome.HIT, ONE_LIFE_POINT, START, new FixedRandomness(0));
     }
   }
 }

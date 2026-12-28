@@ -91,6 +91,11 @@ public final class Dog implements Enemy {
   }
 
   @Override
+  public boolean isDown() {
+    return isDead();
+  }
+
+  @Override
   public Optional<Bite> hunt(Position prey, Arena arena, Moment now) {
     if (isDead()) {
       return Optional.empty();
@@ -112,7 +117,7 @@ public final class Dog implements Enemy {
   }
 
   @Override
-  public void take(ShotOutcome outcome, Damage damage) {
+  public void take(ShotOutcome outcome, Damage damage, Moment now, Randomness unused) {
     if (isDead()) {
       throw new IllegalStateException("a dead dog cannot be shot");
     }

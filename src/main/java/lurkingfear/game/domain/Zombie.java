@@ -15,12 +15,15 @@ public final class Zombie implements Enemy {
   private static final Milliseconds LONGEST_STEP = new Milliseconds(1200);
   private static final Milliseconds SHORTEST_MOAN_PAUSE = new Milliseconds(2000);
   private static final Milliseconds LONGEST_MOAN_PAUSE = new Milliseconds(5000);
+  private static final Milliseconds MOAN_AFTER_RISING = new Milliseconds(1000);
+  private static final Milliseconds REST_AFTER_RISING = new Milliseconds(2000);
   private static final double BODY_WIDTH_METERS = 0.6;
   private static final double HEAD_WIDTH_METERS = 0.14;
   private static final Silhouette FACING_ANY_VIEWER =
       Silhouette.centered(BODY_WIDTH_METERS, HEAD_WIDTH_METERS);
 
   private final Speed pace;
+  private final Optional<ZombieRevival> revival;
   private Position position;
   private Moment lastMoved;
   private Moment restingUntil;
@@ -29,10 +32,15 @@ public final class Zombie implements Enemy {
   private Moment nextStep;
   private Sound nextShuffle = Sound.ZOMBIE_SHUFFLE_1;
   private boolean awake;
+  private int risings;
+  private Optional<Moment> risesAt = Optional.empty();
+  private int lifePointsAfterRising;
+  private boolean riseHeard = true;
 
-  private Zombie(Position position, Speed pace, int lifePoints, Moment appeared) {
+  private Zombie(Position position, ZombieKind kind, int lifePoints, Moment appeared) {
     this.position = position;
-    this.pace = pace;
+    this.pace = kind.pace();
+    this.revival = kind.revival();
     this.lastMoved = appeared;
     this.restingUntil = appeared;
     this.lifePoints = lifePoints;
@@ -41,7 +49,7 @@ public final class Zombie implements Enemy {
   }
 
   public static Zombie appear(Position spot, ZombieKind kind, Moment now, Randomness randomness) {
-    return new Zombie(spot, kind.pace(), kind.lifePoints(randomness), now);
+    return new Zombie(spot, kind, kind.lifePoints(randomness), now);
   }
 
   @Override
@@ -56,12 +64,16 @@ public final class Zombie implements Enemy {
 
   @Override
   public Optional<Bite> hunt(Position prey, Arena arena, Moment now) {
+    riseIfDue(now);
+    if (isDown()) {
+      return Optional.empty();
+    }
     if (!awake) {
       awake = arena.canSee(position, prey);
       restUntilAtLeast(now);
       return Optional.empty();
     }
-    if (isDead() || isResting(now)) {
+    if (isResting(now)) {
       return Optional.empty();
     }
     Distance walked = pace.over(now.since(lastMoved));
@@ -82,6 +94,9 @@ public final class Zombie implements Enemy {
 
   @Override
   public Stride shoveAwayFrom(Position prey, Arena arena, Moment now) {
+    if (isDown()) {
+      return Stride.standingAt(position);
+    }
     restUntilAtLeast(now.plus(REST_AFTER_RECOIL));
     if (pace.isStationary()) {
       return Stride.standingAt(position);
@@ -92,14 +107,18 @@ public final class Zombie implements Enemy {
   }
 
   @Override
-  public void take(ShotOutcome outcome, Damage damage) {
-    if (isDead()) {
-      throw new IllegalStateException("a dead zombie cannot be shot");
+  public void take(ShotOutcome outcome, Damage damage, Moment now, Randomness randomness) {
+    riseIfDue(now);
+    if (isDown()) {
+      throw new IllegalStateException("a zombie lying on the ground cannot be shot");
     }
     switch (outcome) {
       case MISS -> {}
       case HIT -> lifePoints = Math.max(0, lifePoints - damage.lifePoints());
       case CRITICAL -> lifePoints = 0;
+    }
+    if (isDown()) {
+      planRisingAfter(outcome, now, randomness);
     }
   }
 
@@ -110,12 +129,20 @@ public final class Zombie implements Enemy {
 
   @Override
   public void stagger(Position landing, Moment now) {
+    if (isDown()) {
+      return;
+    }
     moveUnlessStationary(landing);
     restUntilAtLeast(now.plus(STAGGER));
   }
 
   @Override
   public boolean isDead() {
+    return isDown() && risesAt.isEmpty();
+  }
+
+  @Override
+  public boolean isDown() {
     return lifePoints == 0;
   }
 
@@ -151,9 +178,14 @@ public final class Zombie implements Enemy {
 
   @Override
   public List<SoundCue> soundsDue(Moment now, Randomness randomness) {
+    riseIfDue(now);
     List<SoundCue> due = new ArrayList<>();
-    if (isDead()) {
+    if (isDown()) {
       return due;
+    }
+    if (!riseHeard) {
+      due.add(SoundCue.at(Sound.ZOMBIE_RISE, position));
+      riseHeard = true;
     }
     if (now.hasReached(nextMoan)) {
       due.add(SoundCue.at(randomness.oneOf(Sound.ZOMBIE_MOANS), position));
@@ -166,6 +198,30 @@ public final class Zombie implements Enemy {
       nextStep = now.plus(randomness.durationBetween(SHORTEST_STEP, LONGEST_STEP));
     }
     return due;
+  }
+
+  private void planRisingAfter(ShotOutcome fatalShot, Moment now, Randomness randomness) {
+    revival
+        .filter(rising -> rising.allowsRisingAfter(risings, fatalShot, randomness))
+        .ifPresent(rising -> {
+          risesAt = Optional.of(now.plus(rising.delay(randomness)));
+          lifePointsAfterRising = rising.lifePointsAfterRising(randomness);
+        });
+  }
+
+  private void riseIfDue(Moment now) {
+    Optional<Moment> dueRising = risesAt.filter(now::hasReached);
+    if (dueRising.isEmpty()) {
+      return;
+    }
+    Moment rose = dueRising.get();
+    risesAt = Optional.empty();
+    risings++;
+    lifePoints = lifePointsAfterRising;
+    awake = true;
+    riseHeard = false;
+    nextMoan = rose.plus(MOAN_AFTER_RISING);
+    restUntilAtLeast(rose.plus(REST_AFTER_RISING));
   }
 
   private void moveUnlessStationary(Position destination) {

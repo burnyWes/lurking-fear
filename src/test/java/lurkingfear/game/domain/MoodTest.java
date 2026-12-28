@@ -69,6 +69,7 @@ class MoodTest {
         "MENU_CLOSE",
         "MAP_ZOOM_IN",
         "ZOMBIE_FALL",
+        "ZOMBIE_RISE",
         "ZOMBIE_SHOVE",
         "HEARTBEAT",
         "AIM_CRITICAL_ON",

@@ -523,7 +523,7 @@ class RoundTest {
                 arcade.arena(),
                 arcade.player(),
                 arcade.enemySpawn(),
-                new ZombieKind(new Speed(0), 8, 8),
+                new ZombieKind(new Speed(0), 8, 8, Optional.empty()),
                 arcade.dogs(),
                 SpawnSchedule.only(
                     EnemyKind.ZOMBIE, 1, new Milliseconds(3000), new Milliseconds(10_000)),

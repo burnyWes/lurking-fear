@@ -11,9 +11,11 @@ public sealed interface Enemy permits Zombie, Dog {
 
   boolean isDead();
 
+  boolean isDown();
+
   Optional<Bite> hunt(Position prey, Arena arena, Moment now);
 
-  void take(ShotOutcome outcome, Damage damage);
+  void take(ShotOutcome outcome, Damage damage, Moment now, Randomness randomness);
 
   Distance knockbackFrom(WeaponKind weapon);
 

@@ -686,4 +686,162 @@ class StoryRoundTest {
     assertThat(sounds(heard).indexOf(Sound.WALL_BUMP))
         .isGreaterThan(sounds(heard).indexOf(Sound.ZOMBIE_BITE));
   }
+
+  private static final Arena LONG_CORRIDOR = Arena.drawn(List.of("0000000000"));
+  private static final Position CORRIDOR_START = new Position(0.5, 0.5);
+  private static final Position NEAR_ZOMBIE = new Position(3.5, 0.5);
+  private static final Position FAR_ZOMBIE = new Position(6.5, 0.5);
+  private static final Angle HEAD_ON = EAST;
+
+  @Test
+  void a_story_zombie_shot_in_the_body_dies_and_falls_but_stays_lying_in_the_round() {
+    Round round = corridorWithRisingZombies(new Speed(0), NEAR_ZOMBIE);
+    round.advance(START, EAST);
+
+    round.shoot(bodyShotAt(NEAR_ZOMBIE), new Moment(1000));
+    List<SoundCue> heard = advanceInSteps(round, new Moment(1000), new Moment(3000), EAST);
+
+    assertThat(sounds(heard))
+        .contains(Sound.BODY_IMPACT, Sound.ZOMBIE_DEATH, Sound.ZOMBIE_FALL)
+        .doesNotContain(Sound.HEADSHOT);
+    assertThat(round.emitterPositions().values()).containsExactly(NEAR_ZOMBIE);
+  }
+
+  @Test
+  void a_zombie_shot_in_the_body_rises_ten_seconds_later() {
+    Round round = corridorWithRisingZombies(new Speed(0), NEAR_ZOMBIE);
+    round.advance(START, EAST);
+    round.shoot(bodyShotAt(NEAR_ZOMBIE), new Moment(1000));
+
+    assertThat(sounds(advanceInSteps(round, new Moment(1000), new Moment(10_900), EAST)))
+        .doesNotContain(Sound.ZOMBIE_RISE);
+    assertThat(advanceInSteps(round, new Moment(11_000), new Moment(12_000), EAST))
+        .contains(SoundCue.at(Sound.ZOMBIE_RISE, NEAR_ZOMBIE));
+  }
+
+  @Test
+  void a_zombie_lying_when_the_exit_is_reached_is_no_kill() {
+    Round round = corridorWithRisingZombies(new Speed(0), NEAR_ZOMBIE);
+    round.advance(START, EAST);
+    round.shoot(bodyShotAt(NEAR_ZOMBIE), new Moment(1000));
+    advanceInSteps(round, new Moment(1000), new Moment(1500), EAST);
+
+    round.startWalking(new Moment(1500), WalkDirection.FORWARD);
+    List<SoundCue> heard = walkUntilOver(round, new Moment(1500), new Moment(11_000));
+
+    assertThat(sounds(heard)).doesNotContain(Sound.ZOMBIE_RISE);
+    assertThat(round.ending()).contains(RoundEnding.EXIT_REACHED);
+    assertThat(round.statistics().kills().total()).isZero();
+  }
+
+  @Test
+  void a_zombie_shot_in_the_head_counts_as_a_kill_at_once_and_never_rises() {
+    Round round = corridorWithRisingZombies(new Speed(0), NEAR_ZOMBIE);
+    round.advance(START, EAST);
+
+    round.shoot(HEAD_ON, new Moment(1000));
+    List<SoundCue> heard = advanceInSteps(round, new Moment(1000), new Moment(1500), EAST);
+    round.startWalking(new Moment(1500), WalkDirection.FORWARD);
+    heard.addAll(walkUntilOver(round, new Moment(1500), new Moment(20_000)));
+
+    assertThat(sounds(heard)).contains(Sound.HEADSHOT).doesNotContain(Sound.ZOMBIE_RISE);
+    assertThat(round.statistics().kills().total()).isEqualTo(1);
+  }
+
+  @Test
+  void a_zombie_that_rose_twice_counts_as_a_kill_when_it_falls_the_third_time() {
+    Round round = corridorWithRisingZombies(new Speed(0), NEAR_ZOMBIE);
+    round.advance(START, EAST);
+    List<SoundCue> heard = new ArrayList<>();
+
+    for (long shot : List.of(1000L, 14_000L, 27_000L)) {
+      heard.addAll(round.shoot(bodyShotAt(NEAR_ZOMBIE), new Moment(shot)));
+      heard.addAll(advanceInSteps(round, new Moment(shot), new Moment(shot + 12_900), EAST));
+    }
+
+    assertThat(sounds(heard).stream().filter(sound -> sound == Sound.ZOMBIE_DEATH)).hasSize(3);
+    assertThat(sounds(heard).stream().filter(sound -> sound == Sound.ZOMBIE_RISE)).hasSize(2);
+    assertThat(round.emitterPositions()).isEmpty();
+
+    round.startWalking(new Moment(40_000), WalkDirection.FORWARD);
+    walkUntilOver(round, new Moment(40_000), new Moment(60_000));
+    assertThat(round.statistics().kills().total()).isEqualTo(1);
+  }
+
+  @Test
+  void a_bullet_flies_over_a_lying_zombie_and_strikes_the_one_behind() {
+    Round round = corridorWithRisingZombies(new Speed(0), NEAR_ZOMBIE, FAR_ZOMBIE);
+    round.advance(START, EAST);
+    round.advance(START, EAST);
+    Angle throughBoth = new Angle(92);
+    round.shoot(throughBoth, new Moment(1000));
+    advanceInSteps(round, new Moment(1000), new Moment(2000), EAST);
+
+    round.shoot(throughBoth, new Moment(2000));
+    List<SoundCue> heard = advanceInSteps(round, new Moment(2000), new Moment(3000), EAST);
+
+    assertThat(heard)
+        .contains(
+            SoundCue.at(Sound.BODY_IMPACT, FAR_ZOMBIE),
+            SoundCue.at(Sound.ZOMBIE_DEATH, FAR_ZOMBIE));
+  }
+
+  @Test
+  void the_aim_assist_ignores_a_lying_zombie() {
+    Round round = corridorWithRisingZombies(new Speed(0), NEAR_ZOMBIE);
+    round.advance(START, WEST);
+    round.shoot(bodyShotAt(NEAR_ZOMBIE), new Moment(1000));
+    advanceInSteps(round, new Moment(1000), new Moment(2000), WEST);
+
+    assertThat(sounds(round.advance(new Moment(2100), EAST))).noneMatch(Sound::isAimAssist);
+  }
+
+  @Test
+  void a_bite_does_not_shove_a_lying_zombie() {
+    Position closeBy = new Position(2.3, 0.5);
+    Position farther = new Position(5.5, 0.5);
+    Round round = corridorWithRisingZombies(new Speed(0.5), closeBy, farther);
+    round.advance(START, EAST);
+    round.advance(START, EAST);
+    round.shoot(new Angle(98.7), new Moment(1000));
+    List<SoundCue> heard = advanceInSteps(round, new Moment(1000), new Moment(2000), EAST);
+    assertThat(sounds(heard)).contains(Sound.ZOMBIE_DEATH);
+    Position lying = List.copyOf(round.emitterPositions().values()).get(0);
+
+    heard = advanceInSteps(round, new Moment(2000), new Moment(10_500), EAST);
+
+    assertThat(sounds(heard)).contains(Sound.ZOMBIE_BITE).doesNotContain(Sound.ZOMBIE_RISE);
+    assertThat(List.copyOf(round.emitterPositions().values()).get(0)).isEqualTo(lying);
+  }
+
+  private static Round corridorWithRisingZombies(Speed pace, Position... zombieSpots) {
+    int zombies = zombieSpots.length;
+    RoundRules rules =
+        new RoundRules(
+            LONG_CORRIDOR,
+            CORRIDOR_START,
+            new SpawnPoint.InSequence(List.of(zombieSpots)),
+            new ZombieKind(pace, 1, 1, Optional.of(ZombieRevival.inTheMaze())),
+            DogKind.arcade(),
+            SpawnSchedule.only(EnemyKind.ZOMBIE, zombies, new Milliseconds(0), new Milliseconds(0)),
+            Optional.empty(),
+            Optional.of(zombies),
+            Optional.of(new Speed(1)),
+            Optional.of(new Tile(9, 0)));
+    return Round.under(rules, START, new FixedRandomness(0));
+  }
+
+  private static Angle bodyShotAt(Position zombie) {
+    double besideTheHead = 0.2;
+    double distance = CORRIDOR_START.distanceTo(zombie).meters();
+    return new Angle(EAST.degrees() + Math.toDegrees(Math.atan2(besideTheHead, distance)));
+  }
+
+  private static List<SoundCue> walkUntilOver(Round round, Moment from, Moment until) {
+    List<SoundCue> heard = new ArrayList<>();
+    for (Moment now = from; until.hasReached(now) && !round.isOver(); now = now.plus(FRAME)) {
+      heard.addAll(round.advance(now, EAST));
+    }
+    return heard;
+  }
 }

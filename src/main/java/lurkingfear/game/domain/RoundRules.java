@@ -96,7 +96,7 @@ public record RoundRules(
         arena,
         arena.centerOf(start),
         zombieSpawn,
-        ZombieKind.arcade(),
+        ZombieKind.arcade().withRevival(ZombieRevival.inTheMaze()),
         DogKind.arcade(),
         SpawnSchedule.only(
             EnemyKind.ZOMBIE, Math.max(1, zombies), STORY_SPAWN_PAUSE, STORY_SPAWN_PAUSE),

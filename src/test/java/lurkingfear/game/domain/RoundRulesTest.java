@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 class RoundRulesTest {
 
   private static final Milliseconds SECOND = new Milliseconds(1000);
+  private static final ZombieKind RISING_ARCADE_ZOMBIES =
+      ZombieKind.arcade().withRevival(ZombieRevival.inTheMaze());
 
   @Test
   void the_tutorial_is_cleared_with_the_fifth_kill() {
@@ -104,7 +106,7 @@ class RoundRulesTest {
   void the_story_brings_a_single_arcade_zombie_on_its_tile() {
     RoundRules story = RoundRules.story(StoryLevel.ONE);
 
-    assertThat(story.zombies()).isEqualTo(ZombieKind.arcade());
+    assertThat(story.zombies()).isEqualTo(RISING_ARCADE_ZOMBIES);
     assertThat(story.enemySpawn())
         .isEqualTo(new SpawnPoint.InSequence(List.of(new Position(8.5, 9.5))));
     assertThat(story.schedule())
@@ -125,7 +127,7 @@ class RoundRulesTest {
     assertThat(level.player()).isEqualTo(arena.centerOf(arena.tileMarked(TileMark.PLAYER)));
     assertThat(level.exit()).contains(arena.tileMarked(TileMark.EXIT));
     assertThat(level.walkingPace()).contains(new Speed(1));
-    assertThat(level.zombies()).isEqualTo(ZombieKind.arcade());
+    assertThat(level.zombies()).isEqualTo(RISING_ARCADE_ZOMBIES);
     assertThat(level.enemySpawn())
         .isEqualTo(
             new SpawnPoint.InSequence(
@@ -140,6 +142,7 @@ class RoundRulesTest {
   @Test
   void tutorial_and_arcade_neither_walk_nor_have_an_exit_nor_limit_their_enemies() {
     for (RoundRules rules : List.of(RoundRules.tutorial(), RoundRules.arcade())) {
+      assertThat(rules.zombies().revival()).isEmpty();
       assertThat(rules.walkingPace()).isEmpty();
       assertThat(rules.exit()).isEmpty();
       assertThat(rules.allowsAnotherEnemyAfter(1000)).isTrue();
