@@ -80,7 +80,8 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
   neuem „vorne“.
 - Tutorial, Storymodus und Arcade öffnen zuerst den Startbildschirm ihres Levels (siehe
   „Startbildschirme“). Storymodus führt zu Level 1 (siehe „Storymodus“), Arcade zur
-  Arcade-Runde (siehe „Arcade“).
+  Arcade-Runde (siehe „Arcade“). Der Zufallsmodus öffnet zuerst sein eigenes Menü (siehe
+  „Zufallsmodus“).
 
 ### Bereiche
 
@@ -88,10 +89,11 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
   aneinandergereiht. Der vordere Punkt (`MainMenuItem.front()`) liegt bei 0°:
   - Tutorial: −45° bis −15° (seit LF-028, davor vorne)
   - Storymodus: −15° bis +15° (seit LF-028)
-  - Arcade: +15° bis +45°
-  - Highscore: +45° bis +75° (seit LF-017, siehe „Highscore“)
-  - Optionen: +75° bis +105° (seit LF-008, bis LF-017 bei +45° bis +75°, siehe „Optionen“)
-- Außerhalb von −45° bis +105° ist nichts ausgewählt.
+  - Zufallsmodus: +15° bis +45° (seit LF-033, siehe „Zufallsmodus“)
+  - Arcade: +45° bis +75° (bis LF-033 bei +15° bis +45°)
+  - Highscore: +75° bis +105° (seit LF-017, bis LF-033 bei +45° bis +75°, siehe „Highscore“)
+  - Optionen: +105° bis +135° (seit LF-008, bis LF-033 bei +75° bis +105°, siehe „Optionen“)
+- Außerhalb von −45° bis +135° ist nichts ausgewählt.
 - Haupt- und Optionsmenü sind dasselbe Drehmenü (`DialMenu`), nur mit anderen Punkten.
 - Zuerst waren es 45°. Beim Testen am 2026-12-23 wirkten sie zu breit.
 
@@ -322,6 +324,37 @@ Plan LF-029 (`docs/agents/plans/2026-12-27-raumklaenge-level-1.md`).
   (`Arena.shoved`). Prallt ein Gegner dabei an eine Wand, erklingt 300 ms später der
   Anstoß an seiner Landeposition. Im Arcade-Modus rutscht ein Gegner am Rand deshalb an
   der Wand entlang, statt 0,5 m davor stehen zu bleiben.
+
+## Zufallsmodus
+
+Plan LF-033 (`docs/agents/plans/2026-12-28-zufallsmodus.md`). Generatorregeln, Größen und
+ein Beispiel-Level stehen in `docs/levels/zufall.md`.
+
+- Der Menüpunkt öffnet das Zufallsmenü, ein Drehmenü mit Zurück, Levelgröße, Zombies,
+  Start (von links nach rechts). Vorne ist „Start“, damit Folgerunden schnell gehen:
+  Ergebnis → Tippen → Tippen → Tippen.
+- Beim Öffnen: „Zufallsmodus. Dreh dich, um zu wählen, wische nach rechts oder links zum
+  Ändern, tippe zum Bestätigen. Start: Mittel, 3 Zombies.“ Beim Drehen werden die Punkte
+  mit Wert angesagt („Levelgröße: Mittel“, „Zombies: 3“, „Zombies: Zufällig“).
+- Wischen nach rechts/links ändert die Levelgröße (Klein ↔ Mittel ↔ Groß) bzw. die Zahl
+  (0 … Höchstwert, dann „Zufällig“). An den Enden bleibt der Wert und wird erneut
+  angesagt. Wird die Größe kleiner, sinkt eine zu hohe Zahl mit Hinweis („Zombies auf 5
+  gesenkt.“), „Zufällig“ bleibt.
+- Tippen auf Levelgröße oder Zombies erklärt das Wischen, auf Zurück führt es ins
+  Hauptmenü (aus dem Hauptmenü kommend an die alte Drehposition, nach einer Runde frisch
+  geöffnet), auf Start zum Startbildschirm. Wisch nach oben wiederholt Titel, Auswahl und
+  Bedienhinweis.
+- Die Einstellung wird bei jeder Änderung gespeichert (`RandomSetupStore`, localStorage
+  `lurking-fear.random-setup`, Format `size=medium;zombies=3` bzw. `zombies=random`).
+  Standard: Mittel, 3 Zombies. Sie gehört nicht zu den Optionen.
+- Der Startbildschirm heißt „Zufall — Ein unbekanntes Stockwerk“. Bei „Zufällig“ verrät er
+  die Zahl nicht („Unbekannt viele Zombies“).
+- Die Runde läuft wie ein Story-Level: frische Ausrüstung, Gehen, schlafende Zombies,
+  pingender Fahrstuhl, Arcade-Musik, Statusansage wie im Storymodus.
+- Ergebnis: „Fahrstuhl erreicht“ bzw. „Game over“, dazu „x von y Zombies“, Dauer, Schüsse,
+  Treffer, Kopfschüsse. Bei „Zufällig“ wird y erst hier verraten. Kein Highscore, weil
+  Zufallslevel ungleich schwer sind. Tippen führt zurück ins Zufallsmenü, „Start“ ist
+  gewählt.
 
 ## Arcade
 

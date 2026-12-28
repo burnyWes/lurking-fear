@@ -2,7 +2,6 @@ package lurkingfear.game.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Optional;
 import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.Milliseconds;
@@ -10,6 +9,7 @@ import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
 import lurkingfear.game.domain.StoryLevel;
+import lurkingfear.game.domain.ZombieCount;
 import org.junit.jupiter.api.Test;
 
 class SpokenStatisticsTest {
@@ -27,7 +27,7 @@ class SpokenStatisticsTest {
                         3),
                     false,
                     Mood.SCARY,
-                    Optional.empty())
+                    new PlayedLevel.Arcade())
                 .text())
         .isEqualTo(
             "Tutorial geschafft. 5 Zombies in 1 Minute 42. 23 Schüsse, 14 Treffer, davon 3"
@@ -41,7 +41,7 @@ class SpokenStatisticsTest {
                     statisticsWith(Kills.none().plus(EnemyKind.ZOMBIE, 2).plus(EnemyKind.DOG, 5)),
                     true,
                     Mood.SCARY,
-                    Optional.empty())
+                    new PlayedLevel.Arcade())
                 .phrases())
         .containsExactly(
             "Du bist tot.",
@@ -68,7 +68,7 @@ class SpokenStatisticsTest {
                         5),
                     false,
                     Mood.SCARY,
-                    Optional.empty())
+                    new PlayedLevel.Arcade())
                 .text())
         .contains("5 Zombies in 42 Sekunden.");
   }
@@ -86,7 +86,7 @@ class SpokenStatisticsTest {
                         5),
                     false,
                     Mood.SCARY,
-                    Optional.empty())
+                    new PlayedLevel.Arcade())
                 .text())
         .contains("in 2 Minuten.");
   }
@@ -104,7 +104,7 @@ class SpokenStatisticsTest {
                         1),
                     false,
                     Mood.SCARY,
-                    Optional.empty())
+                    new PlayedLevel.Arcade())
                 .text())
         .contains("1 Zombie in 1 Minute 1. 1 Schuss, 1 Treffer, davon 1 Kopfschuss.");
   }
@@ -122,7 +122,7 @@ class SpokenStatisticsTest {
                         4),
                     false,
                     Mood.SCARY,
-                    Optional.empty())
+                    new PlayedLevel.Arcade())
                 .text())
         .isEqualTo(
             "Du bist tot. 7 Zombies in 3 Minuten 12. 40 Schüsse, 30 Treffer, davon 4"
@@ -142,7 +142,7 @@ class SpokenStatisticsTest {
                         9),
                     true,
                     Mood.SCARY,
-                    Optional.empty())
+                    new PlayedLevel.Arcade())
                 .text())
         .isEqualTo(
             "Du bist tot. Neuer Highscore! 23 Zombies in 4 Minuten 12. 80 Schüsse, 60 Treffer,"
@@ -162,7 +162,7 @@ class SpokenStatisticsTest {
                         4),
                     false,
                     Mood.CUTE,
-                    Optional.empty())
+                    new PlayedLevel.Arcade())
                 .text())
         .isEqualTo(
             "Du bist verknuddelt. 7 Einhörner in 3 Minuten 12. 40 Schüsse, 30 Treffer, davon 4"
@@ -182,7 +182,7 @@ class SpokenStatisticsTest {
                         1),
                     false,
                     Mood.CUTE,
-                    Optional.empty())
+                    new PlayedLevel.Arcade())
                 .text())
         .contains("1 Einhorn in 1 Minute 1. 1 Schuss, 1 Treffer, davon 1 Herztreffer.");
   }
@@ -218,13 +218,14 @@ class SpokenStatisticsTest {
                     statisticsWith(Kills.none().plus(EnemyKind.ZOMBIE, 2).plus(EnemyKind.DOG, 5)),
                     false,
                     Mood.CUTE,
-                    Optional.empty())
+                    new PlayedLevel.Arcade())
                 .text())
         .contains("Du bist verknuddelt. 5 Welpen und 2 Einhörner in 3 Minuten 12.");
   }
 
   private static String spokenScaryKills(Kills kills) {
-    return SpokenStatistics.of(statisticsWith(kills), false, Mood.SCARY, Optional.empty()).text();
+    return SpokenStatistics.of(statisticsWith(kills), false, Mood.SCARY, new PlayedLevel.Arcade())
+        .text();
   }
 
   private static RoundStatistics statisticsWith(Kills kills) {
@@ -236,7 +237,10 @@ class SpokenStatisticsTest {
   void sums_up_level_one_and_invites_to_level_two() {
     assertThat(
             SpokenStatistics.of(
-                    exitReachedAfterEightySeconds(), false, Mood.SCARY, Optional.of(StoryLevel.ONE))
+                    exitReachedAfterEightySeconds(),
+                    false,
+                    Mood.SCARY,
+                    new PlayedLevel.Story(StoryLevel.ONE))
                 .text())
         .isEqualTo(
             "Level 1 geschafft. 1 Zombie in 1 Minute 20. 9 Schüsse, 5 Treffer, davon 1"
@@ -247,7 +251,10 @@ class SpokenStatisticsTest {
   void sums_up_level_two_and_invites_to_the_main_menu() {
     assertThat(
             SpokenStatistics.of(
-                    exitReachedAfterEightySeconds(), false, Mood.SCARY, Optional.of(StoryLevel.TWO))
+                    exitReachedAfterEightySeconds(),
+                    false,
+                    Mood.SCARY,
+                    new PlayedLevel.Story(StoryLevel.TWO))
                 .text())
         .isEqualTo(
             "Level 2 geschafft. 1 Zombie in 1 Minute 20. 9 Schüsse, 5 Treffer, davon 1"
@@ -258,7 +265,10 @@ class SpokenStatisticsTest {
   void a_death_in_level_one_still_invites_to_the_main_menu() {
     assertThat(
             SpokenStatistics.of(
-                    statisticsWith(Kills.none()), false, Mood.SCARY, Optional.of(StoryLevel.ONE))
+                    statisticsWith(Kills.none()),
+                    false,
+                    Mood.SCARY,
+                    new PlayedLevel.Story(StoryLevel.ONE))
                 .text())
         .startsWith("Du bist tot. ")
         .endsWith("Tippe, um das Hauptmenü zu öffnen.");
@@ -272,5 +282,32 @@ class SpokenStatisticsTest {
         9,
         5,
         1);
+  }
+
+  @Test
+  void a_random_level_reached_tells_how_many_of_all_zombies_fell() {
+    assertThat(
+            SpokenStatistics.of(
+                    exitReachedAfterEightySeconds(),
+                    false,
+                    Mood.SCARY,
+                    LevelBriefingTest.randomLevel(3, new ZombieCount.Rolled()))
+                .text())
+        .isEqualTo(
+            "Fahrstuhl erreicht. 1 von 3 Zombies in 1 Minute 20. 9 Schüsse, 5 Treffer, davon 1"
+                + " Kopfschuss. Tippe, um zum Zufallsmodus zurückzukehren.");
+  }
+
+  @Test
+  void a_death_in_a_random_level_counts_unicorns_of_a_single_one() {
+    assertThat(
+            SpokenStatistics.of(
+                    statisticsWith(Kills.none()),
+                    false,
+                    Mood.CUTE,
+                    LevelBriefingTest.randomLevel(1, new ZombieCount.Exact(1)))
+                .text())
+        .startsWith("Du bist verknuddelt. 0 von 1 Einhorn in ")
+        .endsWith("Tippe, um zum Zufallsmodus zurückzukehren.");
   }
 }

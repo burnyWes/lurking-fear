@@ -1,0 +1,357 @@
+package lurkingfear.game.application;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import lurkingfear.game.domain.Arena;
+import lurkingfear.game.domain.BriefingScreen;
+import lurkingfear.game.domain.Button;
+import lurkingfear.game.domain.CalendarDate;
+import lurkingfear.game.domain.DevicePlatform;
+import lurkingfear.game.domain.GameSettings;
+import lurkingfear.game.domain.GeneratedLevel;
+import lurkingfear.game.domain.LevelSize;
+import lurkingfear.game.domain.MazeGenerator;
+import lurkingfear.game.domain.MenuScreen;
+import lurkingfear.game.domain.Mood;
+import lurkingfear.game.domain.Position;
+import lurkingfear.game.domain.RandomSetup;
+import lurkingfear.game.domain.RecordRow;
+import lurkingfear.game.domain.RecordScreen;
+import lurkingfear.game.domain.RoundScreen;
+import lurkingfear.game.domain.ScreenSize;
+import lurkingfear.game.domain.SeededRandomness;
+import lurkingfear.game.domain.Tile;
+import lurkingfear.game.domain.TouchSample;
+import lurkingfear.game.domain.TouchTrace;
+import lurkingfear.game.domain.ZombieCount;
+import org.junit.jupiter.api.Test;
+
+class RandomModeTest {
+
+  private static final ScreenSize SCREEN = new ScreenSize(400, 800);
+  private static final double FRONT = 40;
+  private static final double RANDOM_MENU_FRONT = FRONT + 30;
+  private static final long SEED = 11;
+  private static final TouchSample TOP_EDGE = new TouchSample(200, 100, 0);
+  private static final String HOW_TO_USE =
+      "Dreh dich, um zu wählen, wische nach rechts oder links zum Ändern, tippe zum Bestätigen.";
+
+  private final RecordingSpeaker speaker = new RecordingSpeaker();
+  private final RecordingSoundStage stage = new RecordingSoundStage();
+  private final RecordingDisplay display = new RecordingDisplay();
+  private final RecordingMusicPlayer music = new RecordingMusicPlayer();
+  private final InMemorySettingsStore settings = new InMemorySettingsStore();
+  private final InMemoryHighscoreStore highscores = new InMemoryHighscoreStore();
+  private final InMemoryRandomSetupStore randomSetups = new InMemoryRandomSetupStore();
+  private final FakeHeadingSource heading = new FakeHeadingSource();
+  private final SteppingClock clock = new SteppingClock();
+  private final PlayGame game =
+      new PlayGame(
+          speaker,
+          stage,
+          new RecordingHaptics(),
+          display,
+          music,
+          settings,
+          highscores,
+          randomSetups,
+          heading,
+          clock,
+          new FixedCalendar(new CalendarDate(28, 12, 2026)),
+          new SeededRandomness(SEED),
+          DevicePlatform.IPHONE);
+
+  @Test
+  void the_random_mode_lies_right_of_the_story_mode() {
+    openMainMenu();
+
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Zufallsmodus");
+  }
+
+  @Test
+  void opening_the_random_menu_explains_it_and_offers_to_start() {
+    openRandomMenu();
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Zufallsmodus. " + HOW_TO_USE + " Start: Mittel, 3 Zombies.");
+    assertThat(display.lastScreen())
+        .isEqualTo(
+            new MenuScreen(
+                "Zufallsmodus",
+                Optional.of(new Button("Start", Optional.of("Mittel, 3 Zombies")))));
+  }
+
+  @Test
+  void turning_left_names_zombies_level_size_and_back() {
+    openRandomMenu();
+
+    turnInRandomMenu(-30);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zombies: 3");
+    turnInRandomMenu(-60);
+    assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Mittel");
+    turnInRandomMenu(-90);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zurück");
+    turnInRandomMenu(0);
+    assertThat(speaker.lastSpoken()).isEqualTo("Start: Mittel, 3 Zombies");
+  }
+
+  @Test
+  void swiping_changes_the_level_size_and_stops_at_the_ends() {
+    openRandomMenu();
+    turnInRandomMenu(-60);
+
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Groß");
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Groß");
+    game.onTouch(swipeLeft(), SCREEN);
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Klein");
+    game.onTouch(swipeLeft(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Klein");
+    assertThat(randomSetups.stored())
+        .contains(new RandomSetup(LevelSize.SMALL, new ZombieCount.Exact(3)));
+  }
+
+  @Test
+  void swiping_counts_the_zombies_from_zero_up_to_random() {
+    openRandomMenu();
+    turnInRandomMenu(-30);
+
+    for (int swipe = 0; swipe < 4; swipe++) {
+      game.onTouch(swipeLeft(), SCREEN);
+    }
+    assertThat(speaker.lastSpoken()).isEqualTo("Zombies: 0");
+
+    for (int swipe = 0; swipe < 10; swipe++) {
+      game.onTouch(swipeRight(), SCREEN);
+    }
+    assertThat(speaker.lastSpoken()).isEqualTo("Zombies: 10");
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zombies: Zufällig");
+    game.onTouch(swipeRight(), SCREEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zombies: Zufällig");
+    assertThat(display.lastScreen())
+        .isEqualTo(
+            new MenuScreen(
+                "Zufallsmodus", Optional.of(new Button("Zombies", Optional.of("Zufällig")))));
+
+    turnInRandomMenu(0);
+    assertThat(speaker.lastSpoken()).isEqualTo("Start: Mittel, zufällig viele Zombies");
+  }
+
+  @Test
+  void a_smaller_size_lowers_too_many_zombies_and_says_so() {
+    randomSetups.save(new RandomSetup(LevelSize.MEDIUM, new ZombieCount.Exact(8)));
+    openRandomMenu();
+    turnInRandomMenu(-60);
+
+    game.onTouch(swipeLeft(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Klein. Zombies auf 5 gesenkt.");
+    assertThat(randomSetups.stored())
+        .contains(new RandomSetup(LevelSize.SMALL, new ZombieCount.Exact(5)));
+  }
+
+  @Test
+  void the_saved_setup_is_announced_on_opening() {
+    randomSetups.save(new RandomSetup(LevelSize.LARGE, new ZombieCount.Exact(1)));
+
+    openRandomMenu();
+
+    assertThat(speaker.lastSpoken()).endsWith("Start: Groß, 1 Zombie.");
+  }
+
+  @Test
+  void the_cute_mood_counts_unicorns() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+
+    openRandomMenu();
+    turnInRandomMenu(-30);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Einhörner: 3");
+  }
+
+  @Test
+  void a_tap_on_a_setting_explains_how_to_change_it() {
+    openRandomMenu();
+    turnInRandomMenu(-60);
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Wische nach rechts oder links, um zu ändern.");
+  }
+
+  @Test
+  void swipe_up_repeats_title_selection_and_how_to_use() {
+    openRandomMenu();
+
+    game.onTouch(swipeUp(), SCREEN);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Zufallsmodus. Start: Mittel, 3 Zombies. " + HOW_TO_USE);
+  }
+
+  @Test
+  void back_returns_to_the_main_menu_at_the_random_mode() {
+    openRandomMenu();
+    turnInRandomMenu(-90);
+    game.onTouch(tap(), SCREEN);
+
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Zufallsmodus");
+  }
+
+  @Test
+  void back_from_the_random_menu_opens_the_main_menu() {
+    openRandomMenu();
+    turnInRandomMenu(-90);
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).startsWith("Hauptmenü.");
+    assertThat(display.lastScreen()).isNotInstanceOf(MenuScreen.class);
+  }
+
+  @Test
+  void start_opens_the_briefing_and_a_tap_starts_the_round_with_the_arcade_music() {
+    openRandomMenu();
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(display.lastScreen()).isInstanceOf(BriefingScreen.class);
+    assertThat(((BriefingScreen) display.lastScreen()).heading())
+        .isEqualTo("Zufall — Ein unbekanntes Stockwerk");
+    assertThat(speaker.lastSpoken()).contains("3 Zombies warten in der Dunkelheit.");
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+    assertThat(music.lastCall()).isEqualTo("play ARCADE");
+  }
+
+  @Test
+  void a_rolled_number_stays_secret_in_the_briefing() {
+    randomSetups.save(new RandomSetup(LevelSize.SMALL, new ZombieCount.Rolled()));
+    openRandomMenu();
+
+    game.onTouch(tap(), SCREEN);
+
+    assertThat(speaker.lastSpoken()).contains("Unbekannt viele Zombies");
+  }
+
+  @Test
+  void reaching_the_lift_shows_the_result_and_a_tap_returns_to_the_random_menu() {
+    randomSetups.save(new RandomSetup(LevelSize.SMALL, new ZombieCount.Exact(0)));
+    GeneratedLevel level = MazeGenerator.generate(LevelSize.SMALL, 0, new SeededRandomness(SEED));
+    openRandomMenu();
+    game.onTouch(tap(), SCREEN);
+    heading.turnTo(FRONT);
+    game.onTouch(tap(), SCREEN);
+    assertThat(stage.listener()).isEqualTo(level.arena().centerOf(level.start()));
+
+    walkAlong(pathToTheExit(level));
+    for (int frame = 0; frame < 50 && !(display.lastScreen() instanceof RecordScreen); frame++) {
+      clock.advance(100);
+      game.onFrame();
+    }
+
+    RecordScreen result = (RecordScreen) display.lastScreen();
+    assertThat(result.heading()).isEqualTo("Fahrstuhl erreicht");
+    assertThat(result.rows()).first().isEqualTo(new RecordRow("Zombies", "0 von 0"));
+    assertThat(speaker.lastSpoken())
+        .startsWith("Fahrstuhl erreicht. 0 von 0 Zombies in ")
+        .endsWith("Tippe, um zum Zufallsmodus zurückzukehren.");
+    assertThat(highscores.load()).isEmpty();
+
+    heading.turnTo(FRONT + 100);
+    game.onTouch(tap(), SCREEN);
+    assertThat(speaker.lastSpoken()).endsWith("Start: Klein, 0 Zombies.");
+    assertThat(music.lastCall()).isEqualTo("play MENU");
+
+    game.onTouch(tap(), SCREEN);
+    assertThat(display.lastScreen()).isInstanceOf(BriefingScreen.class);
+  }
+
+  private static List<Position> pathToTheExit(GeneratedLevel level) {
+    Arena arena = level.arena();
+    Map<Tile, Integer> towardsTheExit = arena.walkingDistancesFrom(level.exit());
+    List<Position> route = new ArrayList<>();
+    Tile here = level.start();
+    while (!here.equals(level.exit())) {
+      Tile current = here;
+      here =
+          towardsTheExit.keySet().stream()
+              .filter(tile ->
+                  Math.abs(tile.column() - current.column()) + Math.abs(tile.row() - current.row())
+                      == 1)
+              .filter(tile -> towardsTheExit.get(tile) == towardsTheExit.get(current) - 1)
+              .findFirst()
+              .orElseThrow();
+      route.add(arena.centerOf(here));
+    }
+    return route;
+  }
+
+  private void walkAlong(List<Position> route) {
+    game.onPress(TOP_EDGE, SCREEN);
+    for (Position target : route) {
+      for (int frame = 0; frame < 30; frame++) {
+        Position here = stage.listener();
+        if (here.distanceTo(target).meters() < 0.1
+            || display.lastScreen() instanceof RecordScreen) {
+          break;
+        }
+        heading.turnTo(FRONT + here.bearingTo(target).degrees());
+        clock.advance(50);
+        game.onFrame();
+      }
+    }
+    game.onRelease();
+  }
+
+  private void openMainMenu() {
+    game.begin();
+    heading.turnTo(FRONT);
+    game.onTouch(tap(), SCREEN);
+  }
+
+  private void openRandomMenu() {
+    openMainMenu();
+    heading.turnTo(RANDOM_MENU_FRONT);
+    game.onFrame();
+    game.onTouch(tap(), SCREEN);
+  }
+
+  private void turnInRandomMenu(double degreesFromStart) {
+    heading.turnTo(RANDOM_MENU_FRONT + degreesFromStart);
+    game.onFrame();
+  }
+
+  private static TouchTrace tap() {
+    return move(0, 0);
+  }
+
+  private static TouchTrace swipeUp() {
+    return move(0, -150);
+  }
+
+  private static TouchTrace swipeRight() {
+    return move(150, 0);
+  }
+
+  private static TouchTrace swipeLeft() {
+    return move(-150, 0);
+  }
+
+  private static TouchTrace move(double rightward, double downward) {
+    return new TouchTrace(
+        new TouchSample(200, 400, 0), new TouchSample(200 + rightward, 400 + downward, 200));
+  }
+}

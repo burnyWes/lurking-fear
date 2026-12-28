@@ -2,7 +2,6 @@ package lurkingfear.game.application;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.Kills;
@@ -10,7 +9,6 @@ import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
-import lurkingfear.game.domain.StoryLevel;
 
 final class SpokenStatistics {
 
@@ -21,31 +19,39 @@ final class SpokenStatistics {
 
   private static final String NEW_HIGHSCORE = "Neuer Highscore!";
   private static final String HOW_TO_OPEN_MAIN_MENU = "Tippe, um das Hauptmenü zu öffnen.";
+  private static final String HOW_TO_RETURN_TO_RANDOM_MODE =
+      "Tippe, um zum Zufallsmodus zurückzukehren.";
   private static final String NO_ENEMIES = "Keine " + EnemyNames.ALL_ENEMIES;
 
   static Announcement of(
-      RoundStatistics statistics,
-      boolean newHighscore,
-      Mood mood,
-      Optional<StoryLevel> storyLevel) {
-    Announcement opening = new Announcement(openingFor(statistics.ending(), mood, storyLevel));
+      RoundStatistics statistics, boolean newHighscore, Mood mood, PlayedLevel level) {
+    Announcement opening = new Announcement(openingFor(statistics.ending(), mood, level));
+    Announcement summary =
+        level instanceof PlayedLevel.Random random
+            ? summaryOf(statistics, mood, zombiesOutOf(statistics.kills(), random, mood))
+            : summaryOf(statistics, mood);
     return (newHighscore ? opening.then(NEW_HIGHSCORE) : opening)
-        .then(summaryOf(statistics, mood))
-        .then(closingFor(statistics.ending(), storyLevel));
+        .then(summary)
+        .then(closingFor(statistics.ending(), level));
   }
 
   static Announcement summaryOf(RoundStatistics statistics, Mood mood) {
-    return new Announcement(countedEnemies(statistics.kills(), mood))
+    return summaryOf(statistics, mood, countedEnemies(statistics.kills(), mood));
+  }
+
+  private static Announcement summaryOf(
+      RoundStatistics statistics, Mood mood, List<String> countedEnemies) {
+    return new Announcement(countedEnemies)
         .then("in " + spokenDuration(statistics.duration()) + ".")
         .then(counted(statistics.shotsFired(), "Schuss", "Schüsse") + ",")
         .then(counted(statistics.hits(), "Treffer", "Treffer") + ",")
         .then("davon " + countedHeadshots(statistics.headshots(), mood) + ".");
   }
 
-  private static String openingFor(RoundEnding ending, Mood mood, Optional<StoryLevel> storyLevel) {
+  private static String openingFor(RoundEnding ending, Mood mood, PlayedLevel level) {
     return switch (ending) {
       case CLEARED -> "Tutorial geschafft. ";
-      case EXIT_REACHED -> "Level " + numberOf(storyLevel) + " geschafft. ";
+      case EXIT_REACHED -> exitReachedIn(level);
       case PLAYER_KILLED ->
           switch (mood) {
             case SCARY -> "Du bist tot. ";
@@ -54,18 +60,41 @@ final class SpokenStatistics {
     };
   }
 
-  private static String closingFor(RoundEnding ending, Optional<StoryLevel> storyLevel) {
-    Optional<StoryLevel> nextLevel =
-        storyLevel.filter(level -> ending == RoundEnding.EXIT_REACHED).flatMap(StoryLevel::next);
-    return nextLevel
-        .map(level -> "Tippe, um Level " + level.number() + " zu starten.")
-        .orElse(HOW_TO_OPEN_MAIN_MENU);
+  private static String exitReachedIn(PlayedLevel level) {
+    return switch (level) {
+      case PlayedLevel.Story story -> "Level " + story.level().number() + " geschafft. ";
+      case PlayedLevel.Random random -> "Fahrstuhl erreicht. ";
+      case PlayedLevel.Tutorial tutorial ->
+          throw new IllegalArgumentException("the tutorial has no exit");
+      case PlayedLevel.Arcade arcade ->
+          throw new IllegalArgumentException("the arcade has no exit");
+    };
   }
 
-  private static int numberOf(Optional<StoryLevel> storyLevel) {
-    return storyLevel
-        .orElseThrow(() -> new IllegalArgumentException("an exit lies only in a story level"))
-        .number();
+  private static String closingFor(RoundEnding ending, PlayedLevel level) {
+    return switch (level) {
+      case PlayedLevel.Random random -> HOW_TO_RETURN_TO_RANDOM_MODE;
+      case PlayedLevel.Story story ->
+          story
+              .level()
+              .next()
+              .filter(next -> ending == RoundEnding.EXIT_REACHED)
+              .map(next -> "Tippe, um Level " + next.number() + " zu starten.")
+              .orElse(HOW_TO_OPEN_MAIN_MENU);
+      case PlayedLevel.Tutorial tutorial -> HOW_TO_OPEN_MAIN_MENU;
+      case PlayedLevel.Arcade arcade -> HOW_TO_OPEN_MAIN_MENU;
+    };
+  }
+
+  private static List<String> zombiesOutOf(Kills kills, PlayedLevel.Random level, Mood mood) {
+    int inAll = level.zombiesInAll();
+    EnemyNames names = EnemyNames.of(EnemyKind.ZOMBIE, mood);
+    return List.of(
+        kills.countOf(EnemyKind.ZOMBIE)
+            + " von "
+            + inAll
+            + " "
+            + (inAll == 1 ? names.singular() : names.plural()));
   }
 
   private static List<String> countedEnemies(Kills kills, Mood mood) {

@@ -1,15 +1,18 @@
 package lurkingfear.game.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import java.util.List;
-import java.util.Optional;
 import lurkingfear.game.domain.BriefingScreen;
-import lurkingfear.game.domain.Level;
+import lurkingfear.game.domain.LevelSize;
+import lurkingfear.game.domain.MazeGenerator;
 import lurkingfear.game.domain.Mood;
+import lurkingfear.game.domain.RandomSetup;
+import lurkingfear.game.domain.SeededRandomness;
 import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.StoryLevel;
+import lurkingfear.game.domain.ZombieCount;
 import org.junit.jupiter.api.Test;
 
 class LevelBriefingTest {
@@ -26,7 +29,7 @@ class LevelBriefingTest {
 
   @Test
   void the_scary_tutorial_shows_the_corridor_with_a_zombie() {
-    LevelBriefing briefing = LevelBriefing.of(Level.TUTORIAL, Optional.empty(), Mood.SCARY);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY);
 
     assertThat(briefing.heading()).isEqualTo("Tutorial — Der Gang");
     assertThat(briefing.paragraphs())
@@ -40,7 +43,7 @@ class LevelBriefingTest {
 
   @Test
   void the_cute_tutorial_shows_the_corridor_with_a_unicorn() {
-    LevelBriefing briefing = LevelBriefing.of(Level.TUTORIAL, Optional.empty(), Mood.CUTE);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.CUTE);
 
     assertThat(briefing.heading()).isEqualTo("Tutorial — Der Gang");
     assertThat(briefing.paragraphs())
@@ -55,7 +58,7 @@ class LevelBriefingTest {
 
   @Test
   void the_scary_level_one_tells_of_the_outbreak() {
-    LevelBriefing briefing = LevelBriefing.of(Level.STORY, Optional.of(StoryLevel.ONE), Mood.SCARY);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY);
 
     assertThat(briefing.heading()).isEqualTo("Level 1 — Der 13. Stock");
     assertThat(briefing.paragraphs())
@@ -71,7 +74,7 @@ class LevelBriefingTest {
 
   @Test
   void the_cute_level_one_tells_of_the_runaway_unicorns() {
-    LevelBriefing briefing = LevelBriefing.of(Level.STORY, Optional.of(StoryLevel.ONE), Mood.CUTE);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.CUTE);
 
     assertThat(briefing.heading()).isEqualTo("Level 1 — Der 13. Stock");
     assertThat(briefing.paragraphs())
@@ -88,7 +91,7 @@ class LevelBriefingTest {
 
   @Test
   void the_scary_level_two_tells_of_the_stuck_lift() {
-    LevelBriefing briefing = LevelBriefing.of(Level.STORY, Optional.of(StoryLevel.TWO), Mood.SCARY);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY);
 
     assertThat(briefing.heading()).isEqualTo("Level 2 — Der 11. Stock");
     assertThat(briefing.paragraphs())
@@ -105,7 +108,7 @@ class LevelBriefingTest {
 
   @Test
   void the_cute_level_two_tells_of_the_squeaking_lift() {
-    LevelBriefing briefing = LevelBriefing.of(Level.STORY, Optional.of(StoryLevel.TWO), Mood.CUTE);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.CUTE);
 
     assertThat(briefing.heading()).isEqualTo("Level 2 — Der 11. Stock");
     assertThat(briefing.paragraphs())
@@ -123,7 +126,7 @@ class LevelBriefingTest {
 
   @Test
   void the_scary_arcade_tells_of_zombies_and_dogs() {
-    LevelBriefing briefing = LevelBriefing.of(Level.ARCADE, Optional.empty(), Mood.SCARY);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY);
 
     assertThat(briefing.heading()).isEqualTo("Arcade");
     assertThat(briefing.paragraphs())
@@ -135,7 +138,7 @@ class LevelBriefingTest {
 
   @Test
   void the_cute_arcade_tells_of_unicorns_and_puppies() {
-    LevelBriefing briefing = LevelBriefing.of(Level.ARCADE, Optional.empty(), Mood.CUTE);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Arcade(), Mood.CUTE);
 
     assertThat(briefing.heading()).isEqualTo("Arcade");
     assertThat(briefing.paragraphs())
@@ -149,7 +152,7 @@ class LevelBriefingTest {
   @Test
   void speaks_heading_sentences_and_prompt_as_separate_phrases() {
     List<String> phrases =
-        LevelBriefing.of(Level.ARCADE, Optional.empty(), Mood.SCARY).spoken().phrases();
+        LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY).spoken().phrases();
 
     assertThat(phrases)
         .containsExactly(
@@ -165,7 +168,7 @@ class LevelBriefingTest {
   @Test
   void speaks_the_heading_with_a_comma_instead_of_the_dash() {
     List<String> phrases =
-        LevelBriefing.of(Level.STORY, Optional.of(StoryLevel.TWO), Mood.SCARY).spoken().phrases();
+        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY).spoken().phrases();
 
     assertThat(phrases.getFirst()).isEqualTo("Level 2, Der 11. Stock.");
     assertThat(phrases).contains("Du zählst mit: 11. Stock.", "Du bist nicht allein.");
@@ -175,7 +178,7 @@ class LevelBriefingTest {
   @Test
   void speaks_exactly_what_it_shows() {
     for (Mood mood : Mood.values()) {
-      LevelBriefing briefing = LevelBriefing.of(Level.STORY, Optional.of(StoryLevel.ONE), mood);
+      LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), mood);
       List<String> phrases = briefing.spoken().phrases();
 
       assertThat(String.join(" ", phrases.subList(1, phrases.size() - 1)))
@@ -185,7 +188,7 @@ class LevelBriefingTest {
 
   @Test
   void shows_its_paragraphs_with_the_prompt_at_the_given_pace() {
-    LevelBriefing briefing = LevelBriefing.of(Level.ARCADE, Optional.empty(), Mood.CUTE);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Arcade(), Mood.CUTE);
 
     assertThat(briefing.shownAt(new SpeechRate(150)))
         .isEqualTo(
@@ -200,7 +203,80 @@ class LevelBriefingTest {
 
   @Test
   void the_story_needs_a_story_level() {
-    assertThatIllegalArgumentException()
-        .isThrownBy(() -> LevelBriefing.of(Level.STORY, Optional.empty(), Mood.SCARY));
+    assertThatNullPointerException().isThrownBy(() -> new PlayedLevel.Story(null));
+  }
+
+  private static final String UNKNOWN_FLOOR_SCARY =
+      "Der Fahrstuhl hält, wo er will. Die Türen öffnen sich auf ein Stockwerk, das du nicht"
+          + " kennst. Kein Plan, keine Erinnerung, nur Gänge, Türen und Räume, die nach Staub"
+          + " riechen. Irgendwo hier gibt es einen Fahrstuhl, der dich weiterbringt. Er piept alle"
+          + " drei Sekunden, folge dem Ton. Klingt er dumpf, liegen Wände zwischen dir und ihm. ";
+  private static final String UNKNOWN_FLOOR_CUTE =
+      "Der Fahrstuhl hält, wo er will. Die Türen öffnen sich auf ein Stockwerk, das du nicht"
+          + " kennst. Kein Plan, keine Erinnerung, nur Gänge, Türen und Räume, die nach"
+          + " Zuckerwatte duften. Irgendwo hier gibt es einen Fahrstuhl, der dich weiterbringt. Er"
+          + " piept alle drei Sekunden, folge dem Ton. Klingt er dumpf, liegen Wände zwischen dir"
+          + " und ihm. ";
+
+  @Test
+  void a_random_level_is_an_unknown_floor_with_walking_and_gestures() {
+    LevelBriefing briefing = LevelBriefing.of(randomLevel(3, new ZombieCount.Exact(3)), Mood.SCARY);
+
+    assertThat(briefing.heading()).isEqualTo("Zufall — Ein unbekanntes Stockwerk");
+    assertThat(briefing.paragraphs())
+        .containsExactly(
+            UNKNOWN_FLOOR_SCARY
+                + "Du bist nicht allein: 3 Zombies warten in der Dunkelheit. Sie schlafen, bis sie"
+                + " dich sehen.",
+            "Halte den oberen Rand gedrückt, um in Blickrichtung zu laufen. " + GESTURES);
+  }
+
+  @Test
+  void a_random_level_counts_its_zombies_in_the_scary_mood() {
+    assertThat(firstParagraph(0, new ZombieCount.Exact(0), Mood.SCARY))
+        .isEqualTo(
+            UNKNOWN_FLOOR_SCARY + "Es ist still. Zu still. Aber du scheinst allein zu sein.");
+    assertThat(firstParagraph(1, new ZombieCount.Exact(1), Mood.SCARY))
+        .isEqualTo(
+            UNKNOWN_FLOOR_SCARY
+                + "Du bist nicht allein: 1 Zombie wartet in der Dunkelheit. Er schläft, bis er"
+                + " dich sieht.");
+    assertThat(firstParagraph(4, new ZombieCount.Rolled(), Mood.SCARY))
+        .isEqualTo(
+            UNKNOWN_FLOOR_SCARY
+                + "Du bist nicht allein: Unbekannt viele Zombies warten in der Dunkelheit. Sie"
+                + " schlafen, bis sie dich sehen.");
+  }
+
+  @Test
+  void a_random_level_counts_its_unicorns_in_the_cute_mood() {
+    assertThat(firstParagraph(0, new ZombieCount.Exact(0), Mood.CUTE))
+        .isEqualTo(
+            UNKNOWN_FLOOR_CUTE + "Kein Schnauben, kein Hufgetrappel. Du scheinst allein zu sein.");
+    assertThat(firstParagraph(1, new ZombieCount.Exact(1), Mood.CUTE))
+        .isEqualTo(
+            UNKNOWN_FLOOR_CUTE
+                + "Du bist nicht allein: 1 Einhorn döst hier herum. Es wacht auf, sobald es dich"
+                + " sieht.");
+    assertThat(firstParagraph(3, new ZombieCount.Exact(3), Mood.CUTE))
+        .isEqualTo(
+            UNKNOWN_FLOOR_CUTE
+                + "Du bist nicht allein: 3 Einhörner dösen hier herum. Sie wachen auf, sobald sie"
+                + " dich sehen.");
+    assertThat(firstParagraph(4, new ZombieCount.Rolled(), Mood.CUTE))
+        .isEqualTo(
+            UNKNOWN_FLOOR_CUTE
+                + "Du bist nicht allein: Unbekannt viele Einhörner dösen hier herum. Sie wachen"
+                + " auf, sobald sie dich sehen.");
+  }
+
+  private static String firstParagraph(int zombies, ZombieCount chosen, Mood mood) {
+    return LevelBriefing.of(randomLevel(zombies, chosen), mood).paragraphs().getFirst();
+  }
+
+  static PlayedLevel.Random randomLevel(int zombies, ZombieCount chosen) {
+    return new PlayedLevel.Random(
+        MazeGenerator.generate(LevelSize.SMALL, zombies, new SeededRandomness(1)),
+        new RandomSetup(LevelSize.SMALL, chosen));
   }
 }

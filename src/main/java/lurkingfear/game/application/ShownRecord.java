@@ -3,6 +3,7 @@ package lurkingfear.game.application;
 import java.util.ArrayList;
 import java.util.List;
 import lurkingfear.game.domain.CalendarDate;
+import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.Highscore;
 import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.Milliseconds;
@@ -26,7 +27,22 @@ final class ShownRecord {
   }
 
   static List<RecordRow> rowsOf(RoundStatistics round, Mood mood) {
-    List<RecordRow> rows = new ArrayList<>(killRowsOf(round.kills(), mood));
+    return rowsOf(round, mood, killRowsOf(round.kills(), mood));
+  }
+
+  static List<RecordRow> rowsOf(RoundStatistics round, Mood mood, PlayedLevel level) {
+    if (level instanceof PlayedLevel.Random random) {
+      RecordRow zombies =
+          new RecordRow(
+              EnemyNames.of(EnemyKind.ZOMBIE, mood).plural(),
+              round.kills().countOf(EnemyKind.ZOMBIE) + " von " + random.zombiesInAll());
+      return rowsOf(round, mood, List.of(zombies));
+    }
+    return rowsOf(round, mood);
+  }
+
+  private static List<RecordRow> rowsOf(RoundStatistics round, Mood mood, List<RecordRow> kills) {
+    List<RecordRow> rows = new ArrayList<>(kills);
     rows.add(new RecordRow("Dauer", durationOf(round.duration())));
     rows.add(new RecordRow("Schüsse", String.valueOf(round.shotsFired())));
     rows.add(new RecordRow("Treffer", String.valueOf(round.hits())));

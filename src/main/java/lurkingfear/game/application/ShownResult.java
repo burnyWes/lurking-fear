@@ -13,4 +13,11 @@ final class ShownResult {
       case EXIT_REACHED -> "Level geschafft";
     };
   }
+
+  static String headingOf(RoundEnding ending, PlayedLevel level) {
+    if (ending == RoundEnding.EXIT_REACHED && level instanceof PlayedLevel.Random) {
+      return "Fahrstuhl erreicht";
+    }
+    return headingOf(ending);
+  }
 }

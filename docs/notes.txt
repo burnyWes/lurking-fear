@@ -155,6 +155,7 @@ x Gegnerbewegung grundsätzlich überdenken, sobald Spielerbewegung und Wände d
   gerade auf den Spieler zu; mit Wänden braucht es z. B. Wegfindung um Hindernisse).
 x Raumgeräusche, offene Fenster mit heulendem Wind, blinkende Neonröhren, etc.
 x Wand-Dotz-Sound nur, wenn der Winkel frontal <= 45° ist.
+x Randomize-Modus einbauen: Levelgröße und Anzahl der Gegner wählbar machen.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -201,7 +202,6 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Wände in Draufsicht im Spiel.
 - Raumklänge im niedlichen Modus eventuell anpassen.
 m Musik für Startscreens ändern.
-- Randomize-Modus einbauen: Levelgröße und Anzahl der Gegner wählbar machen.
 - Wegfindung für den Hund durchdenken: Bisher ist sie nur für Zombies gelöst (LF-028). Wie verhalten sich Anlauf,
   Kreisen und Umkehren des Hundes, wenn Wände im Weg sind?
 - Grill-me-Session über Spielideen für den Storymodus.

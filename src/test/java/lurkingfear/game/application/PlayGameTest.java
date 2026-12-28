@@ -22,7 +22,6 @@ import lurkingfear.game.domain.Flash;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Highscore;
 import lurkingfear.game.domain.Kills;
-import lurkingfear.game.domain.Level;
 import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
@@ -120,6 +119,7 @@ class PlayGameTest {
   private final RecordingMusicPlayer music = new RecordingMusicPlayer();
   private final InMemorySettingsStore settings = new InMemorySettingsStore();
   private final InMemoryHighscoreStore highscores = new InMemoryHighscoreStore();
+  private final InMemoryRandomSetupStore randomSetups = new InMemoryRandomSetupStore();
   private final FakeHeadingSource heading = new FakeHeadingSource();
   private final SteppingClock clock = new SteppingClock();
   private final PlayGame game = gameOn(DevicePlatform.IPHONE);
@@ -151,6 +151,7 @@ class PlayGameTest {
         music,
         settings,
         highscores,
+        randomSetups,
         heading,
         clock,
         new FixedCalendar(TODAY),
@@ -177,12 +178,16 @@ class PlayGameTest {
   }
 
   @Test
-  void turning_right_selects_arcade_and_left_the_tutorial() {
+  void turning_right_selects_random_then_arcade_and_left_the_tutorial() {
     openMenu();
+
+    heading.turnTo(FRONT + 60);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
 
     heading.turnTo(FRONT + 30);
     game.onFrame();
-    assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
+    assertThat(speaker.lastSpoken()).isEqualTo("Zufallsmodus");
 
     heading.turnTo(FRONT);
     game.onFrame();
@@ -255,7 +260,7 @@ class PlayGameTest {
   @Test
   void a_tap_on_arcade_starts_the_arcade_round_straight_ahead() {
     openMenu();
-    heading.turnTo(FRONT + 30);
+    heading.turnTo(FRONT + 60);
     game.onFrame();
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
@@ -265,7 +270,7 @@ class PlayGameTest {
 
     assertThat(speaker.spoken()).hasSize(spokenBefore + 1);
     assertThat(speaker.lastSpoken())
-        .isEqualTo(LevelBriefing.of(Level.ARCADE, Optional.empty(), Mood.SCARY).spoken().text());
+        .isEqualTo(LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY).spoken().text());
     assertThat(stage.listener()).isEqualTo(new Position(10, 10));
     assertThat(stage.takePlayed())
         .containsExactly(
@@ -277,7 +282,7 @@ class PlayGameTest {
   @Test
   void the_arcade_round_fixes_straight_ahead_anew() {
     openMenu();
-    heading.turnTo(FRONT + 30);
+    heading.turnTo(FRONT + 60);
     game.onFrame();
     game.onTouch(tap(), SCREEN);
     game.onTouch(tap(), SCREEN);
@@ -300,7 +305,7 @@ class PlayGameTest {
     clock.advance(5000);
     game.onFrame();
 
-    LevelBriefing briefing = LevelBriefing.of(Level.TUTORIAL, Optional.empty(), Mood.SCARY);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY);
     assertThat(display.lastScreen()).isEqualTo(briefing.shownAt(SpeechRate.NORMAL));
     assertThat(speaker.lastSpoken()).isEqualTo(briefing.spoken().text());
     assertThat(display.screens()).noneMatch(RoundScreen.class::isInstance);
@@ -313,7 +318,7 @@ class PlayGameTest {
     openMenu();
     game.onTouch(tap(), SCREEN);
 
-    LevelBriefing briefing = LevelBriefing.of(Level.STORY, Optional.of(StoryLevel.ONE), Mood.SCARY);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY);
     assertThat(display.lastScreen()).isEqualTo(briefing.shownAt(SpeechRate.NORMAL));
     assertThat(speaker.phrasesOfLastSpoken()).isEqualTo(briefing.spoken().phrases());
     assertThat(stage.listener()).isNull();
@@ -322,11 +327,11 @@ class PlayGameTest {
   @Test
   void a_tap_on_the_arcade_mode_opens_the_arcade_briefing() {
     openMenu();
-    heading.turnTo(FRONT + 30);
+    heading.turnTo(FRONT + 60);
     game.onFrame();
     game.onTouch(tap(), SCREEN);
 
-    LevelBriefing briefing = LevelBriefing.of(Level.ARCADE, Optional.empty(), Mood.SCARY);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY);
     assertThat(display.lastScreen()).isEqualTo(briefing.shownAt(SpeechRate.NORMAL));
     assertThat(speaker.lastSpoken()).isEqualTo(briefing.spoken().text());
     assertThat(display.screens()).noneMatch(RoundScreen.class::isInstance);
@@ -359,7 +364,7 @@ class PlayGameTest {
   @Test
   void a_swipe_up_on_the_briefing_shows_and_reads_it_again() {
     openTutorialBriefing();
-    LevelBriefing briefing = LevelBriefing.of(Level.TUTORIAL, Optional.empty(), Mood.SCARY);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY);
     int shownBefore = display.screens().size();
 
     game.onTouch(swipeUp(), SCREEN);
@@ -395,7 +400,7 @@ class PlayGameTest {
     game.onTouch(swipeUp(), SCREEN);
 
     assertThat(spokenAtStart)
-        .isEqualTo(LevelBriefing.of(Level.TUTORIAL, Optional.empty(), Mood.SCARY).spoken().text());
+        .isEqualTo(LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY).spoken().text());
     assertThat(speaker.lastSpoken()).startsWith(GESTURES);
   }
 
@@ -419,8 +424,7 @@ class PlayGameTest {
 
     assertThat(display.lastScreen())
         .isEqualTo(
-            LevelBriefing.of(Level.TUTORIAL, Optional.empty(), Mood.SCARY)
-                .shownAt(new SpeechRate(110)));
+            LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.SCARY).shownAt(new SpeechRate(110)));
   }
 
   @Test
@@ -429,7 +433,7 @@ class PlayGameTest {
 
     openTutorialBriefing();
 
-    LevelBriefing briefing = LevelBriefing.of(Level.TUTORIAL, Optional.empty(), Mood.CUTE);
+    LevelBriefing briefing = LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.CUTE);
     assertThat(display.lastScreen()).isEqualTo(briefing.shownAt(SpeechRate.NORMAL));
     assertThat(speaker.lastSpoken()).isEqualTo(briefing.spoken().text());
   }
@@ -747,7 +751,7 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
     assertThat(stage.takePlayed()).isEmpty();
 
-    heading.turnTo(FRONT + 120);
+    heading.turnTo(FRONT + 150);
     game.onFrame();
     assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
   }
@@ -852,7 +856,7 @@ class PlayGameTest {
     startArcade();
     biteToDeath();
 
-    heading.turnTo(FRONT + 60);
+    heading.turnTo(FRONT + 90);
     game.onFrame();
 
     assertThat(stage.heading().direction().degrees()).isEqualTo(30);
@@ -973,7 +977,7 @@ class PlayGameTest {
   @Test
   void swipe_up_in_the_main_menu_names_the_selection_and_how_to_choose() {
     openMenu();
-    heading.turnTo(FRONT + 30);
+    heading.turnTo(FRONT + 60);
     game.onFrame();
 
     game.onTouch(swipeUp(), SCREEN);
@@ -1047,11 +1051,11 @@ class PlayGameTest {
   void the_highscore_lies_right_of_arcade_and_the_options_right_of_it() {
     openMenu();
 
-    heading.turnTo(FRONT + 60);
+    heading.turnTo(FRONT + 90);
     game.onFrame();
     assertThat(speaker.lastSpoken()).isEqualTo("Highscore");
 
-    heading.turnTo(FRONT + 90);
+    heading.turnTo(FRONT + 120);
     game.onFrame();
     assertThat(speaker.lastSpoken()).isEqualTo("Optionen");
   }
@@ -1140,7 +1144,7 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü. Highscore");
     assertThat(music.calls()).containsExactly("play MENU");
 
-    heading.turnTo(FRONT + 30);
+    heading.turnTo(FRONT + 60);
     game.onFrame();
     assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
   }
@@ -1211,7 +1215,7 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü. Optionen");
     assertThat(music.calls()).containsExactly("play MENU");
 
-    heading.turnTo(FRONT + 30);
+    heading.turnTo(FRONT + 60);
     game.onFrame();
     assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
   }
@@ -1667,7 +1671,7 @@ class PlayGameTest {
 
     clock.advance(60_000);
     game.onFrame();
-    heading.turnTo(FRONT + 90);
+    heading.turnTo(FRONT + 120);
     game.onFrame();
     assertThat(speaker.lastSpoken()).isEqualTo("Arcade-Modus");
     assertThat(speaker.spoken()).noneMatch(text -> text.startsWith("Tutorial geschafft"));
@@ -1689,7 +1693,7 @@ class PlayGameTest {
   void the_main_menu_from_the_pause_plays_the_menu_music_unmuffled() {
     startArcade();
     game.onTouch(tap(), SCREEN);
-    heading.turnTo(FRONT + 90);
+    heading.turnTo(FRONT + 120);
     game.onFrame();
 
     game.onTouch(tap(), SCREEN);
@@ -1754,7 +1758,7 @@ class PlayGameTest {
     clock.advance(BEFORE_THE_PAUSE);
     game.onFrame();
     game.onTouch(tap(), SCREEN);
-    heading.turnTo(FRONT + 60);
+    heading.turnTo(FRONT + 90);
     game.onFrame();
     game.onTouch(tap(), SCREEN);
     stage.takePlayed();
@@ -1767,7 +1771,7 @@ class PlayGameTest {
     assertThat(music.calls())
         .containsExactly("play MENU", "play BRIEFING", "play ARCADE", "muffle");
 
-    heading.turnTo(FRONT + 30);
+    heading.turnTo(FRONT + 60);
     game.onFrame();
     game.onTouch(tap(), SCREEN);
     assertThat(music.calls())
@@ -2145,7 +2149,7 @@ class PlayGameTest {
     openMenu();
     assertThat(music.calls()).containsExactly("play CUTE");
 
-    heading.turnTo(FRONT + 30);
+    heading.turnTo(FRONT + 60);
     game.onFrame();
     game.onTouch(tap(), SCREEN);
     game.onTouch(tap(), SCREEN);
@@ -2292,7 +2296,7 @@ class PlayGameTest {
     startRound();
 
     assertThat(speaker.lastSpoken())
-        .isEqualTo(LevelBriefing.of(Level.TUTORIAL, Optional.empty(), Mood.CUTE).spoken().text());
+        .isEqualTo(LevelBriefing.of(new PlayedLevel.Tutorial(), Mood.CUTE).spoken().text());
   }
 
   @Test
@@ -2707,11 +2711,11 @@ class PlayGameTest {
   void turning_in_the_main_menu_shows_only_the_selected_button() {
     openMenu();
 
-    heading.turnTo(FRONT + 30);
+    heading.turnTo(FRONT + 60);
     game.onFrame();
     assertThat(display.lastScreen()).isEqualTo(titleWith("Arcade-Modus"));
 
-    heading.turnTo(FRONT + 90);
+    heading.turnTo(FRONT + 120);
     game.onFrame();
     assertThat(display.lastScreen()).isEqualTo(titleWith("Optionen"));
   }
@@ -3133,7 +3137,7 @@ class PlayGameTest {
     heading.turnTo(FRONT + 30);
     game.onFrame();
 
-    assertThat(display.lastScreen()).isEqualTo(titleWith("Arcade-Modus"));
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Zufallsmodus"));
     assertThat(display.lastSlide()).contains(Turn.RIGHT);
   }
 
@@ -3156,7 +3160,7 @@ class PlayGameTest {
     openMenu();
     assertThat(display.lastSlide()).isEmpty();
 
-    heading.turnTo(FRONT + 90);
+    heading.turnTo(FRONT + 120);
     game.onFrame();
     game.onTouch(tap(), SCREEN);
     game.onTouch(tap(), SCREEN);
@@ -3232,27 +3236,27 @@ class PlayGameTest {
     android.begin();
     heading.turnTo(FRONT);
     android.onTouch(tap(), SCREEN);
-    heading.turnTo(FRONT + 90);
+    heading.turnTo(FRONT + 120);
     android.onFrame();
     android.onTouch(tap(), SCREEN);
   }
 
   private void turnToOptionOf(PlayGame android, double degreesFromOptionsFront) {
     clock.advance(100);
-    heading.turnTo(FRONT + 90 + degreesFromOptionsFront);
+    heading.turnTo(FRONT + 120 + degreesFromOptionsFront);
     android.onFrame();
   }
 
   private void openOptions() {
     openMenu();
-    heading.turnTo(FRONT + 90);
+    heading.turnTo(FRONT + 120);
     game.onFrame();
     stage.takePlayed();
     game.onTouch(tap(), SCREEN);
   }
 
   private void turnToOption(double degreesFromOptionsFront) {
-    heading.turnTo(FRONT + 90 + degreesFromOptionsFront);
+    heading.turnTo(FRONT + 120 + degreesFromOptionsFront);
     game.onFrame();
   }
 
@@ -3278,20 +3282,20 @@ class PlayGameTest {
 
   private void openHighscore() {
     openMenu();
-    heading.turnTo(FRONT + 60);
+    heading.turnTo(FRONT + 90);
     game.onFrame();
     stage.takePlayed();
     game.onTouch(tap(), SCREEN);
   }
 
   private void turnToHighscoreItem(double degreesFromHighscoreFront) {
-    heading.turnTo(FRONT + 60 + degreesFromHighscoreFront);
+    heading.turnTo(FRONT + 90 + degreesFromHighscoreFront);
     game.onFrame();
   }
 
   private void startArcade() {
     openMenu();
-    heading.turnTo(FRONT + 30);
+    heading.turnTo(FRONT + 60);
     game.onFrame();
     game.onTouch(tap(), SCREEN);
     game.onTouch(tap(), SCREEN);
@@ -3397,7 +3401,7 @@ class PlayGameTest {
   }
 
   private static final String STORY_STARTED =
-      LevelBriefing.of(Level.STORY, Optional.of(StoryLevel.ONE), Mood.SCARY).spoken().text();
+      LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY).spoken().text();
   private static final TouchSample TOP_EDGE = new TouchSample(200, 100, 0);
   private static final TouchSample LOWER_HALF = new TouchSample(200, 600, 0);
   private static final Position STORY_START = new Position(1.5, 0.5);
@@ -3477,7 +3481,7 @@ class PlayGameTest {
     arcadeGame.begin();
     heading.turnTo(FRONT);
     arcadeGame.onTouch(tap(), SCREEN);
-    heading.turnTo(FRONT + 30);
+    heading.turnTo(FRONT + 60);
     arcadeGame.onFrame();
     arcadeGame.onTouch(tap(), SCREEN);
     arcadeGame.onTouch(tap(), SCREEN);
@@ -3618,7 +3622,7 @@ class PlayGameTest {
     game.onTouch(tap(), SCREEN);
     assertThat(display.lastScreen())
         .isEqualTo(
-            LevelBriefing.of(Level.STORY, Optional.of(StoryLevel.TWO), Mood.SCARY)
+            LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY)
                 .shownAt(SpeechRate.NORMAL));
     game.onTouch(tap(), SCREEN);
 
@@ -3687,7 +3691,7 @@ class PlayGameTest {
   }
 
   private static final String LEVEL_TWO_STARTED =
-      LevelBriefing.of(Level.STORY, Optional.of(StoryLevel.TWO), Mood.SCARY).spoken().text();
+      LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY).spoken().text();
   private static final Position LEVEL_TWO_START = new Position(1.5, 0.5);
 
   @Test

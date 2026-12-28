@@ -5,6 +5,7 @@ import java.util.List;
 public enum MainMenuItem {
   TUTORIAL,
   STORY,
+  RANDOM,
   ARCADE,
   HIGHSCORE,
   OPTIONS;

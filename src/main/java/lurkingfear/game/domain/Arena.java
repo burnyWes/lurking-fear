@@ -135,6 +135,10 @@ public final class Arena {
     return new Arena(floor, marks, List.of());
   }
 
+  public static Arena withFloor(Set<Tile> floor) {
+    return new Arena(floor, Map.of(), List.of());
+  }
+
   public static Arena tutorial() {
     return rectangle(3, 20);
   }
@@ -161,6 +165,35 @@ public final class Arena {
 
   public boolean contains(Tile tile) {
     return floor.contains(tile);
+  }
+
+  public Set<Tile> floorTiles() {
+    return floor;
+  }
+
+  int wallFaceCount() {
+    return wallFaces.size();
+  }
+
+  public Map<Tile, Integer> walkingDistancesFrom(Tile start) {
+    if (!contains(start)) {
+      throw new IllegalArgumentException("the walk must start inside the arena");
+    }
+    Map<Tile, Integer> distances = new HashMap<>();
+    Queue<Tile> frontier = new ArrayDeque<>();
+    distances.put(start, 0);
+    frontier.add(start);
+    while (!frontier.isEmpty()) {
+      Tile current = frontier.remove();
+      int next = distances.get(current) + 1;
+      for (Tile neighbor : floorNeighborsOf(current)) {
+        if (!distances.containsKey(neighbor)) {
+          distances.put(neighbor, next);
+          frontier.add(neighbor);
+        }
+      }
+    }
+    return Map.copyOf(distances);
   }
 
   public Tile tileMarked(TileMark mark) {

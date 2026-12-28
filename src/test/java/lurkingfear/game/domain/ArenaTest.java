@@ -559,4 +559,34 @@ class ArenaTest {
     assertThatThrownBy(() -> corridor.withFixtures(List.of(Fixture.drip(new Tile(1, 0)))))
         .isInstanceOf(IllegalArgumentException.class);
   }
+
+  @Test
+  void an_arena_can_be_laid_out_from_any_floor_tiles() {
+    Set<Tile> floor = Set.of(new Tile(0, 0), new Tile(1, 0), new Tile(1, 1));
+
+    Arena laidOut = Arena.withFloor(floor);
+
+    assertThat(laidOut.floorTiles()).isEqualTo(floor);
+    assertThat(laidOut.contains(new Tile(0, 1))).isFalse();
+    assertThat(laidOut).isEqualTo(Arena.drawn(List.of(" 0", "00")));
+  }
+
+  @Test
+  void walking_distances_lead_around_walls_instead_of_straight_through() {
+    Arena horseshoe = Arena.drawn(List.of("000", "0 0", "0 0"));
+
+    var distances = horseshoe.walkingDistancesFrom(new Tile(0, 0));
+
+    assertThat(distances).hasSize(7);
+    assertThat(distances.get(new Tile(0, 0))).isZero();
+    assertThat(distances.get(new Tile(0, 2))).isEqualTo(2);
+    assertThat(distances.get(new Tile(2, 0))).isEqualTo(6);
+  }
+
+  @Test
+  void walking_distances_leave_out_tiles_out_of_reach() {
+    Arena islands = Arena.drawn(List.of("0 0"));
+
+    assertThat(islands.walkingDistancesFrom(new Tile(0, 0))).containsOnlyKeys(new Tile(0, 0));
+  }
 }

@@ -89,6 +89,10 @@ public final class Round {
     return under(RoundRules.story(level), now, randomness, loadout);
   }
 
+  public static Round random(GeneratedLevel level, Moment now, Randomness randomness) {
+    return under(RoundRules.random(level), now, randomness);
+  }
+
   public boolean allowsWalking() {
     return rules.walkingPace().isPresent() && !isOver();
   }

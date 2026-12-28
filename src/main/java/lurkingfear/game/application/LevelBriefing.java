@@ -1,14 +1,14 @@
 package lurkingfear.game.application;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Stream;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.BriefingScreen;
-import lurkingfear.game.domain.Level;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.StoryLevel;
+import lurkingfear.game.domain.ZombieCount;
 
 final class LevelBriefing {
 
@@ -28,6 +28,11 @@ final class LevelBriefing {
       List.of(
           "Der Fahrstuhl pingt alle drei Sekunden.",
           "Halte den oberen Rand gedrückt, um in Blickrichtung zu laufen.");
+  private static final List<String> HOW_TO_WALK_AND_FIGHT =
+      Stream.concat(
+              Stream.of("Halte den oberen Rand gedrückt, um in Blickrichtung zu laufen."),
+              GESTURES.stream())
+          .toList();
   private static final List<String> CARRIED_OVER =
       List.of(
           "Waffen und Gesundheit hast du aus Level 1 mitgenommen.",
@@ -41,14 +46,12 @@ final class LevelBriefing {
     this.sentencesByParagraph = sentencesByParagraph;
   }
 
-  static LevelBriefing of(Level level, Optional<StoryLevel> storyLevel, Mood mood) {
+  static LevelBriefing of(PlayedLevel level, Mood mood) {
     return switch (level) {
-      case TUTORIAL -> tutorial(mood);
-      case STORY ->
-          storyLevel
-              .map(chosen -> story(chosen, mood))
-              .orElseThrow(() -> new IllegalArgumentException("the story needs a story level"));
-      case ARCADE -> arcade(mood);
+      case PlayedLevel.Tutorial tutorial -> tutorial(mood);
+      case PlayedLevel.Story story -> story(story.level(), mood);
+      case PlayedLevel.Arcade arcade -> arcade(mood);
+      case PlayedLevel.Random random -> random(random, mood);
     };
   }
 
@@ -187,5 +190,59 @@ final class LevelBriefing {
                   "Jeder Treffer zählt für den Highscore.");
         };
     return new LevelBriefing(List.of("Arcade"), List.of(hall));
+  }
+
+  private static LevelBriefing random(PlayedLevel.Random level, Mood mood) {
+    List<String> floor = new ArrayList<>();
+    floor.add("Der Fahrstuhl hält, wo er will.");
+    floor.add("Die Türen öffnen sich auf ein Stockwerk, das du nicht kennst.");
+    floor.add(
+        switch (mood) {
+          case SCARY ->
+              "Kein Plan, keine Erinnerung, nur Gänge, Türen und Räume, die nach Staub riechen.";
+          case CUTE ->
+              "Kein Plan, keine Erinnerung, nur Gänge, Türen und Räume, die nach Zuckerwatte"
+                  + " duften.";
+        });
+    floor.add("Irgendwo hier gibt es einen Fahrstuhl, der dich weiterbringt.");
+    floor.add("Er piept alle drei Sekunden, folge dem Ton.");
+    floor.add("Klingt er dumpf, liegen Wände zwischen dir und ihm.");
+    floor.addAll(company(level, mood));
+    return new LevelBriefing(
+        List.of("Zufall", "Ein unbekanntes Stockwerk"), List.of(floor, HOW_TO_WALK_AND_FIGHT));
+  }
+
+  private static List<String> company(PlayedLevel.Random level, Mood mood) {
+    boolean rolled = level.setup().zombies() instanceof ZombieCount.Rolled;
+    int zombies = level.zombiesInAll();
+    if (!rolled && zombies == 0) {
+      return switch (mood) {
+        case SCARY -> List.of("Es ist still.", "Zu still.", "Aber du scheinst allein zu sein.");
+        case CUTE -> List.of("Kein Schnauben, kein Hufgetrappel.", "Du scheinst allein zu sein.");
+      };
+    }
+    if (!rolled && zombies == 1) {
+      return switch (mood) {
+        case SCARY ->
+            List.of(
+                "Du bist nicht allein: 1 Zombie wartet in der Dunkelheit.",
+                "Er schläft, bis er dich sieht.");
+        case CUTE ->
+            List.of(
+                "Du bist nicht allein: 1 Einhorn döst hier herum.",
+                "Es wacht auf, sobald es dich sieht.");
+      };
+    }
+    String many = rolled ? "Unbekannt viele" : String.valueOf(zombies);
+    return switch (mood) {
+      case SCARY ->
+          List.of(
+              "Du bist nicht allein: " + many + " Zombies warten in der Dunkelheit.",
+              "Sie schlafen, bis sie dich sehen.");
+      case CUTE ->
+          List.of(
+              "Du bist nicht allein: " + many + " Einhörner dösen hier herum.",
+              "Sie wachen auf, sobald sie dich sehen.");
+    };
   }
 }

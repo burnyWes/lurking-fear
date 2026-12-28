@@ -13,6 +13,8 @@ import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.RecordRow;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
+import lurkingfear.game.domain.StoryLevel;
+import lurkingfear.game.domain.ZombieCount;
 import org.junit.jupiter.api.Test;
 
 class ShownRecordTest {
@@ -125,5 +127,39 @@ class ShownRecordTest {
     assertThat(ShownResult.headingOf(RoundEnding.CLEARED)).isEqualTo("Tutorial geschafft");
     assertThat(ShownResult.headingOf(RoundEnding.EXIT_REACHED)).isEqualTo("Level geschafft");
     assertThat(ShownResult.headingOf(RoundEnding.PLAYER_KILLED)).isEqualTo("Game over");
+  }
+
+  @Test
+  void a_random_level_shows_how_many_of_all_zombies_fell() {
+    RoundStatistics round =
+        new RoundStatistics(
+            RoundEnding.EXIT_REACHED,
+            Kills.none().plus(EnemyKind.ZOMBIE, 2),
+            new Milliseconds(65_000),
+            7,
+            4,
+            1);
+
+    assertThat(
+            ShownRecord.rowsOf(
+                round, Mood.SCARY, LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3))))
+        .containsExactly(
+            new RecordRow("Zombies", "2 von 3"),
+            new RecordRow("Dauer", "1:05"),
+            new RecordRow("Schüsse", "7"),
+            new RecordRow("Treffer", "4"),
+            new RecordRow("Kopfschüsse", "1"));
+  }
+
+  @Test
+  void a_random_level_reached_heads_its_result_with_the_lift() {
+    PlayedLevel random = LevelBriefingTest.randomLevel(0, new ZombieCount.Exact(0));
+
+    assertThat(ShownResult.headingOf(RoundEnding.EXIT_REACHED, random))
+        .isEqualTo("Fahrstuhl erreicht");
+    assertThat(ShownResult.headingOf(RoundEnding.PLAYER_KILLED, random)).isEqualTo("Game over");
+    assertThat(
+            ShownResult.headingOf(RoundEnding.EXIT_REACHED, new PlayedLevel.Story(StoryLevel.ONE)))
+        .isEqualTo("Level geschafft");
   }
 }

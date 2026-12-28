@@ -73,20 +73,37 @@ public record RoundRules(
 
   public static RoundRules story(StoryLevel level) {
     Arena arena = level.arena();
-    List<Position> zombieSpots =
-        arena.tilesMarked(TileMark.ZOMBIE).stream().map(arena::centerOf).toList();
+    return walkingToTheExit(
+        arena,
+        arena.tileMarked(TileMark.PLAYER),
+        arena.tilesMarked(TileMark.ZOMBIE),
+        arena.tileMarked(TileMark.EXIT));
+  }
+
+  public static RoundRules random(GeneratedLevel level) {
+    return walkingToTheExit(level.arena(), level.start(), level.zombies(), level.exit());
+  }
+
+  private static RoundRules walkingToTheExit(
+      Arena arena, Tile start, List<Tile> zombieTiles, Tile exit) {
+    List<Position> zombieSpots = zombieTiles.stream().map(arena::centerOf).toList();
     int zombies = zombieSpots.size();
+    SpawnPoint zombieSpawn =
+        zombieSpots.isEmpty()
+            ? new SpawnPoint.FixedSpot(arena.centerOf(exit))
+            : new SpawnPoint.InSequence(zombieSpots);
     return new RoundRules(
         arena,
-        arena.centerOf(arena.tileMarked(TileMark.PLAYER)),
-        new SpawnPoint.InSequence(zombieSpots),
+        arena.centerOf(start),
+        zombieSpawn,
         ZombieKind.arcade(),
         DogKind.arcade(),
-        SpawnSchedule.only(EnemyKind.ZOMBIE, zombies, STORY_SPAWN_PAUSE, STORY_SPAWN_PAUSE),
+        SpawnSchedule.only(
+            EnemyKind.ZOMBIE, Math.max(1, zombies), STORY_SPAWN_PAUSE, STORY_SPAWN_PAUSE),
         Optional.empty(),
         Optional.of(zombies),
         Optional.of(STORY_WALKING_PACE),
-        Optional.of(arena.tileMarked(TileMark.EXIT)));
+        Optional.of(exit));
   }
 
   public boolean allowsAnotherEnemyAfter(int enemiesSpawned) {

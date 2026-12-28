@@ -18,15 +18,17 @@ import lurkingfear.game.domain.HeadingReference;
 import lurkingfear.game.domain.HeadingSource;
 import lurkingfear.game.domain.Highscore;
 import lurkingfear.game.domain.HighscoreStore;
-import lurkingfear.game.domain.Level;
 import lurkingfear.game.domain.Loadout;
 import lurkingfear.game.domain.MainMenuItem;
+import lurkingfear.game.domain.MazeGenerator;
 import lurkingfear.game.domain.MenuChange;
 import lurkingfear.game.domain.Moment;
 import lurkingfear.game.domain.Music;
 import lurkingfear.game.domain.MusicPlayer;
 import lurkingfear.game.domain.PauseMenuItem;
 import lurkingfear.game.domain.PlayerStatus;
+import lurkingfear.game.domain.RandomSetup;
+import lurkingfear.game.domain.RandomSetupStore;
 import lurkingfear.game.domain.Randomness;
 import lurkingfear.game.domain.RecordScreen;
 import lurkingfear.game.domain.Round;
@@ -72,6 +74,8 @@ public final class PlayGame {
     IN_MENU,
     IN_OPTIONS,
     IN_HIGHSCORE,
+    IN_RANDOM_MENU,
+    AWAITING_RANDOM_MENU,
     IN_ROUND,
     SUSPENDED,
     PAUSED
@@ -90,6 +94,7 @@ public final class PlayGame {
   private final OptionsScreen options;
   private final HighscoreScreen highscoreScreen;
   private final PauseScreen pauseScreen;
+  private final RandomScreen randomScreen;
   private final GestureRecognizer recognizer = new GestureRecognizer(GestureThresholds.standard());
   private final DialMenu<MainMenuItem> mainMenu =
       new DialMenu<>(MainMenuItem.fromLeftToRight(), MainMenuItem.front());
@@ -97,12 +102,10 @@ public final class PlayGame {
   private Round round;
   private RoundTime roundTime;
   private HeadingReference roundFront;
-  private Level level;
-  private Optional<StoryLevel> storyLevel = Optional.empty();
+  private PlayedLevel level;
   private Optional<StoryLevel> nextStoryLevel = Optional.empty();
   private Loadout carriedLoadout = Loadout.fresh();
-  private Level briefedLevel;
-  private Optional<StoryLevel> briefedStoryLevel = Optional.empty();
+  private PlayedLevel briefedLevel;
   private Loadout briefedLoadout = Loadout.fresh();
   private LevelBriefing briefing;
   private HeadingReference front;
@@ -111,6 +114,7 @@ public final class PlayGame {
   private Announcement awaitingInformation;
   private Optional<PlayerStatus> shownStatus = Optional.empty();
   private boolean walkingTouch;
+  private boolean randomMenuOpenedFromMainMenu;
 
   public PlayGame(
       Speaker speaker,
@@ -120,6 +124,7 @@ public final class PlayGame {
       MusicPlayer music,
       SettingsStore settingsStore,
       HighscoreStore highscores,
+      RandomSetupStore randomSetups,
       HeadingSource headingSource,
       Clock clock,
       Calendar calendar,
@@ -142,10 +147,12 @@ public final class PlayGame {
         new OptionsScreen(speaker, felt, moodMusic, display, settingsStore, clock, platform);
     this.highscoreScreen = new HighscoreScreen(speaker, felt, highscores, display);
     this.pauseScreen = new PauseScreen(speaker, felt, display);
+    this.randomScreen = new RandomScreen(speaker, felt, display, randomSetups);
   }
 
   public void begin() {
     options.restoreSettings();
+    randomScreen.restoreSetup();
     awaitingInformation = howToOpenMenu;
     display.show(new SplashScreen());
     speaker.say(awaitingInformation);
@@ -153,13 +160,14 @@ public final class PlayGame {
 
   public void onFrame() {
     switch (phase) {
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING -> {}
+      case AWAITING_MENU, AWAITING_NEXT_LEVEL, AWAITING_RANDOM_MENU, BRIEFING -> {}
       case IN_MENU -> mainMenu.turnTo(currentHeading()).ifPresent(this::announce);
       case IN_OPTIONS -> {
         options.turnTo(currentHeading());
         options.playDueSample();
       }
       case IN_HIGHSCORE -> highscoreScreen.turnTo(currentHeading());
+      case IN_RANDOM_MENU -> randomScreen.turnTo(currentHeading());
       case IN_ROUND -> advanceRound();
       case SUSPENDED -> {}
       case PAUSED -> pauseScreen.turnTo(currentHeading());
@@ -213,13 +221,18 @@ public final class PlayGame {
       case AWAITING_NEXT_LEVEL -> {
         if (gesture.isTap()) {
           nextStoryLevel.ifPresent(
-              next -> openBriefing(Level.STORY, Optional.of(next), carriedLoadout));
+              next -> openBriefing(new PlayedLevel.Story(next), carriedLoadout));
+        }
+      }
+      case AWAITING_RANDOM_MENU -> {
+        if (gesture.isTap()) {
+          openRandomMenuAfterRound();
         }
       }
       case BRIEFING -> {
         if (gesture.isTap()) {
           speaker.silence();
-          startRound(briefedLevel, briefedStoryLevel, briefedLoadout);
+          startRound(briefedLevel, briefedLoadout);
         }
       }
       case IN_MENU -> {
@@ -229,6 +242,7 @@ public final class PlayGame {
       }
       case IN_OPTIONS -> respondInOptions(gesture);
       case IN_HIGHSCORE -> respondInHighscore(gesture);
+      case IN_RANDOM_MENU -> respondInRandomMenu(gesture);
       case IN_ROUND -> respondInRound(gesture);
       case SUSPENDED -> {}
       case PAUSED -> respondInPause(gesture);
@@ -257,6 +271,45 @@ public final class PlayGame {
     } else {
       highscoreScreen.respondTo(gesture);
     }
+  }
+
+  private void respondInRandomMenu(Gesture gesture) {
+    if (gesture.isTap() && randomScreen.isBackSelected()) {
+      returnFromRandomMenu();
+    } else if (gesture.isTap() && randomScreen.isStartSelected()) {
+      stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+      RandomSetup setup = randomScreen.setup();
+      openBriefing(
+          new PlayedLevel.Random(
+              MazeGenerator.generate(setup.size(), setup.rollZombies(randomness), randomness),
+              setup),
+          Loadout.fresh());
+    } else {
+      randomScreen.respondTo(gesture);
+    }
+  }
+
+  private void returnFromRandomMenu() {
+    if (randomMenuOpenedFromMainMenu) {
+      returnToMainMenu();
+    } else {
+      stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+      openMainMenu();
+    }
+  }
+
+  private void openRandomMenuAfterRound() {
+    fixFront();
+    randomMenuOpenedFromMainMenu = false;
+    phase = Phase.IN_RANDOM_MENU;
+    music.play(Music.MENU);
+    randomScreen.open(options.mood());
+  }
+
+  private void openRandomMenu() {
+    leaveMainMenuFor(Phase.IN_RANDOM_MENU);
+    randomMenuOpenedFromMainMenu = true;
+    randomScreen.open(options.mood());
   }
 
   private void respondInRound(Gesture gesture) {
@@ -352,11 +405,13 @@ public final class PlayGame {
 
   private void inform() {
     switch (phase) {
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL -> speaker.say(awaitingInformation);
+      case AWAITING_MENU, AWAITING_NEXT_LEVEL, AWAITING_RANDOM_MENU ->
+          speaker.say(awaitingInformation);
       case BRIEFING -> readBriefing();
       case IN_MENU -> speaker.say(describeMainMenu());
       case IN_OPTIONS -> options.describe();
       case IN_HIGHSCORE -> highscoreScreen.describe();
+      case IN_RANDOM_MENU -> randomScreen.describe();
       case IN_ROUND -> {
         if (!round.isOver()) {
           speaker.say(describeRound());
@@ -377,10 +432,7 @@ public final class PlayGame {
 
   private Announcement describeRound() {
     Announcement status = roundStatus();
-    return switch (level) {
-      case TUTORIAL -> GESTURES.then(status);
-      case STORY, ARCADE -> status;
-    };
+    return level instanceof PlayedLevel.Tutorial ? GESTURES.then(status) : status;
   }
 
   private Announcement roundStatus() {
@@ -425,9 +477,10 @@ public final class PlayGame {
   private void confirm(MainMenuItem item) {
     stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
     switch (item) {
-      case TUTORIAL -> openBriefing(Level.TUTORIAL, Optional.empty(), Loadout.fresh());
-      case STORY -> openBriefing(Level.STORY, Optional.of(StoryLevel.ONE), Loadout.fresh());
-      case ARCADE -> openBriefing(Level.ARCADE, Optional.empty(), Loadout.fresh());
+      case TUTORIAL -> openBriefing(new PlayedLevel.Tutorial(), Loadout.fresh());
+      case STORY -> openBriefing(new PlayedLevel.Story(StoryLevel.ONE), Loadout.fresh());
+      case RANDOM -> openRandomMenu();
+      case ARCADE -> openBriefing(new PlayedLevel.Arcade(), Loadout.fresh());
       case HIGHSCORE -> openHighscore();
       case OPTIONS -> openOptions();
     }
@@ -460,11 +513,10 @@ public final class PlayGame {
             mainMenu.selected().map(PlayGame::nameOf).orElse(SpokenMenu.NOTHING_SELECTED)));
   }
 
-  private void openBriefing(Level chosen, Optional<StoryLevel> chosenStoryLevel, Loadout loadout) {
+  private void openBriefing(PlayedLevel chosen, Loadout loadout) {
     briefedLevel = chosen;
-    briefedStoryLevel = chosenStoryLevel;
     briefedLoadout = loadout;
-    briefing = LevelBriefing.of(chosen, chosenStoryLevel, options.mood());
+    briefing = LevelBriefing.of(chosen, options.mood());
     awaitingInformation = briefing.spoken();
     phase = Phase.BRIEFING;
     music.play(Music.BRIEFING);
@@ -476,23 +528,16 @@ public final class PlayGame {
     speaker.say(awaitingInformation);
   }
 
-  private void startRound(Level chosen, Optional<StoryLevel> chosenStoryLevel, Loadout loadout) {
+  private void startRound(PlayedLevel chosen, Loadout loadout) {
     fixFront();
     level = chosen;
-    storyLevel = chosenStoryLevel;
     nextStoryLevel = Optional.empty();
     carriedLoadout = Loadout.fresh();
     roundTime = RoundTime.startingAt(clock.now());
-    round =
-        switch (chosen) {
-          case TUTORIAL -> Round.tutorial(roundNow(), randomness);
-          case STORY ->
-              Round.story(chosenStoryLevel.orElseThrow(), roundNow(), randomness, loadout);
-          case ARCADE -> Round.arcade(roundNow(), randomness);
-        };
+    round = chosen.startAt(roundNow(), randomness, loadout);
     phase = Phase.IN_ROUND;
     showRound();
-    music.play(musicOf(chosen));
+    music.play(chosen.music());
     stage.placeListener(round.playerPosition());
     stage.face(currentHeading());
     play(round.advance(roundNow(), currentHeading().direction()));
@@ -514,17 +559,19 @@ public final class PlayGame {
     if (round.statisticsDue(roundNow())) {
       RoundStatistics statistics = round.statistics();
       awaitingInformation =
-          SpokenStatistics.of(statistics, isNewHighscore(statistics), options.mood(), storyLevel);
+          SpokenStatistics.of(statistics, isNewHighscore(statistics), options.mood(), level);
       display.show(
           new RecordScreen(
-              ShownResult.headingOf(statistics.ending()),
-              ShownRecord.rowsOf(statistics, options.mood())));
+              ShownResult.headingOf(statistics.ending(), level),
+              ShownRecord.rowsOf(statistics, options.mood(), level)));
       speaker.say(awaitingInformation);
       playResultMusicAfter(statistics.ending());
       nextStoryLevel = storyLevelAfter(statistics.ending());
       if (nextStoryLevel.isPresent()) {
         carriedLoadout = round.loadout(roundNow());
         phase = Phase.AWAITING_NEXT_LEVEL;
+      } else if (level instanceof PlayedLevel.Random) {
+        phase = Phase.AWAITING_RANDOM_MENU;
       } else {
         phase = Phase.AWAITING_MENU;
       }
@@ -535,7 +582,7 @@ public final class PlayGame {
     if (ending != RoundEnding.EXIT_REACHED) {
       return Optional.empty();
     }
-    return storyLevel.flatMap(StoryLevel::next);
+    return level instanceof PlayedLevel.Story story ? story.level().next() : Optional.empty();
   }
 
   private void showRound() {
@@ -551,7 +598,7 @@ public final class PlayGame {
   }
 
   private boolean isNewHighscore(RoundStatistics statistics) {
-    if (level != Level.ARCADE
+    if (!level.countsForTheHighscore()
         || !highscores.load().map(best -> best.isBeatenBy(statistics)).orElse(true)) {
       return false;
     }
@@ -580,17 +627,11 @@ public final class PlayGame {
     };
   }
 
-  private static Music musicOf(Level level) {
-    return switch (level) {
-      case TUTORIAL -> Music.TUTORIAL;
-      case STORY, ARCADE -> Music.ARCADE;
-    };
-  }
-
   private static String nameOf(MainMenuItem item) {
     return switch (item) {
       case TUTORIAL -> "Tutorial";
       case STORY -> "Storymodus";
+      case RANDOM -> "Zufallsmodus";
       case ARCADE -> "Arcade-Modus";
       case HIGHSCORE -> "Highscore";
       case OPTIONS -> "Optionen";

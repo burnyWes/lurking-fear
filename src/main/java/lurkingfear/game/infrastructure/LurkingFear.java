@@ -22,6 +22,7 @@ import lurkingfear.game.infrastructure.page.ShownAndSpokenSpeaker;
 import lurkingfear.game.infrastructure.page.StartPage;
 import lurkingfear.game.infrastructure.random.JavaRandomness;
 import lurkingfear.game.infrastructure.sensor.DeviceOrientationHeading;
+import lurkingfear.game.infrastructure.settings.LocalStorageRandomSetupStore;
 import lurkingfear.game.infrastructure.settings.LocalStorageSettingsStore;
 import lurkingfear.game.infrastructure.speech.SpeechSynthesisSpeaker;
 import lurkingfear.game.infrastructure.time.BrowserCalendar;
@@ -51,6 +52,7 @@ public final class LurkingFear {
             music,
             new LocalStorageSettingsStore(),
             new LocalStorageHighscoreStore(),
+            new LocalStorageRandomSetupStore(),
             heading,
             new SystemClock(),
             new BrowserCalendar(),

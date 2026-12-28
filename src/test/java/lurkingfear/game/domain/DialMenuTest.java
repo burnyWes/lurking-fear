@@ -183,6 +183,7 @@ class DialMenuTest {
         .containsExactly(
             MainMenuItem.TUTORIAL,
             MainMenuItem.STORY,
+            MainMenuItem.RANDOM,
             MainMenuItem.ARCADE,
             MainMenuItem.HIGHSCORE,
             MainMenuItem.OPTIONS);

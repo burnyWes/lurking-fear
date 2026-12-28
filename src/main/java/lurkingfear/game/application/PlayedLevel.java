@@ -1,0 +1,54 @@
+package lurkingfear.game.application;
+
+import java.util.Objects;
+import lurkingfear.game.domain.GeneratedLevel;
+import lurkingfear.game.domain.Loadout;
+import lurkingfear.game.domain.Moment;
+import lurkingfear.game.domain.Music;
+import lurkingfear.game.domain.RandomSetup;
+import lurkingfear.game.domain.Randomness;
+import lurkingfear.game.domain.Round;
+import lurkingfear.game.domain.StoryLevel;
+
+sealed interface PlayedLevel {
+
+  default Round startAt(Moment now, Randomness randomness, Loadout loadout) {
+    return switch (this) {
+      case Tutorial tutorial -> Round.tutorial(now, randomness);
+      case Arcade arcade -> Round.arcade(now, randomness);
+      case Story story -> Round.story(story.level(), now, randomness, loadout);
+      case Random random -> Round.random(random.level(), now, randomness);
+    };
+  }
+
+  default Music music() {
+    return this instanceof Tutorial ? Music.TUTORIAL : Music.ARCADE;
+  }
+
+  default boolean countsForTheHighscore() {
+    return this instanceof Arcade;
+  }
+
+  record Tutorial() implements PlayedLevel {}
+
+  record Arcade() implements PlayedLevel {}
+
+  record Story(StoryLevel level) implements PlayedLevel {
+
+    public Story {
+      Objects.requireNonNull(level);
+    }
+  }
+
+  record Random(GeneratedLevel level, RandomSetup setup) implements PlayedLevel {
+
+    public Random {
+      Objects.requireNonNull(level);
+      Objects.requireNonNull(setup);
+    }
+
+    int zombiesInAll() {
+      return level.zombies().size();
+    }
+  }
+}
