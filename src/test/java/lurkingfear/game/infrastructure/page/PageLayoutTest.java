@@ -47,6 +47,28 @@ class PageLayoutTest {
   }
 
   @Test
+  void the_surface_holds_the_map_frame_with_its_canvas() throws IOException {
+    String page = Files.readString(PAGE);
+
+    assertThat(page)
+        .contains(
+            "<div id=\""
+                + PageScreen.MAP_FRAME_ID
+                + "\" hidden><canvas id=\""
+                + PageScreen.MAP_ID
+                + "\"></canvas></div>");
+  }
+
+  @Test
+  void the_map_screen_has_its_own_layout() throws IOException {
+    assertThat(Files.readString(PAGE))
+        .containsPattern(
+            "#surface\\[data-screen='"
+                + PageScreen.MAP_SCREEN
+                + "'\\]\\s*\\{[^}]*grid-template-rows");
+  }
+
+  @Test
   void the_surface_holds_the_effects() throws IOException {
     String page = Files.readString(PAGE);
 
@@ -125,10 +147,11 @@ class PageLayoutTest {
   }
 
   @Test
-  void the_briefing_heading_is_styled_as_a_smaller_heading() throws IOException {
+  void the_briefing_and_map_headings_are_styled_as_smaller_headings() throws IOException {
     String page = Files.readString(PAGE);
 
-    for (String styleClass : PageScreen.BRIEFING_HEADING_CLASS.split(" ")) {
+    for (String styleClass :
+        (PageScreen.BRIEFING_HEADING_CLASS + " " + PageScreen.MAP_HEADING_CLASS).split(" ")) {
       assertThat(Pattern.compile("\\." + styleClass + "\\b[^{]*\\{").matcher(page).find())
           .as(styleClass)
           .isTrue();

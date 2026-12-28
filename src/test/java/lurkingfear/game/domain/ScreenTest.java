@@ -16,6 +16,16 @@ class ScreenTest {
   }
 
   @Test
+  void a_map_screen_needs_a_heading() {
+    MapPicture picture =
+        new ExploredMap(Arena.drawn(List.of("0")), Optional.empty())
+            .picture(new Position(0.5, 0.5), new Angle(0), MapView.standard());
+
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> new MapScreen(" ", Optional.empty(), picture));
+  }
+
+  @Test
   void a_notice_screen_needs_a_heading_and_a_notice() {
     assertThatIllegalArgumentException().isThrownBy(() -> new NoticeScreen(" ", "Hinweis"));
     assertThatIllegalArgumentException().isThrownBy(() -> new NoticeScreen("Highscore", " "));

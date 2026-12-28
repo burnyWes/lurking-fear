@@ -4,15 +4,20 @@ import java.util.Optional;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Button;
 import lurkingfear.game.domain.DialMenu;
+import lurkingfear.game.domain.DirectionStyle;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Heading;
+import lurkingfear.game.domain.MapScreen;
+import lurkingfear.game.domain.MapView;
 import lurkingfear.game.domain.MenuChange;
 import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.PauseMenuItem;
+import lurkingfear.game.domain.Screen;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
+import lurkingfear.game.domain.TouchOutcome;
 
 final class PauseScreen {
 
@@ -22,6 +27,8 @@ final class PauseScreen {
   private final SoundStage stage;
   private final Display display;
   private final DialMenu<PauseMenuItem> menu = new DialMenu<>(PauseMenuItem.fromLeftToRight());
+  private MapView view = MapView.standard();
+  private Optional<PausedMap> map = Optional.empty();
 
   PauseScreen(Speaker speaker, SoundStage stage, Display display) {
     this.speaker = speaker;
@@ -29,13 +36,18 @@ final class PauseScreen {
     this.display = display;
   }
 
-  void open() {
+  void open(Optional<PausedMap> paused) {
+    map = paused;
+    map.ifPresent(shown -> view = view.centeredOn(shown.player()));
     menu.open();
     showSelection();
-    stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+    stage.play(SoundCue.atListener(Sound.MENU_OPEN));
     speaker.say(
         TITLE
-            .then(SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT)
+            .then(
+                map.isPresent()
+                    ? SpokenPause.HOW_TO_CHOOSE_REPEAT_AND_DESCRIBE
+                    : SpokenMenu.HOW_TO_CHOOSE_AND_REPEAT)
             .then(SpokenPause.nameOf(PauseMenuItem.CONTINUE) + "."));
   }
 
@@ -44,6 +56,42 @@ final class PauseScreen {
     showSelection();
     speaker.say(
         TITLE.then(menu.selected().map(SpokenPause::nameOf).orElse(SpokenMenu.NOTHING_SELECTED)));
+  }
+
+  void pan(TouchOutcome.Panned panned) {
+    map.ifPresent(shown ->
+        moveViewTo(
+            view.panned(
+                panned.rightward(), panned.downward(), panned.frame(), shown.map().bounds()),
+            shown));
+  }
+
+  void pinch(TouchOutcome.Pinched pinched) {
+    map.ifPresent(shown -> {
+      MapView zoomed =
+          view.pinched(
+              pinched.midpointBefore(),
+              pinched.midpointAfter(),
+              pinched.spread(),
+              pinched.frame(),
+              shown.map().bounds());
+      view.zoomSoundTowards(zoomed).ifPresent(sound -> stage.play(SoundCue.atListener(sound)));
+      moveViewTo(zoomed, shown);
+    });
+  }
+
+  void describeSurroundings(DirectionStyle style) {
+    map.ifPresent(shown ->
+        speaker.say(
+            SpokenSurroundings.of(
+                shown.map().surroundingsOf(shown.player(), shown.facing(), style),
+                shown.facing(),
+                style)));
+  }
+
+  private void moveViewTo(MapView moved, PausedMap shown) {
+    view = moved;
+    display.redraw(shown.pictureThrough(view));
   }
 
   Optional<PauseMenuItem> selected() {
@@ -61,7 +109,10 @@ final class PauseScreen {
                 menu.selected()
                     .map(item ->
                         new Announcement(SpokenPause.nameOf(item) + ".")
-                            .then(SpokenMenu.HOW_TO_CHOOSE))
+                            .then(
+                                map.isPresent()
+                                    ? SpokenPause.HOW_TO_CHOOSE_AND_DESCRIBE
+                                    : SpokenMenu.HOW_TO_CHOOSE))
                     .orElse(new Announcement(SpokenMenu.NOTHING_SELECTED)))
             .then(roundStatus));
   }
@@ -80,9 +131,11 @@ final class PauseScreen {
     display.show(selectionScreen());
   }
 
-  private MenuScreen selectionScreen() {
-    return new MenuScreen(
-        SpokenPause.HEADING, menu.selected().map(item -> Button.labeled(SpokenPause.nameOf(item))));
+  private Screen selectionScreen() {
+    Optional<Button> button = menu.selected().map(item -> Button.labeled(SpokenPause.nameOf(item)));
+    return map.<Screen>map(
+            shown -> new MapScreen(SpokenPause.HEADING, button, shown.pictureThrough(view)))
+        .orElseGet(() -> new MenuScreen(SpokenPause.HEADING, button));
   }
 
   private void say(String text) {

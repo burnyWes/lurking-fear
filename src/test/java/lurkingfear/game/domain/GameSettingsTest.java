@@ -32,7 +32,12 @@ class GameSettingsTest {
     assertThat(changed)
         .isEqualTo(
             new GameSettings(
-                slower, false, AimAssistSetting.defaults(), Mood.SCARY, ColorScheme.NORMAL));
+                slower,
+                false,
+                AimAssistSetting.defaults(),
+                Mood.SCARY,
+                ColorScheme.NORMAL,
+                DirectionStyle.COMPASS));
   }
 
   @Test
@@ -71,7 +76,13 @@ class GameSettingsTest {
 
     assertThat(changed)
         .isEqualTo(
-            new GameSettings(AudioSettings.defaults(), false, HIT, Mood.CUTE, ColorScheme.NORMAL));
+            new GameSettings(
+                AudioSettings.defaults(),
+                false,
+                HIT,
+                Mood.CUTE,
+                ColorScheme.NORMAL,
+                DirectionStyle.COMPASS));
   }
 
   @Test
@@ -100,7 +111,34 @@ class GameSettingsTest {
     assertThat(changed)
         .isEqualTo(
             new GameSettings(
-                AudioSettings.defaults(), false, HIT, Mood.CUTE, ColorScheme.INVERTED));
+                AudioSettings.defaults(),
+                false,
+                HIT,
+                Mood.CUTE,
+                ColorScheme.INVERTED,
+                DirectionStyle.COMPASS));
+  }
+
+  @Test
+  void the_directions_follow_the_compass_by_default() {
+    assertThat(GameSettings.defaults().directions()).isEqualTo(DirectionStyle.COMPASS);
+  }
+
+  @Test
+  void changing_the_directions_keeps_everything_else_and_everything_else_keeps_them() {
+    GameSettings relative =
+        GameSettings.defaults()
+            .withColors(ColorScheme.INVERTED)
+            .withDirections(DirectionStyle.RELATIVE);
+
+    assertThat(relative.colors()).isEqualTo(ColorScheme.INVERTED);
+    assertThat(relative.withMood(Mood.CUTE).directions()).isEqualTo(DirectionStyle.RELATIVE);
+    assertThat(relative.withVibrationToggled().directions()).isEqualTo(DirectionStyle.RELATIVE);
+    assertThat(relative.withAimAssist(HIT).directions()).isEqualTo(DirectionStyle.RELATIVE);
+    assertThat(relative.withColors(ColorScheme.NORMAL).directions())
+        .isEqualTo(DirectionStyle.RELATIVE);
+    assertThat(relative.withAudio(AudioSettings.defaults().slower()).directions())
+        .isEqualTo(DirectionStyle.RELATIVE);
   }
 
   @Test

@@ -7,4 +7,5 @@ public sealed interface Screen
         RecordScreen,
         NoticeScreen,
         BriefingScreen,
-        RoundScreen {}
+        RoundScreen,
+        MapScreen {}

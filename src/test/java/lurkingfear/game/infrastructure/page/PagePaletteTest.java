@@ -30,11 +30,19 @@ class PagePaletteTest {
           Pattern.CASE_INSENSITIVE);
 
   @Test
-  void the_palette_consists_of_surface_ink_and_accent() throws IOException {
+  void the_palette_consists_of_surface_ink_accent_and_the_map_colors() throws IOException {
     Map<String, String> normal = variablesIn(NORMAL_PALETTE, styleOf(page()));
 
     assertThat(normal)
-        .isEqualTo(Map.of("--surface", "000000", "--ink", "ffffff", "--accent", "a0102a"));
+        .isEqualTo(
+            Map.of(
+                "--surface", "000000",
+                "--ink", "ffffff",
+                "--accent", "a0102a",
+                "--map-floor", "102aa0",
+                "--map-wall", "ffffff",
+                "--map-player", "00ff00",
+                "--map-exit-blink", "ffffff"));
   }
 
   @Test

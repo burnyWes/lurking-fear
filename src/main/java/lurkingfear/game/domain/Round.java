@@ -46,6 +46,7 @@ public final class Round {
   private Moment nextStep;
   private Optional<Moment> nextExitPing;
   private final Map<Fixture, Moment> nextFixtureSounds = new LinkedHashMap<>();
+  private final ExploredMap explored;
 
   private Round(RoundRules rules, Moment started, Randomness randomness, Loadout loadout) {
     this.rules = rules;
@@ -57,6 +58,8 @@ public final class Round {
       nextHeartbeat = Optional.of(started);
     }
     this.player = rules.player();
+    this.explored = new ExploredMap(rules.arena(), rules.exit());
+    explored.reveal(tileUnderPlayer());
     this.lastWalked = started;
     this.nextStep = started;
     this.nextExitPing = rules.exit().map(exit -> started);
@@ -129,6 +132,10 @@ public final class Round {
     return player;
   }
 
+  public ExploredMap exploredMap() {
+    return explored;
+  }
+
   public List<SoundCue> advance(Moment now, Angle aim) {
     List<SoundCue> cues = new ArrayList<>(releaseScheduledBy(now));
     if (isOver()) {
@@ -139,6 +146,7 @@ public final class Round {
       return cues;
     }
     cues.addAll(walk(now, aim));
+    explored.reveal(tileUnderPlayer());
     if (hasReachedExit()) {
       reachExit(now);
       return cues;
@@ -261,6 +269,10 @@ public final class Round {
     }
     leaningOnWall = stride.blocked();
     return cues;
+  }
+
+  private Tile tileUnderPlayer() {
+    return new Tile((int) Math.floor(player.rightMeters()), (int) Math.floor(player.aheadMeters()));
   }
 
   private boolean hasReachedExit() {

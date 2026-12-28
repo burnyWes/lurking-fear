@@ -16,6 +16,7 @@ class OptionsItemTest {
             OptionsItem.EFFECTS,
             OptionsItem.MUSIC,
             OptionsItem.AIM_ASSIST,
+            OptionsItem.DIRECTIONS,
             OptionsItem.VIBRATION,
             OptionsItem.COLORS,
             OptionsItem.MOOD);
@@ -25,8 +26,9 @@ class OptionsItemTest {
   void the_iphone_cannot_vibrate_and_offers_no_vibration() {
     assertThat(OptionsItem.fromLeftToRightOn(DevicePlatform.IPHONE))
         .doesNotContain(OptionsItem.VIBRATION)
-        .endsWith(OptionsItem.AIM_ASSIST, OptionsItem.COLORS, OptionsItem.MOOD)
-        .hasSize(8);
+        .endsWith(
+            OptionsItem.AIM_ASSIST, OptionsItem.DIRECTIONS, OptionsItem.COLORS, OptionsItem.MOOD)
+        .hasSize(9);
   }
 
   @Test
@@ -37,6 +39,11 @@ class OptionsItemTest {
   @Test
   void the_aim_assist_is_no_audio_channel() {
     assertThat(OptionsItem.AIM_ASSIST.channel()).isEmpty();
+  }
+
+  @Test
+  void the_directions_are_no_audio_channel() {
+    assertThat(OptionsItem.DIRECTIONS.channel()).isEmpty();
   }
 
   @Test

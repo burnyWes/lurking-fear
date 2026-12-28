@@ -7,6 +7,7 @@ import lurkingfear.game.domain.AimAssistSetting;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.ColorScheme;
+import lurkingfear.game.domain.DirectionStyle;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.SpeechRate;
@@ -21,7 +22,7 @@ class SettingsFormatTest {
     assertThat(SettingsFormat.write(GameSettings.defaults()))
         .isEqualTo(
             "music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=off:critical;mood=scary"
-                + ";colors=normal");
+                + ";colors=normal;directions=compass");
   }
 
   @Test
@@ -36,7 +37,8 @@ class SettingsFormatTest {
             false,
             new AimAssistSetting(true, AimAssistLevel.HIT),
             Mood.CUTE,
-            ColorScheme.INVERTED);
+            ColorScheme.INVERTED,
+            DirectionStyle.RELATIVE);
 
     assertThat(SettingsFormat.read(SettingsFormat.write(changed))).contains(changed);
   }
@@ -143,6 +145,24 @@ class SettingsFormatTest {
 
     assertThat(read.colors()).isEqualTo(ColorScheme.NORMAL);
     assertThat(read.mood()).isEqualTo(Mood.CUTE);
+  }
+
+  @Test
+  void follows_the_compass_for_text_saved_before_the_directions() {
+    GameSettings read =
+        SettingsFormat.read(
+                "music=on:50;speech=100;effects=on:100;rate=100;vibration=on;aimassist=on;mood=cute"
+                    + ";colors=inverted")
+            .orElseThrow();
+
+    assertThat(read.directions()).isEqualTo(DirectionStyle.COMPASS);
+    assertThat(read.colors()).isEqualTo(ColorScheme.INVERTED);
+  }
+
+  @Test
+  void rejects_unknown_directions() {
+    assertThat(SettingsFormat.read("music=on:50;speech=100;effects=on:100;directions=up"))
+        .isEmpty();
   }
 
   @Test

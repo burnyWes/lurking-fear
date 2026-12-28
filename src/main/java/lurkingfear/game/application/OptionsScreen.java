@@ -13,6 +13,7 @@ import lurkingfear.game.domain.Clock;
 import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.DialMenu;
+import lurkingfear.game.domain.DirectionStyle;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Gesture;
@@ -107,6 +108,10 @@ final class OptionsScreen {
     return settings.aimAssist();
   }
 
+  DirectionStyle directions() {
+    return settings.directions();
+  }
+
   OptionsOrigin origin() {
     return origin;
   }
@@ -141,6 +146,8 @@ final class OptionsScreen {
       changeMood(Mood.SCARY);
     } else if (item == OptionsItem.COLORS) {
       changeColors(ColorScheme.NORMAL);
+    } else if (item == OptionsItem.DIRECTIONS) {
+      changeDirections(DirectionStyle.COMPASS);
     } else if (item == OptionsItem.AIM_ASSIST) {
       changeAimAssist(settings.aimAssist().more());
     } else if (item == OptionsItem.SPEECH_RATE) {
@@ -157,6 +164,8 @@ final class OptionsScreen {
       changeMood(Mood.CUTE);
     } else if (item == OptionsItem.COLORS) {
       changeColors(ColorScheme.INVERTED);
+    } else if (item == OptionsItem.DIRECTIONS) {
+      changeDirections(DirectionStyle.RELATIVE);
     } else if (item == OptionsItem.AIM_ASSIST) {
       changeAimAssist(settings.aimAssist().less());
     } else if (item == OptionsItem.SPEECH_RATE) {
@@ -189,12 +198,13 @@ final class OptionsScreen {
   private void tapOn(OptionsItem item) {
     switch (item) {
       case SPEECH_RATE -> {
-        changeAudio(audio().withNormalSpeechRate());
+        changeAudioAudibly(audio().withNormalSpeechRate());
         say(SpokenOptions.stateOf(item, settings));
       }
       case VIBRATION -> switchVibrationOnOrOff();
       case AIM_ASSIST -> changeAimAssist(settings.aimAssist().toggled());
       case COLORS -> changeColors(settings.colors().toggled());
+      case DIRECTIONS -> changeDirections(settings.directions().toggled());
       case MOOD -> changeMood(settings.mood().toggled());
       case BACK, SPEECH, EFFECTS, MUSIC -> switchOnOrOff(item);
     }
@@ -202,6 +212,7 @@ final class OptionsScreen {
 
   private void switchVibrationOnOrOff() {
     change(settings.withVibrationToggled());
+    playValueChanged();
     if (settings.vibration()) {
       stage.sampleVibration();
     }
@@ -246,14 +257,25 @@ final class OptionsScreen {
       return;
     }
     change(settings.withColors(changed));
+    playValueChanged();
     say(SpokenOptions.stateOf(OptionsItem.COLORS, settings));
+  }
+
+  private void changeDirections(DirectionStyle changed) {
+    if (changed == settings.directions()) {
+      say(SpokenOptions.directionsLimit(changed));
+      return;
+    }
+    change(settings.withDirections(changed));
+    playValueChanged();
+    say(SpokenOptions.stateOf(OptionsItem.DIRECTIONS, settings));
   }
 
   private void switchOnOrOff(OptionsItem item) {
     item.channel()
         .ifPresent(channel -> {
           if (audio().canSwitchOff(channel)) {
-            changeAudio(audio().toggled(channel));
+            changeAudioAudibly(audio().toggled(channel));
             say(SpokenOptions.stateOf(item, settings));
           } else {
             say(SpokenOptions.SPEECH_ALWAYS_ON);
@@ -276,7 +298,7 @@ final class OptionsScreen {
     if (changed.equals(audio())) {
       say(limitReached.apply(audio().speechRate()));
     } else {
-      changeAudio(changed);
+      changeAudioAudibly(changed);
       say(SpokenOptions.stateOf(OptionsItem.SPEECH_RATE, settings));
     }
   }
@@ -289,6 +311,17 @@ final class OptionsScreen {
 
   private void changeAudio(AudioSettings changed) {
     change(settings.withAudio(changed));
+  }
+
+  private void changeAudioAudibly(AudioSettings changed) {
+    if (!changed.equals(audio())) {
+      changeAudio(changed);
+      playValueChanged();
+    }
+  }
+
+  private void playValueChanged() {
+    stage.play(SoundCue.atListener(Sound.MENU_SELECT));
   }
 
   private void change(GameSettings changed) {

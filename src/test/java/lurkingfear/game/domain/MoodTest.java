@@ -65,7 +65,9 @@ class MoodTest {
       names = {
         "MENU_SELECT",
         "MENU_UNSELECT",
-        "MENU_CONFIRM",
+        "MENU_OPEN",
+        "MENU_CLOSE",
+        "MAP_ZOOM_IN",
         "ZOMBIE_FALL",
         "ZOMBIE_SHOVE",
         "HEARTBEAT",

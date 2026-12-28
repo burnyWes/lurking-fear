@@ -43,12 +43,13 @@ public final class LurkingFear {
     WebAudioSoundStage stage = new WebAudioSoundStage(audio);
     WebAudioMusicPlayer music = new WebAudioMusicPlayer(audio, failures::report);
     DeviceOrientationHeading heading = new DeviceOrientationHeading();
+    PageScreen screen = PageScreen.current();
     PlayGame game =
         new PlayGame(
             speaker,
             stage,
             new NavigatorVibration(),
-            new PageDisplay(new PageColors(), PageScreen.current(), PageEffects.current()),
+            new PageDisplay(new PageColors(), screen, PageEffects.current()),
             music,
             new LocalStorageSettingsStore(),
             new LocalStorageHighscoreStore(),
@@ -71,8 +72,10 @@ public final class LurkingFear {
               TouchInput.attach(
                   surface.touchArea(),
                   failures.guarding(game::onFingerDown),
+                  failures.guarding(game::onFingerMoved),
                   failures.guarding(game::onFingerUp),
-                  failures.guarding(game::onFingerCancelled));
+                  failures.guarding(game::onFingerCancelled),
+                  screen::mapFrame);
               FrameLoop.start(failures.guardingEachFrame(game::onFrame));
               PageVisibility.watch(
                   failures.guarding(game::onHidden),

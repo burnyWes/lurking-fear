@@ -33,6 +33,22 @@ class RandomRoundTest {
   }
 
   @Test
+  void walking_reveals_the_generated_corridor_from_the_start_tile_on() {
+    GeneratedLevel empty =
+        new GeneratedLevel(CORRIDOR, START_TILE, EXIT_TILE, List.of(), List.of());
+    Round round = Round.random(empty, START, new FixedRandomness(0));
+    assertThat(round.exploredMap().revealedFloor())
+        .containsExactlyInAnyOrder(new Tile(0, 0), new Tile(1, 0));
+
+    round.startWalking(START, WalkDirection.FORWARD);
+    for (long millis = 0; millis <= 3000; millis += 100) {
+      round.advance(new Moment(millis), EAST);
+    }
+
+    assertThat(round.exploredMap().revealedFloor()).contains(new Tile(3, 0), new Tile(4, 0));
+  }
+
+  @Test
   void a_level_without_zombies_never_brings_one() {
     GeneratedLevel empty =
         new GeneratedLevel(CORRIDOR, START_TILE, EXIT_TILE, List.of(), List.of());

@@ -1,0 +1,191 @@
+package lurkingfear.game.domain;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+public final class ExploredMap {
+
+  private static final int[][] STRAIGHT_STEPS = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
+  private static final int[][] DIAGONAL_STEPS = {{1, 1}, {1, -1}, {-1, -1}, {-1, 1}};
+  private static final List<Angle> MAIN_DIRECTIONS =
+      List.of(new Angle(0), new Angle(90), new Angle(180), new Angle(-90));
+  private static final double HALF_METERS_PER_METER = 2;
+  private static final double CLOSEST_WALL_METERS = 0.5;
+  private static final double CLOSEST_EXIT_METERS = 1;
+
+  private final Arena arena;
+  private final Optional<Tile> exit;
+  private final Set<Tile> revealed = new HashSet<>();
+
+  public ExploredMap(Arena arena, Optional<Tile> exit) {
+    this.arena = arena;
+    this.exit = exit;
+  }
+
+  public void reveal(Tile standingOn) {
+    revealIfFloor(standingOn.column(), standingOn.row());
+    for (int[] step : STRAIGHT_STEPS) {
+      revealIfFloor(standingOn.column() + step[0], standingOn.row() + step[1]);
+    }
+    for (int[] step : DIAGONAL_STEPS) {
+      boolean seenPastACorner =
+          isFloor(standingOn.column() + step[0], standingOn.row())
+              || isFloor(standingOn.column(), standingOn.row() + step[1]);
+      if (seenPastACorner) {
+        revealIfFloor(standingOn.column() + step[0], standingOn.row() + step[1]);
+      }
+    }
+  }
+
+  public Set<Tile> revealedFloor() {
+    return Set.copyOf(revealed);
+  }
+
+  public List<WallLine> wallLines() {
+    List<WallLine> lines = new ArrayList<>();
+    revealed.stream()
+        .sorted(Comparator.comparingInt(Tile::row).thenComparingInt(Tile::column))
+        .forEach(tile -> {
+          int left = tile.column();
+          int bottom = tile.row();
+          if (!isFloor(left, bottom + 1)) {
+            lines.add(line(left, bottom + 1, left + 1, bottom + 1));
+          }
+          if (!isFloor(left + 1, bottom)) {
+            lines.add(line(left + 1, bottom, left + 1, bottom + 1));
+          }
+          if (!isFloor(left, bottom - 1)) {
+            lines.add(line(left, bottom, left + 1, bottom));
+          }
+          if (!isFloor(left - 1, bottom)) {
+            lines.add(line(left, bottom, left, bottom + 1));
+          }
+        });
+    return List.copyOf(lines);
+  }
+
+  public Optional<Tile> revealedExit() {
+    return exit.filter(revealed::contains);
+  }
+
+  public TileBounds bounds() {
+    return TileBounds.around(revealed);
+  }
+
+  public MapPicture picture(Position player, Angle facing, MapView view) {
+    return new MapPicture(revealedFloor(), wallLines(), revealedExit(), player, facing, view);
+  }
+
+  public Surroundings surroundingsOf(Position player, Angle facing, DirectionStyle style) {
+    Tile standingOn = tileUnder(player);
+    return new Surroundings(
+        CompassDirection.of(facing),
+        wallDirectionsFor(facing, style).stream()
+            .map(direction -> wallReadingTowards(player, direction))
+            .toList(),
+        placeAround(standingOn),
+        revealedExit().map(exit -> exitReadingFrom(player, exit)));
+  }
+
+  private static List<Angle> wallDirectionsFor(Angle facing, DirectionStyle style) {
+    return switch (style) {
+      case COMPASS -> MAIN_DIRECTIONS;
+      case RELATIVE ->
+          MAIN_DIRECTIONS.stream()
+              .map(turn -> new Angle(facing.degrees() + turn.degrees()))
+              .toList();
+    };
+  }
+
+  private WallReading wallReadingTowards(Position player, Angle direction) {
+    boolean allRevealed =
+        arena.tilesCrossed(player, direction).stream().allMatch(revealed::contains);
+    if (!allRevealed) {
+      return new WallReading(direction, Optional.empty());
+    }
+    double meters = player.distanceTo(arena.wallHitFrom(player, direction)).meters();
+    double halfMeters = Math.round(meters * HALF_METERS_PER_METER) / HALF_METERS_PER_METER;
+    return new WallReading(
+        direction, Optional.of(new Distance(Math.max(CLOSEST_WALL_METERS, halfMeters))));
+  }
+
+  private Place placeAround(Tile standingOn) {
+    return arena
+        .roomAround(standingOn)
+        .<Place>map(room -> new Place.Room(sizeOfRevealed(room), passagesOutOf(room)))
+        .orElseGet(() -> new Place.Passage(revealedFloorDirectionsAround(standingOn)));
+  }
+
+  private Optional<RoomSize> sizeOfRevealed(Set<Tile> room) {
+    if (!revealed.containsAll(room)) {
+      return Optional.empty();
+    }
+    TileBounds bounds = TileBounds.around(room);
+    return Optional.of(
+        new RoomSize(
+            bounds.rightColumn() - bounds.leftColumn() + 1,
+            bounds.topRow() - bounds.bottomRow() + 1));
+  }
+
+  private List<Angle> passagesOutOf(Set<Tile> room) {
+    List<Angle> passages = new ArrayList<>();
+    for (int side = 0; side < STRAIGHT_STEPS.length; side++) {
+      int[] step = STRAIGHT_STEPS[side];
+      boolean leadsOut =
+          room.stream()
+              .map(tile -> neighborOf(tile, step))
+              .flatMap(Optional::stream)
+              .anyMatch(next -> revealed.contains(next) && !room.contains(next));
+      if (leadsOut) {
+        passages.add(MAIN_DIRECTIONS.get(side));
+      }
+    }
+    return passages;
+  }
+
+  private List<Angle> revealedFloorDirectionsAround(Tile standingOn) {
+    List<Angle> continuations = new ArrayList<>();
+    for (int side = 0; side < STRAIGHT_STEPS.length; side++) {
+      if (neighborOf(standingOn, STRAIGHT_STEPS[side]).filter(revealed::contains).isPresent()) {
+        continuations.add(MAIN_DIRECTIONS.get(side));
+      }
+    }
+    return continuations;
+  }
+
+  private ExitReading exitReadingFrom(Position player, Tile exit) {
+    Position exitCenter = arena.centerOf(exit);
+    double meters =
+        Math.max(CLOSEST_EXIT_METERS, Math.round(player.distanceTo(exitCenter).meters()));
+    return new ExitReading(player.bearingTo(exitCenter), new Distance(meters));
+  }
+
+  private static Optional<Tile> neighborOf(Tile tile, int[] step) {
+    int column = tile.column() + step[0];
+    int row = tile.row() + step[1];
+    return column >= 0 && row >= 0 ? Optional.of(new Tile(column, row)) : Optional.empty();
+  }
+
+  private static Tile tileUnder(Position position) {
+    return new Tile(
+        (int) Math.floor(position.rightMeters()), (int) Math.floor(position.aheadMeters()));
+  }
+
+  private void revealIfFloor(int column, int row) {
+    if (isFloor(column, row)) {
+      revealed.add(new Tile(column, row));
+    }
+  }
+
+  private boolean isFloor(int column, int row) {
+    return column >= 0 && row >= 0 && arena.contains(new Tile(column, row));
+  }
+
+  private static WallLine line(int fromColumn, int fromRow, int toColumn, int toRow) {
+    return new WallLine(new Position(fromColumn, fromRow), new Position(toColumn, toRow));
+  }
+}

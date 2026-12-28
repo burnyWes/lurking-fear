@@ -56,7 +56,10 @@ final class SoundFiles {
       case SHOTGUN_SWITCH -> "weapons/shotgun/switch.wav";
       case MENU_SELECT -> "menu/select.wav";
       case MENU_UNSELECT -> "menu/unselect.wav";
-      case MENU_CONFIRM -> "menu/confirm.wav";
+      case MENU_OPEN -> "menu/open.wav";
+      case MENU_CLOSE -> "menu/close.wav";
+      case MAP_ZOOM_IN -> "menu/zoom-in.wav";
+      case MAP_ZOOM_OUT -> "menu/zoom-out.wav";
       case UNICORN_HOOVES_1 -> "cute/unicorn/hooves-01.wav";
       case UNICORN_HOOVES_2 -> "cute/unicorn/hooves-02.wav";
       case UNICORN_NEIGH_1 -> "cute/unicorn/neigh-01.wav";

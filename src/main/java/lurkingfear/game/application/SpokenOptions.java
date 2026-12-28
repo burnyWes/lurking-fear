@@ -7,6 +7,7 @@ import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.ChannelSetting;
 import lurkingfear.game.domain.ColorScheme;
+import lurkingfear.game.domain.DirectionStyle;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.OptionsItem;
@@ -33,6 +34,7 @@ final class SpokenOptions {
       case EFFECTS -> "Effektlautstärke";
       case MUSIC -> "Musiklautstärke";
       case AIM_ASSIST -> "Zielhilfe";
+      case DIRECTIONS -> "Richtungen";
       case VIBRATION -> "Vibration";
       case COLORS -> "Farben";
       case MOOD -> "Stimmung";
@@ -45,6 +47,7 @@ final class SpokenOptions {
           nameOf(item) + " " + percent(settings.audio().speechRate().percent()) + ".";
       case VIBRATION -> nameOf(item) + switchedOnOrOff(settings.vibration());
       case AIM_ASSIST -> nameOf(item) + " " + adjectiveOf(settings.aimAssist()) + ".";
+      case DIRECTIONS -> nameOf(item) + " " + adjectiveOf(settings.directions()) + ".";
       case COLORS -> nameOf(item) + " " + adjectiveOf(settings.colors()) + ".";
       case MOOD -> nameOf(item) + " " + adjectiveOf(settings.mood()) + ".";
       case BACK, SPEECH, EFFECTS, MUSIC ->
@@ -73,6 +76,12 @@ final class SpokenOptions {
               "bei kritisch einen hohen, sobald er kritisch treffen würde.",
               "Verlässt du das Ziel, folgt jeweils ein zweiter Ton.");
       case SPEECH -> HOW_TO_CHANGE_VOLUME;
+      case DIRECTIONS ->
+          Announcement.of(
+              HOW_TO_TOGGLE,
+              "Wische nach links für relativ,",
+              "nach rechts für Himmelsrichtungen.",
+              "Die Richtungen gelten für die Umgebungsansage in der Pause.");
       case COLORS ->
           Announcement.of(
               HOW_TO_TOGGLE, "Wische nach links für invertiert,", "nach rechts für normal.");
@@ -109,6 +118,18 @@ final class SpokenOptions {
         + switch (colors) {
           case NORMAL -> "normaler";
           case INVERTED -> "invertierter";
+        }
+        + " geht nicht.";
+  }
+
+  static String directionsLimit(DirectionStyle directions) {
+    return nameOf(OptionsItem.DIRECTIONS)
+        + " "
+        + adjectiveOf(directions)
+        + ", "
+        + switch (directions) {
+          case COMPASS -> "weiter rechts";
+          case RELATIVE -> "weiter links";
         }
         + " geht nicht.";
   }
@@ -160,6 +181,13 @@ final class SpokenOptions {
       case CRITICAL -> "kritisch";
       case HIT -> "Treffer";
       case HIT_AND_CRITICAL -> "Treffer und kritisch";
+    };
+  }
+
+  static String adjectiveOf(DirectionStyle directions) {
+    return switch (directions) {
+      case COMPASS -> "Himmelsrichtungen";
+      case RELATIVE -> "relativ";
     };
   }
 

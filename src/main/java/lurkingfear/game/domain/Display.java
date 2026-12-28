@@ -9,4 +9,6 @@ public interface Display {
   void slide(Screen screen, Turn turn);
 
   void flash(Flash flash);
+
+  void redraw(MapPicture picture);
 }

@@ -38,6 +38,28 @@ class StoryRoundTest {
   }
 
   @Test
+  void the_start_tile_is_revealed_when_the_round_begins() {
+    assertThat(story.exploredMap().revealedFloor())
+        .containsExactlyInAnyOrder(
+            new Tile(0, 0),
+            new Tile(1, 0),
+            new Tile(2, 0),
+            new Tile(0, 1),
+            new Tile(1, 1),
+            new Tile(2, 1));
+  }
+
+  @Test
+  void walking_reveals_the_tiles_along_the_way() {
+    story.startWalking(START, WalkDirection.FORWARD);
+
+    story.advance(new Moment(1500), NORTH);
+
+    assertThat(story.exploredMap().revealedFloor())
+        .contains(new Tile(0, 2), new Tile(1, 2), new Tile(2, 2), new Tile(0, 3));
+  }
+
+  @Test
   void stopping_holds_the_player_where_they_are() {
     story.startWalking(START, WalkDirection.FORWARD);
     story.advance(new Moment(500), NORTH);

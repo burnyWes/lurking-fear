@@ -25,6 +25,10 @@ sealed interface PlayedLevel {
     return this instanceof Tutorial ? Music.TUTORIAL : Music.ARCADE;
   }
 
+  default boolean hasMap() {
+    return !(this instanceof Arcade);
+  }
+
   default boolean countsForTheHighscore() {
     return this instanceof Arcade;
   }

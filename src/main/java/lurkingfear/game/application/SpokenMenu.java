@@ -4,7 +4,7 @@ import lurkingfear.game.domain.Announcement;
 
 final class SpokenMenu {
 
-  private static final String TURN_TO_CHOOSE = "Dreh dich, um zu wählen,";
+  static final String TURN_TO_CHOOSE = "Dreh dich, um zu wählen,";
 
   static final Announcement HOW_TO_CHOOSE =
       Announcement.of(TURN_TO_CHOOSE, "tippe zum Bestätigen.");

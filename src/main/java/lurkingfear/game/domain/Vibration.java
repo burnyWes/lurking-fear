@@ -8,7 +8,7 @@ public enum Vibration {
   MENU_UNSELECT(8),
   MENU_SELECT(15),
   WALL_BUMP(30),
-  MENU_CONFIRM(30),
+  MENU_TRANSITION(30),
   HIT(40),
   HEADSHOT(40, 60, 40),
   BITE(200),
@@ -28,7 +28,7 @@ public enum Vibration {
       case PLAYER_DEATH -> Optional.of(DEATH);
       case MENU_SELECT -> Optional.of(MENU_SELECT);
       case MENU_UNSELECT -> Optional.of(MENU_UNSELECT);
-      case MENU_CONFIRM -> Optional.of(MENU_CONFIRM);
+      case MENU_OPEN, MENU_CLOSE -> Optional.of(MENU_TRANSITION);
       case WALL_BUMP -> Optional.of(WALL_BUMP);
       default -> Optional.empty();
     };

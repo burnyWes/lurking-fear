@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 import lurkingfear.game.domain.BriefingScreen;
 import lurkingfear.game.domain.Button;
+import lurkingfear.game.domain.MapPicture;
+import lurkingfear.game.domain.MapScreen;
 import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.NoticeScreen;
 import lurkingfear.game.domain.PlayerStatus;
@@ -11,12 +13,14 @@ import lurkingfear.game.domain.RecordRow;
 import lurkingfear.game.domain.RecordScreen;
 import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.Screen;
+import lurkingfear.game.domain.ScreenArea;
 import lurkingfear.game.domain.SplashScreen;
 import lurkingfear.game.domain.TitleScreen;
 import lurkingfear.game.domain.Turn;
 import lurkingfear.game.domain.WeaponKind;
 import lurkingfear.game.domain.WeaponStatus;
 import org.teavm.jso.JSBody;
+import org.teavm.jso.dom.html.HTMLCanvasElement;
 import org.teavm.jso.dom.html.HTMLDocument;
 import org.teavm.jso.dom.html.HTMLElement;
 
@@ -25,6 +29,8 @@ public final class PageScreen {
   static final String HEADING_ID = "heading";
   static final String CONTENT_ID = "content";
   static final String SURFACE_ID = "surface";
+  static final String MAP_FRAME_ID = "map-frame";
+  static final String MAP_ID = "map";
   static final String AMMO_ID = "ammo";
   static final String WEAPON_ID = "weapon";
   static final String ROUNDS_ID = "rounds";
@@ -40,6 +46,8 @@ public final class PageScreen {
   static final String SCREEN_ATTRIBUTE = "data-screen";
   static final String ROUND_SCREEN = "round";
   static final String BRIEFING_SCREEN = "briefing";
+  static final String MAP_SCREEN = "map";
+  static final String MAP_HEADING_CLASS = "heading map-heading";
   static final String BRIEFING_CLASS = "briefing";
   static final String BRIEFING_HEADING_CLASS = "heading briefing-heading";
   static final String BRIEFING_TEXT_CLASS = "briefing-text";
@@ -70,6 +78,8 @@ public final class PageScreen {
   private final HTMLElement rounds;
   private final HTMLElement lives;
   private final HTMLElement livesLeft;
+  private final HTMLElement mapFrame;
+  private final MapCanvas map;
   private Optional<HTMLElement> shownSlot = Optional.empty();
 
   private PageScreen(HTMLDocument document) {
@@ -82,6 +92,8 @@ public final class PageScreen {
     this.rounds = document.getElementById(ROUNDS_ID);
     this.lives = document.getElementById(LIVES_ID);
     this.livesLeft = document.getElementById(LIVES_LEFT_ID);
+    this.mapFrame = document.getElementById(MAP_FRAME_ID);
+    this.map = new MapCanvas((HTMLCanvasElement) document.getElementById(MAP_ID));
   }
 
   public static PageScreen current() {
@@ -98,6 +110,7 @@ public final class PageScreen {
     showHeadingOf(screen);
     shownSlot = slotOf(screen);
     shownSlot.ifPresent(content::appendChild);
+    showMapOf(screen);
     if (screen instanceof BriefingScreen briefing) {
       surface.setAttribute(SCREEN_ATTRIBUTE, BRIEFING_SCREEN);
       shownSlot.ifPresent(shown -> scrollThroughOnce(shown, briefing));
@@ -111,8 +124,41 @@ public final class PageScreen {
         viewport, text, SCROLL_DELAY_MILLIS, MILLIS_PER_LINE, screen.readingPace().factor());
   }
 
+  public Optional<ScreenArea> mapFrame() {
+    if (mapFrame.isHidden()) {
+      return Optional.empty();
+    }
+    HTMLElement canvas = (HTMLElement) mapFrame.querySelector("#" + MAP_ID);
+    double width = widthOf(canvas);
+    double height = heightOf(canvas);
+    if (width <= 0 || height <= 0) {
+      return Optional.empty();
+    }
+    return Optional.of(new ScreenArea(leftOf(canvas), topOf(canvas), width, height));
+  }
+
+  public void redraw(MapPicture picture) {
+    map.show(picture);
+  }
+
+  private void showMapOf(Screen screen) {
+    if (screen instanceof MapScreen shownMap) {
+      surface.setAttribute(SCREEN_ATTRIBUTE, MAP_SCREEN);
+      mapFrame.setHidden(false);
+      map.show(shownMap.picture());
+    } else {
+      hideMap();
+    }
+  }
+
+  private void hideMap() {
+    mapFrame.setHidden(true);
+    map.hide();
+  }
+
   private void showRound(PlayerStatus status) {
     if (!ROUND_SCREEN.equals(surface.getAttribute(SCREEN_ATTRIBUTE))) {
+      hideMap();
       content.clear();
       shownSlot = Optional.empty();
       hideHeading();
@@ -157,6 +203,7 @@ public final class PageScreen {
       content.appendChild(entering);
       slideIn(entering, -exitOffsetFor(turn));
     });
+    showMapOf(screen);
   }
 
   private static int exitOffsetFor(Turn turn) {
@@ -171,6 +218,7 @@ public final class PageScreen {
       case SplashScreen splash -> showHeading(TITLE, SPLASH_CLASS);
       case TitleScreen title -> showHeading(TITLE, TITLE_CLASS);
       case MenuScreen menu -> showHeading(menu.heading(), HEADING_CLASS);
+      case MapScreen shownMap -> showHeading(shownMap.heading(), MAP_HEADING_CLASS);
       case RecordScreen record -> showHeading(record.heading(), HEADING_CLASS);
       case NoticeScreen notice -> showHeading(notice.heading(), HEADING_CLASS);
       case BriefingScreen briefing -> showHeading(briefing.heading(), BRIEFING_HEADING_CLASS);
@@ -183,6 +231,7 @@ public final class PageScreen {
       case SplashScreen splash -> Optional.empty();
       case TitleScreen title -> title.button().map(this::slotWith);
       case MenuScreen menu -> menu.button().map(this::slotWith);
+      case MapScreen shownMap -> shownMap.button().map(this::slotWith);
       case RecordScreen record -> Optional.of(slotWith(record.rows()));
       case NoticeScreen notice ->
           Optional.of(
@@ -269,6 +318,18 @@ public final class PageScreen {
                               .withChild("td", value -> value.withText(row.value()))));
             });
   }
+
+  @JSBody(params = "element", script = "return element.getBoundingClientRect().left;")
+  private static native double leftOf(HTMLElement element);
+
+  @JSBody(params = "element", script = "return element.getBoundingClientRect().top;")
+  private static native double topOf(HTMLElement element);
+
+  @JSBody(params = "element", script = "return element.getBoundingClientRect().width;")
+  private static native double widthOf(HTMLElement element);
+
+  @JSBody(params = "element", script = "return element.getBoundingClientRect().height;")
+  private static native double heightOf(HTMLElement element);
 
   @JSBody(
       params = {"viewport", "text", "delayMillis", "millisPerLine", "paceFactor"},

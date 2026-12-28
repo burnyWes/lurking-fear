@@ -8,6 +8,7 @@ import lurkingfear.game.domain.AimAssistSetting;
 import lurkingfear.game.domain.AudioSettings;
 import lurkingfear.game.domain.ChannelSetting;
 import lurkingfear.game.domain.ColorScheme;
+import lurkingfear.game.domain.DirectionStyle;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.SpeechRate;
@@ -30,6 +31,9 @@ final class SettingsFormat {
   private static final String COLORS = "colors";
   private static final String NORMAL = "normal";
   private static final String INVERTED = "inverted";
+  private static final String DIRECTIONS = "directions";
+  private static final String COMPASS = "compass";
+  private static final String RELATIVE = "relative";
   private static final String ON = "on";
   private static final String OFF = "off";
 
@@ -52,7 +56,11 @@ final class SettingsFormat {
         + ";"
         + COLORS
         + "="
-        + nameOf(settings.colors());
+        + nameOf(settings.colors())
+        + ";"
+        + DIRECTIONS
+        + "="
+        + nameOf(settings.directions());
   }
 
   static Optional<GameSettings> read(String text) {
@@ -64,7 +72,8 @@ final class SettingsFormat {
               vibrationOf(fields),
               aimAssistOf(fields),
               moodOf(fields),
-              colorsOf(fields)));
+              colorsOf(fields),
+              directionsOf(fields)));
     } catch (IllegalArgumentException invalid) {
       return Optional.empty();
     }
@@ -170,6 +179,25 @@ final class SettingsFormat {
     return switch (colors) {
       case NORMAL -> NORMAL;
       case INVERTED -> INVERTED;
+    };
+  }
+
+  private static DirectionStyle directionsOf(Map<String, String> fields) {
+    String name = fields.get(DIRECTIONS);
+    if (name == null) {
+      return DirectionStyle.COMPASS;
+    }
+    return switch (name) {
+      case COMPASS -> DirectionStyle.COMPASS;
+      case RELATIVE -> DirectionStyle.RELATIVE;
+      default -> throw new IllegalArgumentException("neither compass nor relative: " + name);
+    };
+  }
+
+  private static String nameOf(DirectionStyle directions) {
+    return switch (directions) {
+      case COMPASS -> COMPASS;
+      case RELATIVE -> RELATIVE;
     };
   }
 

@@ -16,15 +16,23 @@
       --surface: #000000;
       --ink: #ffffff;
       --accent: #a0102a;
+      --map-floor: #102aa0;
+      --map-wall: #ffffff;
+      --map-player: #00ff00;
+      --map-exit-blink: #ffffff;
     }
     :root[data-colors='inverted'] {
       --surface: #ffffff;
       --ink: #000000;
       --accent: #5fefd5;
+      --map-floor: #efd55f;
+      --map-wall: #000000;
+      --map-player: #ff00ff;
+      --map-exit-blink: #000000;
     }
     html, body { margin: 0; height: 100%; background: var(--surface); color: var(--ink); font-family: system-ui, sans-serif; overscroll-behavior: none; }
     #intro { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; min-height: 100%; padding: 1rem; box-sizing: border-box; text-align: center; }
-    #intro[hidden], #surface[hidden], #update[hidden], #heading[hidden] { display: none; }
+    #intro[hidden], #surface[hidden], #update[hidden], #heading[hidden], #map-frame[hidden] { display: none; }
     button, .button { box-sizing: border-box; font: inherit; font-weight: 700; font-size: 2rem; padding: 1.5rem 2rem; border-radius: 1rem; border: 4px solid var(--ink); background: var(--accent); color: var(--ink); }
     .title, .heading { margin: 0; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.1; }
     .title { color: var(--accent); text-shadow: 0.05em 0.05em 0.04em var(--ink); font-size: clamp(2rem, 9vw, 6rem); white-space: nowrap; position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: min(100%, 48rem, 60dvh); margin-inline: auto; aspect-ratio: 4 / 3; }
@@ -55,6 +63,14 @@
     .briefing-scroll p { margin: 0 0 0.75em; hyphens: auto; overflow-wrap: break-word; }
     .briefing-scroll p:last-child { margin-bottom: 0; }
     .briefing-prompt { margin: 0; font-weight: 700; font-size: clamp(1.25rem, 5.5vw, 2rem); }
+    #surface[data-screen='map'] { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+    .heading.map-heading { font-size: clamp(1.75rem, 8vw, 3.5rem); padding-bottom: 0.5rem; }
+    #map-frame { grid-row: 2; min-height: 0; border: 2px solid var(--ink); }
+    #map { display: block; width: 100%; height: 100%; }
+    #surface[data-screen='map'] #content { grid-row: 3; height: clamp(4.5rem, 12dvh, 7rem); margin-top: 0.75rem; }
+    #surface[data-screen='map'] .slot .button { padding: 0.25rem 1rem; gap: 0.25em; }
+    #surface[data-screen='map'] .button-label { font-size: clamp(1.5rem, 6vw, 2.5rem); }
+    #surface[data-screen='map'] #footer { grid-row: 4; margin-top: 0.75rem; }
     #announcement { margin: 0; font-size: 1rem; }
     #ammo { grid-row: 1; justify-self: end; align-self: start; }
     #footer { grid-row: 3; align-self: end; display: flex; align-items: flex-end; justify-content: center; gap: 1rem; }
@@ -98,6 +114,7 @@
     <div id="pulse" class="effect"></div>
     <div id="vignette" class="effect"></div>
     <h2 id="heading" class="heading"></h2>
+    <div id="map-frame" hidden><canvas id="map"></canvas></div>
     <div id="ammo" class="hud" hidden>
       <span id="weapon" class="weapon"></span>
       <span id="rounds"></span><span class="hud-separator"> / ∞</span>

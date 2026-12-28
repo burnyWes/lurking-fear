@@ -11,8 +11,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
+import java.util.function.Consumer;
 
 public final class Arena {
 
@@ -234,6 +236,53 @@ public final class Arena {
   }
 
   public Position wallHitFrom(Position origin, Angle aim) {
+    return traceRay(origin, aim, Arena::ignoreTile);
+  }
+
+  public List<Tile> tilesCrossed(Position origin, Angle aim) {
+    List<Tile> crossed = new ArrayList<>();
+    crossed.add(tileUnder(origin));
+    traceRay(origin, aim, crossed::add);
+    return List.copyOf(crossed);
+  }
+
+  public Set<Tile> roomTiles() {
+    Set<Tile> roomTiles = new HashSet<>();
+    for (Tile corner : floor) {
+      if (isFloor(corner.column() + 1, corner.row())
+          && isFloor(corner.column(), corner.row() + 1)
+          && isFloor(corner.column() + 1, corner.row() + 1)) {
+        roomTiles.add(corner);
+        roomTiles.add(new Tile(corner.column() + 1, corner.row()));
+        roomTiles.add(new Tile(corner.column(), corner.row() + 1));
+        roomTiles.add(new Tile(corner.column() + 1, corner.row() + 1));
+      }
+    }
+    return Set.copyOf(roomTiles);
+  }
+
+  public Optional<Set<Tile>> roomAround(Tile tile) {
+    Set<Tile> roomTiles = roomTiles();
+    if (!roomTiles.contains(tile)) {
+      return Optional.empty();
+    }
+    Set<Tile> room = new HashSet<>();
+    Queue<Tile> frontier = new ArrayDeque<>();
+    room.add(tile);
+    frontier.add(tile);
+    while (!frontier.isEmpty()) {
+      for (Tile neighbor : floorNeighborsOf(frontier.remove())) {
+        if (roomTiles.contains(neighbor) && room.add(neighbor)) {
+          frontier.add(neighbor);
+        }
+      }
+    }
+    return Optional.of(Set.copyOf(room));
+  }
+
+  private static void ignoreTile(Tile crossed) {}
+
+  private Position traceRay(Position origin, Angle aim, Consumer<Tile> crossed) {
     int column = lineOf(origin.rightMeters());
     int row = lineOf(origin.aheadMeters());
     if (!isFloor(column, row)) {
@@ -262,6 +311,7 @@ public final class Arena {
         return new Position(
             origin.rightMeters() + travelled * rightward, origin.aheadMeters() + travelled * ahead);
       }
+      crossed.accept(new Tile(column, row));
     }
   }
 

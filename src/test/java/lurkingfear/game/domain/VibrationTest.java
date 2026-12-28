@@ -18,7 +18,19 @@ class VibrationTest {
   void the_menu_is_felt() {
     assertThat(Vibration.accompanying(Sound.MENU_SELECT)).contains(Vibration.MENU_SELECT);
     assertThat(Vibration.accompanying(Sound.MENU_UNSELECT)).contains(Vibration.MENU_UNSELECT);
-    assertThat(Vibration.accompanying(Sound.MENU_CONFIRM)).contains(Vibration.MENU_CONFIRM);
+    assertThat(Vibration.accompanying(Sound.MENU_OPEN)).contains(Vibration.MENU_TRANSITION);
+    assertThat(Vibration.accompanying(Sound.MENU_CLOSE)).contains(Vibration.MENU_TRANSITION);
+  }
+
+  @Test
+  void opening_and_closing_a_menu_buzzes_briefly() {
+    assertThat(Vibration.MENU_TRANSITION.duration()).isEqualTo(new Milliseconds(30));
+  }
+
+  @Test
+  void zooming_the_map_is_not_felt() {
+    assertThat(Vibration.accompanying(Sound.MAP_ZOOM_IN)).isEmpty();
+    assertThat(Vibration.accompanying(Sound.MAP_ZOOM_OUT)).isEmpty();
   }
 
   @Test

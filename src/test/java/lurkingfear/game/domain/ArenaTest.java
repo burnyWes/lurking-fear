@@ -589,4 +589,35 @@ class ArenaTest {
 
     assertThat(islands.walkingDistancesFrom(new Tile(0, 0))).containsOnlyKeys(new Tile(0, 0));
   }
+
+  @Test
+  void room_tiles_belong_to_a_block_of_two_by_two_floor_tiles() {
+    Arena arena = Arena.drawn(List.of("000", "000", "000", " 0 "));
+
+    assertThat(arena.roomTiles()).hasSize(9).doesNotContain(new Tile(1, 0));
+  }
+
+  @Test
+  void a_corridor_one_tile_wide_has_no_room_tiles() {
+    assertThat(Arena.drawn(List.of("0000")).roomTiles()).isEmpty();
+  }
+
+  @Test
+  void the_room_around_a_tile_is_its_connected_room_area() {
+    Arena arena = Arena.drawn(List.of("000", "000", "000", " 0 "));
+
+    assertThat(arena.roomAround(new Tile(1, 2)))
+        .hasValueSatisfying(room -> assertThat(room).hasSize(9));
+    assertThat(arena.roomAround(new Tile(1, 0))).isEmpty();
+  }
+
+  @Test
+  void a_ray_crosses_the_floor_tiles_up_to_the_wall() {
+    Arena corridor = Arena.drawn(List.of("0000"));
+
+    assertThat(corridor.tilesCrossed(new Position(0.5, 0.5), new Angle(90)))
+        .containsExactly(new Tile(0, 0), new Tile(1, 0), new Tile(2, 0), new Tile(3, 0));
+    assertThat(corridor.tilesCrossed(new Position(0.5, 0.5), new Angle(0)))
+        .containsExactly(new Tile(0, 0));
+  }
 }

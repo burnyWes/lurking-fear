@@ -121,6 +121,7 @@ final class RandomScreen {
       setup = changed;
       store.save(setup);
       showSelection();
+      stage.play(SoundCue.atListener(Sound.MENU_SELECT));
     }
     String state = SpokenRandomSetup.stateOf(item, setup, mood);
     if (item == RandomMenuItem.SIZE

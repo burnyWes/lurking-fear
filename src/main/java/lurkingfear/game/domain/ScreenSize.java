@@ -1,11 +1,19 @@
 package lurkingfear.game.domain;
 
-public record ScreenSize(double width, double height) {
+import java.util.Objects;
+import java.util.Optional;
+
+public record ScreenSize(double width, double height, Optional<ScreenArea> mapFrame) {
 
   public ScreenSize {
     if (width <= 0 || height <= 0) {
       throw new IllegalArgumentException("screen must have a positive size");
     }
+    Objects.requireNonNull(mapFrame);
+  }
+
+  public ScreenSize(double width, double height) {
+    this(width, height, Optional.empty());
   }
 
   public boolean isInTopQuarter(TouchSample sample) {
@@ -18,5 +26,9 @@ public record ScreenSize(double width, double height) {
 
   public boolean isInUpperHalf(TouchSample sample) {
     return sample.y() < height / 2;
+  }
+
+  public Optional<ScreenArea> mapFrameAt(TouchSample sample) {
+    return mapFrame.filter(frame -> frame.contains(sample));
   }
 }

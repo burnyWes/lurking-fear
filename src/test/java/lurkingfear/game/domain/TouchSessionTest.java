@@ -2,6 +2,7 @@ package lurkingfear.game.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class TouchSessionTest {
@@ -127,6 +128,90 @@ class TouchSessionTest {
   void lifting_an_unknown_finger_does_nothing() {
     assertThat(session.fingerUp(FIRST, at(400, 1000), SCREEN)).isEmpty();
     assertThat(session.fingerCancelled(FIRST)).isEmpty();
+  }
+
+  private static final ScreenArea FRAME = new ScreenArea(0, 100, 400, 500);
+  private static final ScreenSize WITH_MAP = new ScreenSize(400, 800, Optional.of(FRAME));
+
+  @Test
+  void a_finger_moving_on_the_map_pans_by_its_step_since_the_last_sample() {
+    session.fingerDown(FIRST, new TouchSample(200, 300, 0), WITH_MAP);
+
+    assertThat(session.fingerMoved(FIRST, new TouchSample(210, 290, 20), WITH_MAP))
+        .containsExactly(new TouchOutcome.Panned(10, -10, FRAME));
+    assertThat(session.fingerMoved(FIRST, new TouchSample(215, 300, 40), WITH_MAP))
+        .containsExactly(new TouchOutcome.Panned(5, 10, FRAME));
+  }
+
+  @Test
+  void a_finger_landing_beside_the_map_or_without_one_pans_nothing_and_still_swipes() {
+    session.fingerDown(FIRST, new TouchSample(200, 700, 0), WITH_MAP);
+    assertThat(session.fingerMoved(FIRST, new TouchSample(200, 650, 50), WITH_MAP)).isEmpty();
+    assertThat(session.fingerUp(FIRST, new TouchSample(200, 550, 100), WITH_MAP))
+        .containsExactly(
+            new TouchOutcome.HoldEnded(), new TouchOutcome.Recognized(Gesture.SWIPE_UP));
+
+    session.fingerDown(FIRST, new TouchSample(200, 300, 1000), SCREEN);
+    assertThat(session.fingerMoved(FIRST, new TouchSample(200, 250, 1050), SCREEN)).isEmpty();
+  }
+
+  @Test
+  void a_swipe_begun_on_the_map_only_ends_the_hold() {
+    session.fingerDown(FIRST, new TouchSample(200, 400, 0), WITH_MAP);
+    session.fingerMoved(FIRST, new TouchSample(200, 300, 100), WITH_MAP);
+
+    assertThat(session.fingerUp(FIRST, new TouchSample(200, 250, 150), WITH_MAP))
+        .containsExactly(new TouchOutcome.HoldEnded());
+  }
+
+  @Test
+  void a_tap_on_the_map_is_still_a_tap() {
+    session.fingerDown(FIRST, new TouchSample(200, 300, 0), WITH_MAP);
+    assertThat(session.fingerUp(FIRST, new TouchSample(200, 300, 100), WITH_MAP))
+        .containsExactly(
+            new TouchOutcome.HoldEnded(), new TouchOutcome.Recognized(Gesture.TAP_TOP));
+
+    session.fingerDown(FIRST, new TouchSample(200, 500, 1000), WITH_MAP);
+    assertThat(session.fingerUp(FIRST, new TouchSample(200, 500, 1100), WITH_MAP))
+        .containsExactly(
+            new TouchOutcome.HoldEnded(), new TouchOutcome.Recognized(Gesture.TAP_BOTTOM));
+  }
+
+  @Test
+  void two_fingers_on_the_map_pinch_around_their_midpoint() {
+    session.fingerDown(FIRST, new TouchSample(150, 300, 0), WITH_MAP);
+    session.fingerDown(SECOND, new TouchSample(250, 300, 10), WITH_MAP);
+
+    assertThat(session.fingerMoved(SECOND, new TouchSample(350, 300, 30), WITH_MAP))
+        .containsExactly(
+            new TouchOutcome.Pinched(
+                new ScreenPoint(200, 300), new ScreenPoint(250, 300), 2, FRAME));
+    assertThat(session.fingerMoved(FIRST, new TouchSample(250, 300, 40), WITH_MAP))
+        .containsExactly(
+            new TouchOutcome.Pinched(
+                new ScreenPoint(250, 300), new ScreenPoint(300, 300), 0.5, FRAME));
+  }
+
+  @Test
+  void lifting_the_second_finger_lets_the_first_pan_again() {
+    session.fingerDown(FIRST, new TouchSample(150, 300, 0), WITH_MAP);
+    session.fingerDown(SECOND, new TouchSample(250, 300, 10), WITH_MAP);
+    session.fingerMoved(FIRST, new TouchSample(140, 300, 20), WITH_MAP);
+    session.fingerUp(SECOND, new TouchSample(250, 300, 500), WITH_MAP);
+
+    assertThat(session.fingerMoved(FIRST, new TouchSample(160, 310, 600), WITH_MAP))
+        .containsExactly(new TouchOutcome.Panned(20, 10, FRAME));
+  }
+
+  @Test
+  void moves_of_unknown_or_further_fingers_do_nothing() {
+    assertThat(session.fingerMoved(FIRST, new TouchSample(150, 300, 0), WITH_MAP)).isEmpty();
+
+    session.fingerDown(FIRST, new TouchSample(150, 300, 0), WITH_MAP);
+    session.fingerDown(SECOND, new TouchSample(250, 300, 10), WITH_MAP);
+    session.fingerDown(THIRD, new TouchSample(200, 350, 20), WITH_MAP);
+
+    assertThat(session.fingerMoved(THIRD, new TouchSample(220, 360, 30), WITH_MAP)).isEmpty();
   }
 
   private static TouchSample at(double y, long timeMillis) {

@@ -3,6 +3,7 @@ package lurkingfear.game.infrastructure.page;
 import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Flash;
+import lurkingfear.game.domain.MapPicture;
 import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.Screen;
 import lurkingfear.game.domain.Turn;
@@ -39,6 +40,11 @@ public final class PageDisplay implements Display {
   @Override
   public void flash(Flash flash) {
     effects.flash(flash);
+  }
+
+  @Override
+  public void redraw(MapPicture picture) {
+    screen.redraw(picture);
   }
 
   private void clearEffectsLeaving(Screen shown) {

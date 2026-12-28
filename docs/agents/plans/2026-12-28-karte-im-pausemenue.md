@@ -440,62 +440,62 @@ Alle Menüs klingen beim Öffnen und Starten, beim Schließen und Zurück und be
 von Werten einheitlich.
 
 **Aufgaben**:
-- [ ] Die Dateien verschieben: `sounds/pause-open.wav` nach `sounds/menu/open.wav`,
+- [x] Die Dateien verschieben: `sounds/pause-open.wav` nach `sounds/menu/open.wav`,
   `sounds/pause-close.wav` nach `sounds/menu/close.wav`, `sounds/zoom-in.wav` und
   `sounds/zoom-out.wav` nach `sounds/menu/`. Danach `sounds/menu/confirm.wav` löschen.
-- [ ] `Sound`: `MENU_CONFIRM` ersetzen durch `MENU_OPEN` und `MENU_CLOSE`. Die Zoom-Klänge
+- [x] `Sound`: `MENU_CONFIRM` ersetzen durch `MENU_OPEN` und `MENU_CLOSE`. Die Zoom-Klänge
   `MAP_ZOOM_IN` und `MAP_ZOOM_OUT` kommen gleich mit dazu.
-- [ ] `Vibration` test-getrieben in `VibrationTest` anpassen:
+- [x] `Vibration` test-getrieben in `VibrationTest` anpassen:
   - `MENU_CONFIRM` heißt künftig `MENU_TRANSITION(30)`.
   - `MENU_OPEN` und `MENU_CLOSE` vibrieren 30 ms.
   - `MAP_ZOOM_IN` und `MAP_ZOOM_OUT` vibrieren nicht.
-- [ ] `SoundFiles`: Pfade `menu/open.wav`, `menu/close.wav`, `menu/zoom-in.wav` und
+- [x] `SoundFiles`: Pfade `menu/open.wav`, `menu/close.wav`, `menu/zoom-in.wav` und
   `menu/zoom-out.wav` eintragen.
-- [ ] `PauseScreen.open`: `MENU_OPEN` spielen.
-- [ ] `PlayGame` umstellen:
+- [x] `PauseScreen.open`: `MENU_OPEN` spielen.
+- [x] `PlayGame` umstellen:
   - `MENU_OPEN` spielen in `confirm(MainMenuItem)`, bei „Start“ in
     `respondInRandomMenu` und in `openOptionsFromPause`.
   - `MENU_CLOSE` spielen in `resumeRound`, bei `MAIN_MENU` in `confirmInPause`, in
     `returnToMainMenu`, in `returnFromRandomMenu` (Zweig nach einer Runde) und in
     `returnToPause`.
-- [ ] `OptionsScreen`: `MENU_SELECT` spielen, sobald sich der Wert ändert. Am Anschlag
+- [x] `OptionsScreen`: `MENU_SELECT` spielen, sobald sich der Wert ändert. Am Anschlag
   bleibt es still. Das gilt bei:
   - Sprechtempo schneller, langsamer und Zurücksetzen auf normal
   - Vibration ein und aus
   - Farben
   - Sprache, Effekte und Musik ein und aus
   - Ausgenommen sind Lautstärke, Stimmung und Zielhilfe.
-- [ ] `RandomScreen`: `MENU_SELECT` spielen, wenn sich Größe oder Zombieanzahl ändert.
-- [ ] Tests in `PlayGameTest` mit `RecordingSoundStage`. Erwartet wird jeweils der
+- [x] `RandomScreen`: `MENU_SELECT` spielen, wenn sich Größe oder Zombieanzahl ändert.
+- [x] Tests in `PlayGameTest` mit `RecordingSoundStage`. Erwartet wird jeweils der
   genannte Klang:
-  - [ ] Zwei-Finger-Tippen in einer Runde spielt `MENU_OPEN`.
-  - [ ] Rückkehr aus dem Hintergrund in die Pause spielt `MENU_OPEN`.
-  - [ ] Hauptmenüeintrag bestätigen spielt `MENU_OPEN`. Geprüft wird an Tutorial und
+  - [x] Zwei-Finger-Tippen in einer Runde spielt `MENU_OPEN`.
+  - [x] Rückkehr aus dem Hintergrund in die Pause spielt `MENU_OPEN`.
+  - [x] Hauptmenüeintrag bestätigen spielt `MENU_OPEN`. Geprüft wird an Tutorial und
     Optionen.
-  - [ ] „Weiter“ spielt `MENU_CLOSE`.
-  - [ ] „Hauptmenü“ in der Pause spielt `MENU_CLOSE`.
-  - [ ] „Optionen“ in der Pause spielt `MENU_OPEN`, „Zurück“ dort spielt
+  - [x] „Weiter“ spielt `MENU_CLOSE`.
+  - [x] „Hauptmenü“ in der Pause spielt `MENU_CLOSE`.
+  - [x] „Optionen“ in der Pause spielt `MENU_OPEN`, „Zurück“ dort spielt
     `MENU_CLOSE`.
-  - [ ] „Zurück“ aus dem Highscore spielt `MENU_CLOSE`.
-  - [ ] Das Hauptmenü öffnen und eine Runde aus dem Briefing starten spielen keinen
+  - [x] „Zurück“ aus dem Highscore spielt `MENU_CLOSE`.
+  - [x] Das Hauptmenü öffnen und eine Runde aus dem Briefing starten spielen keinen
     Menüklang.
-- [ ] Tests in `RandomModeTest`:
-  - [ ] „Start“ spielt `MENU_OPEN`.
-  - [ ] „Zurück“ nach einer Runde spielt `MENU_CLOSE`.
-  - [ ] Eine geänderte Größe spielt `MENU_SELECT`.
-  - [ ] Am Größen-Anschlag spielt nichts.
-- [ ] Tests für die Optionen in `PlayGameTest`:
-  - [ ] Farben umschalten spielt `MENU_SELECT`.
-  - [ ] Sprechtempo am Anschlag spielt nichts.
-  - [ ] Effekte-Lautstärke spielt nur das Hörbeispiel, ohne `MENU_SELECT`.
-  - [ ] Stimmung wechseln spielt nur ihr Hörbeispiel.
+- [x] Tests in `RandomModeTest`:
+  - [x] „Start“ spielt `MENU_OPEN`.
+  - [x] „Zurück“ nach einer Runde spielt `MENU_CLOSE`.
+  - [x] Eine geänderte Größe spielt `MENU_SELECT`.
+  - [x] Am Größen-Anschlag spielt nichts.
+- [x] Tests für die Optionen in `PlayGameTest`:
+  - [x] Farben umschalten spielt `MENU_SELECT`.
+  - [x] Sprechtempo am Anschlag spielt nichts.
+  - [x] Effekte-Lautstärke spielt nur das Hörbeispiel, ohne `MENU_SELECT`.
+  - [x] Stimmung wechseln spielt nur ihr Hörbeispiel.
 
 **Automatisierte Verifikation**:
-- [ ] `VibrationTest`, `PlayGameTest` und `RandomModeTest` grün
-- [ ] Kein Treffer mehr für `MENU_CONFIRM` und `confirm.wav` in `src/`
-- [ ] `gradlew test` grün
-- [ ] `gradlew check -x test` grün
-- [ ] `gradlew build` grün
+- [x] `VibrationTest`, `PlayGameTest` und `RandomModeTest` grün
+- [x] Kein Treffer mehr für `MENU_CONFIRM` und `confirm.wav` in `src/`
+- [x] `gradlew test` grün
+- [x] `gradlew check -x test` grün
+- [x] `gradlew build` grün
 
 **Manuelle Verifikation**:
 - [ ] Auf dem Handy klingen Pause öffnen, Hauptmenüeinträge und „Start“ mit dem neuen
@@ -511,56 +511,56 @@ Die Pause zeigt in Tutorial, Story und Zufall die aufgedeckte Karte mit Spieler 
 Ausgang, zentriert auf den Spieler und mit Zoom 5. Gesten gibt es noch keine.
 
 **Aufgaben**:
-- [ ] `WallLine` und `TileBounds` anlegen. `TileBounds.clamp` wird test-getrieben in
+- [x] `WallLine` und `TileBounds` anlegen. `TileBounds.clamp` wird test-getrieben in
   `TileBoundsTest` entwickelt:
-  - [ ] ein Punkt im Rechteck bleibt unverändert
-  - [ ] ein Punkt außerhalb wird je Achse auf den Rand gesetzt, wobei der rechte und der
+  - [x] ein Punkt im Rechteck bleibt unverändert
+  - [x] ein Punkt außerhalb wird je Achse auf den Rand gesetzt, wobei der rechte und der
     obere Rand bei `+1` liegen
-- [ ] `ExploredMap` test-getrieben in `ExploredMapTest` entwickeln, Arenen mit
+- [x] `ExploredMap` test-getrieben in `ExploredMapTest` entwickeln, Arenen mit
   `Arena.drawn`:
-  - [ ] Startkachel im Gang: Die Kachel und ihre vier geraden Nachbarn aus Boden sind
+  - [x] Startkachel im Gang: Die Kachel und ihre vier geraden Nachbarn aus Boden sind
     aufgedeckt.
-  - [ ] Eine Diagonale ist aufgedeckt, wenn eine Kachel dazwischen Boden ist, zum
+  - [x] Eine Diagonale ist aufgedeckt, wenn eine Kachel dazwischen Boden ist, zum
     Beispiel in einer Raumecke.
-  - [ ] Eine Diagonale hinter einer Wandecke bleibt verborgen, wie im Beispiel aus der
+  - [x] Eine Diagonale hinter einer Wandecke bleibt verborgen, wie im Beispiel aus der
     Diskussion.
-  - [ ] Wandlinien liegen an Kanten zwischen aufgedecktem Boden und Wand.
-  - [ ] An einer Kante zu unbekanntem Boden liegt keine Wandlinie.
-  - [ ] Am Rand der Arena (Kachelzeile oder -spalte 0) liegt eine Wandlinie.
-  - [ ] Der Ausgang ist leer, bis seine Kachel aufgedeckt ist, danach vorhanden.
-  - [ ] `bounds()` umschließt genau die aufgedeckten Kacheln.
-- [ ] `Round`: `ExploredMap` mit `rules.arena()` und `rules.exit()` erzeugen. Aufdecken
+  - [x] Wandlinien liegen an Kanten zwischen aufgedecktem Boden und Wand.
+  - [x] An einer Kante zu unbekanntem Boden liegt keine Wandlinie.
+  - [x] Am Rand der Arena (Kachelzeile oder -spalte 0) liegt eine Wandlinie.
+  - [x] Der Ausgang ist leer, bis seine Kachel aufgedeckt ist, danach vorhanden.
+  - [x] `bounds()` umschließt genau die aufgedeckten Kacheln.
+- [x] `Round`: `ExploredMap` mit `rules.arena()` und `rules.exit()` erzeugen. Aufdecken
   im Konstruktor und in `advance` nach `walk(...)`, Getter `exploredMap()`. Tests in
   `StoryRoundTest` und `RandomRoundTest`:
-  - [ ] Zum Rundenstart ist die Startkachel aufgedeckt.
-  - [ ] Nach dem Laufen sind die Kacheln entlang des Wegs aufgedeckt.
-- [ ] `MapView` mit `standard()` (5 Kacheln, Mittelpunkt `(0, 0)`) und
+  - [x] Zum Rundenstart ist die Startkachel aufgedeckt.
+  - [x] Nach dem Laufen sind die Kacheln entlang des Wegs aufgedeckt.
+- [x] `MapView` mit `standard()` (5 Kacheln, Mittelpunkt `(0, 0)`) und
   `centeredOn(Position)` anlegen. In `MapViewTest`:
-  - [ ] Die Standardstufe ist 5.
-  - [ ] `centeredOn` ändert nur den Mittelpunkt.
-- [ ] `MapPicture`, `MapScreen` sowie `Screen.permits` und `Display.redraw(MapPicture)`
+  - [x] Die Standardstufe ist 5.
+  - [x] `centeredOn` ändert nur den Mittelpunkt.
+- [x] `MapPicture`, `MapScreen` sowie `Screen.permits` und `Display.redraw(MapPicture)`
   anlegen bzw. anpassen. `RecordingDisplay` zeichnet `redraw` auf. Den Test zu
   `MapScreen` in `ScreenTest` ergänzen, dass eine leere Überschrift abgelehnt wird.
-- [ ] `PlayedLevel.hasMap()`: `true` außer bei `Arcade`.
-- [ ] `PlayGame.suspendRound()`: `pausedFacing = currentHeading().direction()`.
+- [x] `PlayedLevel.hasMap()`: `true` außer bei `Arcade`.
+- [x] `PlayGame.suspendRound()`: `pausedFacing = currentHeading().direction()`.
   `openPause()` übergibt `Optional<PausedMap>` an `PauseScreen.open`.
-- [ ] `PauseScreen` umstellen:
+- [x] `PauseScreen` umstellen:
   - `open(Optional<PausedMap>)` setzt `view = view.centeredOn(player)`.
   - `selectionScreen()` liefert bei vorhandener Karte
     `MapScreen(SpokenPause.HEADING, button, map.picture(...))`.
   - `resumeAt` und `turnTo` nutzen denselben Screen.
-- [ ] Tests in `PlayGameTest`:
-  - [ ] Die Pause im Tutorial zeigt einen `MapScreen`, dessen Spielerposition gleich
+- [x] Tests in `PlayGameTest`:
+  - [x] Die Pause im Tutorial zeigt einen `MapScreen`, dessen Spielerposition gleich
     der Rundenposition ist.
-  - [ ] Der Ansichtsmittelpunkt ist gleich der Spielerposition, der Zoom ist 5.
-  - [ ] Die Blickrichtung im Bild ist die Richtung beim Anhalten, auch wenn man sich in
+  - [x] Der Ansichtsmittelpunkt ist gleich der Spielerposition, der Zoom ist 5.
+  - [x] Die Blickrichtung im Bild ist die Richtung beim Anhalten, auch wenn man sich in
     der Pause dreht.
-  - [ ] Die Pause in Arcade zeigt einen `MenuScreen`.
-  - [ ] Beim Drehen in der Pause wird ein `MapScreen` mit dem neuen Knopf gleitend
+  - [x] Die Pause in Arcade zeigt einen `MenuScreen`.
+  - [x] Beim Drehen in der Pause wird ein `MapScreen` mit dem neuen Knopf gleitend
     gezeigt.
-  - [ ] Pause nach der Rückkehr aus dem Hintergrund zeigt die Karte.
-  - [ ] Nach den Optionen zurück in die Pause zeigt wieder die Karte.
-- [ ] `index.html` anpassen:
+  - [x] Pause nach der Rückkehr aus dem Hintergrund zeigt die Karte.
+  - [x] Nach den Optionen zurück in die Pause zeigt wieder die Karte.
+- [x] `index.html` anpassen:
   - Variablen `--map-floor`, `--map-wall`, `--map-player` und `--map-exit-blink` für
     beide Schemata, mit den Werten aus den Akzeptanzkriterien. `--map-exit-blink` ist
     `#ffffff` bzw. `#000000`.
@@ -572,7 +572,7 @@ Ausgang, zentriert auf den Spieler und mit Zoom 5. Gesten gibt es noch keine.
     Zeile 3 mit fester Höhe von etwa `clamp(4.5rem, 12dvh, 7rem)`. `#footer` sitzt in
     Zeile 4.
   - Die Überschrift wird klein, wie `.briefing-heading`.
-- [ ] `MapCanvas` (infrastructure/page) zeichnet ein `MapPicture`:
+- [x] `MapCanvas` (infrastructure/page) zeichnet ein `MapPicture`:
   - Größe: Pixel je Kachel = kürzere Seite des Canvas / `tilesAcross`. Der
     Ansichtsmittelpunkt liegt in der Canvas-Mitte, „vorne“ zeigt nach oben. Gerechnet
     wird mit `devicePixelRatio`.
@@ -591,21 +591,21 @@ Ausgang, zentriert auf den Spieler und mit Zoom 5. Gesten gibt es noch keine.
     zwischen `--accent` und `--map-exit-blink` gewechselt. Gilt
     `prefers-reduced-motion: reduce`, bleibt `--accent`.
   - Bei `resize` wird das letzte Bild neu gezeichnet.
-- [ ] `PageScreen` anpassen:
+- [x] `PageScreen` anpassen:
   - Für `MapScreen` werden `data-screen="map"` gesetzt, `#map-frame` sichtbar gemacht
     und der Knopf im Slot gezeigt.
   - `slide` lässt nur den Slot gleiten und zeichnet die Karte neu.
   - Bei allen anderen Screens wird `#map-frame` versteckt und das Blinken gestoppt.
   - `redraw(MapPicture)` zeichnet nur den Canvas neu.
   - `showHeadingOf` und `slotOf` werden um `MapScreen` ergänzt.
-- [ ] `PageDisplay.redraw` an `PageScreen` weiterleiten.
+- [x] `PageDisplay.redraw` an `PageScreen` weiterleiten.
 
 **Automatisierte Verifikation**:
-- [ ] `TileBoundsTest`, `ExploredMapTest`, `MapViewTest` und `ScreenTest` grün
-- [ ] neue Fälle in `StoryRoundTest`, `RandomRoundTest` und `PlayGameTest` grün
-- [ ] `gradlew test` grün
-- [ ] `gradlew check -x test` grün, einschließlich Architekturtest
-- [ ] `gradlew build` grün (TeaVM)
+- [x] `TileBoundsTest`, `ExploredMapTest`, `MapViewTest` und `ScreenTest` grün
+- [x] neue Fälle in `StoryRoundTest`, `RandomRoundTest` und `PlayGameTest` grün
+- [x] `gradlew test` grün
+- [x] `gradlew check -x test` grün, einschließlich Architekturtest
+- [x] `gradlew build` grün (TeaVM)
 
 **Manuelle Verifikation**:
 - [ ] Im Story-Level 2 zeigt die Pause nach einigen Schritten die erkundeten Gänge in
@@ -626,11 +626,11 @@ Die Karte lässt sich mit zwei Fingern zoomen und mit einem Finger verschieben. 
 Zoomstufe bleibt bis zum Neuladen erhalten.
 
 **Aufgaben**:
-- [ ] `ScreenArea` mit `contains(TouchSample)` und `shorterSide()` sowie `ScreenPoint`
+- [x] `ScreenArea` mit `contains(TouchSample)` und `shorterSide()` sowie `ScreenPoint`
   anlegen. Dazu Tests in `ScreenAreaTest`.
-- [ ] `ScreenSize`: Komponente `Optional<ScreenArea> mapFrame` mit Konstruktor ohne
+- [x] `ScreenSize`: Komponente `Optional<ScreenArea> mapFrame` mit Konstruktor ohne
   Rahmen. In `ScreenSizeTest` ergänzen, dass der Rahmen standardmäßig fehlt.
-- [ ] `MapView` test-getrieben in `MapViewTest` erweitern:
+- [x] `MapView` test-getrieben in `MapViewTest` erweitern:
   ```java
   public MapView panned(double rightwardPixels, double downwardPixels,
                         ScreenArea frame, TileBounds bounds)
@@ -638,73 +638,73 @@ Zoomstufe bleibt bis zum Neuladen erhalten.
                          double spread, ScreenArea frame, TileBounds bounds)
   public Optional<Sound> zoomSoundTowards(MapView next)
   ```
-  - [ ] Verschieben um eine kürzere Rahmenseite nach rechts bewegt den Mittelpunkt um
+  - [x] Verschieben um eine kürzere Rahmenseite nach rechts bewegt den Mittelpunkt um
     `tilesAcross` Meter nach links. Ein Ziehen nach unten bewegt ihn nach vorne (oben
     auf der Karte).
-  - [ ] Verschieben hält den Mittelpunkt in `bounds`.
-  - [ ] Spreizen um den Faktor 2 halbiert `tilesAcross`, Zusammenziehen verdoppelt es.
-  - [ ] `tilesAcross` bleibt zwischen 3 und 10.
-  - [ ] Der Kartenpunkt unter `midpointBefore` liegt danach unter `midpointAfter`,
+  - [x] Verschieben hält den Mittelpunkt in `bounds`.
+  - [x] Spreizen um den Faktor 2 halbiert `tilesAcross`, Zusammenziehen verdoppelt es.
+  - [x] `tilesAcross` bleibt zwischen 3 und 10.
+  - [x] Der Kartenpunkt unter `midpointBefore` liegt danach unter `midpointAfter`,
     sowohl bei reinem Zoom als auch bei Zoom mit Verschiebung.
-  - [ ] Nach dem Zoomen hält die Ansicht den Mittelpunkt in `bounds`.
-  - [ ] Ein Wechsel des ganzzahligen Anteils ergibt `MAP_ZOOM_IN` (z. B. 5,0 → 4,9)
+  - [x] Nach dem Zoomen hält die Ansicht den Mittelpunkt in `bounds`.
+  - [x] Ein Wechsel des ganzzahligen Anteils ergibt `MAP_ZOOM_IN` (z. B. 5,0 → 4,9)
     bzw. `MAP_ZOOM_OUT` (z. B. 5,9 → 6,0). Ohne Wechsel kommt nichts, auch am
     Anschlag (10 → 10) nicht.
-- [ ] `TouchOutcome.Panned` und `TouchOutcome.Pinched` anlegen.
-- [ ] `TouchSession.fingerMoved(int, TouchSample, ScreenSize)` test-getrieben in
+- [x] `TouchOutcome.Panned` und `TouchOutcome.Pinched` anlegen.
+- [x] `TouchSession.fingerMoved(int, TouchSample, ScreenSize)` test-getrieben in
   `TouchSessionTest`:
-  - [ ] Setzt der erste Finger im `mapFrame` auf und bewegt sich, kommt `Panned` mit
+  - [x] Setzt der erste Finger im `mapFrame` auf und bewegt sich, kommt `Panned` mit
     der Differenz zum vorigen Sample.
-  - [ ] Setzt der erste Finger außerhalb des Rahmens oder ganz ohne Rahmen auf, ergibt
+  - [x] Setzt der erste Finger außerhalb des Rahmens oder ganz ohne Rahmen auf, ergibt
     eine Bewegung nichts. Das Wischen wird beim Abheben wie bisher erkannt.
-  - [ ] Ein Wisch, der auf der Karte begann, meldet beim Abheben nur `HoldEnded`, aber
+  - [x] Ein Wisch, der auf der Karte begann, meldet beim Abheben nur `HoldEnded`, aber
     keine Geste.
-  - [ ] Ein Tippen auf der Karte meldet beim Abheben weiterhin `TAP_TOP` oder
+  - [x] Ein Tippen auf der Karte meldet beim Abheben weiterhin `TAP_TOP` oder
     `TAP_BOTTOM`.
-  - [ ] Liegt der erste Finger auf der Karte und bewegt sich der zweite oder der erste
+  - [x] Liegt der erste Finger auf der Karte und bewegt sich der zweite oder der erste
     Finger, kommt `Pinched` mit dem Mittelpunkt vorher und nachher und der Spreizung
     (Abstand nachher geteilt durch Abstand vorher).
-  - [ ] Bei zwei Fingern kommt kein `Panned` mehr.
-  - [ ] Hebt der zweite Finger ab, während der erste liegen bleibt, verschiebt der
+  - [x] Bei zwei Fingern kommt kein `Panned` mehr.
+  - [x] Hebt der zweite Finger ab, während der erste liegen bleibt, verschiebt der
     erste wieder (`Panned`).
-  - [ ] Bewegungen unbekannter oder weiterer Finger ergeben nichts.
-  - [ ] Die bisherigen Fälle aus LF-034 bleiben grün.
-- [ ] `PauseScreen` erweitern:
+  - [x] Bewegungen unbekannter oder weiterer Finger ergeben nichts.
+  - [x] Die bisherigen Fälle aus LF-034 bleiben grün.
+- [x] `PauseScreen` erweitern:
   - `pan(Panned)` und `pinch(Pinched)` berechnen die neue Ansicht mit
     `map.bounds()` und spielen den Zoom-Klang über `SoundCue.atListener`.
   - Danach rufen sie `display.redraw(...)` auf.
   - Ohne Karte bewirken sie nichts.
   - Das Feld `view` bleibt über `open` hinweg erhalten. Nur der Mittelpunkt wird neu
     gesetzt.
-- [ ] `PlayGame` erweitern:
+- [x] `PlayGame` erweitern:
   - `onFingerMoved(int, TouchSample, ScreenSize)` leitet an `TouchSession` weiter.
   - `respondTo` reicht `Panned` und `Pinched` in `PAUSED` an `PauseScreen` weiter und
     ignoriert sie sonst.
-- [ ] Tests in `PlayGameTest`. Der Test-Bildschirm hat dafür einen `mapFrame`:
-  - [ ] Ziehen auf der Karte verschiebt die Ansicht (`redraw` mit neuem Mittelpunkt).
-  - [ ] Ein schnelles Ziehen nach oben auf der Karte sagt keinen Status an.
-  - [ ] Ein Wisch nach oben außerhalb der Karte sagt den Status an.
-  - [ ] Spreizen mit zwei Fingern zoomt hinein und spielt `MAP_ZOOM_IN`.
-  - [ ] Die Zoomstufe bleibt nach „Weiter“ und erneutem Pausieren erhalten, auch in
+- [x] Tests in `PlayGameTest`. Der Test-Bildschirm hat dafür einen `mapFrame`:
+  - [x] Ziehen auf der Karte verschiebt die Ansicht (`redraw` mit neuem Mittelpunkt).
+  - [x] Ein schnelles Ziehen nach oben auf der Karte sagt keinen Status an.
+  - [x] Ein Wisch nach oben außerhalb der Karte sagt den Status an.
+  - [x] Spreizen mit zwei Fingern zoomt hinein und spielt `MAP_ZOOM_IN`.
+  - [x] Die Zoomstufe bleibt nach „Weiter“ und erneutem Pausieren erhalten, auch in
     einer neuen Runde. Der Mittelpunkt steht dann wieder auf dem Spieler.
-  - [ ] Ein Tippen auf der Karte bestätigt „Weiter“.
-  - [ ] In Arcade bewirkt Ziehen in der Pause nichts.
-- [ ] `TouchInput`:
+  - [x] Ein Tippen auf der Karte bestätigt „Weiter“.
+  - [x] In Arcade bewirkt Ziehen in der Pause nichts.
+- [x] `TouchInput`:
   - `touchmove` meldet je geändertem Finger `onFingerMoved`, mit weiterhin
     `preventDefault`.
   - `currentScreen()` ergänzt `mapFrame` aus dem übergebenen Supplier.
-- [ ] `PageScreen.mapFrame()`: Ist `#map-frame` sichtbar, liefert sie
+- [x] `PageScreen.mapFrame()`: Ist `#map-frame` sichtbar, liefert sie
   `getBoundingClientRect()` des Canvas als `ScreenArea`, sonst `Optional.empty()`.
-- [ ] `LurkingFear`: `failures.guarding(game::onFingerMoved)` und `screen::mapFrame`
+- [x] `LurkingFear`: `failures.guarding(game::onFingerMoved)` und `screen::mapFrame`
   verdrahten. `PageScreen.current()` wird dafür einmal erzeugt und geteilt.
-- [ ] `docs/notes.txt`: „Karte im Pausemenü.“ auf `x` setzen und nach DONE verschieben.
+- [x] `docs/notes.txt`: „Karte im Pausemenü.“ auf `x` setzen und nach DONE verschieben.
 
 **Automatisierte Verifikation**:
-- [ ] `ScreenAreaTest`, `ScreenSizeTest`, `MapViewTest` und `TouchSessionTest` grün
-- [ ] neue Fälle in `PlayGameTest` grün
-- [ ] `gradlew test` grün
-- [ ] `gradlew check -x test` grün
-- [ ] `gradlew build` grün
+- [x] `ScreenAreaTest`, `ScreenSizeTest`, `MapViewTest` und `TouchSessionTest` grün
+- [x] neue Fälle in `PlayGameTest` grün
+- [x] `gradlew test` grün
+- [x] `gradlew check -x test` grün
+- [x] `gradlew build` grün
 
 **Manuelle Verifikation**:
 - [ ] Auf dem Handy zoomt die Karte mit zwei Fingern flüssig, und der Punkt zwischen
@@ -727,48 +727,48 @@ den Ausgang. Eine neue Option schaltet zwischen Himmelsrichtungen und relativen
 Richtungen um.
 
 **Aufgaben**:
-- [ ] `CompassDirection` test-getrieben in `CompassDirectionTest`:
+- [x] `CompassDirection` test-getrieben in `CompassDirectionTest`:
   - Die Werte sind `NORTH`, `NORTH_EAST`, `EAST`, `SOUTH_EAST`, `SOUTH`, `SOUTH_WEST`,
     `WEST` und `NORTH_WEST`.
   - `static CompassDirection of(Angle)` rundet in 45°-Fächern.
-  - [ ] 0° und 22° ergeben `NORTH`, 23° ergibt `NORTH_EAST`, 180° und -180° ergeben
+  - [x] 0° und 22° ergeben `NORTH`, 23° ergibt `NORTH_EAST`, 180° und -180° ergeben
     `SOUTH`, -90° ergibt `WEST`.
   - `Angle center()` liefert die Mitte des Fächers.
   - `boolean isMain()` gilt für die vier Hauptrichtungen.
-- [ ] `DirectionStyle` (`COMPASS` und `RELATIVE`) mit `toggled()` anlegen. Dazu ein
+- [x] `DirectionStyle` (`COMPASS` und `RELATIVE`) mit `toggled()` anlegen. Dazu ein
   Test in `DirectionStyleTest`.
-- [ ] `GameSettings` erweitern:
+- [x] `GameSettings` erweitern:
   - Neue Komponente `DirectionStyle directions` und Methode `withDirections(...)`.
   - `defaults()` setzt `COMPASS`.
   - Alle bestehenden `with…`-Methoden geben das neue Feld weiter.
   - Dazu Tests in `GameSettingsTest`.
-- [ ] `SettingsFormat` um den Schlüssel `directions=compass|relative` erweitern.
+- [x] `SettingsFormat` um den Schlüssel `directions=compass|relative` erweitern.
   - Fehlt er, gilt `COMPASS`.
   - Dazu Tests im bestehenden Test des Formats: Hin- und Rückweg sowie ein alter
     Text ohne Schlüssel.
-- [ ] `OptionsItem.DIRECTIONS` direkt nach `AIM_ASSIST` einfügen, ohne Kanal. In
+- [x] `OptionsItem.DIRECTIONS` direkt nach `AIM_ASSIST` einfügen, ohne Kanal. In
   `OptionsItemTest` die Reihenfolge anpassen.
-- [ ] `SpokenOptions` erweitern:
+- [x] `SpokenOptions` erweitern:
   - Name „Richtungen“.
   - Zustände „Richtungen Himmelsrichtungen.“ und „Richtungen relativ.“
   - Ein Hinweis wie bei den Farben.
   - Eine Grenzansage `directionsLimit(...)`.
-- [ ] `OptionsScreen` erweitern:
+- [x] `OptionsScreen` erweitern:
   - Tippen schaltet um.
   - Wischen nach rechts wählt „Himmelsrichtungen“, Wischen nach links wählt
     „relativ“.
   - Am Anschlag kommt die Grenzansage.
   - Bei einer Änderung spielt `MENU_SELECT` (siehe Phase 1).
   - Ein Getter `directions()` gibt den Wert heraus.
-- [ ] `Arena` erweitern, test-getrieben in `ArenaTest`:
-  - [ ] `roomTiles()` liefert die Menge aller Bodenkacheln, die zu einem 2×2-Bodenblock
+- [x] `Arena` erweitern, test-getrieben in `ArenaTest`:
+  - [x] `roomTiles()` liefert die Menge aller Bodenkacheln, die zu einem 2×2-Bodenblock
     gehören. Ein 1 Kachel breiter Gang gehört nicht dazu, ein 3×3-Block gehört ganz
     dazu.
-  - [ ] `roomAround(Tile)` liefert `Optional<Set<Tile>>` mit der zusammenhängenden
+  - [x] `roomAround(Tile)` liefert `Optional<Set<Tile>>` mit der zusammenhängenden
     Raumfläche (Nachbarn geradeaus) bzw. `Optional.empty()` im Gang.
-  - [ ] `tilesCrossed(Position, Angle)` liefert die Kacheln, die ein Strahl bis zur Wand
+  - [x] `tilesCrossed(Position, Angle)` liefert die Kacheln, die ein Strahl bis zur Wand
     durchquert, mit demselben Verfahren wie `wallHitFrom`.
-- [ ] `Surroundings` als Domänenbericht anlegen:
+- [x] `Surroundings` als Domänenbericht anlegen:
   ```java
   public record Surroundings(
       CompassDirection facing,
@@ -791,25 +791,25 @@ Richtungen um.
   - `RoomSize` bekommt die Breite (Ost–West) und die Tiefe (Nord–Süd).
   - Richtungen stehen als `Angle` im Bericht. Die Benennung übernimmt
     `SpokenSurroundings`.
-- [ ] `ExploredMap.surroundingsOf(Position player, Angle facing, DirectionStyle style)`
+- [x] `ExploredMap.surroundingsOf(Position player, Angle facing, DirectionStyle style)`
   test-getrieben in `SurroundingsTest`. Für die Messrichtungen der Wände gilt:
   `COMPASS` misst 0°, 90°, 180° und -90°, `RELATIVE` misst `facing`, `facing + 90°`,
   `facing + 180°` und `facing - 90°`.
-  - [ ] Die Blickrichtung 30° ergibt `NORTH_EAST`.
-  - [ ] Eine Wand 1,3 m entfernt wird auf 1,5 m gerundet.
-  - [ ] Eine Wand 0,1 m entfernt ergibt mindestens 0,5 m.
-  - [ ] Eine Wand hinter einer unaufgedeckten Kachel ergibt eine leere `distance`.
-  - [ ] Im relativen Modus wird entlang `facing` gemessen, also schräg, wenn der Blick
+  - [x] Die Blickrichtung 30° ergibt `NORTH_EAST`.
+  - [x] Eine Wand 1,3 m entfernt wird auf 1,5 m gerundet.
+  - [x] Eine Wand 0,1 m entfernt ergibt mindestens 0,5 m.
+  - [x] Eine Wand hinter einer unaufgedeckten Kachel ergibt eine leere `distance`.
+  - [x] Im relativen Modus wird entlang `facing` gemessen, also schräg, wenn der Blick
     schräg liegt.
-  - [ ] Im ganz aufgedeckten 3×4-Raum ist `Room.size` gleich `RoomSize(3, 4)`.
-  - [ ] Im teilweise aufgedeckten Raum ist `Room.size` leer.
-  - [ ] `Room.passages` enthält die Hauptrichtungen der Raumseiten, an denen ein
+  - [x] Im ganz aufgedeckten 3×4-Raum ist `Room.size` gleich `RoomSize(3, 4)`.
+  - [x] Im teilweise aufgedeckten Raum ist `Room.size` leer.
+  - [x] `Room.passages` enthält die Hauptrichtungen der Raumseiten, an denen ein
     aufgedeckter Gang anschließt, und keine Gänge, die noch unbekannt sind.
-  - [ ] Im Gang enthält `Passage.continuations` die Hauptrichtungen der aufgedeckten
+  - [x] Im Gang enthält `Passage.continuations` die Hauptrichtungen der aufgedeckten
     Bodennachbarn der eigenen Kachel.
-  - [ ] Ein aufgedeckter Ausgang ergibt eine Peilung und eine Entfernung in ganzen
+  - [x] Ein aufgedeckter Ausgang ergibt eine Peilung und eine Entfernung in ganzen
     Metern. Ein unaufgedeckter Ausgang ergibt nichts.
-- [ ] `SpokenSurroundings` (application) test-getrieben in `SpokenSurroundingsTest`:
+- [x] `SpokenSurroundings` (application) test-getrieben in `SpokenSurroundingsTest`:
   - Die Methode ist `static Announcement of(Surroundings, Angle facing, DirectionStyle)`.
   - Richtungsnamen mit `COMPASS`: Norden, Nordosten, Osten, Südosten, Süden,
     Südwesten, Westen, Nordwesten.
@@ -818,43 +818,43 @@ Richtungen um.
   - Eine Peilung wird relativ zu `facing` in 45°-Fächer gerundet. Gänge werden auf
     Hauptrichtungen gerundet.
   - Die Zahlen werden deutsch geschrieben, also „1,5“ und „3“.
-  - [ ] Mit Himmelsrichtungen im Raum lautet die Ansage: „Du schaust nach Nordosten.
+  - [x] Mit Himmelsrichtungen im Raum lautet die Ansage: „Du schaust nach Nordosten.
     Wand Norden 1,5 Meter, Osten unbekannt, Süden 0,5, Westen 1. Raum 3 mal 4 Meter.
     Gänge nach Norden und Westen. Ausgang Nordosten, 4 Meter.“
-  - [ ] Relativ im Gang lautet die Ansage: „Du schaust nach Osten. Wand vorne 0,5
+  - [x] Relativ im Gang lautet die Ansage: „Du schaust nach Osten. Wand vorne 0,5
     Meter, rechts unbekannt, hinten 0,5, links unbekannt. Gang nach rechts und links.“
-  - [ ] Ist die erste Wand unbekannt, steht „Meter“ hinter der ersten genannten Zahl,
+  - [x] Ist die erste Wand unbekannt, steht „Meter“ hinter der ersten genannten Zahl,
     zum Beispiel „Wand Norden unbekannt, Osten 3 Meter, …“.
-  - [ ] Bei unbekannter Raumgröße heißt es „Raumgröße noch unbekannt.“
-  - [ ] Ein einziger Gang lautet „Gang nach Norden.“ bzw. „Gänge nach …“ bei mehreren.
-  - [ ] Im Raum ohne bekannte Gänge entfällt der Gangsatz.
-- [ ] `PauseScreen` erweitern:
+  - [x] Bei unbekannter Raumgröße heißt es „Raumgröße noch unbekannt.“
+  - [x] Ein einziger Gang lautet „Gang nach Norden.“ bzw. „Gänge nach …“ bei mehreren.
+  - [x] Im Raum ohne bekannte Gänge entfällt der Gangsatz.
+- [x] `PauseScreen` erweitern:
   - Neu ist `describeSurroundings(DirectionStyle)`. Ohne Karte bewirkt sie nichts.
   - Mit Karte sagt sie `SpokenSurroundings.of(map.map().surroundingsOf(...), ...)` an.
   - Die Hilfe beim Öffnen und bei `describe` bekommt mit Karte den Zusatz „mit zwei
     Fingern tippen beschreibt die Umgebung“. Der Text steht einmal in `SpokenPause`.
-- [ ] `PlayGame.respondInPause`: `TWO_FINGER_TAP` ruft
+- [x] `PlayGame.respondInPause`: `TWO_FINGER_TAP` ruft
   `pauseScreen.describeSurroundings(options.directions())` auf.
-- [ ] Tests in `PlayGameTest`:
-  - [ ] Ein Zwei-Finger-Tippen in der Pause im Tutorial sagt eine Ansage, die mit „Du
+- [x] Tests in `PlayGameTest`:
+  - [x] Ein Zwei-Finger-Tippen in der Pause im Tutorial sagt eine Ansage, die mit „Du
     schaust nach Norden.“ beginnt.
-  - [ ] Nach dem Umschalten auf „relativ“ in den Optionen aus der Pause enthält die
+  - [x] Nach dem Umschalten auf „relativ“ in den Optionen aus der Pause enthält die
     Ansage „Wand vorne“.
-  - [ ] In Arcade bewirkt ein Zwei-Finger-Tippen in der Pause nichts. Der Test aus
+  - [x] In Arcade bewirkt ein Zwei-Finger-Tippen in der Pause nichts. Der Test aus
     LF-034 „Zwei-Finger-Tippen in der Pause bewirkt nichts“ wird dafür auf Arcade
     umgestellt.
-  - [ ] Die Pausenhilfe enthält mit Karte den Zusatz, in Arcade nicht.
-  - [ ] Die Option „Richtungen“ wird gespeichert und nach einem Neustart
+  - [x] Die Pausenhilfe enthält mit Karte den Zusatz, in Arcade nicht.
+  - [x] Die Option „Richtungen“ wird gespeichert und nach einem Neustart
     wiederhergestellt (`InMemorySettingsStore`).
 
 **Automatisierte Verifikation**:
-- [ ] `CompassDirectionTest`, `DirectionStyleTest`, `GameSettingsTest`,
+- [x] `CompassDirectionTest`, `DirectionStyleTest`, `GameSettingsTest`,
   `OptionsItemTest`, `ArenaTest`, `SurroundingsTest` und `SpokenSurroundingsTest` grün
-- [ ] Test des Einstellungsformats grün
-- [ ] neue Fälle in `PlayGameTest` grün
-- [ ] `gradlew test` grün
-- [ ] `gradlew check -x test` grün
-- [ ] `gradlew build` grün
+- [x] Test des Einstellungsformats grün
+- [x] neue Fälle in `PlayGameTest` grün
+- [x] `gradlew test` grün
+- [x] `gradlew check -x test` grün
+- [x] `gradlew build` grün
 
 **Manuelle Verifikation**:
 - [ ] Im Zufallsmodus beschreibt ein Zwei-Finger-Tippen in der Pause Blickrichtung,

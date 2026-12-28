@@ -157,6 +157,7 @@ x Raumgeräusche, offene Fenster mit heulendem Wind, blinkende Neonröhren, etc.
 x Wand-Dotz-Sound nur, wenn der Winkel frontal <= 45° ist.
 x Randomize-Modus einbauen: Levelgröße und Anzahl der Gegner wählbar machen.
 x Rückwärts laufen.
+x Karte im Pausemenü.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -199,7 +200,6 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
   - Bewegung des Spielers (später): flüssig, nicht springend von Kachel zu Kachel. Positionen sind deshalb
   nicht an Kachelmitten gebunden.
 - Android (LF-011): Richtungshören (M1) und Zielgenauigkeit (M4) auf einem echten Android-Gerät prüfen.
-- Karte im Pausemenü.
 - Wände in Draufsicht im Spiel.
 - Raumklänge im niedlichen Modus eventuell anpassen.
 m Musik für Startscreens ändern.
@@ -212,3 +212,5 @@ m Musik für Startscreens ändern.
   Fenster mehr gibt.
 - Zombies stehen wieder auf.
 - Tresorrätsel.
+- PC-Modus einbauen, damit man das Spiel auch auf dem PC mit Tastatur spielen kann.
+- Buttons anpassen, z. B. roter statt weißer Rahmen.

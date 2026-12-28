@@ -2,6 +2,7 @@ package lurkingfear.game.application;
 
 import java.util.List;
 import java.util.Optional;
+import lurkingfear.game.domain.Angle;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Button;
 import lurkingfear.game.domain.Calendar;
@@ -112,6 +113,7 @@ public final class PlayGame {
   private Optional<PlayerStatus> shownStatus = Optional.empty();
   private boolean walkingTouch;
   private boolean randomMenuOpenedFromMainMenu;
+  private Angle pausedFacing = new Angle(0);
 
   public PlayGame(
       Speaker speaker,
@@ -187,6 +189,10 @@ public final class PlayGame {
     respondTo(touches.fingerDown(finger, sample, screen));
   }
 
+  public void onFingerMoved(int finger, TouchSample sample, ScreenSize screen) {
+    respondTo(touches.fingerMoved(finger, sample, screen));
+  }
+
   public void onFingerUp(int finger, TouchSample sample, ScreenSize screen) {
     respondTo(touches.fingerUp(finger, sample, screen));
   }
@@ -204,6 +210,16 @@ public final class PlayGame {
         case TouchOutcome.Recognized recognized -> {
           if (!holdWalked) {
             respondTo(recognized.gesture());
+          }
+        }
+        case TouchOutcome.Panned panned -> {
+          if (phase == Phase.PAUSED) {
+            pauseScreen.pan(panned);
+          }
+        }
+        case TouchOutcome.Pinched pinched -> {
+          if (phase == Phase.PAUSED) {
+            pauseScreen.pinch(pinched);
           }
         }
       }
@@ -305,7 +321,7 @@ public final class PlayGame {
     if (gesture.isTap() && randomScreen.isBackSelected()) {
       returnFromRandomMenu();
     } else if (gesture.isTap() && randomScreen.isStartSelected()) {
-      stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+      stage.play(SoundCue.atListener(Sound.MENU_OPEN));
       RandomSetup setup = randomScreen.setup();
       openBriefing(
           new PlayedLevel.Random(
@@ -321,7 +337,7 @@ public final class PlayGame {
     if (randomMenuOpenedFromMainMenu) {
       returnToMainMenu();
     } else {
-      stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+      stage.play(SoundCue.atListener(Sound.MENU_CLOSE));
       openMainMenu();
     }
   }
@@ -363,7 +379,9 @@ public final class PlayGame {
   }
 
   private void respondInPause(Gesture gesture) {
-    if (gesture.isTap()) {
+    if (gesture == Gesture.TWO_FINGER_TAP) {
+      pauseScreen.describeSurroundings(options.directions());
+    } else if (gesture.isTap()) {
       pauseScreen
           .selected()
           .ifPresentOrElse(
@@ -383,6 +401,7 @@ public final class PlayGame {
     stage.ambience(List.of());
     roundTime.pause(clock.now());
     music.muffle();
+    pausedFacing = currentHeading().direction();
     phase = Phase.SUSPENDED;
   }
 
@@ -390,7 +409,13 @@ public final class PlayGame {
     roundFront = front;
     fixFront();
     phase = Phase.PAUSED;
-    pauseScreen.open();
+    pauseScreen.open(pausedMap());
+  }
+
+  private Optional<PausedMap> pausedMap() {
+    return level.hasMap()
+        ? Optional.of(new PausedMap(round.exploredMap(), round.playerPosition(), pausedFacing))
+        : Optional.empty();
   }
 
   private void confirmInPause(PauseMenuItem item) {
@@ -398,7 +423,7 @@ public final class PlayGame {
       case CONTINUE -> resumeRound();
       case OPTIONS -> openOptionsFromPause();
       case MAIN_MENU -> {
-        stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+        stage.play(SoundCue.atListener(Sound.MENU_CLOSE));
         music.unmuffle();
         openMainMenu();
       }
@@ -406,7 +431,7 @@ public final class PlayGame {
   }
 
   private void openOptionsFromPause() {
-    stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+    stage.play(SoundCue.atListener(Sound.MENU_OPEN));
     pauseFront = front;
     fixFront();
     phase = Phase.IN_OPTIONS;
@@ -414,14 +439,14 @@ public final class PlayGame {
   }
 
   private void returnToPause() {
-    stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+    stage.play(SoundCue.atListener(Sound.MENU_CLOSE));
     front = pauseFront;
     phase = Phase.PAUSED;
     pauseScreen.resumeAt(currentHeading());
   }
 
   private void resumeRound() {
-    stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+    stage.play(SoundCue.atListener(Sound.MENU_CLOSE));
     roundTime.resume(clock.now());
     music.unmuffle();
     front = roundFront;
@@ -503,7 +528,7 @@ public final class PlayGame {
   }
 
   private void confirm(MainMenuItem item) {
-    stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+    stage.play(SoundCue.atListener(Sound.MENU_OPEN));
     switch (item) {
       case TUTORIAL -> openBriefing(new PlayedLevel.Tutorial(), Loadout.fresh());
       case STORY -> openBriefing(new PlayedLevel.Story(StoryLevel.ONE), Loadout.fresh());
@@ -531,7 +556,7 @@ public final class PlayGame {
   }
 
   private void returnToMainMenu() {
-    stage.play(SoundCue.atListener(Sound.MENU_CONFIRM));
+    stage.play(SoundCue.atListener(Sound.MENU_CLOSE));
     front = mainMenuFront;
     mainMenu.resumeAt(currentHeading());
     showMainMenu();

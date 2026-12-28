@@ -1,6 +1,9 @@
 package lurkingfear.game.infrastructure.touch;
 
+import java.util.Optional;
 import java.util.function.IntConsumer;
+import java.util.function.Supplier;
+import lurkingfear.game.domain.ScreenArea;
 import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.TouchSample;
 import org.teavm.jso.JSBody;
@@ -14,24 +17,35 @@ import org.teavm.jso.dom.events.TouchEvent;
 public final class TouchInput {
 
   private final FingerListener onFingerDown;
+  private final FingerListener onFingerMoved;
   private final FingerListener onFingerUp;
   private final IntConsumer onFingerCancelled;
+  private final Supplier<Optional<ScreenArea>> mapFrame;
 
   private TouchInput(
-      FingerListener onFingerDown, FingerListener onFingerUp, IntConsumer onFingerCancelled) {
+      FingerListener onFingerDown,
+      FingerListener onFingerMoved,
+      FingerListener onFingerUp,
+      IntConsumer onFingerCancelled,
+      Supplier<Optional<ScreenArea>> mapFrame) {
     this.onFingerDown = onFingerDown;
+    this.onFingerMoved = onFingerMoved;
     this.onFingerUp = onFingerUp;
     this.onFingerCancelled = onFingerCancelled;
+    this.mapFrame = mapFrame;
   }
 
   public static void attach(
       EventTarget surface,
       FingerListener onFingerDown,
+      FingerListener onFingerMoved,
       FingerListener onFingerUp,
-      IntConsumer onFingerCancelled) {
-    TouchInput input = new TouchInput(onFingerDown, onFingerUp, onFingerCancelled);
+      IntConsumer onFingerCancelled,
+      Supplier<Optional<ScreenArea>> mapFrame) {
+    TouchInput input =
+        new TouchInput(onFingerDown, onFingerMoved, onFingerUp, onFingerCancelled, mapFrame);
     listenWithoutBrowserGestures(surface, "touchstart", input::touchStarted);
-    listenWithoutBrowserGestures(surface, "touchmove", TouchEvent::preventDefault);
+    listenWithoutBrowserGestures(surface, "touchmove", input::touchMoved);
     listenWithoutBrowserGestures(surface, "touchend", input::touchEnded);
     listenWithoutBrowserGestures(surface, "touchcancel", input::touchCancelled);
   }
@@ -39,6 +53,11 @@ public final class TouchInput {
   private void touchStarted(TouchEvent event) {
     event.preventDefault();
     report(event.getChangedTouches(), onFingerDown);
+  }
+
+  private void touchMoved(TouchEvent event) {
+    event.preventDefault();
+    report(event.getChangedTouches(), onFingerMoved);
   }
 
   private void touchEnded(TouchEvent event) {
@@ -53,7 +72,7 @@ public final class TouchInput {
     }
   }
 
-  private static void report(JSArrayReader<Touch> changed, FingerListener listener) {
+  private void report(JSArrayReader<Touch> changed, FingerListener listener) {
     ScreenSize screen = currentScreen();
     for (int index = 0; index < changed.getLength(); index++) {
       Touch touch = changed.get(index);
@@ -65,9 +84,9 @@ public final class TouchInput {
     return new TouchSample(touch.getClientX(), touch.getClientY(), System.currentTimeMillis());
   }
 
-  private static ScreenSize currentScreen() {
+  private ScreenSize currentScreen() {
     Window window = Window.current();
-    return new ScreenSize(window.getInnerWidth(), window.getInnerHeight());
+    return new ScreenSize(window.getInnerWidth(), window.getInnerHeight(), mapFrame.get());
   }
 
   private static void listenWithoutBrowserGestures(

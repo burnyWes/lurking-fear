@@ -24,6 +24,8 @@ import lurkingfear.game.domain.RecordScreen;
 import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.SeededRandomness;
+import lurkingfear.game.domain.Sound;
+import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.Tile;
 import lurkingfear.game.domain.TouchSample;
 import lurkingfear.game.domain.TouchTrace;
@@ -278,6 +280,53 @@ class RandomModeTest {
 
     touch(game, tap());
     assertThat(display.lastScreen()).isInstanceOf(BriefingScreen.class);
+  }
+
+  @Test
+  void start_plays_the_opening_sound() {
+    openRandomMenu();
+    stage.takePlayed();
+
+    touch(game, tap());
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_OPEN));
+  }
+
+  @Test
+  void a_changed_size_plays_the_select_sound_and_the_limit_nothing() {
+    openRandomMenu();
+    turnInRandomMenu(-60);
+    stage.takePlayed();
+
+    touch(game, swipeRight());
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_SELECT));
+
+    touch(game, swipeRight());
+    assertThat(stage.takePlayed()).isEmpty();
+  }
+
+  @Test
+  void back_after_a_round_plays_the_closing_sound() {
+    randomSetups.save(new RandomSetup(LevelSize.SMALL, new ZombieCount.Exact(0)));
+    GeneratedLevel level = MazeGenerator.generate(LevelSize.SMALL, 0, new SeededRandomness(SEED));
+    openRandomMenu();
+    touch(game, tap());
+    heading.turnTo(FRONT);
+    touch(game, tap());
+    walkAlong(pathToTheExit(level));
+    for (int frame = 0; frame < 50 && !(display.lastScreen() instanceof RecordScreen); frame++) {
+      clock.advance(100);
+      game.onFrame();
+    }
+    heading.turnTo(FRONT + 100);
+    touch(game, tap());
+    heading.turnTo(FRONT + 100 - 90);
+    game.onFrame();
+    stage.takePlayed();
+
+    touch(game, tap());
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CLOSE));
   }
 
   private static List<Position> pathToTheExit(GeneratedLevel level) {
