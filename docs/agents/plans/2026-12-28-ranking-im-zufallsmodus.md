@@ -5,7 +5,7 @@ branch: main
 story: LF-040
 topic: "Ranking für Zufallslevel aus Zeit, Erkundung und getöteten Zombies"
 tags: [plan, random-mode, ranking, explored-map, statistics, record-screen, page-screen, docs]
-status: ready
+status: done
 ---
 
 # PLAN: LF-040 — Ranking im Zufallsmodus
@@ -243,10 +243,10 @@ angesagt und als normale Tabellenzeilen angezeigt (noch ohne große Schrift).
 - [x] `gradlew check -x test` läuft grün (inklusive `ArchitectureTest`).
 
 **Manuelle Verifikation**:
-- [ ] Auf dem Handy ein kleines Zufallslevel bis zum Fahrstuhl spielen: Ansage beginnt
+- [x] Auf dem Handy ein kleines Zufallslevel bis zum Fahrstuhl spielen: Ansage beginnt
   mit „Fahrstuhl erreicht. Rang …“, nennt die Einzelränge und den Erkundungsanteil.
-- [ ] Ein Level mit 0 Zombies spielen: kein Zombierang in Ansage und Tabelle.
-- [ ] Im Zufallsmodus sterben: Ergebnis wie bisher, ohne Rang.
+- [x] Ein Level mit 0 Zombies spielen: kein Zombierang in Ansage und Tabelle.
+- [x] Im Zufallsmodus sterben: Ergebnis wie bisher, ohne Rang.
 
 ### Phase 2: Großer Gesamtrang
 
@@ -276,9 +276,9 @@ Der Buchstabe des Gesamtrangs erscheint deutlich größer als die übrigen Tabel
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Auf dem Handy im Hochformat: Der Gesamtrang steht als großer Buchstabe in der ersten
+- [x] Auf dem Handy im Hochformat: Der Gesamtrang steht als großer Buchstabe in der ersten
   Zeile, alle Zeilen sind ohne Abschneiden sichtbar, auch mit invertierten Farben.
-- [ ] Am PC im Browser: dieselbe Anzeige, Enter führt zurück ins Zufallsmenü.
+- [x] Am PC im Browser: dieselbe Anzeige, Enter führt zurück ins Zufallsmenü.
 
 ## Notizen zur Umsetzung
 
