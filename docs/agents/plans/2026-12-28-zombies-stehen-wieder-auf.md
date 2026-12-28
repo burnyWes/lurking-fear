@@ -42,7 +42,7 @@ Grundlage ist das Gespräch vom 28.12.2026.
 - Ein Kill zählt erst, wenn der Zombie endgültig liegen bleibt. Wer bei Rundenende noch
   auf das Aufstehen wartet, zählt nicht als Kill.
 - Todesschrei und Hinfallgeräusch klingen bei jedem Umfallen wie heute.
-- `sounds/enemies/zombie/rise.wav` ist `fall.wav` rückwärts, mit Faktor 0,75 langsamer
+- `sounds/enemies/zombie/rise.wav` ist `fall.wav` rückwärts, mit Faktor 0,6 langsamer
   und dadurch tiefer.
 - In der Stimmung „niedlich“ bleibt der Aufstehklang unverändert, so wie heute das
   Hinfallgeräusch. Das Stöhnen wird dort wie gewohnt zum Wiehern.
@@ -254,7 +254,7 @@ werden test-getrieben gebaut: erst der fehlschlagende Test, dann der Code.
 - [x] Klangdatei erzeugen (Mono, 48 kHz wie `fall.wav`):
   ```
   ffmpeg -i src/main/webapp/sounds/enemies/zombie/fall.wav \
-    -af "areverse,asetrate=36000,aresample=48000" \
+    -af "areverse,asetrate=28800,aresample=48000" \
     src/main/webapp/sounds/enemies/zombie/rise.wav
   ```
 - [x] Prüfen, dass `docs/notes.txt` keinen Eintrag hat, der durch diese Story erledigt
@@ -264,8 +264,8 @@ werden test-getrieben gebaut: erst der fehlschlagende Test, dann der Code.
 - [x] `ZombieRevivalTest`, `ZombieKindTest`, `ZombieTest`, `StoryRoundTest`,
   `RandomRoundTest`, `RoundRulesTest` und `RoundTest` laufen grün.
 - [x] `SoundFilesTest` läuft grün, die Datei für `ZOMBIE_RISE` existiert also.
-- [x] `ffprobe` zeigt für `rise.wav` Mono, 48 000 Hz und eine Länge von etwa 0,55 s
-  (0,415 s / 0,75).
+- [x] `ffprobe` zeigt für `rise.wav` Mono, 48 000 Hz und eine Länge von etwa 0,69 s
+  (0,415 s / 0,6).
 - [x] `gradlew test` läuft grün.
 - [x] `gradlew check -x test` läuft grün, Lint und Architekturtest eingeschlossen.
 - [x] `gradlew build` läuft durch, die TeaVM-Übersetzung eingeschlossen.
@@ -320,6 +320,8 @@ Hier während der Umsetzung Rückmeldungen, Probleme und Entscheidungen festhalt
   der Aufstehtermin nicht von der Reihenfolge der Aufrufe in `Round` abhängt.
 - Phase 1: Der Eintrag „Zombies stehen wieder auf.“ in `docs/notes.txt` bleibt offen,
   bis Phase 2 abgeschlossen ist.
+- Handytest Phase 1: Der Aufstehklang soll langsamer sein. Faktor von 0,75 auf 0,6
+  gesenkt (`asetrate=28800`), Länge jetzt etwa 0,69 s.
 
 ## Verweise
 
