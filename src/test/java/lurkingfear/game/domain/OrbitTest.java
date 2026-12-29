@@ -99,4 +99,15 @@ class OrbitTest {
     assertThatThrownBy(() -> new Orbit(new Distance(3), Turn.LEFT, 100, OptionalDouble.of(-1)))
         .isInstanceOf(IllegalArgumentException.class);
   }
+
+  @Test
+  void reversing_on_a_wall_keeps_the_sweep_and_any_planned_turnaround() {
+    Orbit orbit = new Orbit(new Distance(3), Turn.LEFT, 100, OptionalDouble.of(30));
+
+    Orbit reversed = orbit.reversed();
+
+    assertThat(reversed)
+        .isEqualTo(new Orbit(new Distance(3), Turn.RIGHT, 100, OptionalDouble.of(30)));
+    assertThat(reversed.reversed().direction()).isEqualTo(Turn.LEFT);
+  }
 }

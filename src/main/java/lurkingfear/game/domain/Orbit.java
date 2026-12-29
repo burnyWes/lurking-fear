@@ -48,8 +48,11 @@ public record Orbit(
   }
 
   public Orbit turnedAround() {
-    Turn opposite = direction == Turn.LEFT ? Turn.RIGHT : Turn.LEFT;
-    return new Orbit(radius, opposite, degreesLeft, OptionalDouble.empty());
+    return new Orbit(radius, opposite(), degreesLeft, OptionalDouble.empty());
+  }
+
+  public Orbit reversed() {
+    return new Orbit(radius, opposite(), degreesLeft, degreesBeforeTurnaround);
   }
 
   public boolean isComplete() {
@@ -58,6 +61,10 @@ public record Orbit(
 
   public double turnedBy(double degrees) {
     return direction == Turn.RIGHT ? degrees : -degrees;
+  }
+
+  private Turn opposite() {
+    return direction == Turn.LEFT ? Turn.RIGHT : Turn.LEFT;
   }
 
   private static OptionalDouble randomTurnaround(Randomness randomness) {

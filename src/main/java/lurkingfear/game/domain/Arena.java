@@ -20,7 +20,7 @@ public final class Arena {
 
   private static final double TO_TILE_CENTER = 0.5;
   private static final Distance EDGE_CLEARANCE = new Distance(TO_TILE_CENTER);
-  private static final double WALKING_CLEARANCE_METERS = 0.1;
+  private static final Distance WALKING_CLEARANCE = new Distance(0.1);
   private static final double SHOVING_CLEARANCE_METERS = 0.3;
   private static final double HUM_FULL_WITHIN_METERS = 0.1;
   private static final double HUM_SILENT_FROM_METERS = 1;
@@ -349,11 +349,15 @@ public final class Arena {
   }
 
   public Stride walk(Position from, Angle direction, Distance distance) {
+    return move(from, direction, distance, WALKING_CLEARANCE);
+  }
+
+  public Stride move(Position from, Angle direction, Distance distance, Distance clearance) {
     return moveKeepingClear(
         from,
         Math.sin(direction.radians()) * distance.meters(),
         Math.cos(direction.radians()) * distance.meters(),
-        WALKING_CLEARANCE_METERS);
+        clearance.meters());
   }
 
   public Stride shoved(Position from, Position target, Distance push) {

@@ -98,4 +98,31 @@ class PositionTest {
     assertThat(turned.rightMeters()).isCloseTo(7, within(1e-9));
     assertThat(turned.aheadMeters()).isCloseTo(10, within(1e-9));
   }
+
+  @Test
+  void the_nearest_point_on_a_segment_lies_square_to_it() {
+    Position beside = new Position(2, 1);
+
+    Position nearest = beside.nearestPointOn(new Position(0, 0), new Position(4, 0));
+
+    assertThat(nearest).isEqualTo(new Position(2, 0));
+    assertThat(beside.distanceToSegment(new Position(0, 0), new Position(4, 0)))
+        .isEqualTo(new Distance(1));
+  }
+
+  @Test
+  void beyond_its_ends_the_nearest_point_of_a_segment_is_the_end() {
+    Position ahead = new Position(7, 4);
+
+    assertThat(ahead.nearestPointOn(new Position(0, 0), new Position(4, 0)))
+        .isEqualTo(new Position(4, 0));
+    assertThat(ahead.distanceToSegment(new Position(0, 0), new Position(4, 0)))
+        .isEqualTo(new Distance(5));
+  }
+
+  @Test
+  void a_segment_without_length_is_its_start() {
+    assertThat(player.nearestPointOn(new Position(3, 4), new Position(3, 4)))
+        .isEqualTo(new Position(3, 4));
+  }
 }

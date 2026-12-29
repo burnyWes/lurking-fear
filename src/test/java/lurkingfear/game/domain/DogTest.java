@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
 
@@ -29,6 +31,27 @@ class DogTest {
       TURNING_RADIUS_METERS * Math.toRadians(TURNAROUND_DEGREES + TURNING_SWEEP_DEGREES) / 2;
   private static final long TURNING_GROWL_PAUSE = 2700;
 
+  private static final List<String> CORNER_DRAWING =
+      List.of("0", "0", "0", "0", "0", "0", "0", "0", "0", "0000000000");
+  private static final Arena CORNER = Arena.drawn(CORNER_DRAWING);
+  private static final Position CORRIDOR_END = new Position(9.5, 0.5);
+  private static final Position IN_THE_CORRIDOR = new Position(5.5, 0.5);
+  private static final Position AROUND_THE_CORNER = new Position(0.5, 9.5);
+  private static final Arena HIDEOUT_ROOM = hideoutRoom();
+  private static final Position HIDEOUT = new Position(22.5, 5.5);
+  private static final List<String> MAZE =
+      List.of(
+          "0000  0000",
+          "0  0  0  0",
+          "0  0000  0",
+          "00000  000",
+          "   0    0 ",
+          "  000000 0",
+          "0000  0000",
+          "0  0  0  0",
+          "0  0000000",
+          "0000     0");
+
   private final FixedRandomness randomness = new FixedRandomness(0);
   private final Dog dog = Dog.appear(EDGE, DogKind.arcade(), START, randomness);
   private final FixedRandomness turningRandomness = new FixedRandomness(0.8);
@@ -36,7 +59,275 @@ class DogTest {
   private Moment now = START;
 
   @Test
+  void sleeps_silently_where_it_appears() {
+    assertThat(dog.phase()).isEqualTo(DogPhase.ASLEEP);
+    assertThat(dog.soundsDue(START, randomness)).isEmpty();
+  }
+
+  @Test
+  void stays_asleep_and_silent_while_it_cannot_see_the_player() {
+    Dog sleeper = Dog.appear(CORRIDOR_END, DogKind.arcade(), START, randomness);
+
+    sleeper.hunt(AROUND_THE_CORNER, CORNER, new Moment(5000));
+
+    assertThat(sleeper.phase()).isEqualTo(DogPhase.ASLEEP);
+    assertThat(sleeper.position()).isEqualTo(CORRIDOR_END);
+    assertThat(sleeper.soundsDue(new Moment(5000), randomness)).isEmpty();
+  }
+
+  @Test
+  void wakes_with_a_single_bark_once_it_sees_the_player() {
+    dog.hunt(PLAYER, Arena.arcade(), START);
+
+    assertThat(dog.phase()).isEqualTo(DogPhase.REACHING_ORBIT);
+    assertThat(dog.soundsDue(START, randomness))
+        .startsWith(SoundCue.at(Sound.DOG_BARK, EDGE), SoundCue.at(Sound.DOG_PAWS_1, EDGE));
+    assertThat(dog.soundsDue(new Moment(10), randomness))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.DOG_BARK);
+  }
+
+  @Test
+  void tracks_the_player_around_the_corner_at_two_meters_per_second_while_pattering() {
+    Dog tracker = Dog.appear(CORRIDOR_END, DogKind.arcade(), START, randomness);
+    tracker.hunt(IN_THE_CORRIDOR, CORNER, START);
+    tracker.soundsDue(START, randomness);
+
+    List<SoundCue> heard = new ArrayList<>();
+    for (Moment at = START.plus(FRAME); !at.hasReached(new Moment(1001)); at = at.plus(FRAME)) {
+      tracker.hunt(AROUND_THE_CORNER, CORNER, at);
+      heard.addAll(tracker.soundsDue(at, randomness));
+    }
+
+    assertThat(tracker.phase()).isEqualTo(DogPhase.TRACKING);
+    assertThat(tracker.position().rightMeters()).isCloseTo(7.5, within(1e-6));
+    assertThat(tracker.position().aheadMeters()).isCloseTo(0.5, within(1e-6));
+    assertThat(heard).extracting(SoundCue::sound).contains(Sound.DOG_PAWS_1, Sound.DOG_PAWS_2);
+  }
+
+  @Test
+  void picks_a_new_orbit_once_it_sees_the_player_again() {
+    Dog tracker = Dog.appear(CORRIDOR_END, DogKind.arcade(), START, randomness);
+    tracker.hunt(IN_THE_CORRIDOR, CORNER, START);
+    tracker.hunt(AROUND_THE_CORNER, CORNER, new Moment(500));
+
+    tracker.hunt(IN_THE_CORRIDOR, CORNER, new Moment(510));
+
+    assertThat(tracker.phase()).isEqualTo(DogPhase.REACHING_ORBIT);
+  }
+
+  @Test
+  void loses_track_in_every_running_phase_once_the_player_hides() {
+    for (DogPhase running :
+        List.of(
+            DogPhase.REACHING_ORBIT,
+            DogPhase.CIRCLING,
+            DogPhase.APPROACHING,
+            DogPhase.RUNNING_OFF)) {
+      Dog hunter = Dog.appear(EDGE, DogKind.arcade(), START, new FixedRandomness(0));
+      now = START;
+      huntUntil(hunter, HIDEOUT_ROOM, phaseIs(running));
+
+      now = now.plus(FRAME);
+      hunter.hunt(HIDEOUT, HIDEOUT_ROOM, now);
+
+      assertThat(hunter.phase()).as("from " + running).isEqualTo(DogPhase.TRACKING);
+    }
+  }
+
+  @Test
+  void never_enters_a_wall_and_keeps_a_fifth_of_a_meter_clear_of_it() {
+    Arena maze = Arena.drawn(MAZE);
+    List<Position> playerSpots =
+        List.of(
+            new Position(0.5, 0.5),
+            new Position(9.5, 0.5),
+            new Position(4.5, 4.5),
+            new Position(0.5, 9.5),
+            new Position(5.5, 7.5),
+            new Position(9.5, 3.5));
+    SeededRandomness seeded = new SeededRandomness(43);
+    Dog roamer = Dog.appear(new Position(9.5, 9.5), DogKind.arcade(), START, seeded);
+    Moment at = START;
+    for (int frame = 0; frame < 60_000; frame++) {
+      at = at.plus(FRAME);
+      Position player = playerSpots.get(frame / 400 % playerSpots.size());
+      roamer.hunt(player, maze, at);
+      roamer.soundsDue(at, seeded);
+      assertKeepsClearOfWalls(maze, roamer.position());
+    }
+  }
+
+  @Test
+  void glides_along_a_wall_cutting_its_orbit_and_counts_the_angle_it_swept() {
+    FixedRandomness wideRight = new FixedRandomness(0.5);
+    Dog glider = Dog.appear(EDGE, DogKind.arcade(), START, wideRight);
+    Position nearTheWall = new Position(10, 3);
+    huntUntil(glider, Arena.arcade(), nearTheWall, phaseIs(DogPhase.CIRCLING));
+    double bearingAtStart = nearTheWall.bearingTo(glider.position()).degrees();
+    double closest = Double.MAX_VALUE;
+    for (int frame = 0; frame < 5000 && glider.phase() == DogPhase.CIRCLING; frame++) {
+      now = now.plus(FRAME);
+      glider.hunt(nearTheWall, Arena.arcade(), now);
+      assertKeepsClearOfWalls(Arena.arcade(), glider.position());
+      closest = Math.min(closest, glider.position().aheadMeters());
+    }
+
+    assertThat(glider.phase()).isEqualTo(DogPhase.APPROACHING);
+    assertThat(closest).isCloseTo(0.2, within(1e-6));
+    double bearingAtEnd = nearTheWall.bearingTo(glider.position()).degrees();
+    assertThat(new Angle(bearingAtEnd - bearingAtStart).degrees())
+        .isCloseTo(new Angle(250).degrees(), within(2.0));
+  }
+
+  @Test
+  void leaps_with_a_bark_once_the_player_comes_within_two_meters_while_it_circles() {
+    huntUntil(phaseIs(DogPhase.CIRCLING));
+    dog.soundsDue(now, randomness);
+    Position closingIn = dog.position().towards(PLAYER, new Distance(1.1));
+
+    now = now.plus(FRAME);
+    dog.hunt(closingIn, Arena.arcade(), now);
+
+    assertThat(dog.phase()).isEqualTo(DogPhase.LEAPING);
+    assertThat(dog.soundsDue(now, randomness)).extracting(SoundCue::sound).contains(Sound.DOG_BARK);
+  }
+
+  @Test
+  void turns_around_with_a_growl_when_stuck_in_a_corner_while_circling() {
+    Position besideTheCorner = new Position(3, 0.5);
+    FixedRandomness longLeftward = new FixedRandomness(0.4);
+    Dog circler = Dog.appear(EDGE, DogKind.arcade(), START, longLeftward);
+    huntUntil(circler, Arena.arcade(), besideTheCorner, phaseIs(DogPhase.CIRCLING));
+    circler.soundsDue(now, longLeftward);
+
+    List<SoundCue> heard = new ArrayList<>();
+    for (int frame = 0; frame < 5000 && circler.orbit().direction() == Turn.LEFT; frame++) {
+      now = now.plus(FRAME);
+      circler.hunt(besideTheCorner, Arena.arcade(), now);
+      heard.addAll(circler.soundsDue(now, longLeftward));
+    }
+
+    assertThat(circler.phase()).isEqualTo(DogPhase.CIRCLING);
+    assertThat(circler.orbit().direction()).isEqualTo(Turn.RIGHT);
+    assertThat(circler.position().rightMeters()).isCloseTo(0.2, within(1e-6));
+    assertThat(circler.position().aheadMeters()).isCloseTo(0.2, within(1e-6));
+    assertThat(heard).extracting(SoundCue::sound).containsAnyElementsOf(Sound.DOG_GROWLS);
+    Position inTheCorner = circler.position();
+    huntFrames(circler, Arena.arcade(), besideTheCorner, 10);
+    assertThat(circler.phase()).isEqualTo(DogPhase.CIRCLING);
+    assertThat(circler.position().aheadMeters()).isGreaterThan(inTheCorner.aheadMeters());
+  }
+
+  @Test
+  void approaches_when_stuck_both_ways_round_its_orbit() {
+    Arena deadEnd = Arena.drawn(List.of("0000000000"));
+    Position atTheEnd = new Position(1.5, 0.5);
+    Dog cornered = Dog.appear(new Position(9.5, 0.5), DogKind.arcade(), START, randomness);
+
+    huntUntil(cornered, deadEnd, atTheEnd, phaseIs(DogPhase.CIRCLING));
+    huntUntil(cornered, deadEnd, atTheEnd, phaseIs(DogPhase.CIRCLING).negate());
+
+    assertThat(cornered.phase()).isEqualTo(DogPhase.APPROACHING);
+    assertThat(cornered.orbit().direction()).isEqualTo(Turn.RIGHT);
+  }
+
+  @Test
+  void starts_circling_on_the_spot_when_stuck_on_its_way_to_the_orbit() {
+    Arena deadEnd = Arena.drawn(List.of("00000000"));
+    Position nearTheEnd = new Position(5.5, 0.5);
+    Dog cornered = Dog.appear(new Position(6.5, 0.5), DogKind.arcade(), START, randomness);
+
+    huntUntil(cornered, deadEnd, nearTheEnd, phaseIs(DogPhase.CIRCLING));
+
+    assertThat(cornered.position().rightMeters()).isCloseTo(7.8, within(1e-6));
+  }
+
+  @Test
+  void starts_circling_on_the_spot_when_stuck_running_off() {
+    Arena deadEnd = Arena.drawn(List.of("0000000000"));
+    Position atTheEnd = new Position(1.5, 0.5);
+    Dog cornered = Dog.appear(new Position(9.5, 0.5), DogKind.arcade(), START, randomness);
+    huntUntil(cornered, deadEnd, atTheEnd, phaseIs(DogPhase.RUNNING_OFF));
+
+    huntUntil(cornered, deadEnd, atTheEnd, phaseIs(DogPhase.CIRCLING));
+
+    assertThat(cornered.position().rightMeters()).isCloseTo(0.2, within(1e-6));
+    assertKeepsClearOfWalls(deadEnd, cornered.position());
+  }
+
+  @Test
+  void bites_a_player_who_stays_within_half_a_meter_of_its_line() {
+    huntUntil(phaseIs(DogPhase.LEAPING));
+    Position halfASidestep =
+        PLAYER.ahead(new Angle(dog.heading().degrees() + 90), new Distance(0.4));
+
+    Optional<Bite> bite = leapAt(halfASidestep);
+
+    assertThat(bite).isPresent();
+    assertThat(bite.orElseThrow().spot().distanceTo(halfASidestep).meters())
+        .isCloseTo(0.5, within(0.03));
+  }
+
+  @Test
+  void misses_a_player_who_steps_six_tenths_of_a_meter_aside_and_lands_audibly() {
+    huntUntil(phaseIs(DogPhase.LEAPING));
+    dog.soundsDue(now, randomness);
+    Position sidestep = PLAYER.ahead(new Angle(dog.heading().degrees() + 90), new Distance(0.6));
+
+    assertThat(leapAt(sidestep)).isEmpty();
+
+    assertThat(dog.phase()).isEqualTo(DogPhase.RUNNING_OFF);
+    assertThat(dog.position().distanceTo(PLAYER).meters()).isCloseTo(2, within(1e-6));
+    assertThat(dog.soundsDue(now, randomness))
+        .contains(SoundCue.at(Sound.ZOMBIE_FALL, dog.position()));
+  }
+
+  @Test
+  void bites_a_player_backing_away_along_its_line() {
+    huntUntil(phaseIs(DogPhase.LEAPING));
+    Position backedAway = PLAYER.ahead(dog.heading(), new Distance(0.3));
+
+    assertThat(leapAt(backedAway)).isPresent();
+  }
+
+  @Test
+  void lands_after_a_bite_without_a_landing_sound() {
+    huntUntil(phaseIs(DogPhase.LEAPING));
+    dog.soundsDue(now, randomness);
+
+    huntUntil(phaseIs(DogPhase.RUNNING_OFF));
+
+    assertThat(dog.soundsDue(now, randomness))
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.ZOMBIE_FALL);
+  }
+
+  @Test
+  void leaps_past_on_the_side_with_the_longer_free_flight() {
+    Position byTheWall = new Position(10, 0.6);
+    huntUntil(dog, Arena.arcade(), byTheWall, phaseIs(DogPhase.LEAPING));
+    randomness.settleOn(0.99999);
+
+    huntUntil(dog, Arena.arcade(), byTheWall, phaseIs(DogPhase.RUNNING_OFF));
+
+    assertThat(dog.position().aheadMeters()).isGreaterThan(byTheWall.aheadMeters());
+  }
+
+  @Test
+  void follows_the_player_after_its_daze_when_out_of_sight() {
+    huntUntil(dog, HIDEOUT_ROOM, phaseIs(DogPhase.CIRCLING));
+    dog.stagger(dog.position(), now);
+
+    dog.hunt(HIDEOUT, HIDEOUT_ROOM, now.plus(DAZE));
+
+    assertThat(dog.phase()).isEqualTo(DogPhase.TRACKING);
+  }
+
+  @Test
   void barks_where_it_appears() {
+    dog.hunt(PLAYER, Arena.arcade(), START);
+
     assertThat(dog.soundsDue(START, randomness))
         .startsWith(SoundCue.at(Sound.DOG_BARK, EDGE), SoundCue.at(Sound.DOG_PAWS_1, EDGE));
   }
@@ -274,6 +565,7 @@ class DogTest {
 
   @Test
   void patters_with_alternating_paws_and_growls_every_second_and_a_half_at_the_earliest() {
+    dog.hunt(PLAYER, Arena.arcade(), START);
     dog.soundsDue(START, randomness);
 
     assertThat(dog.soundsDue(new Moment(250), randomness))
@@ -336,9 +628,17 @@ class DogTest {
   }
 
   private void huntUntil(Dog hunter, Predicate<Dog> reached) {
+    huntUntil(hunter, Arena.arcade(), reached);
+  }
+
+  private void huntUntil(Dog hunter, Arena arena, Predicate<Dog> reached) {
+    huntUntil(hunter, arena, PLAYER, reached);
+  }
+
+  private void huntUntil(Dog hunter, Arena arena, Position player, Predicate<Dog> reached) {
     for (int frame = 0; frame < 5000; frame++) {
       now = now.plus(FRAME);
-      hunter.hunt(PLAYER, Arena.arcade(), now);
+      hunter.hunt(player, arena, now);
       if (reached.test(hunter)) {
         return;
       }
@@ -347,10 +647,51 @@ class DogTest {
   }
 
   private void huntFrames(Dog hunter, int frames) {
+    huntFrames(hunter, Arena.arcade(), PLAYER, frames);
+  }
+
+  private void huntFrames(Dog hunter, Arena arena, Position player, int frames) {
     for (int frame = 0; frame < frames; frame++) {
       now = now.plus(FRAME);
-      hunter.hunt(PLAYER, Arena.arcade(), now);
+      hunter.hunt(player, arena, now);
     }
+  }
+
+  private Optional<Bite> leapAt(Position player) {
+    for (int frame = 0; frame < 5000 && dog.phase() == DogPhase.LEAPING; frame++) {
+      now = now.plus(FRAME);
+      Optional<Bite> bite = dog.hunt(player, Arena.arcade(), now);
+      if (bite.isPresent()) {
+        return bite;
+      }
+    }
+    huntUntil(dog, Arena.arcade(), player, phaseIs(DogPhase.RUNNING_OFF));
+    return Optional.empty();
+  }
+
+  private static void assertKeepsClearOfWalls(Arena arena, Position spot) {
+    assertThat(arena.canSee(spot, spot)).as("on the floor at " + spot).isTrue();
+    for (double degrees = -90; degrees <= 180; degrees += 90) {
+      Position wallHit = arena.wallHitFrom(spot, new Angle(degrees));
+      assertThat(spot.distanceTo(wallHit).meters())
+          .as("clear of the wall at " + spot)
+          .isGreaterThanOrEqualTo(0.2 - 1e-6);
+    }
+  }
+
+  private static Arena hideoutRoom() {
+    Set<Tile> floor = new HashSet<>(Arena.arcade().floorTiles());
+    floor.addAll(
+        List.of(
+            new Tile(20, 0),
+            new Tile(21, 0),
+            new Tile(22, 0),
+            new Tile(22, 1),
+            new Tile(22, 2),
+            new Tile(22, 3),
+            new Tile(22, 4),
+            new Tile(22, 5)));
+    return Arena.withFloor(floor);
   }
 
   private List<SoundCue> huntHearingUntil(Predicate<Dog> reached) {

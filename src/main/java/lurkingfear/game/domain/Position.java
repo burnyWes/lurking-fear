@@ -42,4 +42,23 @@ public record Position(double rightMeters, double aheadMeters) {
     return new Position(
         rightMeters + rightwardShare * step.meters(), aheadMeters + aheadShare * step.meters());
   }
+
+  public Position nearestPointOn(Position start, Position end) {
+    double rightward = end.rightMeters - start.rightMeters;
+    double ahead = end.aheadMeters - start.aheadMeters;
+    double squaredLength = rightward * rightward + ahead * ahead;
+    if (squaredLength == 0) {
+      return start;
+    }
+    double alongShare =
+        ((rightMeters - start.rightMeters) * rightward + (aheadMeters - start.aheadMeters) * ahead)
+            / squaredLength;
+    double clampedShare = Math.max(0, Math.min(1, alongShare));
+    return new Position(
+        start.rightMeters + clampedShare * rightward, start.aheadMeters + clampedShare * ahead);
+  }
+
+  public Distance distanceToSegment(Position start, Position end) {
+    return distanceTo(nearestPointOn(start, end));
+  }
 }

@@ -379,6 +379,29 @@ class ArenaTest {
   }
 
   @Test
+  void moving_with_a_wider_clearance_stops_that_far_before_the_wall() {
+    Stride stride =
+        Arena.storyLevelOne()
+            .move(new Position(1.5, 0.5), new Angle(0), new Distance(5), new Distance(0.2));
+
+    assertThat(stride.reached().rightMeters()).isCloseTo(1.5, within(1e-9));
+    assertThat(stride.reached().aheadMeters()).isCloseTo(2.8, within(1e-9));
+    assertThat(stride.blocked()).isTrue();
+  }
+
+  @Test
+  void moving_slanted_with_a_wider_clearance_slides_along_the_wall() {
+    Stride stride =
+        Arena.storyLevelOne()
+            .move(new Position(0.5, 4.5), new Angle(20), new Distance(2), new Distance(0.2));
+
+    assertThat(stride.reached().rightMeters()).isCloseTo(0.8, within(1e-9));
+    assertThat(stride.reached().aheadMeters())
+        .isCloseTo(4.5 + 2 * Math.cos(Math.toRadians(20)), within(1e-9));
+    assertThat(stride.blocked()).isTrue();
+  }
+
+  @Test
   void walking_does_not_slip_through_a_corner() {
     Stride stride =
         Arena.storyLevelOne().walk(new Position(0.5, 8.5), new Angle(45), new Distance(1.5));

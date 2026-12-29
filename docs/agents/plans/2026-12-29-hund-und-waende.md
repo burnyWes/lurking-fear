@@ -277,44 +277,44 @@ Der Hund schläft, verfolgt, gleitet und springt auf die Absprungstelle. Alles r
 Domäne, test-getrieben. Im Arcade-Modus bleibt das Verhalten hörbar wie heute.
 
 **Aufgaben**:
-- [ ] `ArenaTest`: Bewegung mit wählbarem Abstand gleitet an einer Wand, meldet
+- [x] `ArenaTest`: Bewegung mit wählbarem Abstand gleitet an einer Wand, meldet
   `blocked` und hält den Abstand; `walk` bleibt bei 0,1 m.
-- [ ] `Arena`: Bewegung mit wählbarem Abstand als öffentliche Methode, `walk` darauf
+- [x] `Arena`: Bewegung mit wählbarem Abstand als öffentliche Methode, `walk` darauf
   umstellen.
-- [ ] `DogPhase`: `ASLEEP` und `TRACKING`; `isRunning` gilt für `TRACKING`, nicht für
+- [x] `DogPhase`: `ASLEEP` und `TRACKING`; `isRunning` gilt für `TRACKING`, nicht für
   `ASLEEP`.
-- [ ] `DogTest` zuerst, dann `Dog`: Ein frischer Hund ist `ASLEEP` und meldet keine
+- [x] `DogTest` zuerst, dann `Dog`: Ein frischer Hund ist `ASLEEP` und meldet keine
   Klänge; ohne Sicht bleibt er still liegen; mit Sicht wechselt er nach
   `REACHING_ORBIT` und bellt einmal.
-- [ ] `DogTest` zuerst, dann `Dog`: Wach und ohne Sicht wechselt er nach `TRACKING`,
+- [x] `DogTest` zuerst, dann `Dog`: Wach und ohne Sicht wechselt er nach `TRACKING`,
   folgt `nextWaypoint` mit 2 m/s und trappelt; bei Sicht neue Bahn und
   `REACHING_ORBIT`.
-- [ ] `DogTest` zuerst, dann `Dog`: Verliert er in `REACHING_ORBIT`, `CIRCLING`,
+- [x] `DogTest` zuerst, dann `Dog`: Verliert er in `REACHING_ORBIT`, `CIRCLING`,
   `APPROACHING` oder `RUNNING_OFF` die Sicht, wechselt er nach `TRACKING`.
-- [ ] `DogTest` zuerst, dann `Dog`: Alle Laufbewegungen gehen über die Arena-Bewegung mit
+- [x] `DogTest` zuerst, dann `Dog`: Alle Laufbewegungen gehen über die Arena-Bewegung mit
   0,2 m Abstand; der Hund steht nie in einer Wand (Test mit gezeichneter Arena und
   vielen Schritten unter `SeededRandomness`).
-- [ ] `DogTest` zuerst, dann `Dog.circle`: Kreisen an einer Wand gleitet; Fortschritt
+- [x] `DogTest` zuerst, dann `Dog.circle`: Kreisen an einer Wand gleitet; Fortschritt
   nach überstrichenem Winkel; bei ≤ 2 m zum Spieler bellt er und springt.
-- [ ] `DogTest` zuerst, dann `Dog.circle` und `Orbit`: In einer Ecke kehrt er um und
+- [x] `DogTest` zuerst, dann `Dog.circle` und `Orbit`: In einer Ecke kehrt er um und
   knurrt; steckt er auch in der Gegenrichtung fest, wechselt er nach `APPROACHING`.
-- [ ] `DogTest` zuerst, dann `Dog`: Steckt er in `REACHING_ORBIT` oder `RUNNING_OFF`
+- [x] `DogTest` zuerst, dann `Dog`: Steckt er in `REACHING_ORBIT` oder `RUNNING_OFF`
   fest, beginnt er zu kreisen.
-- [ ] `DogTest` zuerst, dann `Dog.leap`: Der Zielpunkt wird beim Absprung festgelegt;
+- [x] `DogTest` zuerst, dann `Dog.leap`: Der Zielpunkt wird beim Absprung festgelegt;
   ein Spieler ≤ 0,5 m neben der Fluglinie wird gebissen; ein Spieler, der 0,6 m quer
   ausweicht, nicht; ein Spieler, der rückwärts auf der Linie zurückweicht, wird
   gebissen.
-- [ ] `DogTest` zuerst, dann `Dog.passBy` und `leapPast`: Nach Biss oder Fehlsprung
+- [x] `DogTest` zuerst, dann `Dog.passBy` und `leapPast`: Nach Biss oder Fehlsprung
   landet er auf der Seite mit dem längeren freien Flugweg; ein Wandstück kürzt den Flug;
   nach einem Fehlsprung erklingt `landingSound` an der Landestelle.
-- [ ] `DogTest` zuerst, dann `Dog.recover`: Nach der Benommenheit ohne Sicht `TRACKING`.
-- [ ] Bestehende `DogTest`- und `RoundTest`-Fälle mit `Arena.arcade()` anpassen, wo der
+- [x] `DogTest` zuerst, dann `Dog.recover`: Nach der Benommenheit ohne Sicht `TRACKING`.
+- [x] Bestehende `DogTest`- und `RoundTest`-Fälle mit `Arena.arcade()` anpassen, wo der
   Weckschritt den Zeitablauf verschiebt; das beobachtbare Arcade-Verhalten bleibt.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test --tests "*DogTest" --tests "*ArenaTest" --tests "*OrbitTest"` grün
-- [ ] `gradlew test` grün
-- [ ] `gradlew check -x test` grün (Lint, Architekturtest)
+- [x] `gradlew test --tests "*DogTest" --tests "*ArenaTest" --tests "*OrbitTest"` grün
+- [x] `gradlew test` grün
+- [x] `gradlew check -x test` grün (Lint, Architekturtest)
 
 ### Phase 2: Hunde im Zufallsmodus
 
@@ -399,6 +399,16 @@ Hunderang, Gesamtrang, Ansage und Ergebnisbildschirme.
 ## Notizen zur Umsetzung
 
 Hier während der Umsetzung Rückmeldungen, Probleme und Entscheidungen festhalten.
+
+- Phase 1, Umkehr beim Kreisen: „sofort wieder fest“ heißt jetzt „wieder fest, bevor er
+  seit der Umkehr 45° um den Spieler weitergekommen ist“. In einem 1 m breiten Gang
+  gleitet er nach der Umkehr noch bis zur Gegenwand und wäre dort nie *sofort* fest; er
+  hätte endlos hin- und hergependelt und dabei geknurrt.
+- Phase 1, Kreisen abseits der Bahn: Liegt er nach dem Gleiten mehr als 5 cm neben seiner
+  Bahn, läuft er tangential mit höchstens 30° Korrektur zur Bahn hin. Ein Zielpunkt direkt
+  auf der Bahn hätte ihn sonst quer gegen die Wand laufen und feststecken lassen.
+- Phase 1, Aufwachen: Er läuft im Weckschritt schon los. Dadurch bleibt der Arcade-Modus
+  Bild für Bild wie bisher, `RoundTest` brauchte keine Anpassung.
 
 ## Verweise
 
