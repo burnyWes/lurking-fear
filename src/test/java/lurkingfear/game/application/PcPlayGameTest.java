@@ -457,6 +457,7 @@ class PcPlayGameTest {
     assertThat(shownMap().view().tilesAcross()).isEqualTo(3);
     assertThat(stage.takePlayed())
         .extracting(SoundCue::sound)
+        .filteredOn(sound -> !Sound.MENU_EDGES.contains(sound))
         .containsExactly(Sound.MAP_ZOOM_IN, Sound.MAP_ZOOM_IN);
   }
 

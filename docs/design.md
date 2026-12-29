@@ -107,6 +107,51 @@ Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
 - Ein Wechsel wird mit dem Namen angesagt („Tutorial“, „Arcade-Modus“), der auch auf dem
   Bildschirm steht.
 
+### Pfeile zu weiteren Menüpunkten
+
+Plan LF-042 (`docs/agents/plans/2026-12-29-menue-pfeile-und-knopfgestaltung.md`).
+
+- In jedem Drehmenü (Hauptmenü, Optionen, Zufallsmenü, Pause samt Karte, Ergebnismenü)
+  trägt der Knopf des gewählten Punkts am linken Rand `<`, wenn links noch ein Punkt
+  liegt, und am rechten Rand `>`, wenn rechts noch einer liegt. Im Hauptmenü zeigt der
+  Storymodus beide, das Tutorial nur `>`, die Optionen nur `<`.
+- Die Pfeile blinken im 500-ms-Takt (wie das Ziel auf der Karte) zwischen
+  `--button-frame` (hellrot, invertiert türkis) und `--ink` (weiß, invertiert schwarz),
+  so groß wie der Knopftext, Stärke 900. Bei `prefers-reduced-motion: reduce` stehen sie
+  still in `--button-frame`.
+- Ohne Auswahl gibt es keinen Knopf und damit keine Pfeile. Der Highscore („Zurück“
+  neben dem Rekord ohne Knopf) zeigt keine Pfeile.
+- Umsetzung: `DialMenu.edges()` liefert `MenuEdges` aus `canStep`, die Bildschirme geben
+  sie mit `Button.withEdges` an den Knopf, `PageScreen` zeichnet `span.button-edge.left`
+  bzw. `.right`. Der Knopf bekam dafür seitlich `0,7 em` mehr Innenabstand, die Knopfschrift
+  teilt die Breite daher durch 11 statt 9,5, damit „Himmelsrichtungen“ ungetrennt bleibt.
+
+### Hinweis auf weitere Menüpunkte
+
+Plan LF-042 (`docs/agents/plans/2026-12-29-menue-pfeile-und-knopfgestaltung.md`).
+
+- Ist ein Punkt mit Nachbarn gewählt und spricht die Sprachausgabe nicht, ertönt 300 ms
+  nach Ende der Sprache ein leiser Hinweis, danach alle 4 s, bis wieder gesprochen wird,
+  die Auswahl andere Nachbarn hat oder das Menü verlassen wird. Dann beginnt der Takt neu,
+  ein noch ausstehender rechter Klang entfällt.
+- Hart links heißt „links geht es weiter“, hart rechts „rechts geht es weiter“, unabhängig
+  von der Blickrichtung (`StereoPannerNode` mit −1 bzw. +1, kein HRTF). Gibt es beide
+  Seiten, folgt rechts 250 ms nach links. Links klingt tiefer als rechts, damit die Seite
+  auch mit nur einem Ohrstöpsel erkennbar bleibt und die beiden Klänge nicht zu einer
+  Quelle in der Mitte verschmelzen.
+- Gruselig ein Pochen: Sinus links 220 Hz, rechts 330 Hz, 15 ms Anschwellen, 150 ms
+  Ausklingen, die Tonhöhe fällt dabei auf 80 %. Niedlich Glas: Grundton links 990 Hz,
+  rechts 1320 Hz, 4 ms Anschwellen, 400 ms Ausklingen, dazu Oberton ×2,76 mit einem
+  Drittel der Stärke und 150 ms Ausklingen. Beide synthetisch wie der Ausgangs-Ping.
+- Lautstärke: Effektlautstärke mit Anteil 0,35 (`SoundMix`). Sind die Effekte aus, ist der
+  Hinweis still.
+- Kein Hinweis ohne Auswahl, im Highscore, auf Startbildschirmen und in der Runde.
+- Umsetzung: `EdgeHint` (application) wird in jedem Bild von `PlayGame.onFrame` mit den
+  `MenuEdges` des aktiven Menüs aufgerufen und fragt `Speaker.isSpeaking()` und die
+  `Clock`. `SpeechSynthesisSpeaker` gilt als sprechend, solange seine Phrasenkette läuft,
+  die Pausen zwischen den Phrasen eingeschlossen; nach der letzten Phrase, bei einem
+  Fehler oder Abbruch ist sie fertig.
+
 ## Startbildschirme
 
 Plan LF-032 (`docs/agents/plans/2026-12-27-level-startbildschirme.md`).
@@ -911,6 +956,15 @@ Plan LF-020 (`docs/agents/plans/2026-12-24-stimmung-niedlich.md`).
   „Treffer“ und „schießt“ bleiben. Die Wörter richten sich nach der Stimmung beim
   Ansagen, auch für einen Rekord aus der anderen Stimmung.
 
+### Knopfgestaltung
+
+- Seit LF-042 sieht man die Stimmung auch an den Knöpfen: gruselig ein atmender
+  Lichtkegel, niedlich ein pulsierendes Neonschild (siehe „Grafik > Palette und Schrift“).
+- `Display.show(Mood)` setzt beim Start und nach jedem Umschalten `data-mood="cute"` an
+  `<html>` bzw. entfernt das Attribut für gruselig (`PageMood`, nach dem Muster von
+  `data-colors`). Die Gestaltung ist reines CSS und wechselt sofort. Einen eigenen
+  Speicherschlüssel dafür gibt es nicht.
+
 ### Speicherung
 
 - Gespeichert als Feld `mood=scary|cute` hinter `aimassist`. Fehlt es (gespeichert vor
@@ -950,6 +1004,9 @@ Plan LF-020 (`docs/agents/plans/2026-12-24-stimmung-niedlich.md`).
   ursprünglichen Klang, ein Krit fühlt sich also gleich an.
 - Unverändert bleiben Menüklänge, Aufschlag, Schubsen, Herzschlag und alle vier
   Zielhilfe-Töne.
+- Bewusste Ausnahme seit LF-042: Der Hinweis auf weitere Menüpunkte pocht gruselig und
+  klingt niedlich nach Glas (`MENU_EDGE_LEFT/RIGHT` → `MENU_EDGE_GLASS_LEFT/RIGHT`, siehe
+  „Hauptmenü > Hinweis auf weitere Menüpunkte“).
 - Nach jedem echten Umschalten der Stimmung erklingt mittig eine Probe (`Mood.sample`):
   Wiehern bei „niedlich“, Stöhnen bei „gruselig“, nach dem Musikwechsel und vor der
   Ansage.
@@ -1282,7 +1339,22 @@ Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
 - Invertiert gilt das exakte Komplement: Weiß, Schwarz, helles Türkis (`#5fefd5`). Im
   invertierten Modus gibt es also kein Rot. Bis zur Nachjustierung war der Akzent reines
   Rot `#ff0000`. `PagePaletteTest` wacht über Palette und Komplement.
-- Knöpfe: Fläche `--accent`, dicker Rahmen in `--button-frame`, Schrift in `--ink`.
+- Knöpfe (seit LF-042, davor Fläche `--accent` mit dickem Rahmen in `--button-frame`):
+  Schrift in `--ink`, die Gestaltung folgt der Stimmung.
+  - Gruselig: ein weicher Lichtfleck ohne Rahmen. `::before` liegt hinter dem Text, ein
+    `radial-gradient(ellipse closest-side, …)` aus `--accent`, der nach außen ins
+    Durchsichtige (`transparent`) ausläuft, `inset: -25% -10%`. Er „atmet“ alle 5 s
+    (`@keyframes breathe`: Deckkraft 0,7 und Größe 95 % in der Mitte, `ease-in-out`).
+    `color-mix()` scheidet aus, weil `PagePaletteTest` Farbfunktionen außerhalb der
+    Palette verbietet.
+  - Niedlich: ein Neonschild, dünne glühende Röhre von 3 px in `--button-frame`, Rundung
+    0,6 rem, äußerer und innerer `box-shadow`-Schein und `text-shadow` in
+    `--button-frame`. Der Schein pulsiert sanft (`@keyframes neon-pulse`, 4 s).
+  - Bei `prefers-reduced-motion: reduce` stehen Atmen und Pulsieren still.
+  - Die Knöpfe der Startseite („Spiel starten“, „Neue Version laden“) zeigen immer den
+    Lichtkegel, dort seitlich ohne Überstand, damit nichts quer scrollt. Die Startseite
+    kennt die Stimmung nicht.
+  - Invertiert gelten dieselben Farbvariablen, neue Farbwerte gibt es nicht.
 - Alle Knopftexte, Beschriftung wie Wert, teilen eine Größe `--button-text-size`. Sie ist so
   groß, dass das breiteste Wort („Himmelsrichtungen“, etwa 8,6 em) mit Puffer für die
   iPhone-Schrift ungetrennt in die Knopfbreite passt, und durch die Bildschirmhöhe begrenzt,
@@ -1317,6 +1389,11 @@ Plan LF-022 (`docs/agents/plans/2026-12-25-grafik.md`).
   `Display` einen fertigen `Screen` aus: `TitleScreen`, `MenuScreen`, `RecordScreen`,
   `NoticeScreen` oder `RoundScreen`. `PageScreen` zeichnet ihn in
   `#heading` und `#content`, den `RoundScreen` in das HUD.
+- Seit LF-042 blinken am Rand des Knopfs Pfeile zu weiteren Menüpunkten (siehe
+  „Hauptmenü > Pfeile zu weiteren Menüpunkten“). Unter Karte und Ergebnistabelle
+  (`data-screen='map'` und `'record'`) bleibt der Lichtkegel auf die Knopfhöhe begrenzt,
+  damit er Karte und Tabelle nicht überdeckt. Beim Gleiten wandert der Schein mit, erst
+  der Rand der Fläche (`#surface`) schneidet ihn ab.
 
 ### Bildschirme
 

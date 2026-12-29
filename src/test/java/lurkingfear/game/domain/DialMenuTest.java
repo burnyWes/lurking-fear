@@ -177,6 +177,37 @@ class DialMenuTest {
     assertThat(menu.canStep(Turn.RIGHT)).isFalse();
   }
 
+  @Test
+  void has_no_edges_without_a_selection() {
+    assertThat(menu.edges()).isEqualTo(MenuEdges.NONE);
+  }
+
+  @Test
+  void shows_the_sides_with_further_items() {
+    DialMenu<String> three = new DialMenu<>(List.of(LEFT, "middle", RIGHT), "middle");
+    three.open();
+
+    assertThat(three.edges()).isEqualTo(new MenuEdges(true, true));
+
+    three.turnTo(heading(-30));
+
+    assertThat(three.edges()).isEqualTo(new MenuEdges(false, true));
+
+    three.turnTo(heading(30));
+
+    assertThat(three.edges()).isEqualTo(new MenuEdges(true, false));
+  }
+
+  @Test
+  void a_single_item_has_no_edges() {
+    DialMenu<String> single = new DialMenu<>(List.of(LEFT));
+    single.open();
+
+    assertThat(single.edges()).isEqualTo(MenuEdges.NONE);
+    assertThat(MenuEdges.NONE.any()).isFalse();
+    assertThat(new MenuEdges(false, true).any()).isTrue();
+  }
+
   private static Heading heading(double degrees) {
     return new Heading(new Angle(degrees));
   }

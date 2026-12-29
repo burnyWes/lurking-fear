@@ -28,6 +28,11 @@ public final class ShownAndSpokenSpeaker implements Speaker {
   }
 
   @Override
+  public boolean isSpeaking() {
+    return speech.isSpeaking();
+  }
+
+  @Override
   public void adjust(Volume volume) {
     speech.adjust(volume);
   }

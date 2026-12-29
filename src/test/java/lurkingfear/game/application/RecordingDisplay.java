@@ -7,6 +7,7 @@ import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Flash;
 import lurkingfear.game.domain.MapPicture;
+import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.Screen;
 import lurkingfear.game.domain.Turn;
 import lurkingfear.game.domain.WallShade;
@@ -20,10 +21,16 @@ final class RecordingDisplay implements Display {
   private final List<Flash> flashes = new ArrayList<>();
   private final List<MapPicture> redrawn = new ArrayList<>();
   private List<WallShade> shades = List.of();
+  private Optional<Mood> mood = Optional.empty();
 
   @Override
   public void show(ColorScheme scheme) {
     shown.add(scheme);
+  }
+
+  @Override
+  public void show(Mood shownMood) {
+    mood = Optional.of(shownMood);
   }
 
   @Override
@@ -49,6 +56,10 @@ final class RecordingDisplay implements Display {
   @Override
   public void shade(List<WallShade> shades) {
     this.shades = List.copyOf(shades);
+  }
+
+  Optional<Mood> mood() {
+    return mood;
   }
 
   List<WallShade> shades() {

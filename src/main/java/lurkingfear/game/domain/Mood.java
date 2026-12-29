@@ -60,6 +60,8 @@ public enum Mood {
       case PISTOL_MAGAZINE_IN, SHOTGUN_MAGAZINE_IN -> Sound.CORK_IN;
       case PISTOL_SWITCH -> Sound.POUCH_RUSTLE_SHORT;
       case SHOTGUN_SWITCH -> Sound.POUCH_RUSTLE_LONG;
+      case MENU_EDGE_LEFT -> Sound.MENU_EDGE_GLASS_LEFT;
+      case MENU_EDGE_RIGHT -> Sound.MENU_EDGE_GLASS_RIGHT;
       default -> sound;
     };
   }

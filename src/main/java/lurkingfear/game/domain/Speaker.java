@@ -9,4 +9,6 @@ public interface Speaker {
   void adjust(Volume volume);
 
   void pace(SpeechRate rate);
+
+  boolean isSpeaking();
 }

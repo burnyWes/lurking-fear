@@ -27,6 +27,7 @@ import lurkingfear.game.domain.MainMenuItem;
 import lurkingfear.game.domain.MapShift;
 import lurkingfear.game.domain.MazeGenerator;
 import lurkingfear.game.domain.MenuChange;
+import lurkingfear.game.domain.MenuEdges;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Moment;
 import lurkingfear.game.domain.Music;
@@ -107,6 +108,7 @@ public final class PlayGame {
   private final PauseScreen pauseScreen;
   private final RandomScreen randomScreen;
   private final ResultMenu resultMenu;
+  private final EdgeHint edgeHint;
   private final TouchSession touches =
       new TouchSession(new GestureRecognizer(GestureThresholds.standard()));
   private final DialMenu<MainMenuItem> mainMenu =
@@ -166,6 +168,7 @@ public final class PlayGame {
     this.pauseScreen = new PauseScreen(speaker, felt, display, controls);
     this.randomScreen = new RandomScreen(speaker, felt, display, randomSetups, controls);
     this.resultMenu = new ResultMenu(speaker, felt, display, controls);
+    this.edgeHint = new EdgeHint(speaker, felt, clock);
   }
 
   public void begin() {
@@ -193,6 +196,7 @@ public final class PlayGame {
         followHeadingInMenu();
       }
     }
+    edgeHint.pace(activeMenuEdges());
   }
 
   private void followHeadingInMenu() {
@@ -304,6 +308,18 @@ public final class PlayGame {
       case IN_RESULT -> resultMenu.canStep(turn);
       case PAUSED -> pauseScreen.canStep(turn);
       case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, IN_ROUND, SUSPENDED -> false;
+    };
+  }
+
+  private MenuEdges activeMenuEdges() {
+    return switch (phase) {
+      case IN_MENU -> mainMenu.edges();
+      case IN_OPTIONS -> options.edges();
+      case IN_HIGHSCORE -> highscoreScreen.edges();
+      case IN_RANDOM_MENU -> randomScreen.edges();
+      case IN_RESULT -> resultMenu.edges();
+      case PAUSED -> pauseScreen.edges();
+      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, IN_ROUND, SUSPENDED -> MenuEdges.NONE;
     };
   }
 
@@ -796,7 +812,8 @@ public final class PlayGame {
   }
 
   private TitleScreen mainMenuScreen() {
-    return new TitleScreen(mainMenu.selected().map(item -> Button.labeled(nameOf(item))));
+    return new TitleScreen(
+        mainMenu.selected().map(item -> Button.labeled(nameOf(item)).withEdges(mainMenu.edges())));
   }
 
   private void confirmSelection() {

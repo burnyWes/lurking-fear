@@ -5,6 +5,7 @@ import lurkingfear.game.domain.ColorScheme;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Flash;
 import lurkingfear.game.domain.MapPicture;
+import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.Screen;
 import lurkingfear.game.domain.Turn;
@@ -13,11 +14,13 @@ import lurkingfear.game.domain.WallShade;
 public final class PageDisplay implements Display {
 
   private final PageColors colors;
+  private final PageMood mood;
   private final PageScreen screen;
   private final PageEffects effects;
 
-  public PageDisplay(PageColors colors, PageScreen screen, PageEffects effects) {
+  public PageDisplay(PageColors colors, PageMood mood, PageScreen screen, PageEffects effects) {
     this.colors = colors;
+    this.mood = mood;
     this.screen = screen;
     this.effects = effects;
   }
@@ -25,6 +28,11 @@ public final class PageDisplay implements Display {
   @Override
   public void show(ColorScheme scheme) {
     colors.show(scheme);
+  }
+
+  @Override
+  public void show(Mood shown) {
+    mood.show(shown);
   }
 
   @Override

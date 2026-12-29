@@ -28,6 +28,7 @@ import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.MapPicture;
 import lurkingfear.game.domain.MapScreen;
 import lurkingfear.game.domain.MapView;
+import lurkingfear.game.domain.MenuEdges;
 import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
@@ -58,6 +59,10 @@ import lurkingfear.game.domain.WeaponStatus;
 import org.junit.jupiter.api.Test;
 
 class PlayGameTest {
+
+  private static final MenuEdges BOTH_SIDES = new MenuEdges(true, true);
+  private static final MenuEdges ONLY_LEFT = new MenuEdges(true, false);
+  private static final MenuEdges ONLY_RIGHT = new MenuEdges(false, true);
 
   private static final ScreenSize SCREEN = new ScreenSize(400, 800);
   private static final ScreenSize SCREEN_WITH_MAP =
@@ -805,6 +810,101 @@ class PlayGameTest {
   }
 
   @Test
+  void the_main_menu_hints_left_then_right_once_the_speech_ended() {
+    speaker.speaking(true);
+    openMenu();
+    game.onFrame();
+    stage.takePlayed();
+    speaker.speaking(false);
+
+    game.onFrame();
+    clock.advance(299);
+    game.onFrame();
+    assertThat(stage.takePlayed()).isEmpty();
+
+    clock.advance(1);
+    game.onFrame();
+    assertThat(stage.takePlayed())
+        .containsExactly(SoundCue.hardTo(Sound.MENU_EDGE_LEFT, Turn.LEFT));
+
+    clock.advance(250);
+    game.onFrame();
+    assertThat(stage.takePlayed())
+        .containsExactly(SoundCue.hardTo(Sound.MENU_EDGE_RIGHT, Turn.RIGHT));
+  }
+
+  @Test
+  void the_cute_main_menu_hints_with_glass() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    openMenu();
+    game.onFrame();
+    clock.advance(300);
+    game.onFrame();
+
+    assertThat(stage.takePlayed())
+        .contains(SoundCue.hardTo(Sound.MENU_EDGE_GLASS_LEFT, Turn.LEFT))
+        .noneMatch(cue -> cue.sound() == Sound.MENU_EDGE_LEFT);
+  }
+
+  @Test
+  void the_round_gives_no_edge_hint() {
+    startRound();
+    stage.takePlayed();
+
+    for (int frame = 0; frame < 100; frame++) {
+      clock.advance(100);
+      game.onFrame();
+    }
+
+    assertThat(stage.takePlayed()).noneMatch(cue -> Sound.MENU_EDGES.contains(cue.sound()));
+  }
+
+  @Test
+  void the_highscore_gives_no_edge_hint() {
+    openMenu();
+    heading.turnTo(FRONT + 90);
+    game.onFrame();
+    touch(game, tap());
+    stage.takePlayed();
+
+    for (int frame = 0; frame < 60; frame++) {
+      clock.advance(100);
+      game.onFrame();
+    }
+
+    assertThat(stage.takePlayed()).noneMatch(cue -> Sound.MENU_EDGES.contains(cue.sound()));
+  }
+
+  @Test
+  void the_display_shows_the_stored_mood_from_the_start() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+
+    game.begin();
+
+    assertThat(display.mood()).contains(Mood.CUTE);
+  }
+
+  @Test
+  void the_display_shows_the_scary_mood_without_stored_settings() {
+    game.begin();
+
+    assertThat(display.mood()).contains(Mood.SCARY);
+  }
+
+  @Test
+  void the_display_follows_a_change_of_the_mood_at_once() {
+    openOptions();
+    turnToOption(240);
+
+    touch(game, tap());
+    assertThat(settings.stored().orElseThrow().mood()).isEqualTo(Mood.CUTE);
+    assertThat(display.mood()).contains(Mood.CUTE);
+
+    touch(game, tap());
+    assertThat(display.mood()).contains(Mood.SCARY);
+  }
+
+  @Test
   void the_finished_round_stays_silent() {
     startRound();
     killFiveZombies();
@@ -814,7 +914,7 @@ class PlayGameTest {
     game.onFrame();
     touch(game, swipeDown());
 
-    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(withoutEdgeHints(stage.takePlayed())).isEmpty();
   }
 
   @Test
@@ -919,7 +1019,7 @@ class PlayGameTest {
     RecordScreen result = (RecordScreen) display.lastScreen();
     assertThat(result.heading()).isEqualTo("Game over");
     assertThat(result.buttonSlot())
-        .contains(ButtonSlot.holding(Button.labeled("Erneut versuchen")));
+        .contains(ButtonSlot.holding(Button.labeled("Erneut versuchen").withEdges(ONLY_RIGHT)));
     stage.takePlayed();
 
     turnInResult(30);
@@ -933,7 +1033,7 @@ class PlayGameTest {
                 result.heading(),
                 result.highlight(),
                 result.rows(),
-                Optional.of(ButtonSlot.holding(Button.labeled("Hauptmenü")))));
+                Optional.of(ButtonSlot.holding(Button.labeled("Hauptmenü").withEdges(ONLY_LEFT)))));
   }
 
   @Test
@@ -1681,7 +1781,8 @@ class PlayGameTest {
 
     assertThat(stage.takePlayed()).isEmpty();
     assertThat(speaker.spoken()).hasSize(spokenBefore);
-    assertThat(display.lastScreen()).isEqualTo(menuWith("Pause", button("Weiter")));
+    assertThat(display.lastScreen())
+        .isEqualTo(menuWith("Pause", button("Weiter").withEdges(ONLY_RIGHT)));
   }
 
   @Test
@@ -2743,7 +2844,7 @@ class PlayGameTest {
     game.onFrame();
     assertThat(speaker.lastSpoken()).isEqualTo("Zielhilfe Treffer und kritisch, mehr geht nicht.");
     assertThat(storedAimAssist()).isEqualTo(AimAssistSetting.defaults());
-    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(withoutEdgeHints(stage.takePlayed())).isEmpty();
   }
 
   @Test
@@ -2794,7 +2895,7 @@ class PlayGameTest {
 
     clock.advance(1000);
     game.onFrame();
-    assertThat(stage.takePlayed()).isEmpty();
+    assertThat(withoutEdgeHints(stage.takePlayed())).isEmpty();
   }
 
   @Test
@@ -2853,7 +2954,8 @@ class PlayGameTest {
 
     turnToOption(150);
 
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Zielhilfe", "Treffer und kritisch"));
+    assertThat(display.lastScreen())
+        .isEqualTo(optionWith("Zielhilfe", "Treffer und kritisch", BOTH_SIDES));
   }
 
   private AimAssistSetting storedAimAssist() {
@@ -2916,7 +3018,7 @@ class PlayGameTest {
   void opening_the_main_menu_shows_the_title_with_the_story_mode_button() {
     openMenu();
 
-    assertThat(display.lastScreen()).isEqualTo(titleWith("Storymodus"));
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Storymodus", BOTH_SIDES));
   }
 
   @Test
@@ -2925,11 +3027,11 @@ class PlayGameTest {
 
     heading.turnTo(FRONT + 60);
     game.onFrame();
-    assertThat(display.lastScreen()).isEqualTo(titleWith("Arcade-Modus"));
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Arcade-Modus", BOTH_SIDES));
 
     heading.turnTo(FRONT + 120);
     game.onFrame();
-    assertThat(display.lastScreen()).isEqualTo(titleWith("Optionen"));
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Optionen", ONLY_LEFT));
   }
 
   @Test
@@ -2948,7 +3050,7 @@ class PlayGameTest {
 
     touch(game, tap());
 
-    assertThat(display.lastScreen()).isEqualTo(titleWith("Optionen"));
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Optionen", ONLY_LEFT));
   }
 
   @Test
@@ -3154,7 +3256,8 @@ class PlayGameTest {
 
     twoFingerTap(game);
 
-    assertThat(pauseMenuShown()).isEqualTo(menuWith("Pause", button("Weiter")));
+    assertThat(pauseMenuShown())
+        .isEqualTo(menuWith("Pause", button("Weiter").withEdges(ONLY_RIGHT)));
   }
 
   @Test
@@ -3164,11 +3267,13 @@ class PlayGameTest {
 
     heading.turnTo(FRONT + 30);
     game.onFrame();
-    assertThat(pauseMenuShown()).isEqualTo(menuWith("Pause", button("Optionen")));
+    assertThat(pauseMenuShown())
+        .isEqualTo(menuWith("Pause", button("Optionen").withEdges(BOTH_SIDES)));
 
     heading.turnTo(FRONT + 60);
     game.onFrame();
-    assertThat(pauseMenuShown()).isEqualTo(menuWith("Pause", button("Hauptmenü")));
+    assertThat(pauseMenuShown())
+        .isEqualTo(menuWith("Pause", button("Hauptmenü").withEdges(ONLY_LEFT)));
 
     heading.turnTo(FRONT - 40);
     game.onFrame();
@@ -3182,7 +3287,8 @@ class PlayGameTest {
 
     game.onVisible();
 
-    assertThat(display.lastScreen()).isEqualTo(menuWith("Pause", button("Weiter")));
+    assertThat(display.lastScreen())
+        .isEqualTo(menuWith("Pause", button("Weiter").withEdges(ONLY_RIGHT)));
   }
 
   @Test
@@ -3205,14 +3311,15 @@ class PlayGameTest {
 
     touch(game, tap());
 
-    assertThat(display.lastScreen()).isEqualTo(titleWith("Storymodus"));
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Storymodus", BOTH_SIDES));
   }
 
   @Test
   void the_options_show_their_heading_and_back_without_value() {
     openOptions();
 
-    assertThat(display.lastScreen()).isEqualTo(menuWith("Optionen", button("Zurück")));
+    assertThat(display.lastScreen())
+        .isEqualTo(menuWith("Optionen", button("Zurück").withEdges(ONLY_RIGHT)));
   }
 
   @Test
@@ -3220,19 +3327,19 @@ class PlayGameTest {
     openOptions();
 
     turnToOption(30);
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Sprechtempo", "100 %"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Sprechtempo", "100 %", BOTH_SIDES));
     turnToOption(60);
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Sprachlautstärke", "100 %"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Sprachlautstärke", "100 %", BOTH_SIDES));
     turnToOption(90);
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Effektlautstärke", "100 %"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Effektlautstärke", "100 %", BOTH_SIDES));
     turnToOption(120);
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Musiklautstärke", "50 %"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Musiklautstärke", "50 %", BOTH_SIDES));
     turnToOption(150);
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Zielhilfe", "aus"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Zielhilfe", "aus", BOTH_SIDES));
     turnToOption(210);
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Farben", "normal"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Farben", "normal", BOTH_SIDES));
     turnToOption(240);
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Stimmung", "gruselig"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Stimmung", "gruselig", ONLY_LEFT));
     turnToOption(270);
     assertThat(display.lastScreen()).isEqualTo(new MenuScreen("Optionen", Optional.empty()));
   }
@@ -3245,7 +3352,7 @@ class PlayGameTest {
     turnToOptionOf(android, 150);
     turnToOptionOf(android, 210);
 
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Vibration", "an"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Vibration", "an", BOTH_SIDES));
   }
 
   @Test
@@ -3254,25 +3361,25 @@ class PlayGameTest {
 
     turnToOption(120);
     touch(game, swipeRight());
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Musiklautstärke", "60 %"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Musiklautstärke", "60 %", BOTH_SIDES));
     touch(game, tap());
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Musiklautstärke", "aus"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Musiklautstärke", "aus", BOTH_SIDES));
 
     turnToOption(210);
     touch(game, tap());
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Farben", "invertiert"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Farben", "invertiert", BOTH_SIDES));
 
     turnToOption(240);
     touch(game, tap());
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Stimmung", "niedlich"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Stimmung", "niedlich", ONLY_LEFT));
 
     turnToOption(150);
     touch(game, tap());
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Zielhilfe", "kritisch"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Zielhilfe", "kritisch", BOTH_SIDES));
 
     turnToOption(30);
     touch(game, swipeRight());
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Sprechtempo", "110 %"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Sprechtempo", "110 %", BOTH_SIDES));
   }
 
   @Test
@@ -3281,7 +3388,8 @@ class PlayGameTest {
 
     touch(game, tap());
 
-    assertThat(pauseMenuShown()).isEqualTo(menuWith("Pause", button("Optionen")));
+    assertThat(pauseMenuShown())
+        .isEqualTo(menuWith("Pause", button("Optionen").withEdges(BOTH_SIDES)));
   }
 
   @Test
@@ -3398,7 +3506,7 @@ class PlayGameTest {
     heading.turnTo(FRONT + 30);
     game.onFrame();
 
-    assertThat(display.lastScreen()).isEqualTo(titleWith("Zufallsmodus"));
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Zufallsmodus", BOTH_SIDES));
     assertThat(display.lastSlide()).contains(Turn.RIGHT);
   }
 
@@ -3412,7 +3520,7 @@ class PlayGameTest {
 
     heading.turnTo(FRONT - 44);
     game.onFrame();
-    assertThat(display.lastScreen()).isEqualTo(titleWith("Tutorial"));
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Tutorial", ONLY_RIGHT));
     assertThat(display.lastSlide()).contains(Turn.RIGHT);
   }
 
@@ -3426,7 +3534,7 @@ class PlayGameTest {
     touch(game, tap());
     touch(game, tap());
 
-    assertThat(display.lastScreen()).isEqualTo(titleWith("Optionen"));
+    assertThat(display.lastScreen()).isEqualTo(titleWith("Optionen", ONLY_LEFT));
     assertThat(display.lastSlide()).isEmpty();
   }
 
@@ -3454,7 +3562,7 @@ class PlayGameTest {
     assertThat(display.lastSlide()).contains(Turn.RIGHT);
 
     touch(game, swipeRight());
-    assertThat(display.lastScreen()).isEqualTo(optionWith("Sprechtempo", "110 %"));
+    assertThat(display.lastScreen()).isEqualTo(optionWith("Sprechtempo", "110 %", BOTH_SIDES));
     assertThat(display.lastSlide()).isEmpty();
   }
 
@@ -3577,7 +3685,7 @@ class PlayGameTest {
     assertThat(picture.player()).isEqualTo(stage.listener());
     assertThat(picture.view().center()).isEqualTo(stage.listener());
     assertThat(picture.view().tilesAcross()).isEqualTo(5);
-    assertThat(shownMap().button()).contains(button("Weiter"));
+    assertThat(shownMap().button()).contains(button("Weiter").withEdges(ONLY_RIGHT));
   }
 
   @Test
@@ -3592,7 +3700,7 @@ class PlayGameTest {
     heading.turnTo(FRONT + 80);
     game.onFrame();
     assertThat(display.lastSlide()).contains(Turn.RIGHT);
-    assertThat(shownMap().button()).contains(button("Optionen"));
+    assertThat(shownMap().button()).contains(button("Optionen").withEdges(BOTH_SIDES));
     assertThat(shownMap().picture().facing().degrees()).isCloseTo(50, within(1e-9));
   }
 
@@ -3602,7 +3710,8 @@ class PlayGameTest {
 
     twoFingerTap(game);
 
-    assertThat(display.lastScreen()).isEqualTo(menuWith("Pause", button("Weiter")));
+    assertThat(display.lastScreen())
+        .isEqualTo(menuWith("Pause", button("Weiter").withEdges(ONLY_RIGHT)));
   }
 
   @Test
@@ -3807,12 +3916,16 @@ class PlayGameTest {
     return (MapScreen) display.lastScreen();
   }
 
+  private static List<SoundCue> withoutEdgeHints(List<SoundCue> played) {
+    return played.stream().filter(cue -> !Sound.MENU_EDGES.contains(cue.sound())).toList();
+  }
+
   private static Button button(String label) {
     return new Button(label, Optional.empty());
   }
 
-  private static TitleScreen titleWith(String label) {
-    return new TitleScreen(Optional.of(button(label)));
+  private static TitleScreen titleWith(String label, MenuEdges edges) {
+    return new TitleScreen(Optional.of(button(label).withEdges(edges)));
   }
 
   private static RoundScreen roundScreen(
@@ -3825,8 +3938,8 @@ class PlayGameTest {
     return new MenuScreen(heading, Optional.of(button));
   }
 
-  private static MenuScreen optionWith(String name, String value) {
-    return menuWith("Optionen", new Button(name, Optional.of(value)));
+  private static MenuScreen optionWith(String name, String value, MenuEdges edges) {
+    return menuWith("Optionen", new Button(name, Optional.of(value)).withEdges(edges));
   }
 
   private void openOptionsOf(PlayGame android) {

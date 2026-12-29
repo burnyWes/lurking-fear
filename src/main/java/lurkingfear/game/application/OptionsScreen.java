@@ -19,6 +19,7 @@ import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.MenuChange;
+import lurkingfear.game.domain.MenuEdges;
 import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Mood;
@@ -134,6 +135,10 @@ final class OptionsScreen {
 
   boolean canStep(Turn turn) {
     return menu.canStep(turn);
+  }
+
+  MenuEdges edges() {
+    return menu.edges();
   }
 
   void repeatSelected() {
@@ -385,7 +390,8 @@ final class OptionsScreen {
 
   private MenuScreen selectionScreen() {
     return new MenuScreen(
-        ShownOptions.HEADING, menu.selected().map(item -> ShownOptions.buttonOf(item, settings)));
+        ShownOptions.HEADING,
+        menu.selected().map(item -> ShownOptions.buttonOf(item, settings).withEdges(menu.edges())));
   }
 
   private AudioSettings audio() {
@@ -401,6 +407,7 @@ final class OptionsScreen {
     music.tune(settings.mood());
     stage.tune(settings.mood());
     display.show(settings.colors());
+    display.show(settings.mood());
   }
 
   private Announcement stateAndHintOf(OptionsItem item) {

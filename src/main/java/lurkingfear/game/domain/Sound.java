@@ -52,6 +52,10 @@ public enum Sound {
   MENU_UNSELECT,
   MENU_OPEN,
   MENU_CLOSE,
+  MENU_EDGE_LEFT,
+  MENU_EDGE_RIGHT,
+  MENU_EDGE_GLASS_LEFT,
+  MENU_EDGE_GLASS_RIGHT,
   MAP_ZOOM_IN,
   MAP_ZOOM_OUT,
   UNICORN_HOOVES_1,
@@ -114,8 +118,11 @@ public enum Sound {
         || this == AIM_HIT_OFF;
   }
 
+  public static final List<Sound> MENU_EDGES =
+      List.of(MENU_EDGE_LEFT, MENU_EDGE_RIGHT, MENU_EDGE_GLASS_LEFT, MENU_EDGE_GLASS_RIGHT);
+
   public boolean isSynthesized() {
-    return this == EXIT_PING;
+    return this == EXIT_PING || MENU_EDGES.contains(this);
   }
 
   public boolean followsItsSource() {

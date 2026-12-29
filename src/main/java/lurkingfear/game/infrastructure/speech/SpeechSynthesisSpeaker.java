@@ -50,6 +50,11 @@ public final class SpeechSynthesisSpeaker implements Speaker {
   }
 
   @Override
+  public boolean isSpeaking() {
+    return isSupported() && !hasFinished(phrasesBeingSpoken);
+  }
+
+  @Override
   public void adjust(Volume volume) {
     this.volume = volume;
   }
@@ -94,11 +99,15 @@ public final class SpeechSynthesisSpeaker implements Speaker {
           """
           if (interrupted) {
             interrupted.cancelled = true;
+            interrupted.finished = true;
             clearTimeout(interrupted.pendingPause);
           }
           speechSynthesis.cancel();
           """)
   private static native void interrupt(JSObject interrupted);
+
+  @JSBody(params = "spoken", script = "return !spoken || spoken.finished === true;")
+  private static native boolean hasFinished(JSObject spoken);
 
   @JSBody(
       params = {"interrupted", "phrases", "language", "voice", "rate", "volume", "pauseMillis"},
@@ -106,12 +115,14 @@ public final class SpeechSynthesisSpeaker implements Speaker {
           """
           if (interrupted) {
             interrupted.cancelled = true;
+            interrupted.finished = true;
             clearTimeout(interrupted.pendingPause);
           }
           speechSynthesis.cancel();
-          var spoken = { cancelled: false, pendingPause: null, utterance: null };
+          var spoken = { cancelled: false, finished: false, pendingPause: null, utterance: null };
           function speakFrom(index) {
             if (spoken.cancelled || index >= phrases.length) {
+              spoken.finished = true;
               return;
             }
             var utterance = new SpeechSynthesisUtterance(phrases[index]);
@@ -121,7 +132,14 @@ public final class SpeechSynthesisSpeaker implements Speaker {
             if (voice) {
               utterance.voice = voice;
             }
+            utterance.onerror = function () {
+              spoken.finished = true;
+            };
             utterance.onend = function () {
+              if (index + 1 >= phrases.length) {
+                spoken.finished = true;
+                return;
+              }
               if (!spoken.cancelled) {
                 spoken.pendingPause = setTimeout(function () { speakFrom(index + 1); }, pauseMillis);
               }

@@ -46,6 +46,10 @@ public final class DialMenu<I> {
         .isPresent();
   }
 
+  public MenuEdges edges() {
+    return new MenuEdges(canStep(Turn.LEFT), canStep(Turn.RIGHT));
+  }
+
   public Optional<MenuChange<I>> turnTo(Heading heading) {
     Optional<I> next = selected.filter(item -> holds(item, heading)).or(() -> itemAt(heading));
     if (next.equals(selected)) {

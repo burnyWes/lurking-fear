@@ -62,6 +62,11 @@ public final class PageScreen {
   static final String BUTTON_CLASS = "button";
   static final String BUTTON_LABEL_CLASS = "button-label";
   static final String BUTTON_VALUE_CLASS = "button-value";
+  static final String BUTTON_EDGE_CLASS = "button-edge";
+  static final String LEFT_EDGE_CLASS = "left";
+  static final String RIGHT_EDGE_CLASS = "right";
+  static final String LEFT_ARROW = "<";
+  static final String RIGHT_ARROW = ">";
   static final String RECORD_CLASS = "record";
   static final String RECORD_HIGHLIGHT_CLASS = "record-highlight";
   static final String NOTICE_CLASS = "notice";
@@ -322,6 +327,9 @@ public final class PageScreen {
             "div",
             shown -> {
               shown.setClassName(BUTTON_CLASS);
+              if (button.edges().moreToTheLeft()) {
+                shown.withChild(edgeArrow(LEFT_EDGE_CLASS, LEFT_ARROW));
+              }
               shown.withChild(
                   "span",
                   label -> label.withAttr("class", BUTTON_LABEL_CLASS).withText(button.label()));
@@ -332,7 +340,18 @@ public final class PageScreen {
                           "span",
                           valueText ->
                               valueText.withAttr("class", BUTTON_VALUE_CLASS).withText(value)));
+              if (button.edges().moreToTheRight()) {
+                shown.withChild(edgeArrow(RIGHT_EDGE_CLASS, RIGHT_ARROW));
+              }
             });
+  }
+
+  private HTMLElement edgeArrow(String side, String arrow) {
+    HTMLElement edge = document.createElement("span");
+    edge.setClassName(BUTTON_EDGE_CLASS + " " + side);
+    edge.setAttribute("aria-hidden", "true");
+    edge.setTextContent(arrow);
+    return edge;
   }
 
   private HTMLElement recordTableOf(Optional<RecordRow> highlight, List<RecordRow> rows) {

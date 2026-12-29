@@ -9,6 +9,7 @@ import lurkingfear.game.domain.DialMenu;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.MenuChange;
+import lurkingfear.game.domain.MenuEdges;
 import lurkingfear.game.domain.RecordScreen;
 import lurkingfear.game.domain.ResultMenuItem;
 import lurkingfear.game.domain.Sound;
@@ -61,6 +62,10 @@ final class ResultMenu {
     return menu.canStep(turn);
   }
 
+  MenuEdges edges() {
+    return menu.edges();
+  }
+
   void repeatSelected() {
     speaker.say(
         new Announcement(
@@ -83,7 +88,8 @@ final class ResultMenu {
 
   private RecordScreen selectionScreen() {
     Optional<Button> button =
-        menu.selected().map(item -> Button.labeled(SpokenResult.nameOf(item)));
+        menu.selected()
+            .map(item -> Button.labeled(SpokenResult.nameOf(item)).withEdges(menu.edges()));
     return new RecordScreen(
         record.heading(), record.highlight(), record.rows(), Optional.of(new ButtonSlot(button)));
   }

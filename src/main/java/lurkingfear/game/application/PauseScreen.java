@@ -11,6 +11,7 @@ import lurkingfear.game.domain.MapScreen;
 import lurkingfear.game.domain.MapShift;
 import lurkingfear.game.domain.MapView;
 import lurkingfear.game.domain.MenuChange;
+import lurkingfear.game.domain.MenuEdges;
 import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.PauseMenuItem;
 import lurkingfear.game.domain.Screen;
@@ -129,6 +130,10 @@ final class PauseScreen {
     return menu.canStep(turn);
   }
 
+  MenuEdges edges() {
+    return menu.edges();
+  }
+
   void repeatSelected() {
     say(menu.selected().map(SpokenPause::nameOf).orElse(SpokenMenu.NOTHING_SELECTED));
   }
@@ -160,7 +165,9 @@ final class PauseScreen {
   }
 
   private Screen selectionScreen() {
-    Optional<Button> button = menu.selected().map(item -> Button.labeled(SpokenPause.nameOf(item)));
+    Optional<Button> button =
+        menu.selected()
+            .map(item -> Button.labeled(SpokenPause.nameOf(item)).withEdges(menu.edges()));
     return map.<Screen>map(
             shown -> new MapScreen(SpokenPause.HEADING, button, shown.pictureThrough(view)))
         .orElseGet(() -> new MenuScreen(SpokenPause.HEADING, button));

@@ -206,6 +206,7 @@ class PageLayoutTest {
           PageScreen.BUTTON_CLASS,
           PageScreen.BUTTON_LABEL_CLASS,
           PageScreen.BUTTON_VALUE_CLASS,
+          PageScreen.BUTTON_EDGE_CLASS,
           PageScreen.RECORD_CLASS,
           PageScreen.RECORD_HIGHLIGHT_CLASS,
           PageScreen.NOTICE_CLASS,
@@ -226,6 +227,77 @@ class PageLayoutTest {
           .as(styleClass)
           .isTrue();
     }
+  }
+
+  @Test
+  void the_edge_arrows_sit_on_both_sides_and_blink() throws IOException {
+    String page = Files.readString(PAGE);
+    String edge = "\\." + PageScreen.BUTTON_EDGE_CLASS;
+
+    assertThat(page)
+        .containsPattern(edge + "\\." + PageScreen.LEFT_EDGE_CLASS + "\\s*\\{[^}]*left:")
+        .containsPattern(edge + "\\." + PageScreen.RIGHT_EDGE_CLASS + "\\s*\\{[^}]*right:")
+        .containsPattern(
+            edge
+                + "\\s*\\{[^}]*var\\(--button-frame\\)[^}]*animation:\\s*edge-blink 1s steps\\(1\\)")
+        .containsPattern("@keyframes edge-blink\\s*\\{\\s*50%\\s*\\{\\s*color:\\s*var\\(--ink\\)");
+  }
+
+  @Test
+  void the_edge_arrows_stand_still_for_reduced_motion() throws IOException {
+    assertThat(reducedMotionRulesOf(Files.readString(PAGE)))
+        .containsPattern("\\." + PageScreen.BUTTON_EDGE_CLASS + "\\s*\\{[^}]*animation:\\s*none");
+  }
+
+  @Test
+  void the_scary_button_is_a_breathing_light_without_frame() throws IOException {
+    String page = Files.readString(PAGE);
+
+    assertThat(page)
+        .containsPattern("button, \\.button\\s*\\{[^}]*border:\\s*none[^}]*background:\\s*none")
+        .containsPattern(
+            "\\.slot \\.button::before, #intro button::before\\s*\\{[^}]*"
+                + "radial-gradient\\(ellipse closest-side, var\\(--accent\\)[^}]*"
+                + "animation:\\s*breathe 5s ease-in-out infinite")
+        .containsPattern("@keyframes breathe\\s*\\{");
+  }
+
+  @Test
+  void the_cute_button_is_a_glowing_neon_sign() throws IOException {
+    String cute = ":root\\[" + PageMood.ATTRIBUTE + "='" + PageMood.CUTE + "'\\]";
+
+    assertThat(Files.readString(PAGE))
+        .containsPattern(
+            cute
+                + " \\.slot \\.button\\s*\\{[^}]*border:\\s*3px solid var\\(--button-frame\\)"
+                + "[^}]*box-shadow:[^}]*text-shadow:[^}]*animation:\\s*neon-pulse")
+        .containsPattern(cute + " \\.slot \\.button::before\\s*\\{\\s*content:\\s*none")
+        .containsPattern("@keyframes neon-pulse\\s*\\{");
+  }
+
+  @Test
+  void breathing_and_pulsing_stand_still_for_reduced_motion() throws IOException {
+    assertThat(reducedMotionRulesOf(Files.readString(PAGE)))
+        .containsPattern(
+            "\\.slot \\.button::before, #intro button::before\\s*\\{\\s*animation:\\s*none")
+        .containsPattern(
+            ":root\\["
+                + PageMood.ATTRIBUTE
+                + "='"
+                + PageMood.CUTE
+                + "'\\] \\.slot \\.button\\s*"
+                + "\\{\\s*animation:\\s*none");
+  }
+
+  private static String reducedMotionRulesOf(String page) {
+    Matcher rules =
+        Pattern.compile("@media \\(prefers-reduced-motion: reduce\\)\\s*\\{(.*?\\})\\s*\\}")
+            .matcher(page);
+    StringBuilder all = new StringBuilder();
+    while (rules.find()) {
+      all.append(rules.group(1));
+    }
+    return all.toString();
   }
 
   @Test

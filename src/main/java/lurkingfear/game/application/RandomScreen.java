@@ -7,6 +7,7 @@ import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.MenuChange;
+import lurkingfear.game.domain.MenuEdges;
 import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.RandomMenuItem;
@@ -88,6 +89,10 @@ final class RandomScreen {
 
   boolean canStep(Turn turn) {
     return menu.canStep(turn);
+  }
+
+  MenuEdges edges() {
+    return menu.edges();
   }
 
   void repeatSelected() {
@@ -177,7 +182,8 @@ final class RandomScreen {
   private MenuScreen selectionScreen() {
     return new MenuScreen(
         SpokenRandomSetup.TITLE,
-        menu.selected().map(item -> SpokenRandomSetup.buttonOf(item, setup, mood)));
+        menu.selected()
+            .map(item -> SpokenRandomSetup.buttonOf(item, setup, mood).withEdges(menu.edges())));
   }
 
   private void say(String text) {

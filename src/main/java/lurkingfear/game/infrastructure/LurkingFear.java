@@ -17,6 +17,7 @@ import lurkingfear.game.infrastructure.page.GameSurface;
 import lurkingfear.game.infrastructure.page.PageColors;
 import lurkingfear.game.infrastructure.page.PageDisplay;
 import lurkingfear.game.infrastructure.page.PageEffects;
+import lurkingfear.game.infrastructure.page.PageMood;
 import lurkingfear.game.infrastructure.page.PageScreen;
 import lurkingfear.game.infrastructure.page.PageVisibility;
 import lurkingfear.game.infrastructure.page.ServiceWorkerUpdate;
@@ -52,7 +53,7 @@ public final class LurkingFear {
             speaker,
             stage,
             new NavigatorVibration(),
-            new PageDisplay(new PageColors(), screen, PageEffects.current()),
+            new PageDisplay(new PageColors(), new PageMood(), screen, PageEffects.current()),
             music,
             new LocalStorageSettingsStore(),
             new LocalStorageHighscoreStore(),

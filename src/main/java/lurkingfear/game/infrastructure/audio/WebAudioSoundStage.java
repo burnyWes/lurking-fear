@@ -16,6 +16,7 @@ import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
+import lurkingfear.game.domain.Turn;
 import lurkingfear.game.domain.Volume;
 import lurkingfear.game.domain.WallHum;
 import org.teavm.jso.JSBody;
@@ -27,6 +28,7 @@ import org.teavm.jso.webaudio.BiquadFilterNode;
 import org.teavm.jso.webaudio.GainNode;
 import org.teavm.jso.webaudio.OscillatorNode;
 import org.teavm.jso.webaudio.PannerNode;
+import org.teavm.jso.webaudio.StereoPannerNode;
 
 public final class WebAudioSoundStage implements SoundStage {
 
@@ -36,6 +38,21 @@ public final class WebAudioSoundStage implements SoundStage {
   private static final double PING_SWELL_SECONDS = 0.04;
   private static final double PING_FADE_SECONDS = 0.6;
   private static final float INAUDIBLE = 0.0001f;
+  private static final float KNOCK_LEFT_HERTZ = 220;
+  private static final float KNOCK_RIGHT_HERTZ = 330;
+  private static final double KNOCK_SWELL_SECONDS = 0.015;
+  private static final double KNOCK_FADE_SECONDS = 0.15;
+  private static final double KNOCK_PITCH_FALL_SECONDS = 0.16;
+  private static final float KNOCK_PITCH_FALLS_TO = 0.8f;
+  private static final float GLASS_LEFT_HERTZ = 990;
+  private static final float GLASS_RIGHT_HERTZ = 1320;
+  private static final double GLASS_SWELL_SECONDS = 0.004;
+  private static final double GLASS_FADE_SECONDS = 0.4;
+  private static final float GLASS_OVERTONE_RATIO = 2.76f;
+  private static final float GLASS_OVERTONE_SHARE = 1 / 3f;
+  private static final double GLASS_OVERTONE_FADE_SECONDS = 0.15;
+  private static final float HARD_LEFT = -1;
+  private static final float HARD_RIGHT = 1;
   private static final float HUM_HERTZ = 70;
   private static final float HUM_NOISE_AROUND_HERTZ = 1800;
   private static final float HUM_NOISE_BANDWIDTH_Q = 1.2f;
@@ -95,7 +112,7 @@ public final class WebAudioSoundStage implements SoundStage {
   @Override
   public void play(SoundCue cue) {
     if (cue.sound().isSynthesized()) {
-      playPing(cue);
+      playSynthesized(cue);
       return;
     }
     AudioBuffer buffer = buffers.get(cue.sound());
@@ -124,6 +141,78 @@ public final class WebAudioSoundStage implements SoundStage {
     source.connect(volume);
     volume.connect(muffledIfNeeded(cue, output));
     source.start();
+  }
+
+  private void playSynthesized(SoundCue cue) {
+    switch (cue.sound()) {
+      case MENU_EDGE_LEFT -> playKnock(cue, KNOCK_LEFT_HERTZ);
+      case MENU_EDGE_RIGHT -> playKnock(cue, KNOCK_RIGHT_HERTZ);
+      case MENU_EDGE_GLASS_LEFT -> playGlass(cue, GLASS_LEFT_HERTZ);
+      case MENU_EDGE_GLASS_RIGHT -> playGlass(cue, GLASS_RIGHT_HERTZ);
+      default -> playPing(cue);
+    }
+  }
+
+  private void playKnock(SoundCue cue, float hertz) {
+    double now = context().getCurrentTime();
+    OscillatorNode tone =
+        chime(
+            now,
+            hertz,
+            SoundMix.volumeOf(cue.sound()),
+            KNOCK_SWELL_SECONDS,
+            KNOCK_FADE_SECONDS,
+            sideOutputOf(cue));
+    tone.getFrequency().setValueAtTime(hertz, now);
+    tone.getFrequency()
+        .exponentialRampToValueAtTime(hertz * KNOCK_PITCH_FALLS_TO, now + KNOCK_PITCH_FALL_SECONDS);
+  }
+
+  private void playGlass(SoundCue cue, float hertz) {
+    double now = context().getCurrentTime();
+    float volume = SoundMix.volumeOf(cue.sound());
+    AudioNode output = sideOutputOf(cue);
+    chime(now, hertz, volume, GLASS_SWELL_SECONDS, GLASS_FADE_SECONDS, output);
+    chime(
+        now,
+        hertz * GLASS_OVERTONE_RATIO,
+        volume * GLASS_OVERTONE_SHARE,
+        GLASS_SWELL_SECONDS,
+        GLASS_OVERTONE_FADE_SECONDS,
+        output);
+  }
+
+  private OscillatorNode chime(
+      double now,
+      float hertz,
+      float peak,
+      double swellSeconds,
+      double fadeSeconds,
+      AudioNode output) {
+    AudioContext audio = context();
+    OscillatorNode tone = audio.createOscillator();
+    tone.setType("sine");
+    tone.getFrequency().setValue(hertz);
+    GainNode envelope = audio.createGain();
+    envelope.getGain().setValueAtTime(INAUDIBLE, now);
+    envelope.getGain().exponentialRampToValueAtTime(peak, now + swellSeconds);
+    envelope.getGain().exponentialRampToValueAtTime(INAUDIBLE, now + swellSeconds + fadeSeconds);
+    tone.connect(envelope);
+    envelope.connect(output);
+    tone.start(now);
+    tone.stop(now + swellSeconds + fadeSeconds);
+    return tone;
+  }
+
+  private AudioNode sideOutputOf(SoundCue cue) {
+    return cue.side().<AudioNode>map(this::hardTo).orElse(effects());
+  }
+
+  private StereoPannerNode hardTo(Turn side) {
+    StereoPannerNode panner = context().createStereoPanner();
+    panner.getPan().setValue(side == Turn.LEFT ? HARD_LEFT : HARD_RIGHT);
+    panner.connect(effects());
+    return panner;
   }
 
   private void playPing(SoundCue cue) {

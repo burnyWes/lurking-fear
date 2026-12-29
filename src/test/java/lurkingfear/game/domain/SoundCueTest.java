@@ -48,6 +48,23 @@ class SoundCueTest {
   }
 
   @Test
+  void a_hard_side_cue_has_no_source_and_keeps_its_side() {
+    SoundCue left = SoundCue.hardTo(Sound.MENU_EDGE_LEFT, Turn.LEFT);
+
+    assertThat(left.source()).isEmpty();
+    assertThat(left.side()).contains(Turn.LEFT);
+    assertThat(left.withSound(Sound.MENU_EDGE_GLASS_LEFT).side()).contains(Turn.LEFT);
+    assertThat(SoundCue.atListener(Sound.MENU_SELECT).side()).isEmpty();
+  }
+
+  @Test
+  void menu_edge_hints_are_synthesized() {
+    assertThat(Sound.MENU_EDGES).allSatisfy(sound -> assertThat(sound.isSynthesized()).isTrue());
+    assertThat(Sound.EXIT_PING.isSynthesized()).isTrue();
+    assertThat(Sound.MENU_SELECT.isSynthesized()).isFalse();
+  }
+
+  @Test
   void a_new_cue_sounds_at_full_loudness() {
     assertThat(SoundCue.at(Sound.DRIP_1, new Position(0.5, 9.5)).loudness())
         .isEqualTo(Loudness.FULL);

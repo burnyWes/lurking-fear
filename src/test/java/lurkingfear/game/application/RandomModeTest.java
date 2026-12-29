@@ -16,6 +16,7 @@ import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.GeneratedLevel;
 import lurkingfear.game.domain.LevelSize;
 import lurkingfear.game.domain.MazeGenerator;
+import lurkingfear.game.domain.MenuEdges;
 import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.Position;
@@ -34,6 +35,10 @@ import lurkingfear.game.domain.ZombieCount;
 import org.junit.jupiter.api.Test;
 
 class RandomModeTest {
+
+  private static final MenuEdges BOTH_SIDES = new MenuEdges(true, true);
+  private static final MenuEdges ONLY_LEFT = new MenuEdges(true, false);
+  private static final MenuEdges ONLY_RIGHT = new MenuEdges(false, true);
 
   private static final ScreenSize SCREEN = new ScreenSize(400, 800);
   private static final double FRONT = 40;
@@ -89,7 +94,8 @@ class RandomModeTest {
         .isEqualTo(
             new MenuScreen(
                 "Zufallsmodus",
-                Optional.of(new Button("Start", Optional.of("Mittel, 3 Zombies")))));
+                Optional.of(
+                    new Button("Start", Optional.of("Mittel, 3 Zombies")).withEdges(ONLY_LEFT))));
   }
 
   @Test
@@ -145,7 +151,8 @@ class RandomModeTest {
     assertThat(display.lastScreen())
         .isEqualTo(
             new MenuScreen(
-                "Zufallsmodus", Optional.of(new Button("Zombies", Optional.of("Zufällig")))));
+                "Zufallsmodus",
+                Optional.of(new Button("Zombies", Optional.of("Zufällig")).withEdges(BOTH_SIDES))));
 
     turnInRandomMenu(0);
     assertThat(speaker.lastSpoken()).isEqualTo("Start: Mittel, zufällig viele Zombies");
@@ -266,7 +273,7 @@ class RandomModeTest {
         .hasValueSatisfying(rank -> assertThat(rank.label()).isEqualTo("Rang"));
     assertThat(result.rows()).contains(new RecordRow("Zombies", "0 von 0"));
     assertThat(result.buttonSlot())
-        .contains(ButtonSlot.holding(Button.labeled("Erneut versuchen")));
+        .contains(ButtonSlot.holding(Button.labeled("Erneut versuchen").withEdges(ONLY_RIGHT)));
     assertThat(speaker.lastSpoken())
         .startsWith("Fahrstuhl erreicht. Rang ")
         .contains("Prozent erkundet.")
@@ -277,11 +284,11 @@ class RandomModeTest {
     turnInResult(30);
     assertThat(speaker.lastSpoken()).isEqualTo("Zufallsmodus");
     assertThat(((RecordScreen) display.lastScreen()).buttonSlot())
-        .contains(ButtonSlot.holding(Button.labeled("Zufallsmodus")));
+        .contains(ButtonSlot.holding(Button.labeled("Zufallsmodus").withEdges(BOTH_SIDES)));
     turnInResult(60);
     assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü");
     assertThat(((RecordScreen) display.lastScreen()).buttonSlot())
-        .contains(ButtonSlot.holding(Button.labeled("Hauptmenü")));
+        .contains(ButtonSlot.holding(Button.labeled("Hauptmenü").withEdges(ONLY_LEFT)));
   }
 
   @Test

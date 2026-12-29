@@ -230,18 +230,18 @@ Jeder Menüknopf trägt seine Nachbarn, und die Seite zeichnet blinkende Pfeile 
 Optik der Knöpfe bleibt noch wie heute.
 
 **Aufgaben**:
-- [ ] `DialMenuTest`: `edges()` ist `NONE` ohne Auswahl, am linken Ende nur rechts, in der
+- [x] `DialMenuTest`: `edges()` ist `NONE` ohne Auswahl, am linken Ende nur rechts, in der
   Mitte beide Seiten, am rechten Ende nur links und bei einem einzigen Punkt `NONE`.
-- [ ] `MenuEdges` als Record in `domain` anlegen, mit `NONE` und `any()`.
-- [ ] `DialMenu.edges()` umsetzen:
+- [x] `MenuEdges` als Record in `domain` anlegen, mit `NONE` und `any()`.
+- [x] `DialMenu.edges()` umsetzen:
   ```java
   public MenuEdges edges() {
     return new MenuEdges(canStep(Turn.LEFT), canStep(Turn.RIGHT));
   }
   ```
-- [ ] `ButtonTest`: `labeled` hat `MenuEdges.NONE`, `withEdges` übernimmt die Nachbarn.
-- [ ] `Button` um `MenuEdges edges` erweitern; `labeled` und `withEdges(MenuEdges)`.
-- [ ] Tests in `application` zuerst (mit `RecordingDisplay`), dann alle Knopf-Erzeuger
+- [x] `ButtonTest`: `labeled` hat `MenuEdges.NONE`, `withEdges` übernimmt die Nachbarn.
+- [x] `Button` um `MenuEdges edges` erweitern; `labeled` und `withEdges(MenuEdges)`.
+- [x] Tests in `application` zuerst (mit `RecordingDisplay`), dann alle Knopf-Erzeuger
   umstellen:
   - Hauptmenü: Storymodus hat beide Seiten, Tutorial nur rechts, Optionen nur links
     (`PlayGame.java:799`).
@@ -250,28 +250,28 @@ Optik der Knöpfe bleibt noch wie heute.
   - Pause samt Karte (`PauseScreen.java:163`).
   - Ergebnismenü mit zwei und drei Punkten (`ResultMenu.java:86`).
   - Highscore: „Zurück“ ohne Pfeile (`HighscoreScreen.java:118`).
-- [ ] `PageScreen.slotWith`: vor der Beschriftung `span.button-edge.left` mit `<` und
+- [x] `PageScreen.slotWith`: vor der Beschriftung `span.button-edge.left` mit `<` und
   nach dem Wert `span.button-edge.right` mit `>`, jeweils nur wenn die Seite gesetzt ist.
   Neue Konstanten `BUTTON_EDGE_CLASS`, `LEFT_EDGE_CLASS`, `RIGHT_EDGE_CLASS`.
-- [ ] `index.html`: `.slot .button { position: relative; }`, Pfeile absolut am linken
+- [x] `index.html`: `.slot .button { position: relative; }`, Pfeile absolut am linken
   und rechten Rand senkrecht mittig, Größe wie der Knopftext, Stärke 900,
   `animation: edge-blink 1s steps(1) infinite` mit
   `@keyframes edge-blink { 50% { color: var(--ink); } }` und Grundfarbe
   `--button-frame`. Seitlicher Innenabstand des Knopfs so, dass der Text die Pfeile
   nicht überdeckt, auch bei „Himmelsrichtungen“. `prefers-reduced-motion: reduce`
   schaltet die Animation ab.
-- [ ] Die Schriftgröße `--button-text-size` neu bemessen, falls der zusätzliche
+- [x] Die Schriftgröße `--button-text-size` neu bemessen, falls der zusätzliche
   Innenabstand „Himmelsrichtungen“ sonst trennen würde (Teiler `9.5` prüfen und anpassen).
-- [ ] `PageLayoutTest`: Die Seite definiert die Pfeil-Klasse und ihr Blinken, und unter
+- [x] `PageLayoutTest`: Die Seite definiert die Pfeil-Klasse und ihr Blinken, und unter
   `prefers-reduced-motion` ist es abgeschaltet.
-- [ ] `docs/design.md`, „Hauptmenü“ und „Grafik → Spielfläche“: Pfeile, Blinktakt,
+- [x] `docs/design.md`, „Hauptmenü“ und „Grafik → Spielfläche“: Pfeile, Blinktakt,
   Farben und Verhalten ohne Auswahl beschreiben.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` grün, darunter die neuen Fälle in `DialMenuTest`, `ButtonTest`,
+- [x] `gradlew test` grün, darunter die neuen Fälle in `DialMenuTest`, `ButtonTest`,
   `PlayGameTest`, `RandomModeTest` und `PageLayoutTest`.
-- [ ] `gradlew check -x test` grün (Spotless, Architekturtest).
-- [ ] `gradlew build` erzeugt die Web-App.
+- [x] `gradlew check -x test` grün (Spotless, Architekturtest).
+- [x] `gradlew build` erzeugt die Web-App.
 
 **Manuelle Verifikation**:
 - [ ] Im Hauptmenü auf dem Handy: Storymodus zeigt `<` und `>`, Tutorial nur `>`,
@@ -286,16 +286,16 @@ Abhängigkeiten: Phase 1 (`MenuEdges`, `DialMenu.edges()`)
 Solange nichts gesprochen wird, klingt der Hinweis im Takt auf den Seiten mit Nachbarn.
 
 **Aufgaben**:
-- [ ] `Speaker.isSpeaking()` ergänzen. `RecordingSpeaker` bekommt einen Schalter
+- [x] `Speaker.isSpeaking()` ergänzen. `RecordingSpeaker` bekommt einen Schalter
   `speaking(boolean)` (Vorgabe `false`).
-- [ ] `SoundCueTest`: `hardTo(sound, Turn.LEFT)` hat keine Quelle und die Seite links.
+- [x] `SoundCueTest`: `hardTo(sound, Turn.LEFT)` hat keine Quelle und die Seite links.
   Dann `SoundCue` um `Optional<Turn> side` und `hardTo` erweitern. Alle bisherigen
   Fabriken setzen `Optional.empty()`.
-- [ ] `Sound`: `MENU_EDGE_LEFT`, `MENU_EDGE_RIGHT`, `MENU_EDGE_GLASS_LEFT` und
+- [x] `Sound`: `MENU_EDGE_LEFT`, `MENU_EDGE_RIGHT`, `MENU_EDGE_GLASS_LEFT` und
   `MENU_EDGE_GLASS_RIGHT` anlegen; `isSynthesized` gilt für sie und `EXIT_PING`.
-- [ ] `MoodTest`: niedlich klingt `MENU_EDGE_LEFT` als `MENU_EDGE_GLASS_LEFT` und rechts
+- [x] `MoodTest`: niedlich klingt `MENU_EDGE_LEFT` als `MENU_EDGE_GLASS_LEFT` und rechts
   entsprechend, gruselig unverändert. Dann `Mood.cuteVoiceOf` erweitern.
-- [ ] `EdgeHintTest` (neu, `application`, mit `SteppingClock`, `RecordingSpeaker`,
+- [x] `EdgeHintTest` (neu, `application`, mit `SteppingClock`, `RecordingSpeaker`,
   `RecordingSoundStage`):
   - Nachbarn beidseitig, still: nach 299 ms nichts, nach 300 ms links, nach 550 ms rechts.
   - Wiederholung: nach 4300 ms wieder links, nach 4550 ms wieder rechts.
@@ -303,26 +303,26 @@ Solange nichts gesprochen wird, klingt der Hinweis im Takt auf den Seiten mit Na
   - Spricht der Speaker, klingt nichts. Endet die Sprache, beginnt der Takt neu mit 300 ms.
   - Ändern sich die Nachbarn oder wird `MenuEdges.NONE` übergeben, beginnt der Takt neu
     bzw. bleibt still. Ein ausstehender rechter Klang entfällt.
-- [ ] `EdgeHint` umsetzen: `pace(MenuEdges edges)` wird je Bild aufgerufen und merkt sich
+- [x] `EdgeHint` umsetzen: `pace(MenuEdges edges)` wird je Bild aufgerufen und merkt sich
   den Beginn der Stille, den nächsten linken und den nächsten rechten Zeitpunkt.
   Konstanten `FIRST_AFTER_SILENCE` = 300 ms, `RIGHT_AFTER_LEFT` = 250 ms,
   `REPEAT_EVERY` = 4000 ms. Spielt
   `SoundCue.hardTo(Sound.MENU_EDGE_LEFT, Turn.LEFT)` und
   `SoundCue.hardTo(Sound.MENU_EDGE_RIGHT, Turn.RIGHT)`.
-- [ ] `PlayGame.onFrame`: In `IN_MENU`, `IN_OPTIONS`, `IN_HIGHSCORE`, `IN_RANDOM_MENU`,
+- [x] `PlayGame.onFrame`: In `IN_MENU`, `IN_OPTIONS`, `IN_HIGHSCORE`, `IN_RANDOM_MENU`,
   `IN_RESULT` und `PAUSED` nach `followHeadingInMenu` `edgeHint.pace(activeMenuEdges())`
   aufrufen, in allen anderen Phasen `edgeHint.pace(MenuEdges.NONE)`. `activeMenuEdges`
   nach dem Muster von `activeMenuCanStep`; die Bildschirmklassen geben `edges()` ihres
   `DialMenu` heraus.
-- [ ] `PlayGameTest`: Im Hauptmenü erklingen nach Ende der Ansage `MENU_EDGE_LEFT` und
+- [x] `PlayGameTest`: Im Hauptmenü erklingen nach Ende der Ansage `MENU_EDGE_LEFT` und
   `MENU_EDGE_RIGHT`; in der Runde nicht. Bestehende Tests prüfen, die exakte Klangfolgen
   über mehr als 300 ms Menüzeit erwarten, und bei Bedarf auf die betroffenen Klänge
   einschränken.
-- [ ] `SpeechSynthesisSpeaker.isSpeaking`: Das Objekt der laufenden Kette bekommt ein
+- [x] `SpeechSynthesisSpeaker.isSpeaking`: Das Objekt der laufenden Kette bekommt ein
   Feld `finished`, das nach der letzten Phrase (`onend`), bei `onerror` und bei Abbruch
   auf `true` geht. `isSpeaking` ist `true`, solange eine Kette läuft und nicht fertig ist.
   `silence` beendet sie. `ShownAndSpokenSpeaker` reicht `isSpeaking` durch.
-- [ ] `WebAudioSoundStage`: `play` leitet synthetische Klänge nach Art weiter: Ping,
+- [x] `WebAudioSoundStage`: `play` leitet synthetische Klänge nach Art weiter: Ping,
   Pochen oder Glas.
   - Pochen: Sinus 220 Hz links bzw. 330 Hz rechts, Frequenz fällt in 160 ms exponentiell
     auf 80 %, Hüllkurve 15 ms exponentiell an, 150 ms aus.
@@ -331,17 +331,17 @@ Solange nichts gesprochen wird, klingt der Hinweis im Takt auf den Seiten mit Na
   - Hat der Cue eine `side`, läuft der Klang über einen Stereo-Panner (`pan` −1 bzw. +1)
     in `effects()`, ohne HRTF. TeaVM 0.17.1 bietet dafür
     `AudioContext.createStereoPanner()` und `StereoPannerNode.getPan()`.
-- [ ] `SoundMix.volumeOf`: die vier Hinweisklänge mit 0,35; `SoundFiles` behandelt sie wie
+- [x] `SoundMix.volumeOf`: die vier Hinweisklänge mit 0,35; `SoundFiles` behandelt sie wie
   `EXIT_PING`.
-- [ ] `docs/design.md`: neuer Abschnitt „Hinweis auf weitere Menüpunkte“ unter
+- [x] `docs/design.md`: neuer Abschnitt „Hinweis auf weitere Menüpunkte“ unter
   „Hauptmenü“ mit Takt, Klängen, Lautstärke und Sprachregel. In „Klänge der Stimmung
   niedlich“ die Ausnahme vermerken (Pochen wird Glas).
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` grün, darunter `EdgeHintTest`, `SoundCueTest`, `MoodTest` und die
+- [x] `gradlew test` grün, darunter `EdgeHintTest`, `SoundCueTest`, `MoodTest` und die
   neuen Fälle in `PlayGameTest`.
-- [ ] `gradlew check -x test` grün (Architekturtest: `EdgeHint` nur mit Domänentypen).
-- [ ] `gradlew build` erzeugt die Web-App.
+- [x] `gradlew check -x test` grün (Architekturtest: `EdgeHint` nur mit Domänentypen).
+- [x] `gradlew build` erzeugt die Web-App.
 
 **Manuelle Verifikation**:
 - [ ] Mit Kopfhörern im Hauptmenü auf Storymodus: nach der Ansage tiefes Pochen links,
@@ -359,43 +359,43 @@ Gruselig zeigt der Knopf einen atmenden Lichtkegel, niedlich ein pulsierendes Ne
 Die Startseite zeigt immer den Lichtkegel.
 
 **Aufgaben**:
-- [ ] `Display.show(Mood)` ergänzen, `RecordingDisplay` merkt sich die letzte Stimmung.
-- [ ] Test in `application`: Nach dem Start und nach dem Wechsel der Stimmung in den
+- [x] `Display.show(Mood)` ergänzen, `RecordingDisplay` merkt sich die letzte Stimmung.
+- [x] Test in `application`: Nach dem Start und nach dem Wechsel der Stimmung in den
   Optionen erhält das Display die gültige Stimmung. Dann in
   `OptionsScreen.applySettings` `display.show(settings.mood())` aufrufen.
-- [ ] `PageMood` (neu, `infrastructure/page`) nach dem Muster von `PageColors`: setzt
+- [x] `PageMood` (neu, `infrastructure/page`) nach dem Muster von `PageColors`: setzt
   `data-mood="cute"` an `<html>` bzw. entfernt das Attribut für gruselig.
   `PageDisplay.show(Mood)` ruft es auf.
-- [ ] `index.html`, Grundregel: `.slot .button` ohne Fläche, ohne Rahmen und ohne
+- [x] `index.html`, Grundregel: `.slot .button` ohne Fläche, ohne Rahmen und ohne
   Rundung. Startseite: `#intro button` bekommt die Lichtkegel-Gestaltung unabhängig von
   `data-mood`.
-- [ ] `index.html`, Lichtkegel (Vorgabe, gruselig): `::before` hinter dem Inhalt mit
+- [x] `index.html`, Lichtkegel (Vorgabe, gruselig): `::before` hinter dem Inhalt mit
   `radial-gradient(ellipse closest-side, …)` aus `--accent`, nach außen über
   `color-mix(in srgb, var(--accent) …%, transparent)` ins Durchsichtige,
   `inset: -25% -10%`. Dazu `@keyframes breathe { 50% { opacity: .7; scale: .95; } }`
   mit 5 s, `ease-in-out`, endlos.
-- [ ] `index.html`, Neonschild (`:root[data-mood='cute'] .slot .button`): Rahmen 3 px
+- [x] `index.html`, Neonschild (`:root[data-mood='cute'] .slot .button`): Rahmen 3 px
   `--button-frame`, Rundung 0,6 rem, äußerer und innerer `box-shadow`-Schein in
   `--button-frame`, `text-shadow` in `--button-frame`. Dazu
   `@keyframes neon-pulse` (Schein etwas schwächer und wieder stärker) mit etwa 4 s,
   `ease-in-out`, endlos.
-- [ ] Bei `prefers-reduced-motion: reduce` stehen Atmen und Pulsieren still.
-- [ ] Kompakte Knöpfe unter Karte und Ergebnistabelle (`data-screen='map'` und
+- [x] Bei `prefers-reduced-motion: reduce` stehen Atmen und Pulsieren still.
+- [x] Kompakte Knöpfe unter Karte und Ergebnistabelle (`data-screen='map'` und
   `'record'`) prüfen: Der Lichtkegel darf Karte und Tabelle nicht überdecken (`::before`
   bei diesen Layouts auf die Knopfhöhe begrenzen), und das Neonschild bleibt einzeilig hoch.
-- [ ] Gleiten beim Drehen (`slideIn`/`slideOut`) mit beiden Gestaltungen prüfen: Der
+- [x] Gleiten beim Drehen (`slideIn`/`slideOut`) mit beiden Gestaltungen prüfen: Der
   Schein gleitet mit, und `#content` schneidet ihn nicht hart ab.
-- [ ] `PageLayoutTest`: Die Seite enthält Regeln für `data-mood='cute'`, und unter
+- [x] `PageLayoutTest`: Die Seite enthält Regeln für `data-mood='cute'`, und unter
   `prefers-reduced-motion` sind Atmen und Pulsieren abgeschaltet. `PagePaletteTest` bleibt
   unverändert grün, es gibt keine neuen Farbwerte.
-- [ ] `docs/design.md`, „Grafik → Palette und Schrift“, „Spielfläche“ und „Stimmung“:
+- [x] `docs/design.md`, „Grafik → Palette und Schrift“, „Spielfläche“ und „Stimmung“:
   Knopfgestaltung je Stimmung, Startseite immer Lichtkegel, `data-mood`. Die alte
   Beschreibung „Fläche `--accent`, dicker Rahmen“ ersetzen.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` grün, darunter die neuen Fälle zur Stimmung und `PageLayoutTest`.
-- [ ] `gradlew check -x test` grün.
-- [ ] `gradlew build` erzeugt die Web-App.
+- [x] `gradlew test` grün, darunter die neuen Fälle zur Stimmung und `PageLayoutTest`.
+- [x] `gradlew check -x test` grün.
+- [x] `gradlew build` erzeugt die Web-App.
 
 **Manuelle Verifikation**:
 - [ ] Gruselig: Knöpfe in Hauptmenü, Optionen, Pause, Karte und Ergebnismenü sind
@@ -407,6 +407,16 @@ Die Startseite zeigt immer den Lichtkegel.
 - [ ] Karte in der Pause und Ergebnistabelle bleiben frei vom Schein.
 
 ## Notizen zur Umsetzung
+
+- Phase 1: Die Knopfschrift teilt die Breite durch 11 statt 9,5, weil der Knopf für die
+  Pfeile seitlich 0,7 em mehr Innenabstand hat.
+- Phase 1/2: Der Highscore hat zwei Punkte (Zurück und Rekord). Wie im Plan gefordert
+  zeigt er trotzdem keine Pfeile und gibt keinen Hinweis (`HighscoreScreen.edges()` ist
+  `MenuEdges.NONE`).
+- Phase 2: `EdgeHint` spielt über die `FeltSoundStage` (Stimmung, Vibration), nicht über
+  die `SeenSoundStage`.
+- Phase 3: Der Lichtkegel läuft nach `transparent` aus statt über `color-mix()`, weil
+  `PagePaletteTest` Farbfunktionen außerhalb der Palette verbietet.
 
 ## Verweise
 

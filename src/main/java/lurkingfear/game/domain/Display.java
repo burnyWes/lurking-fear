@@ -6,6 +6,8 @@ public interface Display {
 
   void show(ColorScheme scheme);
 
+  void show(Mood mood);
+
   void show(Screen screen);
 
   void slide(Screen screen, Turn turn);

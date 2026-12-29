@@ -53,7 +53,9 @@ class MoodTest {
     "DOG_BARK, PUPPY_YAP",
     "DOG_YELP, PUPPY_SQUEAL",
     "DOG_DEATH, PUPPY_SIGH",
-    "DOG_FALL, PLUSH_THUMP"
+    "DOG_FALL, PLUSH_THUMP",
+    "MENU_EDGE_LEFT, MENU_EDGE_GLASS_LEFT",
+    "MENU_EDGE_RIGHT, MENU_EDGE_GLASS_RIGHT"
   })
   void the_cute_mood_voices_the_zombie_world_cutely(Sound scary, Sound cute) {
     assertThat(Mood.CUTE.voiceOf(scary)).contains(cute);

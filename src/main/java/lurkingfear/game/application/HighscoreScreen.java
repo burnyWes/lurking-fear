@@ -11,6 +11,7 @@ import lurkingfear.game.domain.Highscore;
 import lurkingfear.game.domain.HighscoreItem;
 import lurkingfear.game.domain.HighscoreStore;
 import lurkingfear.game.domain.MenuChange;
+import lurkingfear.game.domain.MenuEdges;
 import lurkingfear.game.domain.MenuScreen;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.NoticeScreen;
@@ -85,6 +86,10 @@ final class HighscoreScreen {
 
   boolean canStep(Turn turn) {
     return menu.canStep(turn);
+  }
+
+  MenuEdges edges() {
+    return MenuEdges.NONE;
   }
 
   void repeatSelected() {
