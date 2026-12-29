@@ -376,20 +376,20 @@ Abhängigkeiten: Phase 2
 Hunderang, Gesamtrang, Ansage und Ergebnisbildschirme.
 
 **Aufgaben**:
-- [ ] `RandomRankingTest` zuerst, dann `RandomRanking`: `Optional<Share> dogs` aus
+- [x] `RandomRankingTest` zuerst, dann `RandomRanking`: `Optional<Share> dogs` aus
   getöteten Hunden ÷ `level.dogs().size()`; `dogRank()`; Gesamtrang aus allen
   vorhandenen Anteilen; bei 0 Hunden wie heute.
-- [ ] `SpokenStatisticsTest` zuerst, dann `SpokenStatistics`: „Hunde C“ nach dem
+- [x] `SpokenStatisticsTest` zuerst, dann `SpokenStatistics`: „Hunde C“ nach dem
   Zombierang, „1 von 2 Hunden“ nach der Zombiezahl, „Welpen“ im niedlichen Modus;
   ohne Hunde unverändert.
-- [ ] `ShownRecordTest` zuerst, dann `ShownRecord`: Zeile „Hunde C, 1 von 2“ mit Rang,
+- [x] `ShownRecordTest` zuerst, dann `ShownRecord`: Zeile „Hunde C, 1 von 2“ mit Rang,
   „Hunde 0 von 2“ bei Game Over; ohne Hunde keine Zeile.
-- [ ] `PlayedLevelTest`: Ranking eines Zufallslevels mit Hunden.
+- [x] `PlayedLevelTest`: Ranking eines Zufallslevels mit Hunden.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` grün
-- [ ] `gradlew check -x test` grün
-- [ ] `gradlew build` grün
+- [x] `gradlew test` grün
+- [x] `gradlew check -x test` grün
+- [x] `gradlew build` grün
 
 **Manuelle Verifikation**:
 - [ ] Zufallslevel mit Zombies und Hunden bis zum Fahrstuhl spielen: Ansage und
@@ -416,6 +416,8 @@ Hier während der Umsetzung Rückmeldungen, Probleme und Entscheidungen festhalt
   Hunde ergeben also dieselben Level.
 - Phase 2: Story-Level stellen jetzt alle Zombies schon beim Rundenstart auf ihre Kacheln
   statt einen pro Bild; `StoryRoundTest` bleibt unverändert grün.
+- Phase 3: Die Hundezahl in der Ansage steht im Dativ („1 von 2 Hunden“). Dafür hat
+  `EnemyNames` eine eigene Dativ-Mehrzahl; Zombies und Einhörner klingen wie bisher.
 
 ## Verweise
 

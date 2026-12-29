@@ -5,7 +5,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-public record RandomRanking(Share time, Share exploration, Optional<Share> zombies) {
+public record RandomRanking(
+    Share time, Share exploration, Optional<Share> zombies, Optional<Share> dogs) {
 
   private static final long TARGET_MILLIS_PER_FLOOR_TILE = 1_000;
   private static final int TIMES_THE_TARGET_FOR_NOTHING = 3;
@@ -14,17 +15,24 @@ public record RandomRanking(Share time, Share exploration, Optional<Share> zombi
     Objects.requireNonNull(time);
     Objects.requireNonNull(exploration);
     Objects.requireNonNull(zombies);
+    Objects.requireNonNull(dogs);
+  }
+
+  public RandomRanking(Share time, Share exploration, Optional<Share> zombies) {
+    this(time, exploration, zombies, Optional.empty());
   }
 
   public static RandomRanking of(
       GeneratedLevel level, RoundStatistics statistics, Share exploration) {
-    int zombiesInAll = level.zombies().size();
-    Optional<Share> zombies =
-        zombiesInAll == 0
-            ? Optional.empty()
-            : Optional.of(Share.of(statistics.kills().countOf(EnemyKind.ZOMBIE), zombiesInAll));
     return new RandomRanking(
-        timeShare(statistics.duration(), level.arena().floorTiles().size()), exploration, zombies);
+        timeShare(statistics.duration(), level.arena().floorTiles().size()),
+        exploration,
+        shareOf(EnemyKind.ZOMBIE, level.zombies().size(), statistics.kills()),
+        shareOf(EnemyKind.DOG, level.dogs().size(), statistics.kills()));
+  }
+
+  private static Optional<Share> shareOf(EnemyKind kind, int inAll, Kills kills) {
+    return inAll == 0 ? Optional.empty() : Optional.of(Share.of(kills.countOf(kind), inAll));
   }
 
   public static Share timeShare(Milliseconds duration, int floorTiles) {
@@ -40,6 +48,7 @@ public record RandomRanking(Share time, Share exploration, Optional<Share> zombi
   public Rank overall() {
     List<Share> shares = new ArrayList<>(List.of(time, exploration));
     zombies.ifPresent(shares::add);
+    dogs.ifPresent(shares::add);
     return Rank.of(Share.average(shares));
   }
 
@@ -53,5 +62,9 @@ public record RandomRanking(Share time, Share exploration, Optional<Share> zombi
 
   public Optional<Rank> zombieRank() {
     return zombies.map(Rank::of);
+  }
+
+  public Optional<Rank> dogRank() {
+    return dogs.map(Rank::of);
   }
 }

@@ -205,6 +205,68 @@ class ShownRecordTest {
         .isEqualTo(ShownRecord.rowsOf(round, Mood.SCARY, random));
   }
 
+  @Test
+  void a_ranked_random_level_with_dogs_shows_the_dog_rank_below_the_zombies() {
+    assertThat(
+            ShownRecord.rowsOf(
+                rankedRound(Kills.none().plus(EnemyKind.ZOMBIE, 2).plus(EnemyKind.DOG, 1)),
+                Mood.SCARY,
+                LevelBriefingTest.randomLevel(
+                    3, new EnemyCount.Exact(3), 2, new EnemyCount.Exact(2)),
+                Optional.of(
+                    new RandomRanking(
+                        new Share(0.95),
+                        new Share(0.6875),
+                        Optional.of(new Share(1.0)),
+                        Optional.of(new Share(0.5))))))
+        .containsExactly(
+            new RecordRow("Zeit", "S, 3:12"),
+            new RecordRow("Erkundung", "B, 68 %"),
+            new RecordRow("Zombies", "S, 2 von 3"),
+            new RecordRow("Hunde", "C, 1 von 2"),
+            new RecordRow("Schüsse", "10"),
+            new RecordRow("Treffer", "8"),
+            new RecordRow("Kopfschüsse", "2"));
+  }
+
+  @Test
+  void a_death_in_a_random_level_with_dogs_shows_them_without_a_rank() {
+    RoundStatistics round =
+        new RoundStatistics(
+            RoundEnding.PLAYER_KILLED,
+            Kills.none().plus(EnemyKind.ZOMBIE, 1),
+            new Milliseconds(125_000),
+            7,
+            4,
+            1);
+
+    assertThat(
+            ShownRecord.rowsOf(
+                round,
+                Mood.SCARY,
+                LevelBriefingTest.randomLevel(
+                    3, new EnemyCount.Exact(3), 2, new EnemyCount.Exact(2)),
+                Optional.empty()))
+        .containsExactly(
+            new RecordRow("Zombies", "1 von 3"),
+            new RecordRow("Hunde", "0 von 2"),
+            new RecordRow("Dauer", "2:05"),
+            new RecordRow("Schüsse", "7"),
+            new RecordRow("Treffer", "4"),
+            new RecordRow("Kopfschüsse", "1"));
+  }
+
+  @Test
+  void the_cute_mood_names_the_dog_row_puppies() {
+    assertThat(
+            ShownRecord.rowsOf(
+                rankedRound(Kills.none()),
+                Mood.CUTE,
+                LevelBriefingTest.randomLevel(
+                    1, new EnemyCount.Exact(1), 1, new EnemyCount.Exact(1))))
+        .contains(new RecordRow("Welpen", "0 von 1"));
+  }
+
   private static RoundStatistics rankedRound(Kills kills) {
     return new RoundStatistics(
         RoundEnding.EXIT_REACHED, kills, new Milliseconds(192_000), 10, 8, 2);

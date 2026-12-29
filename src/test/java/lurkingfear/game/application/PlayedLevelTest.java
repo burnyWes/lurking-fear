@@ -28,6 +28,26 @@ class PlayedLevelTest {
   }
 
   @Test
+  void a_random_level_with_dogs_ranks_the_dogs_too() {
+    PlayedLevel random =
+        LevelBriefingTest.randomLevel(3, new EnemyCount.Exact(3), 2, new EnemyCount.Exact(2));
+    RoundStatistics reached =
+        new RoundStatistics(
+            RoundEnding.EXIT_REACHED,
+            Kills.none().plus(EnemyKind.ZOMBIE, 3).plus(EnemyKind.DOG, 1),
+            new Milliseconds(60_000),
+            3,
+            2,
+            1);
+
+    assertThat(random.rankingOf(reached, HALF_EXPLORED))
+        .hasValueSatisfying(ranking -> {
+          assertThat(ranking.zombies()).contains(Share.of(3, 3));
+          assertThat(ranking.dogs()).contains(Share.of(1, 2));
+        });
+  }
+
+  @Test
   void a_death_in_a_random_level_is_not_ranked() {
     PlayedLevel random = LevelBriefingTest.randomLevel(3, new EnemyCount.Exact(3));
 

@@ -45,7 +45,7 @@ final class SpokenStatistics {
             ? summaryOf(
                 statistics,
                 mood,
-                zombiesOutOf(statistics.kills(), random, mood),
+                enemiesOutOf(statistics.kills(), random, mood),
                 ranking.map(SpokenStatistics::explorationOf))
             : summaryOf(statistics, mood);
     Announcement statisticsOnly =
@@ -82,6 +82,10 @@ final class SpokenStatistics {
         .zombieRank()
         .ifPresent(rank ->
             ranks.add(EnemyNames.of(EnemyKind.ZOMBIE, mood).plural() + " " + rank.letter()));
+    ranking
+        .dogRank()
+        .ifPresent(
+            rank -> ranks.add(EnemyNames.of(EnemyKind.DOG, mood).plural() + " " + rank.letter()));
     return Announcement.of("Rang " + ranking.overall().letter() + ".")
         .then(String.join(", ", ranks) + ".");
   }
@@ -122,15 +126,20 @@ final class SpokenStatistics {
     return story.level().next().map(next -> press + ", um Level " + next.number() + " zu starten.");
   }
 
-  private static List<String> zombiesOutOf(Kills kills, PlayedLevel.Random level, Mood mood) {
-    int inAll = level.zombiesInAll();
-    EnemyNames names = EnemyNames.of(EnemyKind.ZOMBIE, mood);
+  private static List<String> enemiesOutOf(Kills kills, PlayedLevel.Random level, Mood mood) {
+    String zombies =
+        outOf(kills.countOf(EnemyKind.ZOMBIE), level.zombiesInAll(), EnemyKind.ZOMBIE, mood);
+    if (level.dogsInAll() == 0) {
+      return List.of(zombies);
+    }
     return List.of(
-        kills.countOf(EnemyKind.ZOMBIE)
-            + " von "
-            + inAll
-            + " "
-            + (inAll == 1 ? names.singular() : names.plural()));
+        zombies + ",", outOf(kills.countOf(EnemyKind.DOG), level.dogsInAll(), EnemyKind.DOG, mood));
+  }
+
+  private static String outOf(int killed, int inAll, EnemyKind kind, Mood mood) {
+    EnemyNames names = EnemyNames.of(kind, mood);
+    String counted = inAll == 1 ? names.singular() : names.dativePlural();
+    return killed + " von " + inAll + " " + counted;
   }
 
   private static List<String> countedEnemies(Kills kills, Mood mood) {

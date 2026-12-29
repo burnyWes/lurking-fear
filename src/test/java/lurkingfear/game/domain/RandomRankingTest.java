@@ -83,6 +83,51 @@ class RandomRankingTest {
     assertThat(ranking.explorationRank()).isEqualTo(Rank.D);
   }
 
+  @Test
+  void the_dog_share_counts_the_fallen_out_of_all_dogs_in_the_level() {
+    GeneratedLevel level = corridorWith(2, 4);
+    RoundStatistics statistics =
+        new RoundStatistics(
+            RoundEnding.EXIT_REACHED,
+            Kills.none().plus(EnemyKind.ZOMBIE, 2).plus(EnemyKind.DOG, 1),
+            new Milliseconds(1_000),
+            0,
+            0,
+            0);
+
+    RandomRanking ranking = RandomRanking.of(level, statistics, new Share(1.0));
+
+    assertThat(ranking.dogs()).contains(new Share(0.25));
+    assertThat(ranking.dogRank()).contains(Rank.D);
+  }
+
+  @Test
+  void without_dogs_there_is_no_dog_share() {
+    RandomRanking ranking =
+        RandomRanking.of(corridorWithZombies(2), exitReachedAfter(2, 1_000), new Share(1.0));
+
+    assertThat(ranking.dogs()).isEmpty();
+    assertThat(ranking.dogRank()).isEmpty();
+  }
+
+  @Test
+  void the_overall_rank_averages_the_dogs_in_as_well() {
+    RandomRanking ranking =
+        new RandomRanking(
+            new Share(1.0), new Share(1.0), Optional.of(new Share(1.0)), Optional.of(new Share(0)));
+
+    assertThat(ranking.overall()).isEqualTo(Rank.of(new Share(0.75)));
+  }
+
+  @Test
+  void the_overall_rank_averages_the_dogs_without_zombies() {
+    RandomRanking ranking =
+        new RandomRanking(
+            new Share(1.0), new Share(1.0), Optional.empty(), Optional.of(new Share(0.1)));
+
+    assertThat(ranking.overall()).isEqualTo(Rank.of(new Share(0.7)));
+  }
+
   private static double timeShareAfter(long seconds) {
     return RandomRanking.timeShare(new Milliseconds(seconds * 1_000), TARGET_SECONDS).value();
   }
@@ -107,5 +152,26 @@ class RandomRankingTest {
         IntStream.rangeClosed(1, zombies).mapToObj(column -> new Tile(column, 0)).toList();
     return new GeneratedLevel(
         Arena.withFloor(floor), new Tile(0, 0), new Tile(length - 1, 0), zombieTiles, List.of());
+  }
+
+  private static GeneratedLevel corridorWith(int zombies, int dogs) {
+    int length = zombies + dogs + 2;
+    Set<Tile> floor =
+        IntStream.range(0, length)
+            .mapToObj(column -> new Tile(column, 0))
+            .collect(Collectors.toSet());
+    List<Tile> zombieTiles =
+        IntStream.rangeClosed(1, zombies).mapToObj(column -> new Tile(column, 0)).toList();
+    List<Tile> dogTiles =
+        IntStream.rangeClosed(zombies + 1, zombies + dogs)
+            .mapToObj(column -> new Tile(column, 0))
+            .toList();
+    return new GeneratedLevel(
+        Arena.withFloor(floor),
+        new Tile(0, 0),
+        new Tile(length - 1, 0),
+        zombieTiles,
+        dogTiles,
+        List.of());
   }
 }

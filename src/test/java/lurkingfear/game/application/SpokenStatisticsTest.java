@@ -413,6 +413,64 @@ class SpokenStatisticsTest {
                 + " Kopfschüsse.");
   }
 
+  private static final RandomRanking RANKED_WITH_DOGS =
+      new RandomRanking(
+          new Share(0.95),
+          new Share(0.6875),
+          Optional.of(new Share(1.0)),
+          Optional.of(new Share(0.5)));
+
+  @Test
+  void a_random_level_with_dogs_ranks_and_counts_them_after_the_zombies() {
+    assertThat(
+            SpokenStatistics.of(
+                    exitReachedWith(
+                        Kills.none().plus(EnemyKind.ZOMBIE, 2).plus(EnemyKind.DOG, 1), 192_000),
+                    false,
+                    Mood.SCARY,
+                    LevelBriefingTest.randomLevel(
+                        3, new EnemyCount.Exact(3), 2, new EnemyCount.Exact(2)),
+                    ControlScheme.TOUCH,
+                    Optional.of(RANKED_WITH_DOGS))
+                .text())
+        .isEqualTo(
+            "Fahrstuhl erreicht. Rang A. Zeit S, Erkundung B, Zombies S, Hunde C. 2 von 3"
+                + " Zombies, 1 von 2 Hunden in 3 Minuten 12. 68 Prozent erkundet. 10 Schüsse,"
+                + " 8 Treffer, davon 2 Kopfschüsse.");
+  }
+
+  @Test
+  void the_cute_mood_ranks_and_counts_puppies() {
+    assertThat(
+            SpokenStatistics.of(
+                    exitReachedWith(
+                        Kills.none().plus(EnemyKind.ZOMBIE, 2).plus(EnemyKind.DOG, 1), 192_000),
+                    false,
+                    Mood.CUTE,
+                    LevelBriefingTest.randomLevel(
+                        3, new EnemyCount.Exact(3), 2, new EnemyCount.Exact(2)),
+                    ControlScheme.TOUCH,
+                    Optional.of(RANKED_WITH_DOGS))
+                .text())
+        .contains("Einhörner S, Welpen C.")
+        .contains("1 von 2 Welpen in");
+  }
+
+  @Test
+  void a_death_in_a_random_level_with_a_dog_counts_it() {
+    assertThat(
+            SpokenStatistics.of(
+                    statisticsWith(Kills.none()),
+                    false,
+                    Mood.SCARY,
+                    LevelBriefingTest.randomLevel(
+                        3, new EnemyCount.Exact(3), 1, new EnemyCount.Exact(1)),
+                    ControlScheme.TOUCH,
+                    Optional.empty())
+                .text())
+        .startsWith("Du bist tot. 0 von 3 Zombies, 0 von 1 Hund in ");
+  }
+
   private static RoundStatistics exitReachedWith(Kills kills, long millis) {
     int hits = kills.total() == 0 ? 0 : 8;
     return new RoundStatistics(

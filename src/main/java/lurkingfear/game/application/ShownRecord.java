@@ -38,10 +38,16 @@ final class ShownRecord {
 
   static List<RecordRow> rowsOf(RoundStatistics round, Mood mood, PlayedLevel level) {
     if (level instanceof PlayedLevel.Random random) {
-      RecordRow zombies =
+      List<RecordRow> enemies = new ArrayList<>();
+      enemies.add(
           new RecordRow(
-              EnemyNames.of(EnemyKind.ZOMBIE, mood).plural(), zombiesOutOfAll(round, random));
-      return rowsOf(round, mood, List.of(zombies));
+              EnemyNames.of(EnemyKind.ZOMBIE, mood).plural(), zombiesOutOfAll(round, random)));
+      if (random.dogsInAll() > 0) {
+        enemies.add(
+            new RecordRow(
+                EnemyNames.of(EnemyKind.DOG, mood).plural(), dogsOutOfAll(round, random)));
+      }
+      return rowsOf(round, mood, enemies);
     }
     return rowsOf(round, mood);
   }
@@ -74,6 +80,13 @@ final class ShownRecord {
                 .zombieRank()
                 .map(rank -> ranked(rank, zombiesOutOfAll))
                 .orElse(zombiesOutOfAll)));
+    if (level.dogsInAll() > 0) {
+      String dogsOutOfAll = dogsOutOfAll(round, level);
+      rows.add(
+          new RecordRow(
+              EnemyNames.of(EnemyKind.DOG, mood).plural(),
+              ranking.dogRank().map(rank -> ranked(rank, dogsOutOfAll)).orElse(dogsOutOfAll)));
+    }
     rows.addAll(shotRowsOf(round, mood));
     return List.copyOf(rows);
   }
@@ -84,6 +97,10 @@ final class ShownRecord {
 
   private static String zombiesOutOfAll(RoundStatistics round, PlayedLevel.Random level) {
     return round.kills().countOf(EnemyKind.ZOMBIE) + " von " + level.zombiesInAll();
+  }
+
+  private static String dogsOutOfAll(RoundStatistics round, PlayedLevel.Random level) {
+    return round.kills().countOf(EnemyKind.DOG) + " von " + level.dogsInAll();
   }
 
   private static List<RecordRow> rowsOf(RoundStatistics round, Mood mood, List<RecordRow> kills) {
