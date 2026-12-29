@@ -65,5 +65,9 @@ sealed interface PlayedLevel {
     int zombiesInAll() {
       return level.zombies().size();
     }
+
+    int dogsInAll() {
+      return level.dogs().size();
+    }
   }
 }

@@ -3,14 +3,17 @@ package lurkingfear.game.infrastructure.settings;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import lurkingfear.game.domain.EnemyCount;
+import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.LevelSize;
 import lurkingfear.game.domain.RandomSetup;
-import lurkingfear.game.domain.ZombieCount;
 
 final class RandomSetupFormat {
 
   private static final String SIZE = "size";
   private static final String ZOMBIES = "zombies";
+  private static final String DOGS = "dogs";
+  private static final String NONE_BEFORE_DOGS_WERE_SAVED = "0";
   private static final String SMALL = "small";
   private static final String MEDIUM = "medium";
   private static final String LARGE = "large";
@@ -19,15 +22,28 @@ final class RandomSetupFormat {
   private RandomSetupFormat() {}
 
   static String write(RandomSetup setup) {
-    return SIZE + "=" + nameOf(setup.size()) + ";" + ZOMBIES + "=" + nameOf(setup.zombies());
+    return SIZE
+        + "="
+        + nameOf(setup.size())
+        + ";"
+        + ZOMBIES
+        + "="
+        + nameOf(setup.zombies())
+        + ";"
+        + DOGS
+        + "="
+        + nameOf(setup.dogs());
   }
 
   static Optional<RandomSetup> read(String text) {
     try {
       Map<String, String> fields = fieldsOf(text);
       LevelSize size = sizeOf(fieldOf(fields, SIZE));
-      ZombieCount zombies = zombiesOf(fieldOf(fields, ZOMBIES));
-      return Optional.of(new RandomSetup(size, zombies.cappedTo(size)));
+      EnemyCount zombies = countOf(fieldOf(fields, ZOMBIES));
+      EnemyCount dogs = countOf(fields.getOrDefault(DOGS, NONE_BEFORE_DOGS_WERE_SAVED));
+      return Optional.of(
+          new RandomSetup(
+              size, zombies.cappedTo(EnemyKind.ZOMBIE, size), dogs.cappedTo(EnemyKind.DOG, size)));
     } catch (IllegalArgumentException invalid) {
       return Optional.empty();
     }
@@ -50,17 +66,17 @@ final class RandomSetupFormat {
     };
   }
 
-  private static String nameOf(ZombieCount zombies) {
-    return switch (zombies) {
-      case ZombieCount.Exact exact -> String.valueOf(exact.count());
-      case ZombieCount.Rolled rolled -> ROLLED;
+  private static String nameOf(EnemyCount count) {
+    return switch (count) {
+      case EnemyCount.Exact exact -> String.valueOf(exact.count());
+      case EnemyCount.Rolled rolled -> ROLLED;
     };
   }
 
-  private static ZombieCount zombiesOf(String value) {
+  private static EnemyCount countOf(String value) {
     return value.equals(ROLLED)
-        ? new ZombieCount.Rolled()
-        : new ZombieCount.Exact(Integer.parseInt(value));
+        ? new EnemyCount.Rolled()
+        : new EnemyCount.Exact(Integer.parseInt(value));
   }
 
   private static Map<String, String> fieldsOf(String text) {

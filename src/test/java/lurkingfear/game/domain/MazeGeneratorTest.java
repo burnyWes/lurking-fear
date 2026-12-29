@@ -46,17 +46,62 @@ class MazeGeneratorTest {
   @ParameterizedTest
   @EnumSource(LevelSize.class)
   void zombies_lie_apart_out_of_sight_and_at_least_five_steps_from_the_start(LevelSize size) {
-    for (GeneratedLevel level : levelsOf(size, size.mostZombies())) {
+    for (GeneratedLevel level : levelsOf(size, size.mostOf(EnemyKind.ZOMBIE))) {
       Arena arena = level.arena();
       Map<Tile, Integer> distances = arena.walkingDistancesFrom(level.start());
       Position start = arena.centerOf(level.start());
 
-      assertThat(level.zombies()).hasSize(size.mostZombies()).doesNotHaveDuplicates();
+      assertThat(level.zombies()).hasSize(size.mostOf(EnemyKind.ZOMBIE)).doesNotHaveDuplicates();
       assertThat(level.zombies()).doesNotContain(level.start(), level.exit());
       assertThat(level.zombies())
           .allMatch(zombie -> distances.get(zombie) >= MazeGenerator.NEAREST_ZOMBIE_STEPS)
           .noneMatch(zombie -> arena.canSee(start, arena.centerOf(zombie)));
     }
+  }
+
+  @ParameterizedTest
+  @EnumSource(LevelSize.class)
+  void dogs_lie_out_of_sight_like_zombies_and_never_on_a_zombie_tile(LevelSize size) {
+    int zombies = size.mostOf(EnemyKind.ZOMBIE);
+    int dogs = size.mostOf(EnemyKind.DOG);
+    for (long seed = 0; seed < SEEDS; seed++) {
+      GeneratedLevel level =
+          MazeGenerator.generate(size, zombies, dogs, new SeededRandomness(seed));
+      Arena arena = level.arena();
+      Map<Tile, Integer> distances = arena.walkingDistancesFrom(level.start());
+      Position start = arena.centerOf(level.start());
+
+      assertThat(level.dogs()).hasSize(dogs).doesNotHaveDuplicates();
+      assertThat(level.dogs()).doesNotContain(level.start(), level.exit());
+      assertThat(level.dogs()).doesNotContainAnyElementsOf(level.zombies());
+      assertThat(level.dogs())
+          .allMatch(dog -> distances.get(dog) >= MazeGenerator.NEAREST_ZOMBIE_STEPS)
+          .noneMatch(dog -> arena.canSee(start, arena.centerOf(dog)));
+    }
+  }
+
+  @Test
+  void a_level_without_dogs_is_the_same_as_before_dogs_came_along() {
+    assertThat(MazeGenerator.generate(LevelSize.MEDIUM, 3, 0, new SeededRandomness(7)))
+        .isEqualTo(MazeGenerator.generate(LevelSize.MEDIUM, 3, new SeededRandomness(7)));
+    assertThat(MazeGenerator.generate(LevelSize.MEDIUM, 3, new SeededRandomness(7)).dogs())
+        .isEmpty();
+  }
+
+  @Test
+  void a_generated_level_rejects_a_dog_on_a_zombie_tile() {
+    GeneratedLevel level = MazeGenerator.generate(LevelSize.SMALL, 1, new SeededRandomness(1));
+    Tile zombie = level.zombies().getFirst();
+
+    assertThatThrownBy(() ->
+            new GeneratedLevel(
+                level.arena(),
+                level.start(),
+                level.exit(),
+                level.zombies(),
+                List.of(zombie),
+                level.rooms()))
+        .isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test

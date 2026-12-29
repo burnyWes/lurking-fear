@@ -1,5 +1,6 @@
 package lurkingfear.game.domain;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,7 +14,8 @@ public record RoundRules(
     Optional<Integer> killsToClear,
     Optional<Integer> mostEnemiesInAll,
     Optional<Speed> walkingPace,
-    Optional<Tile> exit) {
+    Optional<Tile> exit,
+    List<EnemyPlacement> placements) {
 
   private static final int TUTORIAL_MOST_ZOMBIES = 1;
   private static final Milliseconds TUTORIAL_SPAWN_PAUSE = new Milliseconds(5000);
@@ -23,6 +25,7 @@ public record RoundRules(
   private static final Speed STORY_WALKING_PACE = new Speed(1);
 
   public RoundRules {
+    placements = List.copyOf(placements);
     if (killsToClear.filter(kills -> kills < 1).isPresent()) {
       throw new IllegalArgumentException("clearing a round needs at least one kill");
     }
@@ -32,6 +35,31 @@ public record RoundRules(
     if (exit.filter(tile -> !arena.contains(tile)).isPresent()) {
       throw new IllegalArgumentException("the exit must lie inside the arena");
     }
+  }
+
+  public RoundRules(
+      Arena arena,
+      Position player,
+      SpawnPoint enemySpawn,
+      ZombieKind zombies,
+      DogKind dogs,
+      SpawnSchedule schedule,
+      Optional<Integer> killsToClear,
+      Optional<Integer> mostEnemiesInAll,
+      Optional<Speed> walkingPace,
+      Optional<Tile> exit) {
+    this(
+        arena,
+        player,
+        enemySpawn,
+        zombies,
+        dogs,
+        schedule,
+        killsToClear,
+        mostEnemiesInAll,
+        walkingPace,
+        exit,
+        List.of());
   }
 
   public static RoundRules tutorial() {
@@ -77,17 +105,23 @@ public record RoundRules(
         arena,
         arena.tileMarked(TileMark.PLAYER),
         arena.tilesMarked(TileMark.ZOMBIE),
+        List.of(),
         arena.tileMarked(TileMark.EXIT));
   }
 
   public static RoundRules random(GeneratedLevel level) {
-    return walkingToTheExit(level.arena(), level.start(), level.zombies(), level.exit());
+    return walkingToTheExit(
+        level.arena(), level.start(), level.zombies(), level.dogs(), level.exit());
   }
 
   private static RoundRules walkingToTheExit(
-      Arena arena, Tile start, List<Tile> zombieTiles, Tile exit) {
+      Arena arena, Tile start, List<Tile> zombieTiles, List<Tile> dogTiles, Tile exit) {
     List<Position> zombieSpots = zombieTiles.stream().map(arena::centerOf).toList();
     int zombies = zombieSpots.size();
+    List<EnemyPlacement> placements = new ArrayList<>();
+    zombieSpots.forEach(spot -> placements.add(new EnemyPlacement(EnemyKind.ZOMBIE, spot)));
+    dogTiles.forEach(
+        tile -> placements.add(new EnemyPlacement(EnemyKind.DOG, arena.centerOf(tile))));
     SpawnPoint zombieSpawn =
         zombieSpots.isEmpty()
             ? new SpawnPoint.FixedSpot(arena.centerOf(exit))
@@ -101,9 +135,10 @@ public record RoundRules(
         SpawnSchedule.only(
             EnemyKind.ZOMBIE, Math.max(1, zombies), STORY_SPAWN_PAUSE, STORY_SPAWN_PAUSE),
         Optional.empty(),
-        Optional.of(zombies),
+        Optional.of(placements.size()),
         Optional.of(STORY_WALKING_PACE),
-        Optional.of(exit));
+        Optional.of(exit),
+        placements);
   }
 
   public boolean allowsAnotherEnemyAfter(int enemiesSpawned) {

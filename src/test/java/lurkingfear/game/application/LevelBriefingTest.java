@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import java.util.List;
 import lurkingfear.game.domain.BriefingScreen;
+import lurkingfear.game.domain.EnemyCount;
 import lurkingfear.game.domain.LevelSize;
 import lurkingfear.game.domain.MazeGenerator;
 import lurkingfear.game.domain.Mood;
@@ -12,7 +13,6 @@ import lurkingfear.game.domain.RandomSetup;
 import lurkingfear.game.domain.SeededRandomness;
 import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.StoryLevel;
-import lurkingfear.game.domain.ZombieCount;
 import org.junit.jupiter.api.Test;
 
 class LevelBriefingTest {
@@ -241,7 +241,7 @@ class LevelBriefingTest {
   @Test
   void a_random_level_is_an_unknown_floor_with_walking_and_gestures() {
     LevelBriefing briefing =
-        LevelBriefing.of(randomLevel(3, new ZombieCount.Exact(3)), Mood.SCARY, ControlScheme.TOUCH);
+        LevelBriefing.of(randomLevel(3, new EnemyCount.Exact(3)), Mood.SCARY, ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Zufall — Ein unbekanntes Stockwerk");
     assertThat(briefing.paragraphs())
@@ -254,15 +254,15 @@ class LevelBriefingTest {
 
   @Test
   void a_random_level_counts_its_zombies_in_the_scary_mood() {
-    assertThat(firstParagraph(0, new ZombieCount.Exact(0), Mood.SCARY))
+    assertThat(firstParagraph(0, new EnemyCount.Exact(0), Mood.SCARY))
         .isEqualTo(
             UNKNOWN_FLOOR_SCARY + "Es ist still. Zu still. Aber du scheinst allein zu sein.");
-    assertThat(firstParagraph(1, new ZombieCount.Exact(1), Mood.SCARY))
+    assertThat(firstParagraph(1, new EnemyCount.Exact(1), Mood.SCARY))
         .isEqualTo(
             UNKNOWN_FLOOR_SCARY
                 + "Du bist nicht allein: 1 Zombie wartet in der Dunkelheit. Er schläft, bis er"
                 + " dich sieht.");
-    assertThat(firstParagraph(4, new ZombieCount.Rolled(), Mood.SCARY))
+    assertThat(firstParagraph(4, new EnemyCount.Rolled(), Mood.SCARY))
         .isEqualTo(
             UNKNOWN_FLOOR_SCARY
                 + "Du bist nicht allein: Unbekannt viele Zombies warten in der Dunkelheit. Sie"
@@ -271,35 +271,98 @@ class LevelBriefingTest {
 
   @Test
   void a_random_level_counts_its_unicorns_in_the_cute_mood() {
-    assertThat(firstParagraph(0, new ZombieCount.Exact(0), Mood.CUTE))
+    assertThat(firstParagraph(0, new EnemyCount.Exact(0), Mood.CUTE))
         .isEqualTo(
             UNKNOWN_FLOOR_CUTE + "Kein Schnauben, kein Hufgetrappel. Du scheinst allein zu sein.");
-    assertThat(firstParagraph(1, new ZombieCount.Exact(1), Mood.CUTE))
+    assertThat(firstParagraph(1, new EnemyCount.Exact(1), Mood.CUTE))
         .isEqualTo(
             UNKNOWN_FLOOR_CUTE
                 + "Du bist nicht allein: 1 Einhorn döst hier herum. Es wacht auf, sobald es dich"
                 + " sieht.");
-    assertThat(firstParagraph(3, new ZombieCount.Exact(3), Mood.CUTE))
+    assertThat(firstParagraph(3, new EnemyCount.Exact(3), Mood.CUTE))
         .isEqualTo(
             UNKNOWN_FLOOR_CUTE
                 + "Du bist nicht allein: 3 Einhörner dösen hier herum. Sie wachen auf, sobald sie"
                 + " dich sehen.");
-    assertThat(firstParagraph(4, new ZombieCount.Rolled(), Mood.CUTE))
+    assertThat(firstParagraph(4, new EnemyCount.Rolled(), Mood.CUTE))
         .isEqualTo(
             UNKNOWN_FLOOR_CUTE
                 + "Du bist nicht allein: Unbekannt viele Einhörner dösen hier herum. Sie wachen"
                 + " auf, sobald sie dich sehen.");
   }
 
-  private static String firstParagraph(int zombies, ZombieCount chosen, Mood mood) {
+  @Test
+  void a_random_level_names_its_dogs_after_its_zombies_in_the_scary_mood() {
+    assertThat(firstParagraph(1, new EnemyCount.Exact(1), 1, new EnemyCount.Exact(1), Mood.SCARY))
+        .isEqualTo(
+            UNKNOWN_FLOOR_SCARY
+                + "Du bist nicht allein: 1 Zombie wartet in der Dunkelheit. Er schläft, bis er"
+                + " dich sieht. Irgendwo liegt 1 Hund auf der Lauer. Er bleibt stumm, bis er"
+                + " dich sieht, dann bellt er und jagt dich.");
+    assertThat(firstParagraph(1, new EnemyCount.Exact(1), 2, new EnemyCount.Exact(2), Mood.SCARY))
+        .endsWith(
+            "Irgendwo liegen 2 Hunde auf der Lauer. Sie bleiben stumm, bis sie dich sehen, dann"
+                + " bellen sie und jagen dich.");
+    assertThat(firstParagraph(1, new EnemyCount.Exact(1), 2, new EnemyCount.Rolled(), Mood.SCARY))
+        .endsWith(
+            "Irgendwo liegen unbekannt viele Hunde auf der Lauer. Sie bleiben stumm, bis sie dich"
+                + " sehen, dann bellen sie und jagen dich.");
+  }
+
+  @Test
+  void a_random_level_names_its_puppies_in_the_cute_mood() {
+    assertThat(firstParagraph(1, new EnemyCount.Exact(1), 1, new EnemyCount.Exact(1), Mood.CUTE))
+        .endsWith(
+            "Irgendwo kuschelt 1 Welpe in einer Ecke. Er bleibt still, bis er dich sieht, dann"
+                + " bellt er und tollt los.");
+    assertThat(firstParagraph(1, new EnemyCount.Exact(1), 2, new EnemyCount.Exact(2), Mood.CUTE))
+        .endsWith(
+            "Irgendwo kuscheln 2 Welpen in einer Ecke. Sie bleiben still, bis sie dich sehen,"
+                + " dann bellen sie und tollen los.");
+    assertThat(firstParagraph(1, new EnemyCount.Exact(1), 2, new EnemyCount.Rolled(), Mood.CUTE))
+        .endsWith(
+            "Irgendwo kuscheln unbekannt viele Welpen in einer Ecke. Sie bleiben still, bis sie"
+                + " dich sehen, dann bellen sie und tollen los.");
+  }
+
+  @Test
+  void a_random_level_with_only_dogs_is_not_silent() {
+    assertThat(firstParagraph(0, new EnemyCount.Exact(0), 1, new EnemyCount.Exact(1), Mood.SCARY))
+        .isEqualTo(
+            UNKNOWN_FLOOR_SCARY
+                + "Du bist nicht allein: Irgendwo liegt 1 Hund auf der Lauer. Er bleibt stumm,"
+                + " bis er dich sieht, dann bellt er und jagt dich.");
+    assertThat(firstParagraph(0, new EnemyCount.Exact(0), 2, new EnemyCount.Exact(2), Mood.CUTE))
+        .isEqualTo(
+            UNKNOWN_FLOOR_CUTE
+                + "Du bist nicht allein: Irgendwo kuscheln 2 Welpen in einer Ecke. Sie bleiben"
+                + " still, bis sie dich sehen, dann bellen sie und tollen los.");
+  }
+
+  private static String firstParagraph(
+      int zombies, EnemyCount chosenZombies, int dogs, EnemyCount chosenDogs, Mood mood) {
+    return LevelBriefing.of(
+            randomLevel(zombies, chosenZombies, dogs, chosenDogs), mood, ControlScheme.TOUCH)
+        .paragraphs()
+        .getFirst();
+  }
+
+  private static String firstParagraph(int zombies, EnemyCount chosen, Mood mood) {
     return LevelBriefing.of(randomLevel(zombies, chosen), mood, ControlScheme.TOUCH)
         .paragraphs()
         .getFirst();
   }
 
-  static PlayedLevel.Random randomLevel(int zombies, ZombieCount chosen) {
+  static PlayedLevel.Random randomLevel(int zombies, EnemyCount chosen) {
     return new PlayedLevel.Random(
         MazeGenerator.generate(LevelSize.SMALL, zombies, new SeededRandomness(1)),
         new RandomSetup(LevelSize.SMALL, chosen));
+  }
+
+  static PlayedLevel.Random randomLevel(
+      int zombies, EnemyCount chosenZombies, int dogs, EnemyCount chosenDogs) {
+    return new PlayedLevel.Random(
+        MazeGenerator.generate(LevelSize.SMALL, zombies, dogs, new SeededRandomness(1)),
+        new RandomSetup(LevelSize.SMALL, chosenZombies, chosenDogs));
   }
 }

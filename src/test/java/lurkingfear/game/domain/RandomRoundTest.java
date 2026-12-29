@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class RandomRoundTest {
@@ -91,6 +93,25 @@ class RandomRoundTest {
         Set.copyOf(level.zombies().stream().map(level.arena()::centerOf).toList());
 
     assertThat(Set.copyOf(round.emitterPositions().values())).isEqualTo(zombieSpots);
+  }
+
+  @Test
+  void a_generated_level_with_dogs_starts_with_every_enemy_asleep_on_its_tile() {
+    GeneratedLevel level = MazeGenerator.generate(LevelSize.SMALL, 2, 2, new SeededRandomness(3));
+    Round round = Round.random(level, START, new FixedRandomness(0));
+
+    Set<Position> enemySpots =
+        Stream.concat(level.zombies().stream(), level.dogs().stream())
+            .map(level.arena()::centerOf)
+            .collect(Collectors.toSet());
+
+    assertThat(Set.copyOf(round.emitterPositions().values())).isEqualTo(enemySpots);
+    List<SoundCue> heard = new ArrayList<>();
+    for (long millis = 0; millis <= 1000; millis += 100) {
+      heard.addAll(round.advance(new Moment(millis), EAST));
+    }
+    assertThat(sounds(heard)).noneMatch(sound -> sound.name().startsWith("DOG_"));
+    assertThat(Set.copyOf(round.emitterPositions().values())).isEqualTo(enemySpots);
   }
 
   @Test

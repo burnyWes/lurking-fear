@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lurkingfear.game.domain.Announcement;
+import lurkingfear.game.domain.EnemyCount;
 import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.HighscoreItem;
@@ -17,7 +18,6 @@ import lurkingfear.game.domain.ResultMenuItem;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
 import lurkingfear.game.domain.StoryLevel;
-import lurkingfear.game.domain.ZombieCount;
 import org.junit.jupiter.api.Test;
 
 class KeyboardWordingTest {
@@ -65,7 +65,7 @@ class KeyboardWordingTest {
             new PlayedLevel.Story(StoryLevel.ONE),
             new PlayedLevel.Story(StoryLevel.TWO),
             new PlayedLevel.Arcade(),
-            LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3)));
+            LevelBriefingTest.randomLevel(3, new EnemyCount.Exact(3)));
     List<String> texts = new ArrayList<>();
     texts.addAll(SpokenControls.fighting(KEYS));
     texts.addAll(SpokenControls.walking(KEYS));
@@ -108,7 +108,7 @@ class KeyboardWordingTest {
                     exitReached,
                     false,
                     Mood.SCARY,
-                    LevelBriefingTest.randomLevel(1, new ZombieCount.Exact(1)),
+                    LevelBriefingTest.randomLevel(1, new EnemyCount.Exact(1)),
                     KEYS)))
         .extracting(Announcement::text)
         .noneMatch(text -> text.matches(GESTURE_WORDS));

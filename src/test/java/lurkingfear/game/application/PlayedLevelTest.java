@@ -2,6 +2,7 @@ package lurkingfear.game.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import lurkingfear.game.domain.EnemyCount;
 import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.Milliseconds;
@@ -9,7 +10,6 @@ import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
 import lurkingfear.game.domain.Share;
 import lurkingfear.game.domain.StoryLevel;
-import lurkingfear.game.domain.ZombieCount;
 import org.junit.jupiter.api.Test;
 
 class PlayedLevelTest {
@@ -18,7 +18,7 @@ class PlayedLevelTest {
 
   @Test
   void a_random_level_is_ranked_once_the_lift_is_reached() {
-    PlayedLevel random = LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3));
+    PlayedLevel random = LevelBriefingTest.randomLevel(3, new EnemyCount.Exact(3));
 
     assertThat(random.rankingOf(endedBy(RoundEnding.EXIT_REACHED), HALF_EXPLORED))
         .hasValueSatisfying(ranking -> {
@@ -29,7 +29,7 @@ class PlayedLevelTest {
 
   @Test
   void a_death_in_a_random_level_is_not_ranked() {
-    PlayedLevel random = LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3));
+    PlayedLevel random = LevelBriefingTest.randomLevel(3, new EnemyCount.Exact(3));
 
     assertThat(random.rankingOf(endedBy(RoundEnding.PLAYER_KILLED), HALF_EXPLORED)).isEmpty();
   }

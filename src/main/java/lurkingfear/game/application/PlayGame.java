@@ -615,7 +615,11 @@ public final class PlayGame {
       RandomSetup setup = randomScreen.setup();
       openBriefing(
           new PlayedLevel.Random(
-              MazeGenerator.generate(setup.size(), setup.rollZombies(randomness), randomness),
+              MazeGenerator.generate(
+                  setup.size(),
+                  setup.rollZombies(randomness),
+                  setup.rollDogs(randomness),
+                  randomness),
               setup),
           Loadout.fresh());
     } else {

@@ -24,20 +24,26 @@ public final class MazeGenerator {
   private MazeGenerator() {}
 
   public static GeneratedLevel generate(LevelSize size, int zombies, Randomness randomness) {
-    if (zombies < 0) {
-      throw new IllegalArgumentException("the number of zombies must not be negative");
+    return generate(size, zombies, 0, randomness);
+  }
+
+  public static GeneratedLevel generate(
+      LevelSize size, int zombies, int dogs, Randomness randomness) {
+    if (zombies < 0 || dogs < 0) {
+      throw new IllegalArgumentException("the number of enemies must not be negative");
     }
     for (int attempt = 0; attempt < MOST_ATTEMPTS; attempt++) {
-      Optional<GeneratedLevel> level = attempt(size, zombies, randomness);
+      Optional<GeneratedLevel> level = attempt(size, zombies, dogs, randomness);
       if (level.isPresent()) {
         return level.get();
       }
     }
-    throw new IllegalStateException("no level of size " + size + " fits " + zombies + " zombies");
+    throw new IllegalStateException(
+        "no level of size " + size + " fits " + zombies + " zombies and " + dogs + " dogs");
   }
 
   private static Optional<GeneratedLevel> attempt(
-      LevelSize size, int zombieCount, Randomness randomness) {
+      LevelSize size, int zombieCount, int dogCount, Randomness randomness) {
     int sideLength = size.sideLength();
     Set<Tile> floor = carveMaze(sideLength, randomness);
     Optional<List<Room>> placedRooms = placeRooms(size, randomness);
@@ -55,15 +61,18 @@ public final class MazeGenerator {
     Tile start = randomness.oneOf(corridors);
     Map<Tile, Integer> distances = bare.walkingDistancesFrom(start);
     Tile exit = exitAmongTheFarthest(distances, randomness);
-    Optional<List<Tile>> zombies =
-        zombiesOutOfSight(bare, start, exit, distances, zombieCount, randomness);
+    List<Tile> hidingPlaces = hidingPlacesOutOfSight(bare, start, exit, distances);
+    boolean enoughHidingPlaces = hidingPlaces.size() >= zombieCount + dogCount;
+    List<Tile> zombies =
+        enoughHidingPlaces ? takeAny(hidingPlaces, zombieCount, randomness) : List.of();
+    List<Tile> dogs = enoughHidingPlaces ? takeAny(hidingPlaces, dogCount, randomness) : List.of();
     Optional<List<Fixture>> fixtures =
         FixtureLayout.lay(floor, rooms, corridors, sideLength, randomness);
-    if (zombies.isEmpty() || fixtures.isEmpty()) {
+    if (!enoughHidingPlaces || fixtures.isEmpty()) {
       return Optional.empty();
     }
     return Optional.of(
-        new GeneratedLevel(bare.withFixtures(fixtures.get()), start, exit, zombies.get(), rooms));
+        new GeneratedLevel(bare.withFixtures(fixtures.get()), start, exit, zombies, dogs, rooms));
   }
 
   private static Set<Tile> carveMaze(int sideLength, Randomness randomness) {
@@ -143,29 +152,23 @@ public final class MazeGenerator {
         nearestFirst.subList(nearestFirst.size() - farthestThird, nearestFirst.size()));
   }
 
-  private static Optional<List<Tile>> zombiesOutOfSight(
-      Arena arena,
-      Tile start,
-      Tile exit,
-      Map<Tile, Integer> distances,
-      int count,
-      Randomness randomness) {
+  private static List<Tile> hidingPlacesOutOfSight(
+      Arena arena, Tile start, Tile exit, Map<Tile, Integer> distances) {
     Position startSpot = arena.centerOf(start);
-    List<Tile> candidates =
-        new ArrayList<>(
-            TileGrid.inOrder(
-                distances.keySet().stream()
-                    .filter(tile -> distances.get(tile) >= NEAREST_ZOMBIE_STEPS)
-                    .filter(tile -> !tile.equals(exit))
-                    .filter(tile -> !arena.canSee(startSpot, arena.centerOf(tile)))
-                    .toList()));
-    if (candidates.size() < count) {
-      return Optional.empty();
-    }
-    List<Tile> zombies = new ArrayList<>();
+    return new ArrayList<>(
+        TileGrid.inOrder(
+            distances.keySet().stream()
+                .filter(tile -> distances.get(tile) >= NEAREST_ZOMBIE_STEPS)
+                .filter(tile -> !tile.equals(exit))
+                .filter(tile -> !arena.canSee(startSpot, arena.centerOf(tile)))
+                .toList()));
+  }
+
+  private static List<Tile> takeAny(List<Tile> hidingPlaces, int count, Randomness randomness) {
+    List<Tile> taken = new ArrayList<>();
     for (int placed = 0; placed < count; placed++) {
-      zombies.add(TileGrid.takeAny(candidates, randomness));
+      taken.add(TileGrid.takeAny(hidingPlaces, randomness));
     }
-    return Optional.of(zombies);
+    return taken;
   }
 }

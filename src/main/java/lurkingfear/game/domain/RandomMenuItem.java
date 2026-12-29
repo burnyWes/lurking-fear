@@ -6,6 +6,7 @@ public enum RandomMenuItem {
   BACK,
   SIZE,
   ZOMBIES,
+  DOGS,
   START;
 
   public static List<RandomMenuItem> fromLeftToRight() {

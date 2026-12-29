@@ -3,12 +3,12 @@ package lurkingfear.game.application;
 import java.util.Optional;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Button;
+import lurkingfear.game.domain.EnemyCount;
 import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.LevelSize;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.RandomMenuItem;
 import lurkingfear.game.domain.RandomSetup;
-import lurkingfear.game.domain.ZombieCount;
 
 final class SpokenRandomSetup {
 
@@ -16,6 +16,7 @@ final class SpokenRandomSetup {
 
   private static final String ROLLED = "Zufällig";
   private static final String ROLLED_MANY = "zufällig viele";
+  private static final EnemyCount NONE = new EnemyCount.Exact(0);
 
   private SpokenRandomSetup() {}
 
@@ -44,7 +45,8 @@ final class SpokenRandomSetup {
     return switch (item) {
       case BACK -> "Zurück";
       case SIZE -> "Levelgröße";
-      case ZOMBIES -> zombieNames(mood).plural();
+      case ZOMBIES -> EnemyNames.of(EnemyKind.ZOMBIE, mood).plural();
+      case DOGS -> EnemyNames.of(EnemyKind.DOG, mood).plural();
       case START -> "Start";
     };
   }
@@ -54,8 +56,8 @@ final class SpokenRandomSetup {
       case BACK -> Optional.empty();
       case SIZE -> Optional.of(nameOf(setup.size()));
       case ZOMBIES -> Optional.of(countOf(setup.zombies()));
-      case START ->
-          Optional.of(nameOf(setup.size()) + ", " + countedZombies(setup.zombies(), mood));
+      case DOGS -> Optional.of(countOf(setup.dogs()));
+      case START -> Optional.of(startValueOf(setup, mood));
     };
   }
 
@@ -67,27 +69,32 @@ final class SpokenRandomSetup {
     return new Button(labelOf(item, mood), valueOf(item, setup, mood));
   }
 
-  static String loweredTo(int zombies, Mood mood) {
-    return zombieNames(mood).plural() + " auf " + zombies + " gesenkt.";
+  static String loweredTo(EnemyKind kind, int count, Mood mood) {
+    return EnemyNames.of(kind, mood).plural() + " auf " + count + " gesenkt.";
   }
 
-  private static String countOf(ZombieCount zombies) {
-    return switch (zombies) {
-      case ZombieCount.Exact exact -> String.valueOf(exact.count());
-      case ZombieCount.Rolled rolled -> ROLLED;
+  private static String startValueOf(RandomSetup setup, Mood mood) {
+    String zombies = counted(EnemyKind.ZOMBIE, setup.zombies(), mood);
+    String start = nameOf(setup.size()) + ", " + zombies;
+    if (setup.dogs().equals(NONE)) {
+      return start;
+    }
+    return start + ", " + counted(EnemyKind.DOG, setup.dogs(), mood);
+  }
+
+  private static String countOf(EnemyCount count) {
+    return switch (count) {
+      case EnemyCount.Exact exact -> String.valueOf(exact.count());
+      case EnemyCount.Rolled rolled -> ROLLED;
     };
   }
 
-  private static String countedZombies(ZombieCount zombies, Mood mood) {
-    EnemyNames names = zombieNames(mood);
-    return switch (zombies) {
-      case ZombieCount.Exact exact ->
+  private static String counted(EnemyKind kind, EnemyCount count, Mood mood) {
+    EnemyNames names = EnemyNames.of(kind, mood);
+    return switch (count) {
+      case EnemyCount.Exact exact ->
           exact.count() + " " + (exact.count() == 1 ? names.singular() : names.plural());
-      case ZombieCount.Rolled rolled -> ROLLED_MANY + " " + names.plural();
+      case EnemyCount.Rolled rolled -> ROLLED_MANY + " " + names.plural();
     };
-  }
-
-  private static EnemyNames zombieNames(Mood mood) {
-    return EnemyNames.of(EnemyKind.ZOMBIE, mood);
   }
 }

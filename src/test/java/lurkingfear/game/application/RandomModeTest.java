@@ -12,6 +12,7 @@ import lurkingfear.game.domain.Button;
 import lurkingfear.game.domain.ButtonSlot;
 import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.DevicePlatform;
+import lurkingfear.game.domain.EnemyCount;
 import lurkingfear.game.domain.GameSettings;
 import lurkingfear.game.domain.GeneratedLevel;
 import lurkingfear.game.domain.LevelSize;
@@ -31,7 +32,6 @@ import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.Tile;
 import lurkingfear.game.domain.TouchSample;
 import lurkingfear.game.domain.TouchTrace;
-import lurkingfear.game.domain.ZombieCount;
 import org.junit.jupiter.api.Test;
 
 class RandomModeTest {
@@ -99,14 +99,16 @@ class RandomModeTest {
   }
 
   @Test
-  void turning_left_names_zombies_level_size_and_back() {
+  void turning_left_names_dogs_zombies_level_size_and_back() {
     openRandomMenu();
 
     turnInRandomMenu(-30);
-    assertThat(speaker.lastSpoken()).isEqualTo("Zombies: 3");
+    assertThat(speaker.lastSpoken()).isEqualTo("Hunde: 0");
     turnInRandomMenu(-60);
-    assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Mittel");
+    assertThat(speaker.lastSpoken()).isEqualTo("Zombies: 3");
     turnInRandomMenu(-90);
+    assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Mittel");
+    turnInRandomMenu(-120);
     assertThat(speaker.lastSpoken()).isEqualTo("Zurück");
     turnInRandomMenu(0);
     assertThat(speaker.lastSpoken()).isEqualTo("Start: Mittel, 3 Zombies");
@@ -115,7 +117,7 @@ class RandomModeTest {
   @Test
   void swiping_changes_the_level_size_and_stops_at_the_ends() {
     openRandomMenu();
-    turnInRandomMenu(-60);
+    turnInRandomMenu(-90);
 
     touch(game, swipeRight());
     assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Groß");
@@ -127,13 +129,13 @@ class RandomModeTest {
     touch(game, swipeLeft());
     assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Klein");
     assertThat(randomSetups.stored())
-        .contains(new RandomSetup(LevelSize.SMALL, new ZombieCount.Exact(3)));
+        .contains(new RandomSetup(LevelSize.SMALL, new EnemyCount.Exact(3)));
   }
 
   @Test
   void swiping_counts_the_zombies_from_zero_up_to_random() {
     openRandomMenu();
-    turnInRandomMenu(-30);
+    turnInRandomMenu(-60);
 
     for (int swipe = 0; swipe < 4; swipe++) {
       touch(game, swipeLeft());
@@ -160,20 +162,98 @@ class RandomModeTest {
 
   @Test
   void a_smaller_size_lowers_too_many_zombies_and_says_so() {
-    randomSetups.save(new RandomSetup(LevelSize.MEDIUM, new ZombieCount.Exact(8)));
+    randomSetups.save(new RandomSetup(LevelSize.MEDIUM, new EnemyCount.Exact(8)));
     openRandomMenu();
-    turnInRandomMenu(-60);
+    turnInRandomMenu(-90);
 
     touch(game, swipeLeft());
 
     assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Klein. Zombies auf 5 gesenkt.");
     assertThat(randomSetups.stored())
-        .contains(new RandomSetup(LevelSize.SMALL, new ZombieCount.Exact(5)));
+        .contains(new RandomSetup(LevelSize.SMALL, new EnemyCount.Exact(5)));
+  }
+
+  @Test
+  void swiping_counts_the_dogs_from_zero_up_to_random() {
+    openRandomMenu();
+    turnInRandomMenu(-30);
+
+    touch(game, swipeLeft());
+    assertThat(speaker.lastSpoken()).isEqualTo("Hunde: 0");
+    for (int swipe = 0; swipe < 3; swipe++) {
+      touch(game, swipeRight());
+    }
+    assertThat(speaker.lastSpoken()).isEqualTo("Hunde: 3");
+    touch(game, swipeRight());
+    assertThat(speaker.lastSpoken()).isEqualTo("Hunde: Zufällig");
+    assertThat(randomSetups.stored())
+        .contains(
+            new RandomSetup(LevelSize.MEDIUM, new EnemyCount.Exact(3), new EnemyCount.Rolled()));
+
+    turnInRandomMenu(0);
+    assertThat(speaker.lastSpoken()).isEqualTo("Start: Mittel, 3 Zombies, zufällig viele Hunde");
+  }
+
+  @Test
+  void the_start_button_counts_a_single_dog() {
+    randomSetups.save(
+        new RandomSetup(LevelSize.MEDIUM, new EnemyCount.Exact(3), new EnemyCount.Exact(1)));
+
+    openRandomMenu();
+
+    assertThat(speaker.lastSpoken()).endsWith("Start: Mittel, 3 Zombies, 1 Hund.");
+    assertThat(display.lastScreen())
+        .isEqualTo(
+            new MenuScreen(
+                "Zufallsmodus",
+                Optional.of(
+                    new Button("Start", Optional.of("Mittel, 3 Zombies, 1 Hund"))
+                        .withEdges(ONLY_LEFT))));
+  }
+
+  @Test
+  void a_smaller_size_lowers_too_many_zombies_and_dogs_and_says_both() {
+    randomSetups.save(
+        new RandomSetup(LevelSize.MEDIUM, new EnemyCount.Exact(8), new EnemyCount.Exact(3)));
+    openRandomMenu();
+    turnInRandomMenu(-90);
+
+    touch(game, swipeLeft());
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Levelgröße: Klein. Zombies auf 5 gesenkt. Hunde auf 2 gesenkt.");
+  }
+
+  @Test
+  void a_smaller_size_lowering_only_the_dogs_names_only_the_dogs() {
+    randomSetups.save(
+        new RandomSetup(LevelSize.LARGE, new EnemyCount.Exact(2), new EnemyCount.Exact(5)));
+    openRandomMenu();
+    turnInRandomMenu(-90);
+
+    touch(game, swipeLeft());
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Mittel. Hunde auf 3 gesenkt.");
+  }
+
+  @Test
+  void the_cute_mood_counts_puppies() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    randomSetups.save(
+        new RandomSetup(LevelSize.LARGE, new EnemyCount.Exact(2), new EnemyCount.Exact(5)));
+    openRandomMenu();
+    turnInRandomMenu(-30);
+    assertThat(speaker.lastSpoken()).isEqualTo("Welpen: 5");
+
+    turnInRandomMenu(-90);
+    touch(game, swipeLeft());
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Mittel. Welpen auf 3 gesenkt.");
   }
 
   @Test
   void the_saved_setup_is_announced_on_opening() {
-    randomSetups.save(new RandomSetup(LevelSize.LARGE, new ZombieCount.Exact(1)));
+    randomSetups.save(new RandomSetup(LevelSize.LARGE, new EnemyCount.Exact(1)));
 
     openRandomMenu();
 
@@ -185,7 +265,7 @@ class RandomModeTest {
     settings.save(GameSettings.defaults().withMood(Mood.CUTE));
 
     openRandomMenu();
-    turnInRandomMenu(-30);
+    turnInRandomMenu(-60);
 
     assertThat(speaker.lastSpoken()).isEqualTo("Einhörner: 3");
   }
@@ -193,7 +273,7 @@ class RandomModeTest {
   @Test
   void a_tap_on_a_setting_explains_how_to_change_it() {
     openRandomMenu();
-    turnInRandomMenu(-60);
+    turnInRandomMenu(-90);
 
     touch(game, tap());
 
@@ -213,7 +293,7 @@ class RandomModeTest {
   @Test
   void back_returns_to_the_main_menu_at_the_random_mode() {
     openRandomMenu();
-    turnInRandomMenu(-90);
+    turnInRandomMenu(-120);
     touch(game, tap());
 
     heading.turnTo(FRONT + 30);
@@ -224,7 +304,7 @@ class RandomModeTest {
   @Test
   void back_from_the_random_menu_opens_the_main_menu() {
     openRandomMenu();
-    turnInRandomMenu(-90);
+    turnInRandomMenu(-120);
 
     touch(game, tap());
 
@@ -249,7 +329,7 @@ class RandomModeTest {
 
   @Test
   void a_rolled_number_stays_secret_in_the_briefing() {
-    randomSetups.save(new RandomSetup(LevelSize.SMALL, new ZombieCount.Rolled()));
+    randomSetups.save(new RandomSetup(LevelSize.SMALL, new EnemyCount.Rolled()));
     openRandomMenu();
 
     touch(game, tap());
@@ -322,7 +402,7 @@ class RandomModeTest {
     assertThat(speaker.lastSpoken()).endsWith("Start: Klein, 0 Zombies.");
     assertThat(music.lastCall()).isEqualTo("play MENU");
 
-    heading.turnTo(resultFront + 30 - 90);
+    heading.turnTo(resultFront + 30 - 120);
     game.onFrame();
     touch(game, tap());
     assertThat(speaker.lastSpoken()).startsWith("Hauptmenü. Dreh dich, um zu wählen,");
@@ -361,7 +441,7 @@ class RandomModeTest {
   private double resultFront;
 
   private GeneratedLevel startSmallLevelWith(int zombies) {
-    randomSetups.save(new RandomSetup(LevelSize.SMALL, new ZombieCount.Exact(zombies)));
+    randomSetups.save(new RandomSetup(LevelSize.SMALL, new EnemyCount.Exact(zombies)));
     GeneratedLevel level =
         MazeGenerator.generate(LevelSize.SMALL, zombies, new SeededRandomness(SEED));
     openRandomMenu();
@@ -420,7 +500,7 @@ class RandomModeTest {
   @Test
   void a_changed_size_plays_the_select_sound_and_the_limit_nothing() {
     openRandomMenu();
-    turnInRandomMenu(-60);
+    turnInRandomMenu(-90);
     stage.takePlayed();
 
     touch(game, swipeRight());
@@ -435,7 +515,7 @@ class RandomModeTest {
     reachTheLift(startSmallLevelWith(0));
     turnInResult(30);
     touch(game, tap());
-    heading.turnTo(resultFront + 30 - 90);
+    heading.turnTo(resultFront + 30 - 120);
     game.onFrame();
     stage.takePlayed();
 

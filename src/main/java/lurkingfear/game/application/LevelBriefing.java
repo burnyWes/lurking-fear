@@ -5,12 +5,14 @@ import java.util.List;
 import java.util.stream.Stream;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.BriefingScreen;
+import lurkingfear.game.domain.EnemyCount;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.StoryLevel;
-import lurkingfear.game.domain.ZombieCount;
 
 final class LevelBriefing {
+
+  private static final String NOT_ALONE = "Du bist nicht allein: ";
 
   private static final String SHOWN_SEPARATOR = " — ";
   private static final String SPOKEN_SEPARATOR = ", ";
@@ -224,36 +226,81 @@ final class LevelBriefing {
   }
 
   private static List<String> company(PlayedLevel.Random level, Mood mood) {
-    boolean rolled = level.setup().zombies() instanceof ZombieCount.Rolled;
+    boolean zombiesRolled = level.setup().zombies() instanceof EnemyCount.Rolled;
+    boolean dogsRolled = level.setup().dogs() instanceof EnemyCount.Rolled;
     int zombies = level.zombiesInAll();
-    if (!rolled && zombies == 0) {
+    int dogs = level.dogsInAll();
+    boolean noZombies = !zombiesRolled && zombies == 0;
+    boolean noDogs = !dogsRolled && dogs == 0;
+    if (noZombies && noDogs) {
       return switch (mood) {
         case SCARY -> List.of("Es ist still.", "Zu still.", "Aber du scheinst allein zu sein.");
         case CUTE -> List.of("Kein Schnauben, kein Hufgetrappel.", "Du scheinst allein zu sein.");
       };
     }
+    List<String> company = new ArrayList<>();
+    if (!noZombies) {
+      company.addAll(zombieCompany(zombiesRolled, zombies, mood));
+    }
+    if (!noDogs) {
+      List<String> dogCompany = dogCompany(dogsRolled, dogs, mood);
+      if (noZombies) {
+        company.add(NOT_ALONE + dogCompany.getFirst());
+        company.addAll(dogCompany.subList(1, dogCompany.size()));
+      } else {
+        company.addAll(dogCompany);
+      }
+    }
+    return company;
+  }
+
+  private static List<String> zombieCompany(boolean rolled, int zombies, Mood mood) {
     if (!rolled && zombies == 1) {
       return switch (mood) {
         case SCARY ->
             List.of(
-                "Du bist nicht allein: 1 Zombie wartet in der Dunkelheit.",
-                "Er schläft, bis er dich sieht.");
+                NOT_ALONE + "1 Zombie wartet in der Dunkelheit.", "Er schläft, bis er dich sieht.");
         case CUTE ->
             List.of(
-                "Du bist nicht allein: 1 Einhorn döst hier herum.",
-                "Es wacht auf, sobald es dich sieht.");
+                NOT_ALONE + "1 Einhorn döst hier herum.", "Es wacht auf, sobald es dich sieht.");
       };
     }
     String many = rolled ? "Unbekannt viele" : String.valueOf(zombies);
     return switch (mood) {
       case SCARY ->
           List.of(
-              "Du bist nicht allein: " + many + " Zombies warten in der Dunkelheit.",
+              NOT_ALONE + many + " Zombies warten in der Dunkelheit.",
               "Sie schlafen, bis sie dich sehen.");
       case CUTE ->
           List.of(
-              "Du bist nicht allein: " + many + " Einhörner dösen hier herum.",
+              NOT_ALONE + many + " Einhörner dösen hier herum.",
               "Sie wachen auf, sobald sie dich sehen.");
+    };
+  }
+
+  private static List<String> dogCompany(boolean rolled, int dogs, Mood mood) {
+    if (!rolled && dogs == 1) {
+      return switch (mood) {
+        case SCARY ->
+            List.of(
+                "Irgendwo liegt 1 Hund auf der Lauer.",
+                "Er bleibt stumm, bis er dich sieht, dann bellt er und jagt dich.");
+        case CUTE ->
+            List.of(
+                "Irgendwo kuschelt 1 Welpe in einer Ecke.",
+                "Er bleibt still, bis er dich sieht, dann bellt er und tollt los.");
+      };
+    }
+    String many = rolled ? "unbekannt viele" : String.valueOf(dogs);
+    return switch (mood) {
+      case SCARY ->
+          List.of(
+              "Irgendwo liegen " + many + " Hunde auf der Lauer.",
+              "Sie bleiben stumm, bis sie dich sehen, dann bellen sie und jagen dich.");
+      case CUTE ->
+          List.of(
+              "Irgendwo kuscheln " + many + " Welpen in einer Ecke.",
+              "Sie bleiben still, bis sie dich sehen, dann bellen sie und tollen los.");
     };
   }
 }

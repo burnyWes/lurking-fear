@@ -1,9 +1,13 @@
 package lurkingfear.game.application;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.DialMenu;
 import lurkingfear.game.domain.Display;
+import lurkingfear.game.domain.EnemyCount;
+import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.Heading;
 import lurkingfear.game.domain.MenuChange;
@@ -18,7 +22,6 @@ import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
 import lurkingfear.game.domain.Turn;
-import lurkingfear.game.domain.ZombieCount;
 
 final class RandomScreen {
 
@@ -123,7 +126,9 @@ final class RandomScreen {
     menu.selected()
         .ifPresentOrElse(
             item -> {
-              if (item == RandomMenuItem.SIZE || item == RandomMenuItem.ZOMBIES) {
+              if (item == RandomMenuItem.SIZE
+                  || item == RandomMenuItem.ZOMBIES
+                  || item == RandomMenuItem.DOGS) {
                 say(SpokenRandomSetup.howToChange(controls));
               }
             },
@@ -134,6 +139,7 @@ final class RandomScreen {
     switch (item) {
       case SIZE -> change(item, setup.withLargerSize());
       case ZOMBIES -> change(item, setup.withMoreZombies());
+      case DOGS -> change(item, setup.withMoreDogs());
       case BACK, START -> {}
     }
   }
@@ -142,12 +148,13 @@ final class RandomScreen {
     switch (item) {
       case SIZE -> change(item, setup.withSmallerSize());
       case ZOMBIES -> change(item, setup.withFewerZombies());
+      case DOGS -> change(item, setup.withFewerDogs());
       case BACK, START -> {}
     }
   }
 
   private void change(RandomMenuItem item, RandomSetup changed) {
-    ZombieCount zombiesBefore = setup.zombies();
+    RandomSetup before = setup;
     if (!changed.equals(setup)) {
       setup = changed;
       store.save(setup);
@@ -155,14 +162,27 @@ final class RandomScreen {
       stage.play(SoundCue.atListener(Sound.MENU_SELECT));
     }
     String state = SpokenRandomSetup.stateOf(item, setup, mood);
-    if (item == RandomMenuItem.SIZE
-        && !setup.zombies().equals(zombiesBefore)
-        && setup.zombies() instanceof ZombieCount.Exact lowered) {
-      speaker.say(
-          new Announcement(state + ".").then(SpokenRandomSetup.loweredTo(lowered.count(), mood)));
-    } else {
+    List<String> lowerings = item == RandomMenuItem.SIZE ? loweringsSince(before) : List.of();
+    if (lowerings.isEmpty()) {
       say(state);
+      return;
     }
+    Announcement announcement = new Announcement(state + ".");
+    for (String lowering : lowerings) {
+      announcement = announcement.then(lowering);
+    }
+    speaker.say(announcement);
+  }
+
+  private List<String> loweringsSince(RandomSetup before) {
+    List<String> lowerings = new ArrayList<>();
+    for (EnemyKind kind : EnemyKind.values()) {
+      EnemyCount after = setup.countOf(kind);
+      if (!after.equals(before.countOf(kind)) && after instanceof EnemyCount.Exact lowered) {
+        lowerings.add(SpokenRandomSetup.loweredTo(kind, lowered.count(), mood));
+      }
+    }
+    return lowerings;
   }
 
   private void announce(MenuChange<RandomMenuItem> change) {

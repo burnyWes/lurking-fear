@@ -3,6 +3,7 @@ package lurkingfear.game.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Optional;
+import lurkingfear.game.domain.EnemyCount;
 import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.Kills;
 import lurkingfear.game.domain.Milliseconds;
@@ -12,7 +13,6 @@ import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
 import lurkingfear.game.domain.Share;
 import lurkingfear.game.domain.StoryLevel;
-import lurkingfear.game.domain.ZombieCount;
 import org.junit.jupiter.api.Test;
 
 class SpokenStatisticsTest {
@@ -307,7 +307,7 @@ class SpokenStatisticsTest {
                     exitReachedAfterEightySeconds(),
                     false,
                     Mood.SCARY,
-                    LevelBriefingTest.randomLevel(3, new ZombieCount.Rolled()),
+                    LevelBriefingTest.randomLevel(3, new EnemyCount.Rolled()),
                     ControlScheme.TOUCH)
                 .text())
         .isEqualTo(
@@ -322,7 +322,7 @@ class SpokenStatisticsTest {
                     statisticsWith(Kills.none()),
                     false,
                     Mood.CUTE,
-                    LevelBriefingTest.randomLevel(1, new ZombieCount.Exact(1)),
+                    LevelBriefingTest.randomLevel(1, new EnemyCount.Exact(1)),
                     ControlScheme.TOUCH)
                 .text())
         .startsWith("Du bist verknuddelt. 0 von 1 Einhorn in ")
@@ -341,7 +341,7 @@ class SpokenStatisticsTest {
                     exitReachedWith(Kills.none().plus(EnemyKind.ZOMBIE, 2), 192_000),
                     false,
                     Mood.SCARY,
-                    LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3)),
+                    LevelBriefingTest.randomLevel(3, new EnemyCount.Exact(3)),
                     ControlScheme.TOUCH,
                     Optional.of(RANKED_WITH_ZOMBIES))
                 .text())
@@ -358,7 +358,7 @@ class SpokenStatisticsTest {
                     exitReachedWith(Kills.none().plus(EnemyKind.ZOMBIE, 2), 192_000),
                     false,
                     Mood.CUTE,
-                    LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3)),
+                    LevelBriefingTest.randomLevel(3, new EnemyCount.Exact(3)),
                     ControlScheme.TOUCH,
                     Optional.of(RANKED_WITH_ZOMBIES))
                 .text())
@@ -373,7 +373,7 @@ class SpokenStatisticsTest {
                     exitReachedWith(Kills.none(), 160_000),
                     false,
                     Mood.SCARY,
-                    LevelBriefingTest.randomLevel(0, new ZombieCount.Exact(0)),
+                    LevelBriefingTest.randomLevel(0, new EnemyCount.Exact(0)),
                     ControlScheme.TOUCH,
                     Optional.of(RANKED_WITHOUT_ZOMBIES))
                 .text())
@@ -389,7 +389,7 @@ class SpokenStatisticsTest {
                     exitReachedWith(Kills.none(), 160_000),
                     false,
                     Mood.SCARY,
-                    LevelBriefingTest.randomLevel(0, new ZombieCount.Exact(0)),
+                    LevelBriefingTest.randomLevel(0, new EnemyCount.Exact(0)),
                     ControlScheme.KEYBOARD,
                     Optional.of(RANKED_WITHOUT_ZOMBIES))
                 .text())
@@ -404,7 +404,7 @@ class SpokenStatisticsTest {
                     statisticsWith(Kills.none()),
                     false,
                     Mood.SCARY,
-                    LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3)),
+                    LevelBriefingTest.randomLevel(3, new EnemyCount.Exact(3)),
                     ControlScheme.TOUCH,
                     Optional.empty())
                 .text())

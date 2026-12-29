@@ -324,40 +324,40 @@ Menüpunkt, Speicherformat, Platzierung im Generator, Platzierungen in den Regel
 Briefing und Startknopf. Danach ist ein Zufallslevel mit Hunden spielbar.
 
 **Aufgaben**:
-- [ ] `LevelSizeTest` zuerst, dann `LevelSize`: `mostOf(DOG)` 2, 3, 5;
+- [x] `LevelSizeTest` zuerst, dann `LevelSize`: `mostOf(DOG)` 2, 3, 5;
   `fewestRolledOf(DOG)` 1, 1, 2; Zombiewerte unverändert.
-- [ ] `ZombieCount` → `EnemyCount` umbenennen (inklusive `ZombieCountTest` →
+- [x] `ZombieCount` → `EnemyCount` umbenennen (inklusive `ZombieCountTest` →
   `EnemyCountTest`); `next`, `previous`, `cappedTo`, `resolve` bekommen die Gegnerart.
-- [ ] `RandomSetupTest` zuerst, dann `RandomSetup`: Feld `dogs`, Vorgabe `Exact(0)`,
+- [x] `RandomSetupTest` zuerst, dann `RandomSetup`: Feld `dogs`, Vorgabe `Exact(0)`,
   `withMoreDogs`, `withFewerDogs`, Verkleinern senkt beide Zahlen, `rollDogs`.
-- [ ] `RandomSetupFormatTest` zuerst, dann `RandomSetupFormat`: schreibt
+- [x] `RandomSetupFormatTest` zuerst, dann `RandomSetupFormat`: schreibt
   `size=…;zombies=…;dogs=…`; liest alte Einträge ohne `dogs` als 0.
-- [ ] `RandomMenuItem`: `DOGS` zwischen `ZOMBIES` und `START`.
-- [ ] `RandomModeTest` zuerst, dann `RandomScreen` und `SpokenRandomSetup`: Hunde
+- [x] `RandomMenuItem`: `DOGS` zwischen `ZOMBIES` und `START`.
+- [x] `RandomModeTest` zuerst, dann `RandomScreen` und `SpokenRandomSetup`: Hunde
   erhöhen und senken, Bezeichnung „Hunde“ bzw. „Welpen“, Wert „0“ bis „5“ oder
   „Zufällig“, Senkungsansage je Art, Startknopf mit Hundeteil nur bei Hunden.
-- [ ] `MazeGeneratorTest` zuerst, dann `MazeGenerator`: Zombies und Hunde aus demselben
+- [x] `MazeGeneratorTest` zuerst, dann `MazeGenerator`: Zombies und Hunde aus demselben
   Kandidatenpool, keine Kachel doppelt, `generate(size, zombies, dogs, randomness)`.
-- [ ] `GeneratedLevel`: Feld `dogs` mit denselben Prüfungen, keine Überlappung mit
+- [x] `GeneratedLevel`: Feld `dogs` mit denselben Prüfungen, keine Überlappung mit
   Zombies.
-- [ ] `EnemyPlacement` neu; `RoundRulesTest` zuerst, dann `RoundRules`: Story- und
+- [x] `EnemyPlacement` neu; `RoundRulesTest` zuerst, dann `RoundRules`: Story- und
   Zufallsregeln tragen Platzierungen; `Round` setzt beim Spawn Art und Stelle aus der
   Liste.
-- [ ] `RandomRoundTest`: Ein Zufallslevel mit Hunden erzeugt schlafende Hunde auf ihren
+- [x] `RandomRoundTest`: Ein Zufallslevel mit Hunden erzeugt schlafende Hunde auf ihren
   Kacheln; `StoryRoundTest` bleibt unverändert grün.
-- [ ] `PlayedLevel.Random.dogsInAll()`; `PlayGame.java:618` ruft
+- [x] `PlayedLevel.Random.dogsInAll()`; `PlayGame.java:618` ruft
   `MazeGenerator.generate(setup.size(), setup.rollZombies(randomness),
   setup.rollDogs(randomness), randomness)`.
-- [ ] `RandomScreen.change` (`RandomScreen.java:149`): Senkt das Verkleinern beide
+- [x] `RandomScreen.change` (`RandomScreen.java:149`): Senkt das Verkleinern beide
   Zahlen, folgen beide Ansagen nacheinander („Zombies auf 5 gesenkt. Hunde auf 2
   gesenkt.“).
-- [ ] `LevelBriefingTest` zuerst, dann `LevelBriefing.company`: Hundesätze gruselig und
+- [x] `LevelBriefingTest` zuerst, dann `LevelBriefing.company`: Hundesätze gruselig und
   niedlich, Einzahl, Mehrzahl, „unbekannt viele“, nur Hunde, Stille nur bei 0 und 0.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` grün
-- [ ] `gradlew check -x test` grün
-- [ ] `gradlew build` grün (TeaVM-Übersetzung)
+- [x] `gradlew test` grün
+- [x] `gradlew check -x test` grün
+- [x] `gradlew build` grün (TeaVM-Übersetzung)
 
 **Manuelle Verifikation**:
 - [ ] Zufallsmodus, Klein, 0 Zombies, 1 Hund: Briefing nennt den Hund; der Hund ist bis
@@ -409,6 +409,13 @@ Hier während der Umsetzung Rückmeldungen, Probleme und Entscheidungen festhalt
   auf der Bahn hätte ihn sonst quer gegen die Wand laufen und feststecken lassen.
 - Phase 1, Aufwachen: Er läuft im Weckschritt schon los. Dadurch bleibt der Arcade-Modus
   Bild für Bild wie bisher, `RoundTest` brauchte keine Anpassung.
+- Phase 2: `RandomSetup`, `GeneratedLevel`, `RoundRules` und `MazeGenerator.generate` behalten
+  ihre bisherige Form als zusätzlichen Konstruktor bzw. Überladung ohne Hunde. Das hält
+  Arcade-, Story- und Testaufrufe unverändert. Der Generator zieht Zombies und Hunde aus
+  demselben Pool und würfelt in derselben Reihenfolge wie bisher, gleiche Seeds ohne
+  Hunde ergeben also dieselben Level.
+- Phase 2: Story-Level stellen jetzt alle Zombies schon beim Rundenstart auf ihre Kacheln
+  statt einen pro Bild; `StoryRoundTest` bleibt unverändert grün.
 
 ## Verweise
 

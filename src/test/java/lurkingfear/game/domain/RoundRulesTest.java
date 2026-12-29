@@ -140,6 +140,45 @@ class RoundRulesTest {
   }
 
   @Test
+  void level_two_places_its_zombies_on_their_tiles_in_reading_order() {
+    Arena arena = Arena.storyLevelTwo();
+
+    assertThat(RoundRules.story(StoryLevel.TWO).placements())
+        .isEqualTo(
+            arena.tilesMarked(TileMark.ZOMBIE).stream()
+                .map(tile -> new EnemyPlacement(EnemyKind.ZOMBIE, arena.centerOf(tile)))
+                .toList());
+  }
+
+  @Test
+  void a_random_level_places_its_zombies_and_then_its_dogs() {
+    Arena corridor = Arena.drawn(List.of("00000000"));
+    GeneratedLevel level =
+        new GeneratedLevel(
+            corridor,
+            new Tile(0, 0),
+            new Tile(7, 0),
+            List.of(new Tile(6, 0)),
+            List.of(new Tile(4, 0), new Tile(5, 0)),
+            List.of());
+
+    RoundRules rules = RoundRules.random(level);
+
+    assertThat(rules.placements())
+        .containsExactly(
+            new EnemyPlacement(EnemyKind.ZOMBIE, new Position(6.5, 0.5)),
+            new EnemyPlacement(EnemyKind.DOG, new Position(4.5, 0.5)),
+            new EnemyPlacement(EnemyKind.DOG, new Position(5.5, 0.5)));
+    assertThat(rules.mostEnemiesInAll()).contains(3);
+  }
+
+  @Test
+  void tutorial_and_arcade_place_nobody_and_spawn_by_their_schedule() {
+    assertThat(RoundRules.tutorial().placements()).isEmpty();
+    assertThat(RoundRules.arcade().placements()).isEmpty();
+  }
+
+  @Test
   void tutorial_and_arcade_neither_walk_nor_have_an_exit_nor_limit_their_enemies() {
     for (RoundRules rules : List.of(RoundRules.tutorial(), RoundRules.arcade())) {
       assertThat(rules.zombies().revival()).isEmpty();

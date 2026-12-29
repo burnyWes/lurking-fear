@@ -1,20 +1,22 @@
 package lurkingfear.game.domain;
 
 public enum LevelSize {
-  SMALL(11, 2, 5),
-  MEDIUM(17, 4, 10),
-  LARGE(25, 7, 15);
+  SMALL(11, 2, 5, 2),
+  MEDIUM(17, 4, 10, 3),
+  LARGE(25, 7, 15, 5);
 
   private static final int SHARE_OF_FEWEST_ROLLED = 3;
 
   private final int sideLength;
   private final int rooms;
   private final int mostZombies;
+  private final int mostDogs;
 
-  LevelSize(int sideLength, int rooms, int mostZombies) {
+  LevelSize(int sideLength, int rooms, int mostZombies, int mostDogs) {
     this.sideLength = sideLength;
     this.rooms = rooms;
     this.mostZombies = mostZombies;
+    this.mostDogs = mostDogs;
   }
 
   public int sideLength() {
@@ -25,12 +27,15 @@ public enum LevelSize {
     return rooms;
   }
 
-  public int mostZombies() {
-    return mostZombies;
+  public int mostOf(EnemyKind kind) {
+    return switch (kind) {
+      case ZOMBIE -> mostZombies;
+      case DOG -> mostDogs;
+    };
   }
 
-  public int fewestRolledZombies() {
-    return (mostZombies + SHARE_OF_FEWEST_ROLLED - 1) / SHARE_OF_FEWEST_ROLLED;
+  public int fewestRolledOf(EnemyKind kind) {
+    return (mostOf(kind) + SHARE_OF_FEWEST_ROLLED - 1) / SHARE_OF_FEWEST_ROLLED;
   }
 
   public LevelSize larger() {

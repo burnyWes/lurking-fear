@@ -241,7 +241,7 @@ class PcPlayGameTest {
     stepRight(1);
     press(Key.ENTER);
 
-    stepLeft(2);
+    stepLeft(3);
     assertThat(speaker.lastSpoken()).startsWith("Levelgröße");
     press(Key.ARROW_UP);
     assertThat(speaker.lastSpoken()).isEqualTo("Levelgröße: Groß");

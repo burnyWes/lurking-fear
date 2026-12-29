@@ -63,7 +63,11 @@ public final class Round {
     this.lastWalked = started;
     this.nextStep = started;
     this.nextExitPing = rules.exit().map(exit -> started);
-    spawn(started);
+    if (rules.placements().isEmpty()) {
+      spawn(started);
+    } else {
+      rules.placements().forEach(placement -> appear(placement.kind(), placement.spot(), started));
+    }
     planFirstFixtureSounds();
   }
 
@@ -546,7 +550,10 @@ public final class Round {
   }
 
   private void appear(EnemyKind kind, Moment now) {
-    Position spot = rules.enemySpawn().spotFor(enemiesSpawned, randomness);
+    appear(kind, rules.enemySpawn().spotFor(enemiesSpawned, randomness), now);
+  }
+
+  private void appear(EnemyKind kind, Position spot, Moment now) {
     Enemy appeared = rules.blueprintOf(kind).appear(spot, now, randomness);
     enemies.add(appeared);
     emitters.put(appeared, new Emitter(enemiesSpawned));

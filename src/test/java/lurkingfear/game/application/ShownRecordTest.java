@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.atIndex;
 import java.util.List;
 import java.util.Optional;
 import lurkingfear.game.domain.CalendarDate;
+import lurkingfear.game.domain.EnemyCount;
 import lurkingfear.game.domain.EnemyKind;
 import lurkingfear.game.domain.Highscore;
 import lurkingfear.game.domain.Kills;
@@ -17,7 +18,6 @@ import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
 import lurkingfear.game.domain.Share;
 import lurkingfear.game.domain.StoryLevel;
-import lurkingfear.game.domain.ZombieCount;
 import org.junit.jupiter.api.Test;
 
 class ShownRecordTest {
@@ -145,7 +145,7 @@ class ShownRecordTest {
 
     assertThat(
             ShownRecord.rowsOf(
-                round, Mood.SCARY, LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3))))
+                round, Mood.SCARY, LevelBriefingTest.randomLevel(3, new EnemyCount.Exact(3))))
         .containsExactly(
             new RecordRow("Zombies", "2 von 3"),
             new RecordRow("Dauer", "1:05"),
@@ -156,7 +156,7 @@ class ShownRecordTest {
 
   @Test
   void a_random_level_reached_heads_its_result_with_the_lift() {
-    PlayedLevel random = LevelBriefingTest.randomLevel(0, new ZombieCount.Exact(0));
+    PlayedLevel random = LevelBriefingTest.randomLevel(0, new EnemyCount.Exact(0));
 
     assertThat(ShownResult.headingOf(RoundEnding.EXIT_REACHED, random))
         .isEqualTo("Fahrstuhl erreicht");
@@ -172,7 +172,7 @@ class ShownRecordTest {
             ShownRecord.rowsOf(
                 rankedRound(Kills.none().plus(EnemyKind.ZOMBIE, 2)),
                 Mood.SCARY,
-                LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3)),
+                LevelBriefingTest.randomLevel(3, new EnemyCount.Exact(3)),
                 Optional.of(
                     new RandomRanking(
                         new Share(0.95), new Share(0.6875), Optional.of(new Share(2.0 / 3))))))
@@ -191,14 +191,14 @@ class ShownRecordTest {
             ShownRecord.rowsOf(
                 rankedRound(Kills.none()),
                 Mood.CUTE,
-                LevelBriefingTest.randomLevel(0, new ZombieCount.Exact(0)),
+                LevelBriefingTest.randomLevel(0, new EnemyCount.Exact(0)),
                 Optional.of(new RandomRanking(new Share(1.0), new Share(0.896), Optional.empty()))))
         .contains(new RecordRow("Erkundung", "A, 89 %"), new RecordRow("Einhörner", "0 von 0"));
   }
 
   @Test
   void an_unranked_random_level_shows_the_duration_as_before() {
-    PlayedLevel random = LevelBriefingTest.randomLevel(3, new ZombieCount.Exact(3));
+    PlayedLevel random = LevelBriefingTest.randomLevel(3, new EnemyCount.Exact(3));
     RoundStatistics round = rankedRound(Kills.none());
 
     assertThat(ShownRecord.rowsOf(round, Mood.SCARY, random, Optional.empty()))
