@@ -5,7 +5,7 @@ branch: main
 story: LF-042
 topic: "Richtungspfeile, Hinweisklang und stimmungsvolle Menüknöpfe"
 tags: [plan, menue, dialmenu, button, speaker, soundstage, page, index-html, mood]
-status: ready
+status: done
 ---
 
 # PLAN: LF-042 — Richtungspfeile, Hinweisklang und stimmungsvolle Menüknöpfe
@@ -274,10 +274,10 @@ Optik der Knöpfe bleibt noch wie heute.
 - [x] `gradlew build` erzeugt die Web-App.
 
 **Manuelle Verifikation**:
-- [ ] Im Hauptmenü auf dem Handy: Storymodus zeigt `<` und `>`, Tutorial nur `>`,
+- [x] Im Hauptmenü auf dem Handy: Storymodus zeigt `<` und `>`, Tutorial nur `>`,
   Optionen nur `<`. Die Pfeile blinken hellrot und weiß.
-- [ ] Im invertierten Modus blinken sie türkis und schwarz.
-- [ ] „Himmelsrichtungen“ steht ungetrennt zwischen den Pfeilen.
+- [x] Im invertierten Modus blinken sie türkis und schwarz.
+- [x] „Himmelsrichtungen“ steht ungetrennt zwischen den Pfeilen.
 
 ### Phase 2: Hinweisklang hart links und rechts
 
@@ -344,12 +344,12 @@ Solange nichts gesprochen wird, klingt der Hinweis im Takt auf den Seiten mit Na
 - [x] `gradlew build` erzeugt die Web-App.
 
 **Manuelle Verifikation**:
-- [ ] Mit Kopfhörern im Hauptmenü auf Storymodus: nach der Ansage tiefes Pochen links,
+- [x] Mit Kopfhörern im Hauptmenü auf Storymodus: nach der Ansage tiefes Pochen links,
   kurz danach höheres rechts, alle 4 s wieder. Kopfdrehen ändert die Seite nicht.
-- [ ] Während einer Ansage, auch einer langen mit mehreren Sätzen, pocht es nicht.
-- [ ] Auf Tutorial nur rechts, auf Optionen nur links, in Highscore nie.
-- [ ] Stimmung niedlich: Glas statt Pochen.
-- [ ] Effektlautstärke aus: kein Hinweis.
+- [x] Während einer Ansage, auch einer langen mit mehreren Sätzen, pocht es nicht.
+- [x] Auf Tutorial nur rechts, auf Optionen nur links, in Highscore nie.
+- [x] Stimmung niedlich: Glas statt Pochen.
+- [x] Effektlautstärke aus: kein Hinweis.
 
 ### Phase 3: Stimmungsvolle Knöpfe
 
@@ -398,13 +398,13 @@ Die Startseite zeigt immer den Lichtkegel.
 - [x] `gradlew build` erzeugt die Web-App.
 
 **Manuelle Verifikation**:
-- [ ] Gruselig: Knöpfe in Hauptmenü, Optionen, Pause, Karte und Ergebnismenü sind
+- [x] Gruselig: Knöpfe in Hauptmenü, Optionen, Pause, Karte und Ergebnismenü sind
   atmende rote Lichtflecken ohne Rahmen, die Pfeile blinken an ihrem Rand.
-- [ ] Niedlich: Neonschild mit sanft pulsierendem Schein; der Wechsel in den Optionen
+- [x] Niedlich: Neonschild mit sanft pulsierendem Schein; der Wechsel in den Optionen
   wirkt sofort.
-- [ ] Invertiert: beide Gestaltungen in Türkis auf Weiß, gut lesbar.
-- [ ] Startseite: „Spiel starten“ als Lichtkegel, auch wenn niedlich eingestellt ist.
-- [ ] Karte in der Pause und Ergebnistabelle bleiben frei vom Schein.
+- [x] Invertiert: beide Gestaltungen in Türkis auf Weiß, gut lesbar.
+- [x] Startseite: „Spiel starten“ als Lichtkegel, auch wenn niedlich eingestellt ist.
+- [x] Karte in der Pause und Ergebnistabelle bleiben frei vom Schein.
 
 ## Notizen zur Umsetzung
 
