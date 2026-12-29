@@ -37,6 +37,7 @@ class DogTest {
   private static final Position CORRIDOR_END = new Position(9.5, 0.5);
   private static final Position IN_THE_CORRIDOR = new Position(5.5, 0.5);
   private static final Position AROUND_THE_CORNER = new Position(0.5, 9.5);
+  private static final Position FAR_DOWN_THE_CORRIDOR = new Position(1.5, 0.5);
   private static final Arena HIDEOUT_ROOM = hideoutRoom();
   private static final Position HIDEOUT = new Position(22.5, 5.5);
   private static final List<String> MAZE =
@@ -111,9 +112,67 @@ class DogTest {
     tracker.hunt(IN_THE_CORRIDOR, CORNER, START);
     tracker.hunt(AROUND_THE_CORNER, CORNER, new Moment(500));
 
-    tracker.hunt(IN_THE_CORRIDOR, CORNER, new Moment(510));
+    tracker.hunt(FAR_DOWN_THE_CORRIDOR, CORNER, new Moment(510));
 
     assertThat(tracker.phase()).isEqualTo(DogPhase.REACHING_ORBIT);
+  }
+
+  @Test
+  void attacks_instead_of_running_off_when_it_finds_the_player_within_its_orbit() {
+    Dog tracker = Dog.appear(CORRIDOR_END, DogKind.arcade(), START, randomness);
+    tracker.hunt(IN_THE_CORRIDOR, CORNER, START);
+    tracker.hunt(AROUND_THE_CORNER, CORNER, new Moment(500));
+    Position closeBy = new Position(6.5, 0.5);
+
+    List<DogPhase> phases = new ArrayList<>();
+    for (Moment at = new Moment(510); !at.hasReached(new Moment(1500)); at = at.plus(FRAME)) {
+      tracker.hunt(closeBy, CORNER, at);
+      phases.add(tracker.phase());
+    }
+
+    assertThat(phases).doesNotContain(DogPhase.REACHING_ORBIT, DogPhase.TRACKING);
+    assertThat(phases).contains(DogPhase.LEAPING);
+  }
+
+  @Test
+  void bites_a_player_standing_right_at_the_wall() {
+    Arena corridor = Arena.drawn(List.of("0000000000"));
+    Position atTheWall = new Position(1.5, 0.1);
+    Dog leaper = Dog.appear(new Position(9.5, 0.5), DogKind.arcade(), START, randomness);
+    huntUntil(leaper, corridor, atTheWall, phaseIs(DogPhase.LEAPING));
+
+    Optional<Bite> bite = Optional.empty();
+    for (int frame = 0; frame < 500 && leaper.phase() == DogPhase.LEAPING; frame++) {
+      now = now.plus(FRAME);
+      bite = leaper.hunt(atTheWall, corridor, now);
+      if (bite.isPresent()) {
+        break;
+      }
+    }
+
+    assertThat(bite).isPresent();
+  }
+
+  @Test
+  void bites_a_player_at_the_wall_of_a_room_whatever_side_it_comes_from() {
+    Position atTheWall = new Position(10, 0.1);
+    for (double fraction : new double[] {0, 0.2, 0.4, 0.6, 0.7}) {
+      FixedRandomness chance = new FixedRandomness(fraction);
+      Dog leaper = Dog.appear(EDGE, DogKind.arcade(), START, chance);
+      now = START;
+      huntUntil(leaper, Arena.arcade(), atTheWall, phaseIs(DogPhase.LEAPING));
+
+      Optional<Bite> bite = Optional.empty();
+      for (int frame = 0; frame < 500 && leaper.phase() == DogPhase.LEAPING; frame++) {
+        now = now.plus(FRAME);
+        bite = leaper.hunt(atTheWall, Arena.arcade(), now);
+        if (bite.isPresent()) {
+          break;
+        }
+      }
+
+      assertThat(bite).as("with chance " + fraction).isPresent();
+    }
   }
 
   @Test

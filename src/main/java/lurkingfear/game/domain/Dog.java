@@ -272,7 +272,12 @@ public final class Dog implements Enemy {
   private void track(Position prey, Arena arena, Distance step) {
     if (arena.canSee(position, prey)) {
       orbit = Orbit.random(randomness);
-      phase = DogPhase.REACHING_ORBIT;
+      if (orbit.radius().isShorterThan(position.distanceTo(prey))) {
+        phase = DogPhase.REACHING_ORBIT;
+      } else {
+        phase = DogPhase.APPROACHING;
+        heading = position.bearingTo(prey);
+      }
       return;
     }
     Position waypoint = arena.nextWaypoint(position, prey);
@@ -302,14 +307,15 @@ public final class Dog implements Enemy {
     Position takeoff = position;
     Distance leftToTarget = position.distanceTo(leapTarget);
     boolean reachesTarget = !fallsShortOf(step, leftToTarget);
-    Stride flight = move(arena, heading, reachesTarget ? leftToTarget : step);
+    Distance intended = reachesTarget ? leftToTarget : step;
+    Stride flight = move(arena, heading, intended);
     if (isWithinBiteReach(prey.distanceToSegment(takeoff, flight.reached()))) {
       position = prey.nearestPointOn(takeoff, flight.reached());
       Bite bite = new Bite(position);
       passBy(prey, arena, false);
       return Optional.of(bite);
     }
-    if (flight.blocked()) {
+    if (isStuck(takeoff, flight, intended)) {
       orbit = Orbit.random(randomness);
       phase = DogPhase.RUNNING_OFF;
     } else if (reachesTarget) {

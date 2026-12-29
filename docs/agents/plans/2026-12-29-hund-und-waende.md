@@ -418,6 +418,13 @@ Hier während der Umsetzung Rückmeldungen, Probleme und Entscheidungen festhalt
   statt einen pro Bild; `StoryRoundTest` bleibt unverändert grün.
 - Phase 3: Die Hundezahl in der Ansage steht im Dativ („1 von 2 Hunden“). Dafür hat
   `EnemyNames` eine eigene Dativ-Mehrzahl; Zombies und Einhörner klingen wie bisher.
+- Rückmeldung nach dem ersten Test: Spieler direkt an der Wand wurden fast nie gebissen.
+  Der Sprung endete beim ersten Wandkontakt, auch wenn der Hund nur entlanggleiten wollte.
+  Jetzt endet er erst, wenn er wirklich feststeckt.
+- Rückmeldung nach dem ersten Test: Nach einem Angriff um die Ecke wirkte der Hund
+  verwirrt. Fand er den Spieler innerhalb seiner neuen Bahn wieder, lief er zum Erreichen
+  der Bahn wieder weg, verlor die Sicht und kam zurück. Jetzt greift er in diesem Fall
+  direkt an.
 
 ## Verweise
 
