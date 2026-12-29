@@ -425,6 +425,12 @@ Hier während der Umsetzung Rückmeldungen, Probleme und Entscheidungen festhalt
   verwirrt. Fand er den Spieler innerhalb seiner neuen Bahn wieder, lief er zum Erreichen
   der Bahn wieder weg, verlor die Sicht und kam zurück. Jetzt greift er in diesem Fall
   direkt an.
+- Rückmeldung nach dem zweiten Test: In einer Ecke blieb der Hund nach dem Biss direkt vor
+  dem Spieler hängen, bellte ununterbrochen und biss alle zwei Sekunden. Der Vorbeiflug
+  endete an der Wand, das Weglaufen steckte fest, das Kreisen begann unter 2 m und löste
+  sofort den nächsten Sprung aus. Jetzt dreht er beim Weglaufen einmal direkt vom Spieler
+  weg, bevor er an Ort und Stelle kreist. Und beim Kreisen springt er erst, wenn er auf
+  dieser Bahn schon einmal weiter als 2 m entfernt war.
 
 ## Verweise
 

@@ -34,6 +34,7 @@ public final class Dog implements Enemy {
   private static final double LARGEST_ORBIT_CORRECTION_DEGREES = 30;
   private static final double SWEEP_TOLERANCE_DEGREES = 1e-6;
   private static final double ROOM_TO_TURN_DEGREES = 45;
+  private static final double STRAIGHT_AWAY_TOLERANCE_DEGREES = 30;
 
   private final Speed pace;
   private final Randomness randomness;
@@ -53,6 +54,7 @@ public final class Dog implements Enemy {
   private boolean missedLeap;
   private boolean landingDue;
   private Optional<Angle> reversedOnWallAt = Optional.empty();
+  private boolean circledBeyondLeapDistance;
   private Moment nextPaw;
   private Moment nextGrowl;
   private Sound nextPawSound = Sound.DOG_PAWS_1;
@@ -365,18 +367,27 @@ public final class Dog implements Enemy {
   }
 
   private void runOff(Position prey, Arena arena, Distance step) {
-    Distance leftToOrbit = distanceAheadToOrbitAround(prey);
-    runTowardsOrbit(prey, arena, leftToOrbit, step);
+    Run run = runTowardsOrbit(arena, distanceAheadToOrbitAround(prey), step);
+    if (run == Run.STUCK && !isHeadingAwayFrom(prey)) {
+      heading = prey.bearingTo(position);
+    } else if (run != Run.UNDER_WAY) {
+      startCircling(prey);
+    }
   }
 
-  private void runTowardsOrbit(Position prey, Arena arena, Distance leftToOrbit, Distance step) {
+  private boolean isHeadingAwayFrom(Position prey) {
+    return heading.minus(prey.bearingTo(position)).magnitude() < STRAIGHT_AWAY_TOLERANCE_DEGREES;
+  }
+
+  private Run runTowardsOrbit(Arena arena, Distance leftToOrbit, Distance step) {
     boolean arrives = !fallsShortOf(step, leftToOrbit);
     Distance intended = arrives ? leftToOrbit : step;
     Position from = position;
     Stride stride = move(arena, heading, intended);
-    if (arrives || isStuck(from, stride, intended)) {
-      startCircling(prey);
+    if (arrives) {
+      return Run.ARRIVED;
     }
+    return isStuck(from, stride, intended) ? Run.STUCK : Run.UNDER_WAY;
   }
 
   private Distance distanceAheadToOrbitAround(Position prey) {
@@ -398,13 +409,16 @@ public final class Dog implements Enemy {
     boolean outsideOrbit = radius.isShorterThan(apart);
     Distance leftToOrbit = outsideOrbit ? apart.reducedBy(radius) : radius.reducedBy(apart);
     heading = outsideOrbit ? position.bearingTo(prey) : prey.bearingTo(position);
-    runTowardsOrbit(prey, arena, leftToOrbit, step);
+    if (runTowardsOrbit(arena, leftToOrbit, step) != Run.UNDER_WAY) {
+      startCircling(prey);
+    }
   }
 
   private void startCircling(Position prey) {
     phase = DogPhase.CIRCLING;
     heading = tangentAround(prey);
     reversedOnWallAt = Optional.empty();
+    circledBeyondLeapDistance = LEAP_DISTANCE.isShorterThan(position.distanceTo(prey));
   }
 
   private void circle(Position prey, Arena arena, Distance step) {
@@ -418,10 +432,12 @@ public final class Dog implements Enemy {
             : position.ahead(steeringAround(prey), step);
     Distance intended = position.distanceTo(aim).shorterOf(step);
     Stride stride = move(arena, position.bearingTo(aim), intended);
-    if (!LEAP_DISTANCE.isShorterThan(position.distanceTo(prey))) {
+    boolean beyondLeapDistance = LEAP_DISTANCE.isShorterThan(position.distanceTo(prey));
+    if (!beyondLeapDistance && circledBeyondLeapDistance) {
       startLeap(prey);
       return;
     }
+    circledBeyondLeapDistance |= beyondLeapDistance;
     if (isStuck(from, stride, intended)) {
       turnAwayFromWall(prey);
       return;
@@ -517,5 +533,11 @@ public final class Dog implements Enemy {
 
   private static boolean fallsShortOf(Distance step, Distance goal) {
     return step.isShorterThan(goal.reducedBy(MEASURING_TOLERANCE));
+  }
+
+  private enum Run {
+    UNDER_WAY,
+    ARRIVED,
+    STUCK
   }
 }

@@ -135,6 +135,41 @@ class DogTest {
   }
 
   @Test
+  void gets_more_than_two_meters_away_between_two_bites_at_a_wall_or_in_a_corner() {
+    List<Position> cornered =
+        List.of(
+            new Position(0.1, 0.1),
+            new Position(19.9, 0.1),
+            new Position(0.1, 19.9),
+            new Position(10, 0.1),
+            new Position(0.1, 10));
+    for (Position player : cornered) {
+      for (double fraction : new double[] {0, 0.3, 0.6, 0.8}) {
+        FixedRandomness chance = new FixedRandomness(fraction);
+        Dog biter = Dog.appear(new Position(10, 10), DogKind.arcade(), START, chance);
+        int bites = 0;
+        boolean awaySinceLastBite = true;
+        Moment at = START;
+        for (int frame = 0; frame < 6000; frame++) {
+          at = at.plus(FRAME);
+          if (biter.hunt(player, Arena.arcade(), at).isPresent()) {
+            assertThat(awaySinceLastBite)
+                .as("bite %d at %s with chance %s", bites + 1, player, fraction)
+                .isTrue();
+            bites++;
+            awaySinceLastBite = false;
+          }
+          biter.soundsDue(at, chance);
+          if (biter.position().distanceTo(player).meters() > 2) {
+            awaySinceLastBite = true;
+          }
+        }
+        assertThat(bites).as("bites at %s with chance %s", player, fraction).isPositive();
+      }
+    }
+  }
+
+  @Test
   void bites_a_player_standing_right_at_the_wall() {
     Arena corridor = Arena.drawn(List.of("0000000000"));
     Position atTheWall = new Position(1.5, 0.1);
