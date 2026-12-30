@@ -14,8 +14,24 @@ Legende:
 --------------------------------------------------------------------------------
 
 TODO-List
---------- 
-DONE 
+---------
+- Ereignisfelder: Story-Feld (Text alle 10 s, solange man darauf steht), Zielkette (ein Ping für alle Ziele, Ausgang
+  als letztes Glied), Trigger (Klang an einem Ort, Gegner erscheint, Text; einmalig), Rätsel-Feld. Ein Feld ist eine
+  Fläche aus Kacheln mit Kennung. Letzter Hinweis per Wisch nach unten in der Pause.
+- Tresor-Rätsel: eigener Screen, Spiel steht still, Rotor-Geste mit zwei Fingern, 40 Zahlen à 6°, drei zufällige
+  Zahlen, die richtige rastet hörbar ein, Umkehr der Drehrichtung legt fest (Rückfall: Tippen), Fehlversuch setzt
+  zurück, Wisch nach unten verlässt. Zuerst in einem winzigen Testlevel, erreichbar über Spiel laden.
+- Idee: Hund-Boss, ausgelöst durch Trigger nach dem Tresor.
+- Idee: Karte verändert sich per Trigger (Tür fällt zu, Einsturz, Barrikade bricht), für Fluchtlevel.
+- Idee: Zungenschnalzen (Echoortung), weckt Zombies in der Nähe. Offen: Nutzen neben der Karte, akustische Umsetzung.
+- Idee: Suchen nach Klang: Munition, Verband, Schlüssel liegen hörbar im Level.
+- Idee: Umgebung als Gefahr und Werkzeug: Scherben, Feuer, Autoalarm, Generator.
+- Idee: Belagerung (Barrikade halten bis zur Rettung) und Flucht (Horde, nicht kämpfbar) als besondere Level.
+- Idee: Hör-Rätsel: Antenne ausrichten durch Drehen des Handys, Radiofrequenz, Tonfolge, Telefontöne.
+- Idee: Mehrere Ziele gleichzeitig in beliebiger Reihenfolge (z. B. drei Sicherungen finden).
+- Idee: Eigener Ping je Zielart (Wegpunkt, Rätsel, Ausgang).
+- Idee: Fehlversuch am Tresor macht Lärm und lockt Zombies an.
+DONE
 ----------------------------------------------------------------------------------------------------------------------------------
 x Neues Spiel und Spiel laden im Storymodus. Spiel laden mit Wischgesten als Passwörter, die am Anfang jedes Levels im
   Startscreen stehen.
