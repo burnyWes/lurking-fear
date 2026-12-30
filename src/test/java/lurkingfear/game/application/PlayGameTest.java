@@ -4893,8 +4893,9 @@ class PlayGameTest {
   private static final Position SAFE_SPOT = new Position(0.5, 2.5);
   private static final Position SAFE_TEST_EXIT = new Position(4.5, 2.5);
   private static final String SAFE_INTRODUCTION =
-      "Ein Tresor. Dreh mit zwei Fingern am Rad. Dreh zurück, um eine Zahl festzulegen. Drei"
-          + " Zahlen öffnen ihn. Wische nach unten, um zu gehen.";
+      "Ein Tresor. Dreh mit zwei Fingern am Rad. Wechsle die Richtung, um eine Zahl"
+          + " festzulegen. Bleib auf der dritten Zahl stehen, um ihn zu öffnen. Wische nach"
+          + " unten, um zu gehen.";
 
   @Test
   void down_down_up_up_loads_the_safe_test_level() {
@@ -5047,11 +5048,9 @@ class PlayGameTest {
 
   private void crackTheSafe() {
     turnTheDial(18);
-    turnTheDial(-12);
-    turnTheDial(30);
-    turnTheDial(-12);
-    turnTheDial(30);
-    turnTheDial(-12);
+    turnTheDial(-222);
+    turnTheDial(18);
+    walkFrames(10);
   }
 
   private void turnTheDial(double degrees) {

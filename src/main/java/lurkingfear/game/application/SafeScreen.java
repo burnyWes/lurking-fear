@@ -1,10 +1,13 @@
 package lurkingfear.game.application;
 
+import java.util.List;
 import lurkingfear.game.domain.Angle;
 import lurkingfear.game.domain.Combination;
 import lurkingfear.game.domain.Display;
+import lurkingfear.game.domain.Moment;
 import lurkingfear.game.domain.Safe;
 import lurkingfear.game.domain.SafeView;
+import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
 
@@ -34,9 +37,19 @@ final class SafeScreen {
     speaker.say(SpokenSafe.RESUMED);
   }
 
-  boolean turn(Angle by) {
-    safe.turn(by).forEach(stage::play);
-    showDial();
+  boolean turn(Angle by, Moment now) {
+    return heard(safe.turn(by, now));
+  }
+
+  boolean rest(Moment now) {
+    return heard(safe.rest(now));
+  }
+
+  private boolean heard(List<SoundCue> cues) {
+    if (!cues.isEmpty()) {
+      cues.forEach(stage::play);
+      showDial();
+    }
     return safe.isOpen();
   }
 

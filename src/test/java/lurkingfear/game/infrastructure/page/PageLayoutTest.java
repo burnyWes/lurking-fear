@@ -33,6 +33,14 @@ class PageLayoutTest {
   }
 
   @Test
+  void every_touch_lands_on_the_surface_itself_so_replaced_screens_cannot_swallow_it()
+      throws IOException {
+    String page = Files.readString(PAGE);
+
+    assertThat(page).contains("#surface * { pointer-events: none; }");
+  }
+
+  @Test
   void the_surface_holds_the_hud() throws IOException {
     String page = Files.readString(PAGE);
 

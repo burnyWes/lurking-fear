@@ -110,6 +110,7 @@
     .weapon { height: 1em; background: var(--ink); mask: center / contain no-repeat; -webkit-mask: center / contain no-repeat; }
     .weapon.pistol { aspect-ratio: 1; mask-image: url('images/beretta.png'); -webkit-mask-image: url('images/beretta.png'); }
     .weapon.shotgun { aspect-ratio: 19 / 7; mask-image: url('images/shotgun.png'); -webkit-mask-image: url('images/shotgun.png'); }
+    #surface * { pointer-events: none; }
     #surface > .effect { position: absolute; inset: 0; grid-area: auto; pointer-events: none; opacity: 0; }
     #surface > #shades { opacity: 1; }
     .shade { position: absolute; top: 0; bottom: 0; background: linear-gradient(to right, transparent, var(--wall-shade) 35%, var(--wall-shade) 65%, transparent); }

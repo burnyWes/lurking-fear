@@ -444,8 +444,16 @@ Zwei Finger drehen das Rad. Die Werte werden auf dem iPhone gemessen und nachges
   bei Größenänderung.
 - Die dritte Zahl spielt nur `SAFE_OPEN` oder `SAFE_RATTLE`, ohne vorheriges
   `SAFE_LOCK`.
-- Nach dem Festlegen ist die Richtung frei: Das Zurückdrehen zur nächsten Zahl legt
-  nicht sofort wieder fest.
+- Nach dem ersten Test am PC (30.12.2026): Das Einrasten erst nach zwei Zahlen zurück
+  irritierte. Jetzt legt schon der erste Schritt in die andere Richtung fest, und die
+  dritte Zahl öffnet nach 1 s Stillstehen (`Safe.rest`, aufgerufen in jedem Frame mit
+  der Uhrzeit, nicht der angehaltenen Rundenzeit).
+- Am Handy kam auf dem Tresor-Screen keine Geste an. Ursache: Der Lauf-Finger setzte
+  auf einem Element auf, das beim Wechsel zum Tresor ersetzt wurde. iOS schickt das
+  Loslassen an das entfernte Element, es erreicht `#surface` nie, und das Spiel hielt
+  den Finger für gedrückt. Abhilfe: `#surface * { pointer-events: none; }` und
+  `TouchInput` bricht Finger ab, die beim nächsten Aufsetzen nicht mehr auf dem
+  Bildschirm liegen.
 - `TouchSession` meldet `Rotated` auch ohne Kartenrahmen, `Pinched` weiterhin nur auf
   der Karte.
 - `SafeTest` prüft die Radstellung über das paketinterne `Safe.dial()`.

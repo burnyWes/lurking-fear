@@ -11,8 +11,8 @@ final class SpokenSafe {
       Announcement.of("Der Tresor ist offen.", "Darin liegt ein Schlüssel.");
 
   private static final String INTRODUCTION = "Ein Tresor.";
-  private static final String HOW_TO_SET = "Dreh zurück, um eine Zahl festzulegen.";
-  private static final String HOW_MANY = "Drei Zahlen öffnen ihn.";
+  private static final String HOW_TO_SET = "Wechsle die Richtung, um eine Zahl festzulegen.";
+  private static final String HOW_TO_OPEN = "Bleib auf der dritten Zahl stehen, um ihn zu öffnen.";
 
   private SpokenSafe() {}
 
@@ -29,7 +29,7 @@ final class SpokenSafe {
     return Announcement.of(
         controls.either("Dreh mit zwei Fingern am Rad.", "Dreh mit Pfeil links und rechts am Rad."),
         HOW_TO_SET,
-        HOW_MANY,
+        HOW_TO_OPEN,
         controls.either("Wische nach unten, um zu gehen.", "Drücke Pfeil runter, um zu gehen."));
   }
 }

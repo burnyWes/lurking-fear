@@ -255,9 +255,12 @@ Plan LF-045 (`docs/agents/plans/2026-12-30-tresor-im-testlevel.md`), gezeichnet 
   oben (`TouchSession` meldet `Rotated`). Am PC drehen Pfeil links und rechts um je eine
   Zahl.
 - Jede Zahl tickt. Die gesuchte Zahl klackt stattdessen und vibriert kurz.
-- Festlegen: zwei Zahlen zurückdrehen legt die Zahl fest, an der die Drehung umkehrte.
-  Danach darf in beide Richtungen weitergedreht werden.
-- Die dritte Zahl öffnet den Tresor oder lässt ihn rasseln. Dann beginnt alles von vorn.
+- Festlegen: Der erste Schritt in die andere Richtung legt sofort die Zahl fest, an der
+  die Drehung umkehrte, und rastet hörbar ein. Die erste Bewegung nach dem Öffnen des
+  Screens setzt nur die Richtung. So wechselt die Richtung mit jeder Zahl.
+- Öffnen: Wer nach zwei festgelegten Zahlen 1 s auf der Zahl stehen bleibt, die klackt,
+  öffnet den Tresor, wenn die ersten beiden stimmten. Sonst rasselt er, und alles
+  beginnt von vorn. Ein Richtungswechsel auf der dritten Zahl prüft ebenso.
 - Ansage beim Öffnen: „Der Tresor ist offen. Darin liegt ein Schlüssel.“ Danach läuft die
   Runde von selbst weiter, und der Ausgang pingt.
 - Wisch nach unten (PC: Pfeil runter) verlässt den Tresor. Festgelegte Zahlen gehen dabei

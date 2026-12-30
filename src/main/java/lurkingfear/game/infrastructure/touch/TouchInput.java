@@ -1,6 +1,9 @@
 package lurkingfear.game.infrastructure.touch;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 import lurkingfear.game.domain.ScreenArea;
@@ -21,6 +24,7 @@ public final class TouchInput {
   private final FingerListener onFingerUp;
   private final IntConsumer onFingerCancelled;
   private final Supplier<Optional<ScreenArea>> mapFrame;
+  private final Set<Integer> fingersDown = new HashSet<>();
 
   private TouchInput(
       FingerListener onFingerDown,
@@ -52,7 +56,24 @@ public final class TouchInput {
 
   private void touchStarted(TouchEvent event) {
     event.preventDefault();
-    report(event.getChangedTouches(), onFingerDown);
+    cancelFingersNoLongerOnTheScreen(event.getTouches());
+    JSArrayReader<Touch> landed = event.getChangedTouches();
+    for (int index = 0; index < landed.getLength(); index++) {
+      fingersDown.add(landed.get(index).getIdentifier());
+    }
+    report(landed, onFingerDown);
+  }
+
+  private void cancelFingersNoLongerOnTheScreen(JSArrayReader<Touch> onTheScreen) {
+    Set<Integer> stillDown = new HashSet<>();
+    for (int index = 0; index < onTheScreen.getLength(); index++) {
+      stillDown.add(onTheScreen.get(index).getIdentifier());
+    }
+    List<Integer> lost = fingersDown.stream().filter(id -> !stillDown.contains(id)).toList();
+    lost.forEach(id -> {
+      fingersDown.remove(id);
+      onFingerCancelled.accept(id);
+    });
   }
 
   private void touchMoved(TouchEvent event) {
@@ -62,11 +83,19 @@ public final class TouchInput {
 
   private void touchEnded(TouchEvent event) {
     event.preventDefault();
+    forget(event.getChangedTouches());
     report(event.getChangedTouches(), onFingerUp);
+  }
+
+  private void forget(JSArrayReader<Touch> lifted) {
+    for (int index = 0; index < lifted.getLength(); index++) {
+      fingersDown.remove(lifted.get(index).getIdentifier());
+    }
   }
 
   private void touchCancelled(TouchEvent event) {
     JSArrayReader<Touch> cancelled = event.getChangedTouches();
+    forget(cancelled);
     for (int index = 0; index < cancelled.getLength(); index++) {
       onFingerCancelled.accept(cancelled.get(index).getIdentifier());
     }

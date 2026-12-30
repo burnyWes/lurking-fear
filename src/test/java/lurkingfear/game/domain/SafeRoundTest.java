@@ -93,7 +93,7 @@ class SafeRoundTest {
   @Test
   void leaving_the_safe_keeps_its_combination() {
     Safe safe = walkOntoTheSafe();
-    safe.turn(ONE_NUMBER);
+    safe.turn(ONE_NUMBER, new Moment(2000));
 
     round.leaveSafe();
 
@@ -119,7 +119,7 @@ class SafeRoundTest {
   }
 
   private void open(Safe safe) {
-    SafeTest.enter(safe, Combination.rolled(new FixedRandomness(0)));
+    SafeTest.enter(safe, Combination.rolled(new FixedRandomness(0)), new Moment(2000));
   }
 
   private List<SoundCue> advanceInSteps(Moment from, Moment to, Angle aim) {

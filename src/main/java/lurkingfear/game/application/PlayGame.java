@@ -198,7 +198,8 @@ public final class PlayGame {
 
   public void onFrame() {
     switch (phase) {
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, ENTERING_PASSWORD, SUSPENDED, IN_SAFE -> {}
+      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, ENTERING_PASSWORD, SUSPENDED -> {}
+      case IN_SAFE -> openTheSafeWhen(safeScreen.rest(clock.now()));
       case SAFE_OPENED -> {
         if (!speaker.isSpeaking()) {
           continueTheRound();
@@ -893,7 +894,11 @@ public final class PlayGame {
     if (phase != Phase.IN_SAFE) {
       return;
     }
-    if (safeScreen.turn(by)) {
+    openTheSafeWhen(safeScreen.turn(by, clock.now()));
+  }
+
+  private void openTheSafeWhen(boolean cracked) {
+    if (cracked) {
       round.openSafe(roundNow());
       safeScreen.announceOpened();
       phase = Phase.SAFE_OPENED;

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.List;
+import lurkingfear.game.domain.Angle;
 import lurkingfear.game.domain.BriefingScreen;
 import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.DevicePlatform;
@@ -15,6 +16,7 @@ import lurkingfear.game.domain.NoticeScreen;
 import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.RecordScreen;
 import lurkingfear.game.domain.RoundScreen;
+import lurkingfear.game.domain.SafeView;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SplashScreen;
@@ -619,15 +621,16 @@ class PcPlayGameTest {
     stepAhead(25);
     assertThat(speaker.lastSpoken())
         .isEqualTo(
-            "Ein Tresor. Dreh mit Pfeil links und rechts am Rad. Dreh zurück, um eine Zahl"
-                + " festzulegen. Drei Zahlen öffnen ihn. Drücke Pfeil runter, um zu gehen.");
+            "Ein Tresor. Dreh mit Pfeil links und rechts am Rad. Wechsle die Richtung, um eine"
+                + " Zahl festzulegen. Bleib auf der dritten Zahl stehen, um ihn zu öffnen. Drücke"
+                + " Pfeil runter, um zu gehen.");
 
     turnDial(Key.ARROW_RIGHT, 3);
-    turnDial(Key.ARROW_LEFT, 2);
-    turnDial(Key.ARROW_RIGHT, 5);
-    turnDial(Key.ARROW_LEFT, 2);
-    turnDial(Key.ARROW_RIGHT, 5);
-    turnDial(Key.ARROW_LEFT, 2);
+    turnDial(Key.ARROW_LEFT, 37);
+    turnDial(Key.ARROW_RIGHT, 3);
+    frames(9);
+    assertThat(display.lastScreen()).isEqualTo(new SafeView("Tresor", new Angle(81), 2));
+    frames(1);
 
     assertThat(speaker.lastSpoken()).isEqualTo("Der Tresor ist offen. Darin liegt ein Schlüssel.");
     frames(1);
