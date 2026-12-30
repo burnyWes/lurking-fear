@@ -557,8 +557,9 @@ class PcPlayGameTest {
         .isEqualTo(
             "Storymodus. Wähle mit Pfeil links und rechts, bestätige mit Enter. Neues Spiel");
 
-    press(Key.ARROW_LEFT);
+    press(Key.ARROW_RIGHT);
     assertThat(speaker.lastSpoken()).isEqualTo("Spiel laden");
+    press(Key.ARROW_LEFT);
     press(Key.ARROW_LEFT);
     assertThat(speaker.lastSpoken()).isEqualTo("Zurück");
 
@@ -610,7 +611,7 @@ class PcPlayGameTest {
   private void openPasswordEntry() {
     openMenu();
     press(Key.ENTER);
-    press(Key.ARROW_LEFT);
+    press(Key.ARROW_RIGHT);
     press(Key.ENTER);
   }
 

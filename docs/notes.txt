@@ -17,6 +17,8 @@ TODO-List
 --------- 
 DONE 
 ----------------------------------------------------------------------------------------------------------------------------------
+x Neues Spiel und Spiel laden im Storymodus. Spiel laden mit Wischgesten als Passwörter, die am Anfang jedes Levels im
+  Startscreen stehen.
 x PC-Modus einbauen, damit man das Spiel auch auf dem PC mit Tastatur spielen kann.
 x Sprachausgabe auf dem iPhone stumm, schon seit LF-006 Phase 1. SpeechSynthesisSpeaker und index.html sind seit LF-005
   unverändert, Ursache noch unklar.
@@ -221,8 +223,6 @@ m Musik für Startscreens ändern.
 - Tresorrätsel.
 - Untermenüs in den Optionen, wenn der Kreis voll ist.
 - Level 5: Straße.
-- Neues Spiel und Spiel laden im Storymodus. Spiel laden mit Wischgesten als Passwörter, die am Anfang jedes Levels im
-  Startscreen stehen.
 - Action-/Triggerzonen, die Sprache abspielen und/oder das Ziel versetzen. Rätselzonen, die einen Rätselscreen öffnen,
   in dem ein Rätsel zu lösen ist.
 - Sirene / Alarmanlage im 5. Level mit Autos auf den Straßen, 3 Zombies direkt zu Beginn und einer hinter einem Auto

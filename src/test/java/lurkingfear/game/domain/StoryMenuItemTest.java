@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Test;
 class StoryMenuItemTest {
 
   @Test
-  void lists_back_load_and_new_game_from_left_to_right_with_the_new_game_in_front() {
+  void lists_back_new_game_and_load_from_left_to_right_with_the_new_game_in_front() {
     assertThat(StoryMenuItem.fromLeftToRight())
-        .containsExactly(StoryMenuItem.BACK, StoryMenuItem.LOAD, StoryMenuItem.NEW_GAME);
+        .containsExactly(StoryMenuItem.BACK, StoryMenuItem.NEW_GAME, StoryMenuItem.LOAD);
     assertThat(StoryMenuItem.front()).isEqualTo(StoryMenuItem.NEW_GAME);
   }
 }

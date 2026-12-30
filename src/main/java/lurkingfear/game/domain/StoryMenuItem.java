@@ -4,8 +4,8 @@ import java.util.List;
 
 public enum StoryMenuItem {
   BACK,
-  LOAD,
-  NEW_GAME;
+  NEW_GAME,
+  LOAD;
 
   public static List<StoryMenuItem> fromLeftToRight() {
     return List.of(values());

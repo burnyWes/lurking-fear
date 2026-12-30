@@ -5,7 +5,7 @@ branch: main
 story: LF-044
 topic: "Neues Spiel und Spiel laden im Storymodus"
 tags: [plan, story, menu, password, briefing, keyboard]
-status: ready
+status: done
 ---
 
 # PLAN: LF-044 — Neues Spiel und Spiel laden im Storymodus
@@ -17,7 +17,7 @@ Spiel und Spiel laden im Storymodus“ in `docs/notes.txt`.
 
 ## Akzeptanzkriterien
 
-- Story im Hauptmenü öffnet ein Drehmenü mit „Zurück“, „Spiel laden“ und „Neues Spiel“, von
+- Story im Hauptmenü öffnet ein Drehmenü mit „Zurück“, „Neues Spiel“ und „Spiel laden“, von
   links nach rechts. „Neues Spiel“ steht vorne.
 - „Neues Spiel“ startet Level 1 wie bisher. „Zurück“ und Escape führen ins Hauptmenü.
 - Das Briefing jedes Levels ab Level 2 nennt das Passwort:
@@ -103,8 +103,8 @@ Levelende ── Tippen ──► Briefing Level N+1 (REACHED, mitgenommenes Loa
 Storymenü:
 
 ```
-   Zurück      Spiel laden      Neues Spiel
-                                ^ vorne
+   Zurück      Neues Spiel      Spiel laden
+               ^ vorne
 ```
 
 Passworteingabe nach zwei Gesten:
@@ -132,7 +132,7 @@ Tippe auf den Bildschirm, um zu starten.
 ## Abstraktionen und Wiederverwendung
 
 - `src/main/java/lurkingfear/game/domain`
-  - `StoryMenuItem.java` - neu: `BACK`, `LOAD`, `NEW_GAME`, `fromLeftToRight()`, `front()`
+  - `StoryMenuItem.java` - neu: `BACK`, `NEW_GAME`, `LOAD`, `fromLeftToRight()`, `front()`
   - `PasswordStroke.java` - neu: `UP`, `DOWN`, `LEFT`, `RIGHT`, `arrow()`,
     `ofGesture(Gesture)` als `Optional`
   - `StoryPassword.java` - neu: Record mit genau vier `PasswordStroke`, `shown()` als Pfeile
@@ -190,7 +190,7 @@ in Phase 3 dazu.
 - [x] `gradlew test` und `gradlew check -x test` laufen durch.
 
 **Manuelle Verifikation**:
-- [ ] Auf dem Handy Story öffnen, drehen, „Neues Spiel“ starten, ein zweites Mal öffnen und
+- [x] Auf dem Handy Story öffnen, drehen, „Neues Spiel“ starten, ein zweites Mal öffnen und
   „Zurück“ wählen.
 
 ### Phase 2: Passwort im Briefing
@@ -223,7 +223,7 @@ Jedes Level ab Level 2 bekommt ein festes Passwort, das im Briefing genannt wird
 - [x] `gradlew test` und `gradlew check -x test` laufen durch.
 
 **Manuelle Verifikation**:
-- [ ] Level 1 durchspielen und im Briefing von Level 2 das Passwort hören und sehen.
+- [x] Level 1 durchspielen und im Briefing von Level 2 das Passwort hören und sehen.
 
 ### Phase 3: Spiel laden
 
@@ -264,9 +264,9 @@ frischem Loadout.
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Auf dem Handy „Spiel laden“ öffnen, einmal falsch und dann `← ↑ → →` wischen, Level 2
+- [x] Auf dem Handy „Spiel laden“ öffnen, einmal falsch und dann `← ↑ → →` wischen, Level 2
   startet und das Briefing nennt kein mitgenommenes Loadout.
-- [ ] Am PC dasselbe mit den Pfeiltasten, Escape führt ins Storymenü zurück.
+- [x] Am PC dasselbe mit den Pfeiltasten, Escape führt ins Storymenü zurück.
 
 ## Notizen zur Umsetzung
 
@@ -279,6 +279,8 @@ frischem Loadout.
   Strich, zwei Finger tun nichts.
 - `StoryScreen` liefert `selected()` statt `isBackSelected`/`isNewGameSelected`, `PlayGame`
   verzweigt per `switch` über `StoryMenuItem`.
+- Nach der manuellen Prüfung getauscht: „Neues Spiel“ steht links von „Spiel laden“, bleibt aber
+  vorne. „Spiel laden“ erreicht man durch Drehen nach rechts.
 - Alle drei Phasen wurden in einem Zug umgesetzt, „Spiel laden“ war daher von Anfang an im Menü.
 
 ## Verweise

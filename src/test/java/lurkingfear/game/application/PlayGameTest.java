@@ -4564,19 +4564,21 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken())
         .isEqualTo("Storymodus. Dreh dich, um zu wählen, tippe zum Bestätigen. Neues Spiel");
     assertThat(display.lastScreen())
-        .isEqualTo(menuWith("Storymodus", button("Neues Spiel").withEdges(ONLY_LEFT)));
+        .isEqualTo(menuWith("Storymodus", button("Neues Spiel").withEdges(BOTH_SIDES)));
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_OPEN));
   }
 
   @Test
-  void turning_left_in_the_story_menu_selects_loading_and_then_back() {
+  void turning_right_in_the_story_menu_selects_loading_and_left_back() {
     openStoryMenu();
 
-    heading.turnTo(FRONT - 30);
+    heading.turnTo(FRONT + 30);
     game.onFrame();
     assertThat(speaker.lastSpoken()).isEqualTo("Spiel laden");
+    assertThat(display.lastScreen())
+        .isEqualTo(menuWith("Storymodus", button("Spiel laden").withEdges(ONLY_LEFT)));
 
-    heading.turnTo(FRONT - 60);
+    heading.turnTo(FRONT - 30);
     game.onFrame();
     assertThat(speaker.lastSpoken()).isEqualTo("Zurück");
     assertThat(display.lastScreen())
@@ -4596,7 +4598,7 @@ class PlayGameTest {
   @Test
   void back_in_the_story_menu_returns_to_the_main_menu() {
     openStoryMenu();
-    heading.turnTo(FRONT - 60);
+    heading.turnTo(FRONT - 30);
     game.onFrame();
     stage.takePlayed();
 
@@ -4690,7 +4692,7 @@ class PlayGameTest {
     assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CLOSE));
     assertThat(speaker.lastSpoken()).isEqualTo("Storymodus. Spiel laden");
     assertThat(display.lastScreen())
-        .isEqualTo(menuWith("Storymodus", button("Spiel laden").withEdges(BOTH_SIDES)));
+        .isEqualTo(menuWith("Storymodus", button("Spiel laden").withEdges(ONLY_LEFT)));
 
     touch(game, tap());
     assertThat(display.lastScreen()).isEqualTo(new NoticeScreen("Passwort eingeben", "_ _ _ _"));
@@ -4700,6 +4702,7 @@ class PlayGameTest {
   void retry_after_a_death_in_a_loaded_level_starts_it_with_a_fresh_loadout() {
     openPasswordEntry();
     enterLevelTwoPassword();
+    heading.turnTo(FRONT);
     touch(game, tap());
     walkAlong(LEVEL_TWO_ROUTE.subList(0, 2));
     walkTo(new Position(8.5, 5.5));
@@ -4721,7 +4724,7 @@ class PlayGameTest {
 
   private void openPasswordEntry() {
     openStoryMenu();
-    heading.turnTo(FRONT - 30);
+    heading.turnTo(FRONT + 30);
     game.onFrame();
     touch(game, tap());
   }
