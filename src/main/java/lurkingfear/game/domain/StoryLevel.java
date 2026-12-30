@@ -1,5 +1,6 @@
 package lurkingfear.game.domain;
 
+import java.util.Arrays;
 import java.util.Optional;
 
 public enum StoryLevel {
@@ -28,5 +29,24 @@ public enum StoryLevel {
       case ONE -> Optional.of(TWO);
       case TWO -> Optional.empty();
     };
+  }
+
+  public Optional<StoryPassword> password() {
+    return switch (this) {
+      case ONE -> Optional.empty();
+      case TWO ->
+          Optional.of(
+              StoryPassword.of(
+                  PasswordStroke.LEFT,
+                  PasswordStroke.UP,
+                  PasswordStroke.RIGHT,
+                  PasswordStroke.RIGHT));
+    };
+  }
+
+  public static Optional<StoryLevel> unlockedBy(StoryPassword password) {
+    return Arrays.stream(values())
+        .filter(level -> level.password().equals(Optional.of(password)))
+        .findFirst();
   }
 }

@@ -335,12 +335,16 @@ class PlayGameTest {
   }
 
   @Test
-  void a_tap_on_the_story_mode_opens_the_briefing_of_level_one() {
+  void a_new_game_in_the_story_mode_opens_the_briefing_of_level_one() {
     openMenu();
+    touch(game, tap());
     touch(game, tap());
 
     LevelBriefing briefing =
-        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY, ControlScheme.TOUCH);
+        LevelBriefing.of(
+            new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME),
+            Mood.SCARY,
+            ControlScheme.TOUCH);
     assertThat(display.lastScreen()).isEqualTo(briefing.shownAt(SpeechRate.NORMAL));
     assertThat(speaker.phrasesOfLastSpoken()).isEqualTo(briefing.spoken().phrases());
     assertThat(stage.listener()).isNull();
@@ -4131,7 +4135,10 @@ class PlayGameTest {
   }
 
   private static final String STORY_STARTED =
-      LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY, ControlScheme.TOUCH)
+      LevelBriefing.of(
+              new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME),
+              Mood.SCARY,
+              ControlScheme.TOUCH)
           .spoken()
           .text();
   private static final TouchSample TOP_EDGE = new TouchSample(200, 100, 0);
@@ -4455,7 +4462,10 @@ class PlayGameTest {
     touch(game, tap());
     assertThat(display.lastScreen())
         .isEqualTo(
-            LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY, ControlScheme.TOUCH)
+            LevelBriefing.of(
+                    new PlayedLevel.Story(StoryLevel.TWO, StoryArrival.REACHED),
+                    Mood.SCARY,
+                    ControlScheme.TOUCH)
                 .shownAt(SpeechRate.NORMAL));
     touch(game, tap());
 
@@ -4483,6 +4493,7 @@ class PlayGameTest {
     turnRightOfTheResultFront();
     touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
+    touch(game, tap());
     touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo(STORY_STARTED);
     touch(game, tap());
@@ -4543,6 +4554,185 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken()).isEqualTo("Pistole, 14 von 15 Schuss. 3 von 3 Leben.");
   }
 
+  @Test
+  void the_story_mode_opens_the_story_menu_with_the_new_game_in_front() {
+    openMenu();
+    stage.takePlayed();
+
+    touch(game, tap());
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Storymodus. Dreh dich, um zu wählen, tippe zum Bestätigen. Neues Spiel");
+    assertThat(display.lastScreen())
+        .isEqualTo(menuWith("Storymodus", button("Neues Spiel").withEdges(ONLY_LEFT)));
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_OPEN));
+  }
+
+  @Test
+  void turning_left_in_the_story_menu_selects_loading_and_then_back() {
+    openStoryMenu();
+
+    heading.turnTo(FRONT - 30);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Spiel laden");
+
+    heading.turnTo(FRONT - 60);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Zurück");
+    assertThat(display.lastScreen())
+        .isEqualTo(menuWith("Storymodus", button("Zurück").withEdges(ONLY_RIGHT)));
+  }
+
+  @Test
+  void swipe_up_in_the_story_menu_describes_it() {
+    openStoryMenu();
+
+    touch(game, swipeUp());
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Storymodus. Neues Spiel. Dreh dich, um zu wählen, tippe zum Bestätigen.");
+  }
+
+  @Test
+  void back_in_the_story_menu_returns_to_the_main_menu() {
+    openStoryMenu();
+    heading.turnTo(FRONT - 60);
+    game.onFrame();
+    stage.takePlayed();
+
+    touch(game, tap());
+
+    assertThat(speaker.lastSpoken()).startsWith("Hauptmenü.");
+    assertThat(display.lastScreen()).isInstanceOf(TitleScreen.class);
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CLOSE));
+    heading.turnTo(FRONT);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).isEqualTo("Storymodus");
+  }
+
+  @Test
+  void loading_opens_the_password_entry() {
+    openPasswordEntry();
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Passwort eingeben. Wische vier Richtungen. Tippe, um abzubrechen.");
+    assertThat(display.lastScreen()).isEqualTo(new NoticeScreen("Passwort eingeben", "_ _ _ _"));
+  }
+
+  @Test
+  void each_swipe_is_confirmed_spoken_and_shown_as_an_arrow() {
+    openPasswordEntry();
+    stage.takePlayed();
+
+    touch(game, swipeLeft());
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_SELECT));
+    assertThat(speaker.lastSpoken()).isEqualTo("links");
+    assertThat(display.lastScreen()).isEqualTo(new NoticeScreen("Passwort eingeben", "← _ _ _"));
+
+    touch(game, swipeUp());
+    assertThat(speaker.lastSpoken()).isEqualTo("oben");
+    touch(game, swipeDown());
+    assertThat(speaker.lastSpoken()).isEqualTo("unten");
+    assertThat(display.lastScreen()).isEqualTo(new NoticeScreen("Passwort eingeben", "← ↑ ↓ _"));
+  }
+
+  @Test
+  void left_up_right_right_loads_level_two_with_a_fresh_loadout() {
+    openPasswordEntry();
+    stage.takePlayed();
+
+    enterLevelTwoPassword();
+
+    LevelBriefing loaded =
+        LevelBriefing.of(
+            new PlayedLevel.Story(StoryLevel.TWO, StoryArrival.LOADED),
+            Mood.SCARY,
+            ControlScheme.TOUCH);
+    assertThat(stage.takePlayed()).endsWith(SoundCue.atListener(Sound.MENU_OPEN));
+    assertThat(display.lastScreen()).isEqualTo(loaded.shownAt(SpeechRate.NORMAL));
+    assertThat(speaker.lastSpoken()).isEqualTo(loaded.spoken().text());
+    assertThat(speaker.lastSpoken()).doesNotContain("mitgenommen");
+
+    touch(game, tap());
+
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 15, false, 3));
+    assertThat(stage.listener()).isEqualTo(LEVEL_TWO_START);
+  }
+
+  @Test
+  void a_wrong_password_is_rejected_and_the_entry_starts_again() {
+    openPasswordEntry();
+    touch(game, swipeDown());
+    touch(game, swipeDown());
+    touch(game, swipeDown());
+    stage.takePlayed();
+
+    touch(game, swipeDown());
+
+    assertThat(stage.takePlayed())
+        .containsExactly(
+            SoundCue.atListener(Sound.MENU_SELECT), SoundCue.atListener(Sound.MENU_UNSELECT));
+    assertThat(speaker.lastSpoken()).isEqualTo("Falsches Passwort.");
+    assertThat(display.lastScreen()).isEqualTo(new NoticeScreen("Passwort eingeben", "_ _ _ _"));
+
+    enterLevelTwoPassword();
+    assertThat(display.lastScreen()).isInstanceOf(BriefingScreen.class);
+  }
+
+  @Test
+  void a_tap_in_the_password_entry_returns_to_the_story_menu() {
+    openPasswordEntry();
+    touch(game, swipeLeft());
+    stage.takePlayed();
+
+    touch(game, tap());
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.MENU_CLOSE));
+    assertThat(speaker.lastSpoken()).isEqualTo("Storymodus. Spiel laden");
+    assertThat(display.lastScreen())
+        .isEqualTo(menuWith("Storymodus", button("Spiel laden").withEdges(BOTH_SIDES)));
+
+    touch(game, tap());
+    assertThat(display.lastScreen()).isEqualTo(new NoticeScreen("Passwort eingeben", "_ _ _ _"));
+  }
+
+  @Test
+  void retry_after_a_death_in_a_loaded_level_starts_it_with_a_fresh_loadout() {
+    openPasswordEntry();
+    enterLevelTwoPassword();
+    touch(game, tap());
+    walkAlong(LEVEL_TWO_ROUTE.subList(0, 2));
+    walkTo(new Position(8.5, 5.5));
+    biteToDeath();
+    clock.advance(5000);
+    game.onFrame();
+    assertThat(speaker.lastSpoken()).startsWith("Du bist tot. ");
+
+    touch(game, tap());
+
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 15, false, 3));
+    assertThat(stage.listener()).isEqualTo(LEVEL_TWO_START);
+  }
+
+  private void openStoryMenu() {
+    openMenu();
+    touch(game, tap());
+  }
+
+  private void openPasswordEntry() {
+    openStoryMenu();
+    heading.turnTo(FRONT - 30);
+    game.onFrame();
+    touch(game, tap());
+  }
+
+  private void enterLevelTwoPassword() {
+    touch(game, swipeLeft());
+    touch(game, swipeUp());
+    touch(game, swipeRight());
+    touch(game, swipeRight());
+  }
+
   private void turnRightOfTheResultFront() {
     heading.turnTo(heading.currentFacing().degrees() + 30);
     game.onFrame();
@@ -4561,11 +4751,15 @@ class PlayGameTest {
     assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
 
     touch(game, tap());
+    touch(game, tap());
     assertThat(speaker.lastSpoken()).isEqualTo(STORY_STARTED);
   }
 
   private static final String LEVEL_TWO_STARTED =
-      LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY, ControlScheme.TOUCH)
+      LevelBriefing.of(
+              new PlayedLevel.Story(StoryLevel.TWO, StoryArrival.REACHED),
+              Mood.SCARY,
+              ControlScheme.TOUCH)
           .spoken()
           .text();
   private static final Position LEVEL_TWO_START = new Position(1.5, 0.5);
@@ -4594,6 +4788,7 @@ class PlayGameTest {
     twoFingerTap(game);
     heading.turnTo(FRONT + 60);
     game.onFrame();
+    touch(game, tap());
     touch(game, tap());
     touch(game, tap());
     touch(game, tap());
@@ -4657,6 +4852,7 @@ class PlayGameTest {
 
   private void startStory() {
     openMenu();
+    touch(game, tap());
     touch(game, tap());
     touch(game, tap());
   }

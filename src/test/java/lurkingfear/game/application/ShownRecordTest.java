@@ -162,7 +162,9 @@ class ShownRecordTest {
         .isEqualTo("Fahrstuhl erreicht");
     assertThat(ShownResult.headingOf(RoundEnding.PLAYER_KILLED, random)).isEqualTo("Game over");
     assertThat(
-            ShownResult.headingOf(RoundEnding.EXIT_REACHED, new PlayedLevel.Story(StoryLevel.ONE)))
+            ShownResult.headingOf(
+                RoundEnding.EXIT_REACHED,
+                new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME)))
         .isEqualTo("Level geschafft");
   }
 

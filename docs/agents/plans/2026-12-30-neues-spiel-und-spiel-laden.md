@@ -167,27 +167,27 @@ Story im Hauptmenü öffnet ein Drehmenü mit „Zurück“ und „Neues Spiel�
 in Phase 3 dazu.
 
 **Aufgaben**:
-- [ ] `StoryMenuItem` mit `BACK` und `NEW_GAME` test-getrieben anlegen, `front()` ist
+- [x] `StoryMenuItem` mit `BACK` und `NEW_GAME` test-getrieben anlegen, `front()` ist
   `NEW_GAME`.
-- [ ] `StoryArrival` anlegen und `PlayedLevel.Story` um `arrival` erweitern. Alle Aufrufer
+- [x] `StoryArrival` anlegen und `PlayedLevel.Story` um `arrival` erweitern. Alle Aufrufer
   anpassen: Hauptmenü bzw. „Neues Spiel“ `NEW_GAME`, `PlayGame.java:544` `REACHED`, Tests
   entsprechend.
-- [ ] `SpokenStory` mit Titel „Storymodus“, Namen „Zurück“ und „Neues Spiel“ sowie
+- [x] `SpokenStory` mit Titel „Storymodus“, Namen „Zurück“ und „Neues Spiel“ sowie
   Bedienhinweis für Touch und Tastatur nach dem Muster von `SpokenRandomSetup`.
-- [ ] `StoryScreen` nach dem Muster von `RandomScreen`: `open`, `turnTo`, `describe`,
+- [x] `StoryScreen` nach dem Muster von `RandomScreen`: `open`, `turnTo`, `describe`,
   `isBackSelected`, `isNewGameSelected`, `edges`, Kantenhinweise wie beim Zufallsmenü.
-- [ ] `PlayGame`: `Phase.IN_STORY_MENU`, `confirm(STORY)` öffnet das Storymenü,
+- [x] `PlayGame`: `Phase.IN_STORY_MENU`, `confirm(STORY)` öffnet das Storymenü,
   `confirmInStoryMenu()` startet bei „Neues Spiel“ Level 1 mit `Loadout.fresh()` und kehrt bei
   „Zurück“ bzw. Escape ins Hauptmenü zurück. Drehen, Info-Geste, `keyContext()` als
   `PLAIN_MENU`.
 
 **Automatisierte Verifikation**:
-- [ ] `PlayGameTest`: Story öffnet das Storymenü mit „Neues Spiel“ vorne und Ansage.
-- [ ] `PlayGameTest`: „Neues Spiel“ öffnet das Briefing von Level 1, bestehende Storytests
+- [x] `PlayGameTest`: Story öffnet das Storymenü mit „Neues Spiel“ vorne und Ansage.
+- [x] `PlayGameTest`: „Neues Spiel“ öffnet das Briefing von Level 1, bestehende Storytests
   laufen über das Storymenü weiter grün.
-- [ ] `PlayGameTest`: „Zurück“ führt ins Hauptmenü.
-- [ ] `PcPlayGameTest`: Pfeiltasten wählen, Enter bestätigt, Escape führt ins Hauptmenü.
-- [ ] `gradlew test` und `gradlew check -x test` laufen durch.
+- [x] `PlayGameTest`: „Zurück“ führt ins Hauptmenü.
+- [x] `PcPlayGameTest`: Pfeiltasten wählen, Enter bestätigt, Escape führt ins Hauptmenü.
+- [x] `gradlew test` und `gradlew check -x test` laufen durch.
 
 **Manuelle Verifikation**:
 - [ ] Auf dem Handy Story öffnen, drehen, „Neues Spiel“ starten, ein zweites Mal öffnen und
@@ -201,26 +201,26 @@ Jedes Level ab Level 2 bekommt ein festes Passwort, das im Briefing genannt wird
 über das mitgenommene Loadout erscheint nur noch beim regulären Erreichen.
 
 **Aufgaben**:
-- [ ] `PasswordStroke` test-getrieben mit `arrow()` (`↑ ↓ ← →`) und `ofGesture` (nur die vier
+- [x] `PasswordStroke` test-getrieben mit `arrow()` (`↑ ↓ ← →`) und `ofGesture` (nur die vier
   Wischgesten, sonst leer).
-- [ ] `StoryPassword` test-getrieben: genau vier Striche, sonst `IllegalArgumentException`,
+- [x] `StoryPassword` test-getrieben: genau vier Striche, sonst `IllegalArgumentException`,
   `shown()` liefert `← ↑ → →`.
-- [ ] `StoryLevel.password()`: `ONE` leer, `TWO` `LEFT, UP, RIGHT, RIGHT`.
-- [ ] `StoryLevel.unlockedBy(StoryPassword)` liefert das passende Level oder leer.
-- [ ] `SpokenStory`: Richtungswörter „oben“, „unten“, „links“, „rechts“ und
+- [x] `StoryLevel.password()`: `ONE` leer, `TWO` `LEFT, UP, RIGHT, RIGHT`.
+- [x] `StoryLevel.unlockedBy(StoryPassword)` liefert das passende Level oder leer.
+- [x] `SpokenStory`: Richtungswörter „oben“, „unten“, „links“, „rechts“ und
   `passwordOf(StoryPassword)` → „Passwort: links, oben, rechts, rechts.“
-- [ ] `LevelBriefing`: Bei vorhandenem Passwort einen letzten Absatz `Passwort: ← ↑ → →` und
+- [x] `LevelBriefing`: Bei vorhandenem Passwort einen letzten Absatz `Passwort: ← ↑ → →` und
   den gesprochenen Satz vor der Startaufforderung. Den Loadout-Satz nur bei
   `StoryArrival.REACHED`, „Auch der zweite Fahrstuhl …“ bleibt immer.
 
 **Automatisierte Verifikation**:
-- [ ] `StoryLevelTest`: Level 1 hat kein Passwort, jedes andere Level eines aus vier Strichen,
+- [x] `StoryLevelTest`: Level 1 hat kein Passwort, jedes andere Level eines aus vier Strichen,
   alle Passwörter sind verschieden, `unlockedBy` findet jedes Level über sein Passwort und
   ein unbekanntes nicht.
-- [ ] `LevelBriefingTest`: Level 2 nennt das Passwort gesprochen und angezeigt, mit Loadout-Satz
+- [x] `LevelBriefingTest`: Level 2 nennt das Passwort gesprochen und angezeigt, mit Loadout-Satz
   bei `REACHED` und ohne bei `LOADED`, Level 1 nennt kein Passwort.
-- [ ] `KeyboardWordingTest` bleibt grün.
-- [ ] `gradlew test` und `gradlew check -x test` laufen durch.
+- [x] `KeyboardWordingTest` bleibt grün.
+- [x] `gradlew test` und `gradlew check -x test` laufen durch.
 
 **Manuelle Verifikation**:
 - [ ] Level 1 durchspielen und im Briefing von Level 2 das Passwort hören und sehen.
@@ -233,35 +233,35 @@ Abhängigkeiten: Phase 2
 frischem Loadout.
 
 **Aufgaben**:
-- [ ] `StoryMenuItem.LOAD` zwischen `BACK` und `NEW_GAME` ergänzen, Name „Spiel laden“.
-- [ ] `PasswordEntry` test-getrieben: sammelt Striche, `shown()` mit `_` für fehlende
+- [x] `StoryMenuItem.LOAD` zwischen `BACK` und `NEW_GAME` ergänzen, Name „Spiel laden“.
+- [x] `PasswordEntry` test-getrieben: sammelt Striche, `shown()` mit `_` für fehlende
   Stellen, nach dem vierten Strich fertiges `StoryPassword` und leer.
-- [ ] `KeyCommand` `STROKE_UP`, `STROKE_DOWN`, `STROKE_LEFT`, `STROKE_RIGHT` sowie
+- [x] `KeyCommand` `STROKE_UP`, `STROKE_DOWN`, `STROKE_LEFT`, `STROKE_RIGHT` sowie
   `KeyContext.PASSWORD_ENTRY` mit Pfeiltasten → Striche, Escape → `BACK`, `I` → `INFORM`,
   ohne Wiederholung beim Halten.
-- [ ] `SpokenStory`: Titel „Passwort eingeben“, Hinweis „Wische vier Richtungen. Tippe, um
+- [x] `SpokenStory`: Titel „Passwort eingeben“, Hinweis „Wische vier Richtungen. Tippe, um
   abzubrechen.“ bzw. „Drücke vier Pfeiltasten. Escape bricht ab.“, „Falsches Passwort.“
-- [ ] `PasswordScreen`: `open` zeigt `NoticeScreen` und sagt Titel und Hinweis,
+- [x] `PasswordScreen`: `open` zeigt `NoticeScreen` und sagt Titel und Hinweis,
   `enter(PasswordStroke)` spielt `MENU_SELECT`, sagt die Richtung und aktualisiert die
   Anzeige, nach dem vierten Strich wird das fertige Passwort zurückgegeben.
-- [ ] `PlayGame`: `Phase.ENTERING_PASSWORD`, „Spiel laden“ öffnet die Eingabe, Wischgesten
+- [x] `PlayGame`: `Phase.ENTERING_PASSWORD`, „Spiel laden“ öffnet die Eingabe, Wischgesten
   und Pfeiltasten werden zu Strichen. Richtiges Passwort: `MENU_OPEN` und
   `openBriefing(new PlayedLevel.Story(level, LOADED), Loadout.fresh())`. Falsches Passwort:
   `MENU_UNSELECT`, „Falsches Passwort.“ und leere Anzeige. Tippen bzw. Escape: `MENU_CLOSE`,
   zurück ins Storymenü. Info-Geste bzw. `I` wiederholt Titel, Eingabestand und Hinweis.
 
 **Automatisierte Verifikation**:
-- [ ] `PasswordEntryTest`: Anzeige nach null bis drei Strichen, Rückgabe und Leeren nach dem
+- [x] `PasswordEntryTest`: Anzeige nach null bis drei Strichen, Rückgabe und Leeren nach dem
   vierten.
-- [ ] `KeyboardControlsTest`: Belegung von `PASSWORD_ENTRY`, Halten wiederholt keine Striche.
-- [ ] `PlayGameTest`: `← ↑ → →` startet das Briefing von Level 2 ohne Loadout-Satz, die Runde
+- [x] `KeyboardControlsTest`: Belegung von `PASSWORD_ENTRY`, Halten wiederholt keine Striche.
+- [x] `PlayGameTest`: `← ↑ → →` startet das Briefing von Level 2 ohne Loadout-Satz, die Runde
   beginnt mit voller Gesundheit und vollen Magazinen.
-- [ ] `PlayGameTest`: falsches Passwort sagt „Falsches Passwort.“ und leert die Anzeige,
+- [x] `PlayGameTest`: falsches Passwort sagt „Falsches Passwort.“ und leert die Anzeige,
   danach lädt das richtige.
-- [ ] `PlayGameTest`: Tippen führt ins Storymenü zurück, „Nochmal“ nach dem Tod in einem
+- [x] `PlayGameTest`: Tippen führt ins Storymenü zurück, „Nochmal“ nach dem Tod in einem
   geladenen Level startet mit frischem Loadout.
-- [ ] `PcPlayGameTest`: Pfeiltasten geben das Passwort ein, Escape bricht ab.
-- [ ] `gradlew build` läuft durch.
+- [x] `PcPlayGameTest`: Pfeiltasten geben das Passwort ein, Escape bricht ab.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Auf dem Handy „Spiel laden“ öffnen, einmal falsch und dann `← ↑ → →` wischen, Level 2
@@ -269,6 +269,17 @@ frischem Loadout.
 - [ ] Am PC dasselbe mit den Pfeiltasten, Escape führt ins Storymenü zurück.
 
 ## Notizen zur Umsetzung
+
+- Die vierte Geste wird nicht gesprochen: Die folgende Ansage (Briefing bzw. „Falsches
+  Passwort.“) würde sie sofort unterbrechen. Ton (`MENU_SELECT`, dann `MENU_OPEN` bzw.
+  `MENU_UNSELECT`) bestätigt sie trotzdem.
+- `I` in der Passworteingabe sagt den Eingabestand in Worten („Eingegeben: links.“ bzw. „Noch
+  nichts eingegeben.“), nicht als Pfeile. Dafür hat `PasswordEntry` zusätzlich `entered()`.
+- Auf dem Handy gibt es in der Passworteingabe keine Info-Geste: Wischen nach oben ist ein
+  Strich, zwei Finger tun nichts.
+- `StoryScreen` liefert `selected()` statt `isBackSelected`/`isNewGameSelected`, `PlayGame`
+  verzweigt per `switch` über `StoryMenuItem`.
+- Alle drei Phasen wurden in einem Zug umgesetzt, „Spiel laden“ war daher von Anfang an im Menü.
 
 ## Verweise
 

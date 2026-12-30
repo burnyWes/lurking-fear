@@ -2,6 +2,7 @@ package lurkingfear.game.application;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.BriefingScreen;
@@ -9,6 +10,7 @@ import lurkingfear.game.domain.EnemyCount;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.StoryLevel;
+import lurkingfear.game.domain.StoryPassword;
 
 final class LevelBriefing {
 
@@ -17,26 +19,35 @@ final class LevelBriefing {
   private static final String SHOWN_SEPARATOR = " — ";
   private static final String SPOKEN_SEPARATOR = ", ";
 
-  private static final List<String> CARRIED_OVER =
-      List.of(
-          "Waffen und Gesundheit hast du aus Level 1 mitgenommen.",
-          "Auch der zweite Fahrstuhl pingt alle drei Sekunden.");
+  private static final String CARRIED_OVER =
+      "Waffen und Gesundheit hast du aus Level 1 mitgenommen.";
+  private static final String SECOND_LIFT = "Auch der zweite Fahrstuhl pingt alle drei Sekunden.";
 
   private final List<String> title;
   private final List<List<String>> sentencesByParagraph;
+  private final Optional<StoryPassword> password;
   private final String prompt;
 
   private LevelBriefing(
       List<String> title, List<List<String>> sentencesByParagraph, ControlScheme controls) {
+    this(title, sentencesByParagraph, Optional.empty(), controls);
+  }
+
+  private LevelBriefing(
+      List<String> title,
+      List<List<String>> sentencesByParagraph,
+      Optional<StoryPassword> password,
+      ControlScheme controls) {
     this.title = title;
     this.sentencesByParagraph = sentencesByParagraph;
+    this.password = password;
     this.prompt = promptFor(controls);
   }
 
   static LevelBriefing of(PlayedLevel level, Mood mood, ControlScheme controls) {
     return switch (level) {
       case PlayedLevel.Tutorial tutorial -> tutorial(mood, controls);
-      case PlayedLevel.Story story -> story(story.level(), mood, controls);
+      case PlayedLevel.Story story -> story(story, mood, controls);
       case PlayedLevel.Arcade arcade -> arcade(mood, controls);
       case PlayedLevel.Random random -> random(random, mood, controls);
     };
@@ -52,7 +63,10 @@ final class LevelBriefing {
   }
 
   List<String> paragraphs() {
-    return sentencesByParagraph.stream().map(sentences -> String.join(" ", sentences)).toList();
+    return Stream.concat(
+            sentencesByParagraph.stream().map(sentences -> String.join(" ", sentences)),
+            password.map(SpokenStory::shownPasswordOf).stream())
+        .toList();
   }
 
   Announcement spoken() {
@@ -60,6 +74,7 @@ final class LevelBriefing {
         Stream.of(
                 Stream.of(String.join(SPOKEN_SEPARATOR, title) + "."),
                 sentencesByParagraph.stream().flatMap(List::stream),
+                password.map(SpokenStory::passwordOf).stream(),
                 Stream.of(prompt))
             .flatMap(phrases -> phrases)
             .toList());
@@ -98,17 +113,31 @@ final class LevelBriefing {
         controls);
   }
 
-  private static LevelBriefing story(StoryLevel storyLevel, Mood mood, ControlScheme controls) {
+  private static LevelBriefing story(PlayedLevel.Story story, Mood mood, ControlScheme controls) {
+    StoryLevel storyLevel = story.level();
+    List<List<String>> paragraphs =
+        switch (storyLevel) {
+          case ONE -> List.of(levelOne(mood), howToReachTheLift(controls));
+          case TWO -> List.of(levelTwo(mood), carriedOver(story.arrival()));
+        };
+    return new LevelBriefing(
+        List.of("Level " + storyLevel.number(), floorOf(storyLevel)),
+        paragraphs,
+        storyLevel.password(),
+        controls);
+  }
+
+  private static String floorOf(StoryLevel storyLevel) {
     return switch (storyLevel) {
-      case ONE ->
-          new LevelBriefing(
-              List.of("Level 1", "Der 13. Stock"),
-              List.of(levelOne(mood), howToReachTheLift(controls)),
-              controls);
-      case TWO ->
-          new LevelBriefing(
-              List.of("Level 2", "Der 11. Stock"), List.of(levelTwo(mood), CARRIED_OVER), controls);
+      case ONE -> "Der 13. Stock";
+      case TWO -> "Der 11. Stock";
     };
+  }
+
+  private static List<String> carriedOver(StoryArrival arrival) {
+    return arrival == StoryArrival.REACHED
+        ? List.of(CARRIED_OVER, SECOND_LIFT)
+        : List.of(SECOND_LIFT);
   }
 
   private static List<String> howToReachTheLift(ControlScheme controls) {

@@ -95,6 +95,24 @@ class KeyboardControlsTest {
     assertThat(command(Key.U, KeyContext.ROUND)).isEmpty();
   }
 
+  @Test
+  void the_password_entry_takes_arrows_as_strokes_and_cancels_on_escape() {
+    assertThat(command(Key.ARROW_UP, KeyContext.PASSWORD_ENTRY)).contains(KeyCommand.STROKE_UP);
+    assertThat(command(Key.ARROW_DOWN, KeyContext.PASSWORD_ENTRY)).contains(KeyCommand.STROKE_DOWN);
+    assertThat(command(Key.ARROW_LEFT, KeyContext.PASSWORD_ENTRY)).contains(KeyCommand.STROKE_LEFT);
+    assertThat(command(Key.ARROW_RIGHT, KeyContext.PASSWORD_ENTRY))
+        .contains(KeyCommand.STROKE_RIGHT);
+    assertThat(command(Key.ESCAPE, KeyContext.PASSWORD_ENTRY)).contains(KeyCommand.BACK);
+    assertThat(command(Key.ENTER, KeyContext.PASSWORD_ENTRY)).isEmpty();
+  }
+
+  @Test
+  void holding_an_arrow_in_the_password_entry_enters_no_further_stroke() {
+    for (Key arrow : new Key[] {Key.ARROW_UP, Key.ARROW_DOWN, Key.ARROW_LEFT, Key.ARROW_RIGHT}) {
+      assertThat(KeyboardControls.commandFor(arrow, KeyContext.PASSWORD_ENTRY, true)).isEmpty();
+    }
+  }
+
   private static Optional<KeyCommand> command(Key key, KeyContext context) {
     return KeyboardControls.commandFor(key, context, false);
   }

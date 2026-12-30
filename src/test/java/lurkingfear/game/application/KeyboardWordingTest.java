@@ -62,8 +62,8 @@ class KeyboardWordingTest {
     List<PlayedLevel> levels =
         List.of(
             new PlayedLevel.Tutorial(),
-            new PlayedLevel.Story(StoryLevel.ONE),
-            new PlayedLevel.Story(StoryLevel.TWO),
+            new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME),
+            new PlayedLevel.Story(StoryLevel.TWO, StoryArrival.REACHED),
             new PlayedLevel.Arcade(),
             LevelBriefingTest.randomLevel(3, new EnemyCount.Exact(3)));
     List<String> texts = new ArrayList<>();
@@ -100,9 +100,17 @@ class KeyboardWordingTest {
     assertThat(
             List.of(
                 SpokenStatistics.of(
-                    exitReached, false, Mood.SCARY, new PlayedLevel.Story(StoryLevel.ONE), KEYS),
+                    exitReached,
+                    false,
+                    Mood.SCARY,
+                    new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME),
+                    KEYS),
                 SpokenStatistics.of(
-                    exitReached, false, Mood.SCARY, new PlayedLevel.Story(StoryLevel.TWO), KEYS),
+                    exitReached,
+                    false,
+                    Mood.SCARY,
+                    new PlayedLevel.Story(StoryLevel.TWO, StoryArrival.REACHED),
+                    KEYS),
                 SpokenStatistics.of(killed, true, Mood.CUTE, new PlayedLevel.Arcade(), KEYS),
                 SpokenStatistics.of(
                     exitReached,

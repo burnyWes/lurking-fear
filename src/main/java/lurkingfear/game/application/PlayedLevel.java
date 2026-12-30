@@ -48,10 +48,11 @@ sealed interface PlayedLevel {
 
   record Arcade() implements PlayedLevel {}
 
-  record Story(StoryLevel level) implements PlayedLevel {
+  record Story(StoryLevel level, StoryArrival arrival) implements PlayedLevel {
 
     public Story {
       Objects.requireNonNull(level);
+      Objects.requireNonNull(arrival);
     }
   }
 

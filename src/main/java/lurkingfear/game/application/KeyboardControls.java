@@ -24,6 +24,7 @@ final class KeyboardControls {
       case ADJUSTABLE_MENU -> inAdjustableMenu(key);
       case ROUND -> inRound(key);
       case PAUSE -> inPause(key);
+      case PASSWORD_ENTRY -> inPasswordEntry(key);
     };
   }
 
@@ -69,6 +70,18 @@ final class KeyboardControls {
       case C -> Optional.of(KeyCommand.SWITCH_WEAPON);
       case I -> Optional.of(KeyCommand.INFORM);
       case ESCAPE -> Optional.of(KeyCommand.PAUSE);
+      default -> Optional.empty();
+    };
+  }
+
+  private static Optional<KeyCommand> inPasswordEntry(Key key) {
+    return switch (key) {
+      case ARROW_UP -> Optional.of(KeyCommand.STROKE_UP);
+      case ARROW_DOWN -> Optional.of(KeyCommand.STROKE_DOWN);
+      case ARROW_LEFT -> Optional.of(KeyCommand.STROKE_LEFT);
+      case ARROW_RIGHT -> Optional.of(KeyCommand.STROKE_RIGHT);
+      case I -> Optional.of(KeyCommand.INFORM);
+      case ESCAPE -> Optional.of(KeyCommand.BACK);
       default -> Optional.empty();
     };
   }

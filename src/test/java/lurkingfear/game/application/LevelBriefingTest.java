@@ -28,6 +28,7 @@ class LevelBriefingTest {
   private static final String CARRIED_OVER =
       "Waffen und Gesundheit hast du aus Level 1 mitgenommen. Auch der zweite Fahrstuhl pingt"
           + " alle drei Sekunden.";
+  private static final String LEVEL_TWO_PASSWORD = "Passwort: ← ↑ → →";
 
   @Test
   void the_scary_tutorial_shows_the_corridor_with_a_zombie() {
@@ -63,7 +64,10 @@ class LevelBriefingTest {
   @Test
   void the_scary_level_one_tells_of_the_outbreak() {
     LevelBriefing briefing =
-        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.SCARY, ControlScheme.TOUCH);
+        LevelBriefing.of(
+            new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME),
+            Mood.SCARY,
+            ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Level 1 — Der 13. Stock");
     assertThat(briefing.paragraphs())
@@ -80,7 +84,10 @@ class LevelBriefingTest {
   @Test
   void the_cute_level_one_tells_of_the_runaway_unicorns() {
     LevelBriefing briefing =
-        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), Mood.CUTE, ControlScheme.TOUCH);
+        LevelBriefing.of(
+            new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME),
+            Mood.CUTE,
+            ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Level 1 — Der 13. Stock");
     assertThat(briefing.paragraphs())
@@ -98,7 +105,10 @@ class LevelBriefingTest {
   @Test
   void the_scary_level_two_tells_of_the_stuck_lift() {
     LevelBriefing briefing =
-        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY, ControlScheme.TOUCH);
+        LevelBriefing.of(
+            new PlayedLevel.Story(StoryLevel.TWO, StoryArrival.REACHED),
+            Mood.SCARY,
+            ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Level 2 — Der 11. Stock");
     assertThat(briefing.paragraphs())
@@ -110,13 +120,17 @@ class LevelBriefingTest {
                 + " oben liegen die Lagerräume, einer neben dem anderen, und irgendwo dazwischen"
                 + " gibt es einen zweiten Fahrstuhl. Aus der Dunkelheit kommt ein Stöhnen. Du"
                 + " bist nicht allein.",
-            CARRIED_OVER);
+            CARRIED_OVER,
+            LEVEL_TWO_PASSWORD);
   }
 
   @Test
   void the_cute_level_two_tells_of_the_squeaking_lift() {
     LevelBriefing briefing =
-        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.CUTE, ControlScheme.TOUCH);
+        LevelBriefing.of(
+            new PlayedLevel.Story(StoryLevel.TWO, StoryArrival.REACHED),
+            Mood.CUTE,
+            ControlScheme.TOUCH);
 
     assertThat(briefing.heading()).isEqualTo("Level 2 — Der 11. Stock");
     assertThat(briefing.paragraphs())
@@ -129,7 +143,8 @@ class LevelBriefingTest {
                 + " die Lagerräume, einer neben dem anderen, und irgendwo dazwischen gibt es"
                 + " einen zweiten Fahrstuhl. Aus der Dunkelheit kommt ein zufriedenes Schnauben."
                 + " Du bist nicht allein.",
-            CARRIED_OVER);
+            CARRIED_OVER,
+            LEVEL_TWO_PASSWORD);
   }
 
   @Test
@@ -178,9 +193,55 @@ class LevelBriefingTest {
   }
 
   @Test
+  void a_loaded_level_two_carries_nothing_over_from_level_one() {
+    LevelBriefing briefing =
+        LevelBriefing.of(
+            new PlayedLevel.Story(StoryLevel.TWO, StoryArrival.LOADED),
+            Mood.SCARY,
+            ControlScheme.TOUCH);
+
+    assertThat(briefing.paragraphs())
+        .endsWith("Auch der zweite Fahrstuhl pingt alle drei Sekunden.", LEVEL_TWO_PASSWORD);
+    assertThat(briefing.spoken().text()).doesNotContain("mitgenommen");
+  }
+
+  @Test
+  void level_two_speaks_its_password_right_before_the_prompt() {
+    List<String> phrases =
+        LevelBriefing.of(
+                new PlayedLevel.Story(StoryLevel.TWO, StoryArrival.REACHED),
+                Mood.SCARY,
+                ControlScheme.TOUCH)
+            .spoken()
+            .phrases();
+
+    assertThat(phrases)
+        .endsWith(
+            "Waffen und Gesundheit hast du aus Level 1 mitgenommen.",
+            "Auch der zweite Fahrstuhl pingt alle drei Sekunden.",
+            "Passwort: links, oben, rechts, rechts.",
+            LevelBriefing.promptFor(ControlScheme.TOUCH));
+  }
+
+  @Test
+  void level_one_names_no_password() {
+    LevelBriefing briefing =
+        LevelBriefing.of(
+            new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME),
+            Mood.SCARY,
+            ControlScheme.KEYBOARD);
+
+    assertThat(briefing.paragraphs()).noneMatch(paragraph -> paragraph.startsWith("Passwort"));
+    assertThat(briefing.spoken().text()).doesNotContain("Passwort");
+  }
+
+  @Test
   void speaks_the_heading_with_a_comma_instead_of_the_dash() {
     List<String> phrases =
-        LevelBriefing.of(new PlayedLevel.Story(StoryLevel.TWO), Mood.SCARY, ControlScheme.TOUCH)
+        LevelBriefing.of(
+                new PlayedLevel.Story(StoryLevel.TWO, StoryArrival.REACHED),
+                Mood.SCARY,
+                ControlScheme.TOUCH)
             .spoken()
             .phrases();
 
@@ -193,7 +254,10 @@ class LevelBriefingTest {
   void speaks_exactly_what_it_shows() {
     for (Mood mood : Mood.values()) {
       LevelBriefing briefing =
-          LevelBriefing.of(new PlayedLevel.Story(StoryLevel.ONE), mood, ControlScheme.TOUCH);
+          LevelBriefing.of(
+              new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME),
+              mood,
+              ControlScheme.TOUCH);
       List<String> phrases = briefing.spoken().phrases();
 
       assertThat(String.join(" ", phrases.subList(1, phrases.size() - 1)))
@@ -223,7 +287,8 @@ class LevelBriefingTest {
 
   @Test
   void the_story_needs_a_story_level() {
-    assertThatNullPointerException().isThrownBy(() -> new PlayedLevel.Story(null));
+    assertThatNullPointerException()
+        .isThrownBy(() -> new PlayedLevel.Story(null, StoryArrival.NEW_GAME));
   }
 
   private static final String UNKNOWN_FLOOR_SCARY =

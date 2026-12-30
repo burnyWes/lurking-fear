@@ -253,7 +253,7 @@ class SpokenStatisticsTest {
                     exitReachedAfterEightySeconds(),
                     false,
                     Mood.SCARY,
-                    new PlayedLevel.Story(StoryLevel.ONE),
+                    new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME),
                     ControlScheme.TOUCH)
                 .text())
         .isEqualTo(
@@ -268,7 +268,7 @@ class SpokenStatisticsTest {
                     exitReachedAfterEightySeconds(),
                     false,
                     Mood.SCARY,
-                    new PlayedLevel.Story(StoryLevel.TWO),
+                    new PlayedLevel.Story(StoryLevel.TWO, StoryArrival.REACHED),
                     ControlScheme.TOUCH)
                 .text())
         .isEqualTo(
@@ -283,7 +283,7 @@ class SpokenStatisticsTest {
                     statisticsWith(Kills.none()),
                     false,
                     Mood.SCARY,
-                    new PlayedLevel.Story(StoryLevel.ONE),
+                    new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME),
                     ControlScheme.TOUCH)
                 .text())
         .startsWith("Du bist tot. ")

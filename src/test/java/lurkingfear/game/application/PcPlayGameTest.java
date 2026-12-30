@@ -4,12 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.List;
+import lurkingfear.game.domain.BriefingScreen;
 import lurkingfear.game.domain.CalendarDate;
 import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.FixedRandomness;
 import lurkingfear.game.domain.Key;
 import lurkingfear.game.domain.MapPicture;
 import lurkingfear.game.domain.MapScreen;
+import lurkingfear.game.domain.NoticeScreen;
 import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.RecordScreen;
 import lurkingfear.game.domain.RoundScreen;
@@ -264,6 +266,7 @@ class PcPlayGameTest {
   @Test
   void enter_starts_the_story() {
     openMenu();
+    press(Key.ENTER);
     press(Key.ENTER);
 
     press(Key.ENTER);
@@ -546,6 +549,71 @@ class PcPlayGameTest {
     assertThat(display.lastScreen()).isInstanceOf(TitleScreen.class);
   }
 
+  @Test
+  void arrows_choose_in_the_story_menu_and_escape_returns_to_the_main_menu() {
+    openMenu();
+    press(Key.ENTER);
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Storymodus. Wähle mit Pfeil links und rechts, bestätige mit Enter. Neues Spiel");
+
+    press(Key.ARROW_LEFT);
+    assertThat(speaker.lastSpoken()).isEqualTo("Spiel laden");
+    press(Key.ARROW_LEFT);
+    assertThat(speaker.lastSpoken()).isEqualTo("Zurück");
+
+    press(Key.ESCAPE);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Hauptmenü. Storymodus");
+    assertThat(display.lastScreen()).isInstanceOf(TitleScreen.class);
+  }
+
+  @Test
+  void arrows_enter_the_password_and_load_level_two_with_a_fresh_loadout() {
+    openPasswordEntry();
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Passwort eingeben. Drücke vier Pfeiltasten. Escape bricht ab.");
+
+    press(Key.ARROW_LEFT);
+    assertThat(speaker.lastSpoken()).isEqualTo("links");
+    press(Key.I);
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Passwort eingeben. Eingegeben: links. Drücke vier Pfeiltasten. Escape bricht ab.");
+    game.onKeyPressed(Key.ARROW_UP, false);
+    game.onKeyPressed(Key.ARROW_UP, true);
+    game.onKeyReleased(Key.ARROW_UP);
+    press(Key.ARROW_RIGHT);
+    assertThat(display.lastScreen()).isEqualTo(new NoticeScreen("Passwort eingeben", "← ↑ → _"));
+    press(Key.ARROW_RIGHT);
+
+    assertThat(display.lastScreen()).isInstanceOf(BriefingScreen.class);
+    assertThat(speaker.lastSpoken())
+        .contains("Passwort: links, oben, rechts, rechts.")
+        .doesNotContain("mitgenommen");
+    press(Key.ENTER);
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+  }
+
+  @Test
+  void escape_in_the_password_entry_returns_to_the_story_menu() {
+    openPasswordEntry();
+    press(Key.ARROW_DOWN);
+
+    press(Key.ESCAPE);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Storymodus. Spiel laden");
+    press(Key.ENTER);
+    assertThat(display.lastScreen()).isEqualTo(new NoticeScreen("Passwort eingeben", "_ _ _ _"));
+  }
+
+  private void openPasswordEntry() {
+    openMenu();
+    press(Key.ENTER);
+    press(Key.ARROW_LEFT);
+    press(Key.ENTER);
+  }
+
   private void finishTutorial() {
     startTutorial();
     killFiveZombies();
@@ -636,6 +704,7 @@ class PcPlayGameTest {
 
   private void startStory() {
     openMenu();
+    press(Key.ENTER);
     press(Key.ENTER);
     press(Key.ENTER);
   }

@@ -58,7 +58,10 @@ class PlayedLevelTest {
   void the_other_modes_are_not_ranked() {
     RoundStatistics reached = endedBy(RoundEnding.EXIT_REACHED);
 
-    assertThat(new PlayedLevel.Story(StoryLevel.ONE).rankingOf(reached, HALF_EXPLORED)).isEmpty();
+    assertThat(
+            new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME)
+                .rankingOf(reached, HALF_EXPLORED))
+        .isEmpty();
     assertThat(new PlayedLevel.Arcade().rankingOf(reached, HALF_EXPLORED)).isEmpty();
     assertThat(new PlayedLevel.Tutorial().rankingOf(reached, HALF_EXPLORED)).isEmpty();
   }

@@ -32,6 +32,7 @@ import lurkingfear.game.domain.Milliseconds;
 import lurkingfear.game.domain.Moment;
 import lurkingfear.game.domain.Music;
 import lurkingfear.game.domain.MusicPlayer;
+import lurkingfear.game.domain.PasswordStroke;
 import lurkingfear.game.domain.PauseMenuItem;
 import lurkingfear.game.domain.PlayerStatus;
 import lurkingfear.game.domain.RandomRanking;
@@ -53,6 +54,8 @@ import lurkingfear.game.domain.SoundStage;
 import lurkingfear.game.domain.Speaker;
 import lurkingfear.game.domain.SplashScreen;
 import lurkingfear.game.domain.StoryLevel;
+import lurkingfear.game.domain.StoryMenuItem;
+import lurkingfear.game.domain.StoryPassword;
 import lurkingfear.game.domain.TitleScreen;
 import lurkingfear.game.domain.TouchOutcome;
 import lurkingfear.game.domain.TouchSample;
@@ -84,6 +87,8 @@ public final class PlayGame {
     IN_OPTIONS,
     IN_HIGHSCORE,
     IN_RANDOM_MENU,
+    IN_STORY_MENU,
+    ENTERING_PASSWORD,
     IN_RESULT,
     IN_ROUND,
     SUSPENDED,
@@ -107,6 +112,8 @@ public final class PlayGame {
   private final HighscoreScreen highscoreScreen;
   private final PauseScreen pauseScreen;
   private final RandomScreen randomScreen;
+  private final StoryScreen storyScreen;
+  private final PasswordScreen passwordScreen;
   private final ResultMenu resultMenu;
   private final EdgeHint edgeHint;
   private final TouchSession touches =
@@ -167,6 +174,8 @@ public final class PlayGame {
     this.highscoreScreen = new HighscoreScreen(speaker, felt, highscores, display, controls);
     this.pauseScreen = new PauseScreen(speaker, felt, display, controls);
     this.randomScreen = new RandomScreen(speaker, felt, display, randomSetups, controls);
+    this.storyScreen = new StoryScreen(speaker, felt, display, controls);
+    this.passwordScreen = new PasswordScreen(speaker, felt, display, controls);
     this.resultMenu = new ResultMenu(speaker, felt, display, controls);
     this.edgeHint = new EdgeHint(speaker, felt, clock);
   }
@@ -181,8 +190,8 @@ public final class PlayGame {
 
   public void onFrame() {
     switch (phase) {
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, SUSPENDED -> {}
-      case IN_MENU, IN_HIGHSCORE, IN_RANDOM_MENU, IN_RESULT -> followHeadingInMenu();
+      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, ENTERING_PASSWORD, SUSPENDED -> {}
+      case IN_MENU, IN_HIGHSCORE, IN_RANDOM_MENU, IN_STORY_MENU, IN_RESULT -> followHeadingInMenu();
       case IN_OPTIONS -> {
         followHeadingInMenu();
         options.playDueSample();
@@ -205,9 +214,15 @@ public final class PlayGame {
       case IN_OPTIONS -> options.turnTo(currentHeading());
       case IN_HIGHSCORE -> highscoreScreen.turnTo(currentHeading());
       case IN_RANDOM_MENU -> randomScreen.turnTo(currentHeading());
+      case IN_STORY_MENU -> storyScreen.turnTo(currentHeading());
       case IN_RESULT -> resultMenu.turnTo(currentHeading());
       case PAUSED -> pauseScreen.turnTo(currentHeading());
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, IN_ROUND, SUSPENDED -> {}
+      case AWAITING_MENU,
+          AWAITING_NEXT_LEVEL,
+          BRIEFING,
+          ENTERING_PASSWORD,
+          IN_ROUND,
+          SUSPENDED -> {}
     }
   }
 
@@ -260,7 +275,8 @@ public final class PlayGame {
       case AWAITING_NEXT_LEVEL, BRIEFING -> Optional.of(KeyContext.AWAITING);
       case IN_MENU -> Optional.of(KeyContext.MAIN_MENU);
       case IN_OPTIONS, IN_RANDOM_MENU -> Optional.of(KeyContext.ADJUSTABLE_MENU);
-      case IN_HIGHSCORE, IN_RESULT -> Optional.of(KeyContext.PLAIN_MENU);
+      case IN_HIGHSCORE, IN_STORY_MENU, IN_RESULT -> Optional.of(KeyContext.PLAIN_MENU);
+      case ENTERING_PASSWORD -> Optional.of(KeyContext.PASSWORD_ENTRY);
       case IN_ROUND -> Optional.of(KeyContext.ROUND);
       case PAUSED -> Optional.of(KeyContext.PAUSE);
       case SUSPENDED -> Optional.empty();
@@ -281,6 +297,10 @@ public final class PlayGame {
       case SWITCH_WEAPON -> whileRoundRuns(this::switchWeapon);
       case PAUSE -> whileRoundRuns(this::pause);
       case DESCRIBE_SURROUNDINGS -> describeSurroundings();
+      case STROKE_UP -> enter(PasswordStroke.UP);
+      case STROKE_DOWN -> enter(PasswordStroke.DOWN);
+      case STROKE_LEFT -> enter(PasswordStroke.LEFT);
+      case STROKE_RIGHT -> enter(PasswordStroke.RIGHT);
     }
   }
 
@@ -305,9 +325,11 @@ public final class PlayGame {
       case IN_OPTIONS -> options.canStep(turn);
       case IN_HIGHSCORE -> highscoreScreen.canStep(turn);
       case IN_RANDOM_MENU -> randomScreen.canStep(turn);
+      case IN_STORY_MENU -> storyScreen.canStep(turn);
       case IN_RESULT -> resultMenu.canStep(turn);
       case PAUSED -> pauseScreen.canStep(turn);
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, IN_ROUND, SUSPENDED -> false;
+      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, ENTERING_PASSWORD, IN_ROUND, SUSPENDED ->
+          false;
     };
   }
 
@@ -317,9 +339,11 @@ public final class PlayGame {
       case IN_OPTIONS -> options.edges();
       case IN_HIGHSCORE -> highscoreScreen.edges();
       case IN_RANDOM_MENU -> randomScreen.edges();
+      case IN_STORY_MENU -> storyScreen.edges();
       case IN_RESULT -> resultMenu.edges();
       case PAUSED -> pauseScreen.edges();
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, IN_ROUND, SUSPENDED -> MenuEdges.NONE;
+      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, ENTERING_PASSWORD, IN_ROUND, SUSPENDED ->
+          MenuEdges.NONE;
     };
   }
 
@@ -332,9 +356,15 @@ public final class PlayGame {
       case IN_OPTIONS -> options.repeatSelected();
       case IN_HIGHSCORE -> highscoreScreen.repeatSelected();
       case IN_RANDOM_MENU -> randomScreen.repeatSelected();
+      case IN_STORY_MENU -> storyScreen.repeatSelected();
       case IN_RESULT -> resultMenu.repeatSelected();
       case PAUSED -> pauseScreen.repeatSelected();
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, IN_ROUND, SUSPENDED -> {}
+      case AWAITING_MENU,
+          AWAITING_NEXT_LEVEL,
+          BRIEFING,
+          ENTERING_PASSWORD,
+          IN_ROUND,
+          SUSPENDED -> {}
     }
   }
 
@@ -347,6 +377,8 @@ public final class PlayGame {
           BRIEFING,
           IN_MENU,
           IN_HIGHSCORE,
+          IN_STORY_MENU,
+          ENTERING_PASSWORD,
           IN_RESULT,
           IN_ROUND,
           SUSPENDED,
@@ -363,6 +395,8 @@ public final class PlayGame {
           BRIEFING,
           IN_MENU,
           IN_HIGHSCORE,
+          IN_STORY_MENU,
+          ENTERING_PASSWORD,
           IN_RESULT,
           IN_ROUND,
           SUSPENDED,
@@ -376,6 +410,8 @@ public final class PlayGame {
       case IN_OPTIONS -> returnFromOptions();
       case IN_HIGHSCORE -> returnToMainMenu();
       case IN_RANDOM_MENU -> returnFromRandomMenu();
+      case IN_STORY_MENU -> returnToMainMenu();
+      case ENTERING_PASSWORD -> returnToStoryMenu();
       case IN_RESULT -> confirmInResult(resultMenu.escapeTarget());
       case PAUSED -> resumeRound();
       case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, IN_ROUND, SUSPENDED -> {}
@@ -500,12 +536,22 @@ public final class PlayGame {
   }
 
   private void respondTo(Gesture gesture) {
+    if (phase == Phase.ENTERING_PASSWORD) {
+      respondInPasswordEntry(gesture);
+      return;
+    }
     if (gesture == Gesture.SWIPE_UP) {
       inform();
       return;
     }
     switch (phase) {
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, IN_MENU, IN_HIGHSCORE, IN_RESULT -> {
+      case AWAITING_MENU,
+          AWAITING_NEXT_LEVEL,
+          BRIEFING,
+          IN_MENU,
+          IN_HIGHSCORE,
+          IN_STORY_MENU,
+          IN_RESULT -> {
         if (gesture.isTap()) {
           confirmInPhase();
         }
@@ -525,7 +571,7 @@ public final class PlayGame {
         }
       }
       case IN_ROUND -> respondInRound(gesture);
-      case SUSPENDED -> {}
+      case ENTERING_PASSWORD, SUSPENDED -> {}
       case PAUSED -> {
         if (gesture == Gesture.TWO_FINGER_TAP) {
           describeSurroundings();
@@ -540,8 +586,8 @@ public final class PlayGame {
     switch (phase) {
       case AWAITING_MENU -> openMainMenu();
       case AWAITING_NEXT_LEVEL ->
-          nextStoryLevel.ifPresent(
-              next -> openBriefing(new PlayedLevel.Story(next), carriedLoadout));
+          nextStoryLevel.ifPresent(next ->
+              openBriefing(new PlayedLevel.Story(next, StoryArrival.REACHED), carriedLoadout));
       case BRIEFING -> {
         speaker.silence();
         startRound(briefedLevel, briefedLoadout);
@@ -550,13 +596,14 @@ public final class PlayGame {
       case IN_OPTIONS -> confirmInOptions();
       case IN_HIGHSCORE -> confirmInHighscore();
       case IN_RANDOM_MENU -> confirmInRandomMenu();
+      case IN_STORY_MENU -> confirmInStoryMenu();
       case IN_RESULT ->
           resultMenu
               .selected()
               .ifPresentOrElse(
                   this::confirmInResult,
                   () -> speaker.say(new Announcement(SpokenMenu.NOTHING_SELECTED)));
-      case IN_ROUND, SUSPENDED -> {}
+      case ENTERING_PASSWORD, IN_ROUND, SUSPENDED -> {}
       case PAUSED ->
           pauseScreen
               .selected()
@@ -625,6 +672,66 @@ public final class PlayGame {
     } else {
       randomScreen.confirmSelected();
     }
+  }
+
+  private void openStoryMenu() {
+    leaveMainMenuFor(Phase.IN_STORY_MENU);
+    storyScreen.open();
+  }
+
+  private void confirmInStoryMenu() {
+    storyScreen
+        .selected()
+        .ifPresentOrElse(
+            this::confirmInStoryMenu,
+            () -> speaker.say(new Announcement(SpokenMenu.NOTHING_SELECTED)));
+  }
+
+  private void confirmInStoryMenu(StoryMenuItem item) {
+    switch (item) {
+      case BACK -> returnToMainMenu();
+      case LOAD -> openPasswordEntry();
+      case NEW_GAME -> {
+        stage.play(SoundCue.atListener(Sound.MENU_OPEN));
+        openBriefing(new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME), Loadout.fresh());
+      }
+    }
+  }
+
+  private void openPasswordEntry() {
+    stage.play(SoundCue.atListener(Sound.MENU_OPEN));
+    phase = Phase.ENTERING_PASSWORD;
+    passwordScreen.open();
+  }
+
+  private void respondInPasswordEntry(Gesture gesture) {
+    if (gesture.isTap()) {
+      returnToStoryMenu();
+    } else {
+      PasswordStroke.ofGesture(gesture).ifPresent(this::enter);
+    }
+  }
+
+  private void enter(PasswordStroke stroke) {
+    if (phase == Phase.ENTERING_PASSWORD) {
+      passwordScreen.enter(stroke).ifPresent(this::load);
+    }
+  }
+
+  private void load(StoryPassword password) {
+    StoryLevel.unlockedBy(password)
+        .ifPresentOrElse(
+            unlocked -> {
+              stage.play(SoundCue.atListener(Sound.MENU_OPEN));
+              openBriefing(new PlayedLevel.Story(unlocked, StoryArrival.LOADED), Loadout.fresh());
+            },
+            passwordScreen::reject);
+  }
+
+  private void returnToStoryMenu() {
+    stage.play(SoundCue.atListener(Sound.MENU_CLOSE));
+    phase = Phase.IN_STORY_MENU;
+    storyScreen.resumeAt(currentHeading());
   }
 
   private void returnFromRandomMenu() {
@@ -757,6 +864,8 @@ public final class PlayGame {
       case IN_OPTIONS -> options.describe();
       case IN_HIGHSCORE -> highscoreScreen.describe();
       case IN_RANDOM_MENU -> randomScreen.describe();
+      case IN_STORY_MENU -> storyScreen.describe();
+      case ENTERING_PASSWORD -> passwordScreen.describe();
       case IN_RESULT -> resultMenu.describe();
       case IN_ROUND -> {
         if (!round.isOver()) {
@@ -831,7 +940,7 @@ public final class PlayGame {
     stage.play(SoundCue.atListener(Sound.MENU_OPEN));
     switch (item) {
       case TUTORIAL -> openBriefing(new PlayedLevel.Tutorial(), Loadout.fresh());
-      case STORY -> openBriefing(new PlayedLevel.Story(StoryLevel.ONE), Loadout.fresh());
+      case STORY -> openStoryMenu();
       case RANDOM -> openRandomMenu();
       case ARCADE -> openBriefing(new PlayedLevel.Arcade(), Loadout.fresh());
       case HIGHSCORE -> openHighscore();
