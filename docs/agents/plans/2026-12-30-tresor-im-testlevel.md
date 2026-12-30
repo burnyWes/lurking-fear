@@ -5,7 +5,7 @@ branch: main
 story: LF-045
 topic: "Tresor-Rätsel in einem winzigen Testlevel, erreichbar über Spiel laden"
 tags: [plan, story, round, safe, puzzle, touch, gesture, keyboard, sound, page, docs]
-status: ready
+status: done
 ---
 
 # PLAN: LF-045 — Tresor im Testlevel
@@ -353,10 +353,10 @@ Screen zeigt vorerst Text.
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Am PC: Testlevel laden, dem Ping zum Tresor folgen, mit den Pfeiltasten Klonk und
+- [x] Am PC: Testlevel laden, dem Ping zum Tresor folgen, mit den Pfeiltasten Klonk und
   Einrasten hören, einen Fehlversuch und eine Öffnung durchspielen, verlassen und
   zurückkehren, aus dem Tresor pausieren und dann zum Ausgang gehen.
-- [ ] Tick und Klonk sind gut unterscheidbar, ohne dass das Klonk aufdringlich wirkt.
+- [x] Tick und Klonk sind gut unterscheidbar, ohne dass das Klonk aufdringlich wirkt.
 
 ### Phase 2: Das Rad im Schatten
 
@@ -384,10 +384,10 @@ Der Tresor-Screen zeigt das Rad statt Text.
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Im Browser: Das Rad zeigt keine Zahlen, der Strich dreht sich mit den Pfeiltasten,
+- [x] Im Browser: Das Rad zeigt keine Zahlen, der Strich dreht sich mit den Pfeiltasten,
   nach 40 Schritten steht er wieder auf 12 Uhr, und die Kerben füllen sich beim
   Festlegen und leeren sich beim Rattern.
-- [ ] Mit invertierten Farben ist das Rad ebenso gut zu erkennen.
+- [x] Mit invertierten Farben ist das Rad ebenso gut zu erkennen.
 
 ### Phase 3: Rotor-Geste und Vibration auf dem Handy
 
@@ -420,14 +420,14 @@ Zwei Finger drehen das Rad. Die Werte werden auf dem iPhone gemessen und nachges
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Auf dem iPhone ohne VoiceOver: Mit zwei Fingern drehen, jede Zahl tickt
+- [x] Auf dem iPhone ohne VoiceOver: Mit zwei Fingern drehen, jede Zahl tickt
   gleichmäßig, und das Zittern beim Lauschen springt nicht zwischen zwei Zahlen hin und
   her.
-- [ ] Eine Umkehr um zwei Zahlen legt zuverlässig fest, versehentliche Umkehrungen
+- [x] Eine Umkehr um zwei Zahlen legt zuverlässig fest, versehentliche Umkehrungen
   kommen beim normalen Drehen nicht vor.
-- [ ] Umgreifen dreht das Rad nicht, und Tippen mit zwei Fingern pausiert.
-- [ ] Ein Durchgang vom Laden bis zum Ausgang gelingt nur über Touch.
-- [ ] Auf Android vibriert das Klonk spürbar.
+- [x] Umgreifen dreht das Rad nicht, und Tippen mit zwei Fingern pausiert.
+- [x] Ein Durchgang vom Laden bis zum Ausgang gelingt nur über Touch.
+- [x] Auf Android vibriert das Klonk spürbar.
 
 ## Notizen zur Umsetzung
 
