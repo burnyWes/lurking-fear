@@ -12,6 +12,7 @@ import lurkingfear.game.domain.PlayerStatus;
 import lurkingfear.game.domain.RecordRow;
 import lurkingfear.game.domain.RecordScreen;
 import lurkingfear.game.domain.RoundScreen;
+import lurkingfear.game.domain.SafeView;
 import lurkingfear.game.domain.Screen;
 import lurkingfear.game.domain.ScreenArea;
 import lurkingfear.game.domain.SplashScreen;
@@ -70,6 +71,7 @@ public final class PageScreen {
   static final String RECORD_CLASS = "record";
   static final String RECORD_HIGHLIGHT_CLASS = "record-highlight";
   static final String NOTICE_CLASS = "notice";
+  static final String SAFE_DIAL_CLASS = "safe-dial";
   static final String TITLE = "Lurking Fear";
 
   private static final int OFF_SCREEN_LEFT = -100;
@@ -252,6 +254,7 @@ public final class PageScreen {
       case NoticeScreen notice -> showHeading(notice.heading(), HEADING_CLASS);
       case BriefingScreen briefing -> showHeading(briefing.heading(), BRIEFING_HEADING_CLASS);
       case RoundScreen round -> hideHeading();
+      case SafeView safe -> showHeading(safe.heading(), HEADING_CLASS);
     }
   }
 
@@ -271,7 +274,15 @@ public final class PageScreen {
                           paragraph.withAttr("class", NOTICE_CLASS).withText(notice.notice())));
       case BriefingScreen briefing -> Optional.of(briefingOf(briefing));
       case RoundScreen round -> Optional.empty();
+      case SafeView safe -> Optional.of(slot().withChild(dialOf(safe)));
     };
+  }
+
+  private HTMLElement dialOf(SafeView safe) {
+    HTMLElement dial = document.createElement("div");
+    dial.setClassName(SAFE_DIAL_CLASS);
+    dial.setInnerHTML(SafeDial.drawn(safe.mark(), safe.locked()));
+    return dial;
   }
 
   private Optional<HTMLElement> slotOf(RecordScreen record) {

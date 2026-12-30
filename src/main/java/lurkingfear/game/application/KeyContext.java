@@ -8,5 +8,6 @@ enum KeyContext {
   PLAIN_MENU,
   ROUND,
   PAUSE,
-  PASSWORD_ENTRY
+  PASSWORD_ENTRY,
+  SAFE
 }

@@ -16,9 +16,11 @@ class StoryLevelTest {
   }
 
   @Test
-  void each_level_knows_its_number_and_its_arena() {
-    assertThat(StoryLevel.ONE.number()).isEqualTo(1);
-    assertThat(StoryLevel.TWO.number()).isEqualTo(2);
+  void each_level_knows_its_title_and_its_arena() {
+    assertThat(StoryLevel.ONE.title()).isEqualTo("Level 1");
+    assertThat(StoryLevel.TWO.title()).isEqualTo("Level 2");
+    assertThat(StoryLevel.SAFE_TEST.title()).isEqualTo("Testlevel");
+    assertThat(StoryLevel.SAFE_TEST.arena()).isEqualTo(Arena.storySafeTest());
     assertThat(StoryLevel.ONE.arena()).isEqualTo(Arena.storyLevelOne());
     assertThat(StoryLevel.TWO.arena()).isEqualTo(Arena.storyLevelTwo());
   }
@@ -33,6 +35,25 @@ class StoryLevelTest {
                 PasswordStroke.UP,
                 PasswordStroke.RIGHT,
                 PasswordStroke.RIGHT));
+  }
+
+  @Test
+  void the_safe_test_lies_outside_the_sequence_of_levels() {
+    assertThat(StoryLevel.SAFE_TEST.next()).isEmpty();
+    assertThat(Arrays.stream(StoryLevel.values()).map(StoryLevel::next))
+        .doesNotContain(Optional.of(StoryLevel.SAFE_TEST));
+  }
+
+  @Test
+  void the_safe_test_opens_with_down_down_up_up() {
+    assertThat(
+            StoryLevel.unlockedBy(
+                StoryPassword.of(
+                    PasswordStroke.DOWN,
+                    PasswordStroke.DOWN,
+                    PasswordStroke.UP,
+                    PasswordStroke.UP)))
+        .contains(StoryLevel.SAFE_TEST);
   }
 
   @Test

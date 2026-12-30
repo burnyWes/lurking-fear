@@ -9,6 +9,7 @@ import java.util.Optional;
 import lurkingfear.game.domain.AimAssistLevel;
 import lurkingfear.game.domain.AimAssistSetting;
 import lurkingfear.game.domain.AmbientSound;
+import lurkingfear.game.domain.Angle;
 import lurkingfear.game.domain.Arena;
 import lurkingfear.game.domain.AudioChannel;
 import lurkingfear.game.domain.AudioSettings;
@@ -41,6 +42,7 @@ import lurkingfear.game.domain.RecordScreen;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.RoundStatistics;
+import lurkingfear.game.domain.SafeView;
 import lurkingfear.game.domain.ScreenArea;
 import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.Sound;
@@ -4886,5 +4888,190 @@ class PlayGameTest {
       }
     }
     throw new AssertionError(Arrays.toString(awaited) + " never played");
+  }
+
+  private static final Position SAFE_SPOT = new Position(0.5, 2.5);
+  private static final Position SAFE_TEST_EXIT = new Position(4.5, 2.5);
+  private static final String SAFE_INTRODUCTION =
+      "Ein Tresor. Dreh mit zwei Fingern am Rad. Dreh zurück, um eine Zahl festzulegen. Drei"
+          + " Zahlen öffnen ihn. Wische nach unten, um zu gehen.";
+
+  @Test
+  void down_down_up_up_loads_the_safe_test_level() {
+    openPasswordEntry();
+
+    enterSafeTestPassword();
+
+    LevelBriefing loaded =
+        LevelBriefing.of(
+            new PlayedLevel.Story(StoryLevel.SAFE_TEST, StoryArrival.LOADED),
+            Mood.SCARY,
+            ControlScheme.TOUCH);
+    assertThat(display.lastScreen()).isEqualTo(loaded.shownAt(SpeechRate.NORMAL));
+    touch(game, tap());
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+  }
+
+  @Test
+  void stepping_onto_the_safe_opens_its_dial_and_halts_the_round() {
+    startSafeTest();
+    stage.takePlayed();
+
+    walkTo(SAFE_SPOT);
+
+    assertThat(display.lastScreen()).isEqualTo(new SafeView("Tresor", new Angle(0), 0));
+    assertThat(speaker.lastSpoken()).isEqualTo(SAFE_INTRODUCTION);
+    stage.takePlayed();
+    walkFrames(50);
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.EXIT_PING);
+  }
+
+  @Test
+  void turning_two_fingers_turns_the_dial_one_number_per_six_degrees() {
+    walkToTheSafe();
+    stage.takePlayed();
+    haptics.takeFelt();
+
+    turnTheDial(18);
+
+    assertThat(stage.takePlayed())
+        .extracting(SoundCue::sound)
+        .containsExactly(Sound.SAFE_TICK, Sound.SAFE_TICK, Sound.SAFE_CLUNK);
+    assertThat(haptics.takeFelt()).containsExactly(Vibration.SAFE_CLUNK);
+    assertThat(display.lastScreen()).isEqualTo(new SafeView("Tresor", new Angle(27), 0));
+  }
+
+  @Test
+  void the_cracked_safe_announces_its_key_and_the_round_goes_on_once_that_is_spoken() {
+    walkToTheSafe();
+    speaker.speaking(true);
+
+    crackTheSafe();
+
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.SAFE_OPEN);
+    assertThat(speaker.lastSpoken()).isEqualTo("Der Tresor ist offen. Darin liegt ein Schlüssel.");
+    walkFrames(5);
+    assertThat(display.lastScreen()).isInstanceOf(SafeView.class);
+
+    speaker.speaking(false);
+    walkFrames(1);
+
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+    walkFrames(30);
+    assertThat(stage.takePlayed())
+        .filteredOn(cue -> cue.sound() == Sound.EXIT_PING)
+        .extracting(SoundCue::source)
+        .contains(Optional.of(SAFE_TEST_EXIT));
+  }
+
+  @Test
+  void swiping_down_leaves_the_safe_and_its_set_numbers_are_lost() {
+    walkToTheSafe();
+    turnTheDial(18);
+    turnTheDial(-12);
+    stage.takePlayed();
+
+    touch(game, swipeDown());
+
+    assertThat(stage.takePlayed()).startsWith(SoundCue.atListener(Sound.MENU_CLOSE));
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+    walkTo(new Position(0.5, 1.5));
+    walkTo(SAFE_SPOT);
+    assertThat(display.lastScreen()).isEqualTo(new SafeView("Tresor", new Angle(0), 0));
+  }
+
+  @Test
+  void swiping_up_at_the_safe_tells_which_number_is_next() {
+    walkToTheSafe();
+    turnTheDial(18);
+    turnTheDial(-12);
+
+    touch(game, swipeUp());
+
+    assertThat(speaker.lastSpoken())
+        .startsWith("Tresor. Zahl 2 von 3. Dreh mit zwei Fingern am Rad.");
+  }
+
+  @Test
+  void a_pause_from_the_safe_returns_to_the_safe() {
+    walkToTheSafe();
+    turnTheDial(18);
+
+    twoFingerTap(game);
+    assertThat(display.lastScreen()).isInstanceOf(MapScreen.class);
+    continueFromThePause();
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Tresor.");
+    assertThat(display.lastScreen()).isEqualTo(new SafeView("Tresor", new Angle(27), 0));
+  }
+
+  @Test
+  void the_exit_only_ends_the_safe_test_once_the_safe_is_open() {
+    walkToTheSafe();
+    touch(game, swipeDown());
+    walkTo(SAFE_TEST_EXIT);
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+
+    walkTo(new Position(4.5, 0.5));
+    walkTo(new Position(0.5, 0.5));
+    walkTo(SAFE_SPOT);
+    crackTheSafe();
+    walkFrames(1);
+    walkTo(SAFE_TEST_EXIT);
+    while (!(display.lastScreen() instanceof RecordScreen)) {
+      walkFrames(1);
+    }
+
+    assertThat(speaker.spoken()).anyMatch(text -> text.startsWith("Testlevel geschafft."));
+  }
+
+  private void startSafeTest() {
+    openPasswordEntry();
+    enterSafeTestPassword();
+    heading.turnTo(FRONT);
+    touch(game, tap());
+  }
+
+  private void enterSafeTestPassword() {
+    touch(game, swipeDown());
+    touch(game, swipeDown());
+    touch(game, swipeUp());
+    touch(game, swipeUp());
+  }
+
+  private void walkToTheSafe() {
+    startSafeTest();
+    walkTo(SAFE_SPOT);
+    assertThat(display.lastScreen()).isInstanceOf(SafeView.class);
+  }
+
+  private void crackTheSafe() {
+    turnTheDial(18);
+    turnTheDial(-12);
+    turnTheDial(30);
+    turnTheDial(-12);
+    turnTheDial(30);
+    turnTheDial(-12);
+  }
+
+  private void turnTheDial(double degrees) {
+    double radius = 150;
+    double centerX = 200;
+    double centerY = 400;
+    game.onFingerDown(0, new TouchSample(centerX - radius, centerY, 0), SCREEN);
+    game.onFingerDown(1, new TouchSample(centerX + radius, centerY, 10), SCREEN);
+    double step = Math.signum(degrees) * 6;
+    for (int turned = 1; turned <= Math.round(Math.abs(degrees) / 6); turned++) {
+      double radians = Math.toRadians(turned * step);
+      game.onFingerMoved(
+          1,
+          new TouchSample(
+              centerX - radius + 2 * radius * Math.cos(radians),
+              centerY + 2 * radius * Math.sin(radians),
+              10 + turned * 20L),
+          SCREEN);
+    }
+    game.onFingerUp(1, new TouchSample(centerX, centerY, 5000), SCREEN);
+    game.onFingerUp(0, new TouchSample(centerX - radius, centerY, 5010), SCREEN);
   }
 }

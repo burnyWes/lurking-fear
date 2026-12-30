@@ -8,4 +8,5 @@ public sealed interface Screen
         NoticeScreen,
         BriefingScreen,
         RoundScreen,
-        MapScreen {}
+        MapScreen,
+        SafeView {}

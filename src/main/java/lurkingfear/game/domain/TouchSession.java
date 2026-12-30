@@ -1,5 +1,6 @@
 package lurkingfear.game.domain;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -37,21 +38,23 @@ public final class TouchSession {
   }
 
   public List<TouchOutcome> fingerMoved(int finger, TouchSample sample, ScreenSize screen) {
-    if (touchedMap.isEmpty() || !fingersDown.contains(finger)) {
+    if (!fingersDown.contains(finger)) {
       return List.of();
     }
-    ScreenArea frame = touchedMap.get();
     if (first.isPresent() && second.isPresent() && (isFirst(finger) || isSecond(finger))) {
-      return List.of(pinch(finger, sample, frame));
+      return pinch(finger, sample);
     }
-    if (isFirst(finger)) {
-      PlacedFinger moving = first.orElseThrow();
-      first = Optional.of(moving.movedTo(sample));
-      return List.of(
-          new TouchOutcome.Panned(
-              sample.x() - moving.last().x(), sample.y() - moving.last().y(), frame));
+    if (!isFirst(finger)) {
+      return List.of();
     }
-    return List.of();
+    PlacedFinger moving = first.orElseThrow();
+    first = Optional.of(moving.movedTo(sample));
+    return touchedMap
+        .<List<TouchOutcome>>map(frame ->
+            List.of(
+                new TouchOutcome.Panned(
+                    sample.x() - moving.last().x(), sample.y() - moving.last().y(), frame)))
+        .orElse(List.of());
   }
 
   public List<TouchOutcome> fingerUp(int finger, TouchSample sample, ScreenSize screen) {
@@ -87,11 +90,12 @@ public final class TouchSession {
     return List.of();
   }
 
-  private TouchOutcome pinch(int finger, TouchSample sample, ScreenArea frame) {
+  private List<TouchOutcome> pinch(int finger, TouchSample sample) {
     PlacedFinger one = first.orElseThrow();
     PlacedFinger other = second.orElseThrow();
     ScreenPoint midpointBefore = ScreenPoint.between(one.last(), other.last());
     double apartBefore = apart(one.last(), other.last());
+    double slantBefore = slant(one.last(), other.last());
     if (isFirst(finger)) {
       one = one.movedTo(sample);
       first = Optional.of(one);
@@ -101,12 +105,21 @@ public final class TouchSession {
     }
     double apartAfter = apart(one.last(), other.last());
     double spread = apartBefore > 0 && apartAfter > 0 ? apartAfter / apartBefore : 1;
-    return new TouchOutcome.Pinched(
-        midpointBefore, ScreenPoint.between(one.last(), other.last()), spread, frame);
+    Angle turned = new Angle(slant(one.last(), other.last()) - slantBefore);
+    ScreenPoint midpointAfter = ScreenPoint.between(one.last(), other.last());
+    List<TouchOutcome> outcomes = new ArrayList<>();
+    touchedMap.ifPresent(frame ->
+        outcomes.add(new TouchOutcome.Pinched(midpointBefore, midpointAfter, spread, frame)));
+    outcomes.add(new TouchOutcome.Rotated(turned));
+    return outcomes;
   }
 
   private static double apart(TouchSample one, TouchSample other) {
     return Math.hypot(other.x() - one.x(), other.y() - one.y());
+  }
+
+  private static double slant(TouchSample one, TouchSample other) {
+    return Math.toDegrees(Math.atan2(other.y() - one.y(), other.x() - one.x()));
   }
 
   private List<TouchOutcome> endSoloTouch(TouchTrace trace, ScreenSize screen) {

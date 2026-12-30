@@ -119,19 +119,28 @@ final class LevelBriefing {
         switch (storyLevel) {
           case ONE -> List.of(levelOne(mood), howToReachTheLift(controls));
           case TWO -> List.of(levelTwo(mood), carriedOver(story.arrival()));
+          case SAFE_TEST -> List.of(howToFindTheSafe(controls));
         };
     return new LevelBriefing(
-        List.of("Level " + storyLevel.number(), floorOf(storyLevel)),
+        List.of(storyLevel.title(), subtitleOf(storyLevel)),
         paragraphs,
         storyLevel.password(),
         controls);
   }
 
-  private static String floorOf(StoryLevel storyLevel) {
+  private static String subtitleOf(StoryLevel storyLevel) {
     return switch (storyLevel) {
       case ONE -> "Der 13. Stock";
       case TWO -> "Der 11. Stock";
+      case SAFE_TEST -> "Der Tresor";
     };
+  }
+
+  private static List<String> howToFindTheSafe(ControlScheme controls) {
+    return Stream.concat(
+            Stream.of("Irgendwo in diesem Raum steht ein Tresor.", "Er pingt alle drei Sekunden."),
+            SpokenControls.walking(controls).stream())
+        .toList();
   }
 
   private static List<String> carriedOver(StoryArrival arrival) {

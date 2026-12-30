@@ -260,12 +260,12 @@ lässt sich per Tastatur knacken, verlassen und pausieren. Danach pingt der Ausg
 Screen zeigt vorerst Text.
 
 **Aufgaben**:
-- [ ] `DialNumberTest`, `DialNumber`: 0 bis 39, `plus(-1)` von 0 ergibt 39, `stepsTo`
+- [x] `DialNumberTest`, `DialNumber`: 0 bis 39, `plus(-1)` von 0 ergibt 39, `stepsTo`
   misst den kürzeren Weg im Kreis.
-- [ ] `CombinationTest`, `Combination`: genau drei Zahlen, die erste mindestens 3 von 0
+- [x] `CombinationTest`, `Combination`: genau drei Zahlen, die erste mindestens 3 von 0
   entfernt, jede weitere mindestens 3 von der vorigen. Gewürfelt über `Randomness` mit
   `Combination.rolled(randomness)`, das bei zu nahen Zahlen neu zieht.
-- [ ] `SafeTest`, `Safe` mit den Fällen:
+- [x] `SafeTest`, `Safe` mit den Fällen:
   - `turn` um 6° tickt einmal, um 18° dreimal. Reste summieren sich, 4° und dann 2°
     ergeben einen Tick.
   - Erreicht oder überdreht man die gesuchte Zahl, kommt das Klonk statt des Ticks, aus
@@ -277,18 +277,18 @@ Screen zeigt vorerst Text.
   - `leave()` setzt Rad und festgelegte Zahlen zurück und behält die Kombination.
   - `mark()` liefert 0° bei 0 und 9° je Zahl (360° / 40).
   - Nach `isOpen()` bewirkt `turn` nichts mehr.
-- [ ] `Sound`: die fünf Tresorklänge. `Mood.voiceOf` gibt sie in beiden Stimmungen
+- [x] `Sound`: die fünf Tresorklänge. `Mood.voiceOf` gibt sie in beiden Stimmungen
   unverändert zurück. `Vibration.SAFE_CLUNK(30)` gehört zu `Sound.SAFE_CLUNK`.
-- [ ] `audio-sources/safe/build_safe_sounds.py`: erzeugt `tick.wav`, `clunk.wav`,
+- [x] `audio-sources/safe/build_safe_sounds.py`: erzeugt `tick.wav`, `clunk.wav`,
   `lock.wav`, `rattle.wav` und `open.wav` (mono, 44,1 kHz) unter
   `src/main/webapp/sounds/safe/`. `SoundFiles` ordnet sie zu, und `CREDITS.txt` nennt
   sie als selbst synthetisiert.
-- [ ] `GoalsTest`, `Goals`: Eine Kette nur aus dem Ausgang liefert sofort den Ausgang.
+- [x] `GoalsTest`, `Goals`: Eine Kette nur aus dem Ausgang liefert sofort den Ausgang.
   Eine Kette aus Tresor und Ausgang liefert den Tresor, nach `safeOpened()` den Ausgang.
-- [ ] `TileMark.SAFE('T')`, einmalig. `RoundRules` ersetzt `exit` durch `goals`, und
+- [x] `TileMark.SAFE('T')`, einmalig. `RoundRules` ersetzt `exit` durch `goals`, und
   `story` liest `T` mit `tilesMarked`, sodass Levels ohne `T` keinen Tresor haben.
   Bestehende Tests für `RoundRules` und `Round` bleiben unverändert grün.
-- [ ] `RoundTest` für die Zielkette:
+- [x] `RoundTest` für die Zielkette:
   - Der Tresor pingt beim Start und alle 3 s, der Ausgang nicht.
   - Das Betreten des Tresorfelds meldet `safeReached()` genau einmal. Wer dort bleibt,
     löst nichts erneut aus. Wer hinaus- und wieder hineingeht, löst es erneut aus.
@@ -297,7 +297,7 @@ Screen zeigt vorerst Text.
     `EXIT_REACHED`.
   - Die Kombination stammt aus der `Randomness` der Runde und bleibt über `leaveSafe()`
     hinweg gleich.
-- [ ] `Arena.STORY_SAFE_TEST` und `storySafeTest()`, genau wie in
+- [x] `Arena.STORY_SAFE_TEST` und `storySafeTest()`, genau wie in
   `docs/levels/safe-test.md` (neu, Form wie `level-1.md`):
 
   ```
@@ -306,21 +306,21 @@ Screen zeigt vorerst Text.
   P   0
   ```
 
-- [ ] `StoryLevel.SAFE_TEST`: `title()` gibt „Testlevel“ zurück, für `ONE` und `TWO`
+- [x] `StoryLevel.SAFE_TEST`: `title()` gibt „Testlevel“ zurück, für `ONE` und `TWO`
   „Level 1“ und „Level 2“. `next()` ist leer, und das Passwort ist ↓ ↓ ↑ ↑.
   `StoryLevelTest`: `unlockedBy` findet es, kein `next()` führt zu ihm.
-- [ ] `LevelBriefing`: `SAFE_TEST` mit dem Titel „Testlevel“, dem Untertitel „Der
+- [x] `LevelBriefing`: `SAFE_TEST` mit dem Titel „Testlevel“, dem Untertitel „Der
   Tresor“ und dem Text aus den Akzeptanzkriterien plus `SpokenControls.walking`.
   `LevelBriefingTest` ergänzen.
-- [ ] `SpokenStatistics`: Die Story-Zeile und die Ansage des nächsten Levels nutzen
+- [x] `SpokenStatistics`: Die Story-Zeile und die Ansage des nächsten Levels nutzen
   `title()`. `SpokenStatisticsTest`: „Testlevel geschafft.“, und die Texte für Level 1
   und 2 bleiben unverändert.
-- [ ] `SpokenSafe`: Eingangsansage, Beschreibung („Tresor. Zahl n von 3.“), „Der Tresor
+- [x] `SpokenSafe`: Eingangsansage, Beschreibung („Tresor. Zahl n von 3.“), „Der Tresor
   ist offen. Darin liegt ein Schlüssel.“, jeweils für Touch und PC über `ControlScheme`.
-- [ ] `SafeScreen` (Muster `PasswordScreen`): `open(Safe)` zeigt `NoticeScreen("Tresor",
+- [x] `SafeScreen` (Muster `PasswordScreen`): `open(Safe)` zeigt `NoticeScreen("Tresor",
   "Zahl n von 3")` und spricht die Eingangsansage. `turn(Angle)` spielt die Klänge und
   aktualisiert die Anzeige. `describe()` und `announceOpened()`.
-- [ ] `PlayGame`:
+- [x] `PlayGame`:
   - Nach `advanceRound` öffnet `round.safeReached()` den Tresor. Dabei wird die Runde
     wie in `suspendRound` angehalten, `roundFront` gemerkt, und die Phase wird `IN_SAFE`.
   - `IN_SAFE`: Wisch nach oben beschreibt, Wisch nach unten ruft `leaveSafe()` auf, und
@@ -331,10 +331,10 @@ Screen zeigt vorerst Text.
     `!speaker.isSpeaking()`.
   - Pause: „Weiter“ mit Herkunft `SAFE` kehrt nach `IN_SAFE` zurück und sagt „Tresor.“
     an, mit Herkunft `ROUND` verhält sie sich wie bisher.
-- [ ] Tastatur: `KeyContext.SAFE`, `KeyCommand.TURN_DIAL_LEFT` und `TURN_DIAL_RIGHT`
+- [x] Tastatur: `KeyContext.SAFE`, `KeyCommand.TURN_DIAL_LEFT` und `TURN_DIAL_RIGHT`
   (wiederholen beim Halten), `LEAVE_SAFE` auf Pfeil runter, `I` informiert, Escape
   pausiert. `KeyboardControlsTest` ergänzen.
-- [ ] `PlayGameTest` und `PcPlayGameTest` mit dem Testlevel:
+- [x] `PlayGameTest` und `PcPlayGameTest` mit dem Testlevel:
   - Laden über das Passwort, dann Briefing, dann Runde.
   - Der Spieler erreicht den Tresor, und der Screen öffnet sich mit der Ansage.
   - Mit der Kombination aus `FixedRandomness` knacken, dann folgt die Ansage. Die Runde
@@ -343,14 +343,14 @@ Screen zeigt vorerst Text.
   - Wisch nach unten verlässt den Tresor, und die Runde läuft.
   - Pause aus dem Tresor, „Weiter“ führt zurück.
   - Ausgang betreten, „Testlevel geschafft.“, Ergebnismenü.
-- [ ] `docs/design.md`: Abschnitt „Tresor“ unter „Storymodus“ mit Testlevel, Zielkette,
+- [x] `docs/design.md`: Abschnitt „Tresor“ unter „Storymodus“ mit Testlevel, Zielkette,
   Regeln, Gesten, Tastatur und Klängen. Die Pausegeste unter „Pause“ wird auf Tippen
   mit zwei Fingern berichtigt.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` läuft grün, inklusive aller neuen Tests oben.
-- [ ] `gradlew check -x test` läuft grün, inklusive Architekturtest.
-- [ ] `gradlew build` läuft durch.
+- [x] `gradlew test` läuft grün, inklusive aller neuen Tests oben.
+- [x] `gradlew check -x test` läuft grün, inklusive Architekturtest.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Am PC: Testlevel laden, dem Ping zum Tresor folgen, mit den Pfeiltasten Klonk und
@@ -365,23 +365,23 @@ Abhängigkeiten: Phase 1
 Der Tresor-Screen zeigt das Rad statt Text.
 
 **Aufgaben**:
-- [ ] `SafeView(Angle mark, int locked)` als `Screen`, `locked` zwischen 0 und 3, mit
+- [x] `SafeView(Angle mark, int locked)` als `Screen`, `locked` zwischen 0 und 3, mit
   einem Test für die Grenzen. `Screen` erweitert `permits`.
-- [ ] `SafeScreen` zeigt `SafeView` statt `NoticeScreen`, nach jedem Drehen, Festlegen
+- [x] `SafeScreen` zeigt `SafeView` statt `NoticeScreen`, nach jedem Drehen, Festlegen
   und Zurücksetzen. `PlayGameTest` prüft über `RecordingDisplay` Strichwinkel und Kerben.
-- [ ] `infrastructure/page/SafeCanvas.java` zeichnet:
+- [x] `infrastructure/page/SafeCanvas.java` zeichnet:
   - ein Rad als Scheibe im Schatten (dunkler Verlauf, keine Ziffern),
   - den Strich vom Mittelpunkt zum Rand, um `mark` im Uhrzeigersinn gedreht,
   - drei Kerben darunter, gefüllt gemäß `locked`.
 
   Die Farben kommen aus `PageColors`, damit auch das invertierte Schema stimmt.
-- [ ] `PageScreen` zeigt bei `SafeView` die Überschrift „Tresor“ und die Canvas,
+- [x] `PageScreen` zeigt bei `SafeView` die Überschrift „Tresor“ und die Canvas,
   sonst ist die Canvas verborgen.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün.
-- [ ] `gradlew build` läuft durch.
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Im Browser: Das Rad zeigt keine Zahlen, der Strich dreht sich mit den Pfeiltasten,
@@ -396,7 +396,7 @@ Abhängigkeiten: Phase 1
 Zwei Finger drehen das Rad. Die Werte werden auf dem iPhone gemessen und nachgestellt.
 
 **Aufgaben**:
-- [ ] `TouchSessionTest`, `TouchSession`:
+- [x] `TouchSessionTest`, `TouchSession`:
   - Zwei Finger, deren Verbindungslinie sich um 12° im Uhrzeigersinn dreht, melden
     `Rotated` mit insgesamt 12°.
   - Ein reines Spreizen meldet `Pinched` und eine Drehung um 0°.
@@ -405,19 +405,19 @@ Zwei Finger drehen das Rad. Die Werte werden auf dem iPhone gemessen und nachges
 
   Dabei gilt die Bildschirmachse nach unten: Ein positiver Winkel bedeutet Drehung im
   Uhrzeigersinn, wie man es auf dem Display sieht.
-- [ ] `PlayGame.respondTo`: `Rotated` dreht in `IN_SAFE` das Rad über
+- [x] `PlayGame.respondTo`: `Rotated` dreht in `IN_SAFE` das Rad über
   `safeScreen.turn`. In allen anderen Phasen wird es ignoriert. `Pinched` bleibt der
   Pause vorbehalten.
-- [ ] `PlayGameTest`: Eine Fingerdrehung um 18° im Tresor ergibt drei Ticks, und die
+- [x] `PlayGameTest`: Eine Fingerdrehung um 18° im Tresor ergibt drei Ticks, und die
   Vibration beim Klonk kommt über `RecordingHaptics`.
-- [ ] `docs/design.md`: Messung M6 „Rotor“ unter „Messungen auf dem iPhone“ mit den
+- [x] `docs/design.md`: Messung M6 „Rotor“ unter „Messungen auf dem iPhone“ mit den
   Werten aus der manuellen Verifikation. Falls die Messung andere Werte ergibt,
   Fingergrad pro Zahl und Umkehrschwelle in `Safe` nachstellen.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün.
-- [ ] `gradlew build` läuft durch.
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Auf dem iPhone ohne VoiceOver: Mit zwei Fingern drehen, jede Zahl tickt
@@ -430,6 +430,27 @@ Zwei Finger drehen das Rad. Die Werte werden auf dem iPhone gemessen und nachges
 - [ ] Auf Android vibriert das Klonk spürbar.
 
 ## Notizen zur Umsetzung
+
+- `RoundRules` behält `Optional<Tile> exit` und bekommt zusätzlich `Optional<Tile> safe`.
+  `Round` baut daraus die `Goals`. Ein zweiter Konstruktor ohne `safe` hält die
+  bestehenden Aufrufer und Tests unverändert.
+- `Combination.rolled` zieht nicht neu, sondern würfelt den Abstand zur vorigen Zahl
+  zwischen 3 und 37. So liegt jede Zahl ohne Schleife weit genug entfernt.
+- Die Zwischenlösung mit `NoticeScreen` entfiel: `SafeScreen` zeigt von Anfang an
+  `SafeView`.
+- Statt `SafeCanvas` zeichnet `infrastructure/page/SafeDial` das Rad als SVG im Slot.
+  Die Farben kommen als CSS-Variablen (`--wall-shade`, `--surface`, `--ink`,
+  `--accent`), so stimmen beide Farbschemata ohne eigene Canvas und ohne Neuzeichnen
+  bei Größenänderung.
+- Die dritte Zahl spielt nur `SAFE_OPEN` oder `SAFE_RATTLE`, ohne vorheriges
+  `SAFE_LOCK`.
+- Nach dem Festlegen ist die Richtung frei: Das Zurückdrehen zur nächsten Zahl legt
+  nicht sofort wieder fest.
+- `TouchSession` meldet `Rotated` auch ohne Kartenrahmen, `Pinched` weiterhin nur auf
+  der Karte.
+- `SafeTest` prüft die Radstellung über das paketinterne `Safe.dial()`.
+- M6 „Rotor“ steht mit den vorläufigen Werten in `docs/design.md`. Die Messwerte folgen
+  nach der manuellen Prüfung auf dem iPhone.
 
 ## Verweise
 

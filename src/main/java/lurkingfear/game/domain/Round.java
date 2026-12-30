@@ -16,7 +16,7 @@ public final class Round {
   private static final Milliseconds SHOVE_DELAY = new Milliseconds(500);
   private static final Milliseconds BITE_PROTECTION = new Milliseconds(2000);
   private static final Milliseconds KNOCKBACK_FLIGHT = new Milliseconds(300);
-  private static final Milliseconds EXIT_PING_INTERVAL = new Milliseconds(3000);
+  private static final Milliseconds GOAL_PING_INTERVAL = new Milliseconds(3000);
 
   private final RoundRules rules;
   private final Randomness randomness;
@@ -44,7 +44,11 @@ public final class Round {
   private boolean leaningOnWall;
   private Moment lastWalked;
   private Moment nextStep;
-  private Optional<Moment> nextExitPing;
+  private Optional<Moment> nextGoalPing;
+  private final Goals goals;
+  private final Optional<Safe> safe;
+  private boolean standingAtSafe;
+  private boolean safeJustReached;
   private final Map<Fixture, Moment> nextFixtureSounds = new LinkedHashMap<>();
   private final ExploredMap explored;
 
@@ -62,13 +66,16 @@ public final class Round {
     explored.reveal(tileUnderPlayer());
     this.lastWalked = started;
     this.nextStep = started;
-    this.nextExitPing = rules.exit().map(exit -> started);
+    this.goals = new Goals(rules.safe(), rules.exit());
+    this.nextGoalPing = goals.current().map(goal -> started);
+    this.standingAtSafe = goals.isSafeAt(tileUnderPlayer());
     if (rules.placements().isEmpty()) {
       spawn(started);
     } else {
       rules.placements().forEach(placement -> appear(placement.kind(), placement.spot(), started));
     }
     planFirstFixtureSounds();
+    this.safe = rules.safe().map(tile -> Safe.rolled(randomness));
   }
 
   public static Round under(RoundRules rules, Moment now, Randomness randomness) {
@@ -155,7 +162,8 @@ public final class Round {
       reachExit(now);
       return cues;
     }
-    cues.addAll(exitPingDue(now));
+    noticeTheSafe();
+    cues.addAll(goalPingDue(now));
     cues.addAll(fixtureSoundsDue(now));
     planNextSpawn(now);
     if (nextSpawn.filter(now::hasReached).isPresent()) {
@@ -188,6 +196,27 @@ public final class Round {
       positions.put(emitters.get(enemy), enemy.position());
     }
     return positions;
+  }
+
+  public Optional<Safe> safeReached() {
+    if (!safeJustReached) {
+      return Optional.empty();
+    }
+    safeJustReached = false;
+    return safe;
+  }
+
+  public void leaveSafe() {
+    safe.ifPresent(Safe::leave);
+  }
+
+  public void openSafe(Moment now) {
+    if (safe.filter(Safe::isOpen).isEmpty()) {
+      throw new IllegalStateException("only an opened safe clears the way to the exit");
+    }
+    goals.safeOpened();
+    standingAtSafe = false;
+    nextGoalPing = goals.current().map(goal -> now);
   }
 
   public void settleAim() {
@@ -280,7 +309,15 @@ public final class Round {
   }
 
   private boolean hasReachedExit() {
-    return rules.exit().filter(exit -> exit.covers(player)).isPresent();
+    return goals.isOpenExitAt(tileUnderPlayer());
+  }
+
+  private void noticeTheSafe() {
+    boolean atSafe = goals.isSafeAt(tileUnderPlayer());
+    if (atSafe && !standingAtSafe) {
+      safeJustReached = true;
+    }
+    standingAtSafe = atSafe;
   }
 
   private void reachExit(Moment now) {
@@ -290,13 +327,13 @@ public final class Round {
     stopWalking();
   }
 
-  private List<SoundCue> exitPingDue(Moment now) {
-    if (nextExitPing.filter(now::hasReached).isEmpty()) {
+  private List<SoundCue> goalPingDue(Moment now) {
+    if (nextGoalPing.filter(now::hasReached).isEmpty()) {
       return List.of();
     }
-    nextExitPing = Optional.of(now.plus(EXIT_PING_INTERVAL));
-    Position exit = rules.arena().centerOf(rules.exit().orElseThrow());
-    return List.of(muffledUnlessInSight(SoundCue.at(Sound.EXIT_PING, exit)));
+    nextGoalPing = Optional.of(now.plus(GOAL_PING_INTERVAL));
+    Position goal = rules.arena().centerOf(goals.current().orElseThrow());
+    return List.of(muffledUnlessInSight(SoundCue.at(Sound.EXIT_PING, goal)));
   }
 
   private void planFirstFixtureSounds() {

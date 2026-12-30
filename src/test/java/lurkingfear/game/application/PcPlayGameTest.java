@@ -608,6 +608,56 @@ class PcPlayGameTest {
     assertThat(display.lastScreen()).isEqualTo(new NoticeScreen("Passwort eingeben", "_ _ _ _"));
   }
 
+  @Test
+  void arrows_turn_the_dial_and_crack_the_safe_in_the_test_level() {
+    openPasswordEntry();
+    press(Key.ARROW_DOWN);
+    press(Key.ARROW_DOWN);
+    press(Key.ARROW_UP);
+    press(Key.ARROW_UP);
+    press(Key.ENTER);
+    stepAhead(25);
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Ein Tresor. Dreh mit Pfeil links und rechts am Rad. Dreh zurück, um eine Zahl"
+                + " festzulegen. Drei Zahlen öffnen ihn. Drücke Pfeil runter, um zu gehen.");
+
+    turnDial(Key.ARROW_RIGHT, 3);
+    turnDial(Key.ARROW_LEFT, 2);
+    turnDial(Key.ARROW_RIGHT, 5);
+    turnDial(Key.ARROW_LEFT, 2);
+    turnDial(Key.ARROW_RIGHT, 5);
+    turnDial(Key.ARROW_LEFT, 2);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Der Tresor ist offen. Darin liegt ein Schlüssel.");
+    frames(1);
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+  }
+
+  @Test
+  void arrow_down_leaves_the_safe_and_escape_pauses_at_it() {
+    openPasswordEntry();
+    press(Key.ARROW_DOWN);
+    press(Key.ARROW_DOWN);
+    press(Key.ARROW_UP);
+    press(Key.ARROW_UP);
+    press(Key.ENTER);
+    stepAhead(25);
+
+    press(Key.ESCAPE);
+    press(Key.ESCAPE);
+    assertThat(speaker.lastSpoken()).isEqualTo("Tresor.");
+
+    press(Key.ARROW_DOWN);
+    assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
+  }
+
+  private void turnDial(Key arrow, int numbers) {
+    for (int number = 0; number < numbers; number++) {
+      press(arrow);
+    }
+  }
+
   private void openPasswordEntry() {
     openMenu();
     press(Key.ENTER);

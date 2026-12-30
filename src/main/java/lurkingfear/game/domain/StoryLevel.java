@@ -4,30 +4,32 @@ import java.util.Arrays;
 import java.util.Optional;
 
 public enum StoryLevel {
-  ONE(1),
-  TWO(2);
+  ONE("Level 1"),
+  TWO("Level 2"),
+  SAFE_TEST("Testlevel");
 
-  private final int number;
+  private final String title;
 
-  StoryLevel(int number) {
-    this.number = number;
+  StoryLevel(String title) {
+    this.title = title;
   }
 
-  public int number() {
-    return number;
+  public String title() {
+    return title;
   }
 
   public Arena arena() {
     return switch (this) {
       case ONE -> Arena.storyLevelOne();
       case TWO -> Arena.storyLevelTwo();
+      case SAFE_TEST -> Arena.storySafeTest();
     };
   }
 
   public Optional<StoryLevel> next() {
     return switch (this) {
       case ONE -> Optional.of(TWO);
-      case TWO -> Optional.empty();
+      case TWO, SAFE_TEST -> Optional.empty();
     };
   }
 
@@ -41,6 +43,10 @@ public enum StoryLevel {
                   PasswordStroke.UP,
                   PasswordStroke.RIGHT,
                   PasswordStroke.RIGHT));
+      case SAFE_TEST ->
+          Optional.of(
+              StoryPassword.of(
+                  PasswordStroke.DOWN, PasswordStroke.DOWN, PasswordStroke.UP, PasswordStroke.UP));
     };
   }
 

@@ -13,4 +13,6 @@ public sealed interface TouchOutcome {
   record Pinched(
       ScreenPoint midpointBefore, ScreenPoint midpointAfter, double spread, ScreenArea frame)
       implements TouchOutcome {}
+
+  record Rotated(Angle turned) implements TouchOutcome {}
 }

@@ -113,6 +113,25 @@ class KeyboardControlsTest {
     }
   }
 
+  @Test
+  void the_safe_turns_on_the_side_arrows_leaves_on_arrow_down_and_pauses_on_escape() {
+    assertThat(command(Key.ARROW_LEFT, KeyContext.SAFE)).contains(KeyCommand.TURN_DIAL_LEFT);
+    assertThat(command(Key.ARROW_RIGHT, KeyContext.SAFE)).contains(KeyCommand.TURN_DIAL_RIGHT);
+    assertThat(command(Key.ARROW_DOWN, KeyContext.SAFE)).contains(KeyCommand.LEAVE_SAFE);
+    assertThat(command(Key.ESCAPE, KeyContext.SAFE)).contains(KeyCommand.PAUSE);
+    assertThat(command(Key.ARROW_UP, KeyContext.SAFE)).isEmpty();
+    assertThat(command(Key.ENTER, KeyContext.SAFE)).isEmpty();
+  }
+
+  @Test
+  void holding_a_side_arrow_keeps_turning_the_dial() {
+    assertThat(KeyboardControls.commandFor(Key.ARROW_LEFT, KeyContext.SAFE, true))
+        .contains(KeyCommand.TURN_DIAL_LEFT);
+    assertThat(KeyboardControls.commandFor(Key.ARROW_RIGHT, KeyContext.SAFE, true))
+        .contains(KeyCommand.TURN_DIAL_RIGHT);
+    assertThat(KeyboardControls.commandFor(Key.ARROW_DOWN, KeyContext.SAFE, true)).isEmpty();
+  }
+
   private static Optional<KeyCommand> command(Key key, KeyContext context) {
     return KeyboardControls.commandFor(key, context, false);
   }

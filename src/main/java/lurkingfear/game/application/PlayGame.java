@@ -46,6 +46,7 @@ import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.RoundStatistics;
 import lurkingfear.game.domain.RoundTime;
+import lurkingfear.game.domain.Safe;
 import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.SettingsStore;
 import lurkingfear.game.domain.Sound;
@@ -78,6 +79,8 @@ public final class PlayGame {
           "Screenreader jetzt ausschalten, bei NVDA mit NVDA plus Q. Drücke Enter, um das"
               + " Hauptmenü zu öffnen.");
   private static final Announcement MAIN_MENU = new Announcement("Hauptmenü.");
+  private static final Angle ONE_NUMBER_CLOCKWISE = new Angle(6);
+  private static final Angle ONE_NUMBER_ANTICLOCKWISE = new Angle(-6);
 
   private enum Phase {
     AWAITING_MENU,
@@ -92,7 +95,9 @@ public final class PlayGame {
     IN_RESULT,
     IN_ROUND,
     SUSPENDED,
-    PAUSED
+    PAUSED,
+    IN_SAFE,
+    SAFE_OPENED
   }
 
   private final Speaker speaker;
@@ -115,6 +120,7 @@ public final class PlayGame {
   private final StoryScreen storyScreen;
   private final PasswordScreen passwordScreen;
   private final ResultMenu resultMenu;
+  private final SafeScreen safeScreen;
   private final EdgeHint edgeHint;
   private final TouchSession touches =
       new TouchSession(new GestureRecognizer(GestureThresholds.standard()));
@@ -140,6 +146,7 @@ public final class PlayGame {
   private boolean mainMenuOpenedBefore;
   private Moment lastFrame = new Moment(0);
   private Angle pausedFacing = new Angle(0);
+  private PauseOrigin pauseOrigin = PauseOrigin.ROUND;
 
   public PlayGame(
       Speaker speaker,
@@ -177,6 +184,7 @@ public final class PlayGame {
     this.storyScreen = new StoryScreen(speaker, felt, display, controls);
     this.passwordScreen = new PasswordScreen(speaker, felt, display, controls);
     this.resultMenu = new ResultMenu(speaker, felt, display, controls);
+    this.safeScreen = new SafeScreen(speaker, felt, display, controls);
     this.edgeHint = new EdgeHint(speaker, felt, clock);
   }
 
@@ -190,7 +198,12 @@ public final class PlayGame {
 
   public void onFrame() {
     switch (phase) {
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, ENTERING_PASSWORD, SUSPENDED -> {}
+      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, ENTERING_PASSWORD, SUSPENDED, IN_SAFE -> {}
+      case SAFE_OPENED -> {
+        if (!speaker.isSpeaking()) {
+          continueTheRound();
+        }
+      }
       case IN_MENU, IN_HIGHSCORE, IN_RANDOM_MENU, IN_STORY_MENU, IN_RESULT -> followHeadingInMenu();
       case IN_OPTIONS -> {
         followHeadingInMenu();
@@ -222,7 +235,9 @@ public final class PlayGame {
           BRIEFING,
           ENTERING_PASSWORD,
           IN_ROUND,
-          SUSPENDED -> {}
+          SUSPENDED,
+          IN_SAFE,
+          SAFE_OPENED -> {}
     }
   }
 
@@ -279,7 +294,8 @@ public final class PlayGame {
       case ENTERING_PASSWORD -> Optional.of(KeyContext.PASSWORD_ENTRY);
       case IN_ROUND -> Optional.of(KeyContext.ROUND);
       case PAUSED -> Optional.of(KeyContext.PAUSE);
-      case SUSPENDED -> Optional.empty();
+      case IN_SAFE -> Optional.of(KeyContext.SAFE);
+      case SUSPENDED, SAFE_OPENED -> Optional.empty();
     };
   }
 
@@ -295,12 +311,23 @@ public final class PlayGame {
       case SHOOT -> whileRoundRuns(this::shoot);
       case RELOAD -> whileRoundRuns(this::reload);
       case SWITCH_WEAPON -> whileRoundRuns(this::switchWeapon);
-      case PAUSE -> whileRoundRuns(this::pause);
+      case PAUSE -> pauseInPhase();
       case DESCRIBE_SURROUNDINGS -> describeSurroundings();
       case STROKE_UP -> enter(PasswordStroke.UP);
       case STROKE_DOWN -> enter(PasswordStroke.DOWN);
       case STROKE_LEFT -> enter(PasswordStroke.LEFT);
       case STROKE_RIGHT -> enter(PasswordStroke.RIGHT);
+      case TURN_DIAL_LEFT -> turnDial(ONE_NUMBER_ANTICLOCKWISE);
+      case TURN_DIAL_RIGHT -> turnDial(ONE_NUMBER_CLOCKWISE);
+      case LEAVE_SAFE -> leaveSafe();
+    }
+  }
+
+  private void pauseInPhase() {
+    if (phase == Phase.IN_SAFE) {
+      pauseAtTheSafe();
+    } else {
+      whileRoundRuns(this::pause);
     }
   }
 
@@ -328,7 +355,14 @@ public final class PlayGame {
       case IN_STORY_MENU -> storyScreen.canStep(turn);
       case IN_RESULT -> resultMenu.canStep(turn);
       case PAUSED -> pauseScreen.canStep(turn);
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, ENTERING_PASSWORD, IN_ROUND, SUSPENDED ->
+      case AWAITING_MENU,
+          AWAITING_NEXT_LEVEL,
+          BRIEFING,
+          ENTERING_PASSWORD,
+          IN_ROUND,
+          SUSPENDED,
+          IN_SAFE,
+          SAFE_OPENED ->
           false;
     };
   }
@@ -342,7 +376,14 @@ public final class PlayGame {
       case IN_STORY_MENU -> storyScreen.edges();
       case IN_RESULT -> resultMenu.edges();
       case PAUSED -> pauseScreen.edges();
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, ENTERING_PASSWORD, IN_ROUND, SUSPENDED ->
+      case AWAITING_MENU,
+          AWAITING_NEXT_LEVEL,
+          BRIEFING,
+          ENTERING_PASSWORD,
+          IN_ROUND,
+          SUSPENDED,
+          IN_SAFE,
+          SAFE_OPENED ->
           MenuEdges.NONE;
     };
   }
@@ -364,7 +405,9 @@ public final class PlayGame {
           BRIEFING,
           ENTERING_PASSWORD,
           IN_ROUND,
-          SUSPENDED -> {}
+          SUSPENDED,
+          IN_SAFE,
+          SAFE_OPENED -> {}
     }
   }
 
@@ -382,7 +425,9 @@ public final class PlayGame {
           IN_RESULT,
           IN_ROUND,
           SUSPENDED,
-          PAUSED -> {}
+          PAUSED,
+          IN_SAFE,
+          SAFE_OPENED -> {}
     }
   }
 
@@ -400,7 +445,9 @@ public final class PlayGame {
           IN_RESULT,
           IN_ROUND,
           SUSPENDED,
-          PAUSED -> {}
+          PAUSED,
+          IN_SAFE,
+          SAFE_OPENED -> {}
     }
   }
 
@@ -413,8 +460,14 @@ public final class PlayGame {
       case IN_STORY_MENU -> returnToMainMenu();
       case ENTERING_PASSWORD -> returnToStoryMenu();
       case IN_RESULT -> confirmInResult(resultMenu.escapeTarget());
-      case PAUSED -> resumeRound();
-      case AWAITING_MENU, AWAITING_NEXT_LEVEL, BRIEFING, IN_ROUND, SUSPENDED -> {}
+      case PAUSED -> continueFromPause();
+      case AWAITING_MENU,
+          AWAITING_NEXT_LEVEL,
+          BRIEFING,
+          IN_ROUND,
+          SUSPENDED,
+          IN_SAFE,
+          SAFE_OPENED -> {}
     }
   }
 
@@ -465,7 +518,7 @@ public final class PlayGame {
 
   public void onVisible() {
     if (phase == Phase.SUSPENDED) {
-      openPause();
+      openPause(PauseOrigin.ROUND);
     }
   }
 
@@ -506,6 +559,7 @@ public final class PlayGame {
             pauseScreen.pinch(pinched);
           }
         }
+        case TouchOutcome.Rotated rotated -> turnDial(rotated.turned());
       }
     }
   }
@@ -571,7 +625,8 @@ public final class PlayGame {
         }
       }
       case IN_ROUND -> respondInRound(gesture);
-      case ENTERING_PASSWORD, SUSPENDED -> {}
+      case IN_SAFE -> respondAtTheSafe(gesture);
+      case ENTERING_PASSWORD, SUSPENDED, SAFE_OPENED -> {}
       case PAUSED -> {
         if (gesture == Gesture.TWO_FINGER_TAP) {
           describeSurroundings();
@@ -603,7 +658,7 @@ public final class PlayGame {
               .ifPresentOrElse(
                   this::confirmInResult,
                   () -> speaker.say(new Announcement(SpokenMenu.NOTHING_SELECTED)));
-      case ENTERING_PASSWORD, IN_ROUND, SUSPENDED -> {}
+      case ENTERING_PASSWORD, IN_ROUND, SUSPENDED, IN_SAFE, SAFE_OPENED -> {}
       case PAUSED ->
           pauseScreen
               .selected()
@@ -787,25 +842,93 @@ public final class PlayGame {
 
   private void pause() {
     suspendRound();
-    openPause();
+    openPause(PauseOrigin.ROUND);
   }
 
   private void suspendRound() {
+    holdRound();
+    phase = Phase.SUSPENDED;
+  }
+
+  private void holdRound() {
     round.stopWalking();
     stage.hum(List.of());
     stage.ambience(List.of());
     roundTime.pause(clock.now());
     music.muffle();
     pausedFacing = currentHeading().direction();
-    phase = Phase.SUSPENDED;
   }
 
-  private void openPause() {
+  private void openPause(PauseOrigin origin) {
+    pauseOrigin = origin;
     roundFront = front;
     fixFront();
     restartFrameTiming();
     phase = Phase.PAUSED;
     pauseScreen.open(pausedMap());
+  }
+
+  private void continueFromPause() {
+    switch (pauseOrigin) {
+      case ROUND -> resumeRound();
+      case SAFE -> returnToTheSafe();
+    }
+  }
+
+  private void enterTheSafe(Safe safe) {
+    holdRound();
+    phase = Phase.IN_SAFE;
+    safeScreen.open(safe);
+  }
+
+  private void respondAtTheSafe(Gesture gesture) {
+    switch (gesture) {
+      case SWIPE_DOWN -> leaveSafe();
+      case TWO_FINGER_TAP -> pauseAtTheSafe();
+      case SWIPE_UP, SWIPE_LEFT, SWIPE_RIGHT, TAP_TOP, TAP_BOTTOM -> {}
+    }
+  }
+
+  private void turnDial(Angle by) {
+    if (phase != Phase.IN_SAFE) {
+      return;
+    }
+    if (safeScreen.turn(by)) {
+      round.openSafe(roundNow());
+      safeScreen.announceOpened();
+      phase = Phase.SAFE_OPENED;
+    }
+  }
+
+  private void leaveSafe() {
+    if (phase != Phase.IN_SAFE) {
+      return;
+    }
+    stage.play(SoundCue.atListener(Sound.MENU_CLOSE));
+    round.leaveSafe();
+    continueTheRound();
+  }
+
+  private void pauseAtTheSafe() {
+    openPause(PauseOrigin.SAFE);
+  }
+
+  private void returnToTheSafe() {
+    stage.play(SoundCue.atListener(Sound.MENU_CLOSE));
+    faceSubmenuFrontAgain();
+    front = roundFront;
+    restartFrameTiming();
+    phase = Phase.IN_SAFE;
+    safeScreen.resume();
+  }
+
+  private void continueTheRound() {
+    roundTime.resume(clock.now());
+    music.unmuffle();
+    restartFrameTiming();
+    round.settleAim();
+    phase = Phase.IN_ROUND;
+    showRound();
   }
 
   private Optional<PausedMap> pausedMap() {
@@ -816,7 +939,7 @@ public final class PlayGame {
 
   private void confirmInPause(PauseMenuItem item) {
     switch (item) {
-      case CONTINUE -> resumeRound();
+      case CONTINUE -> continueFromPause();
       case OPTIONS -> openOptionsFromPause();
       case MAIN_MENU -> {
         stage.play(SoundCue.atListener(Sound.MENU_CLOSE));
@@ -872,8 +995,9 @@ public final class PlayGame {
           speaker.say(describeRound());
         }
       }
-      case SUSPENDED -> {}
+      case SUSPENDED, SAFE_OPENED -> {}
       case PAUSED -> pauseScreen.describe(roundStatus());
+      case IN_SAFE -> safeScreen.describe();
     }
   }
 
@@ -1022,6 +1146,9 @@ public final class PlayGame {
     showRoundIfChanged();
     if (wasRunning) {
       round.ending().ifPresent(this::playMusicFor);
+    }
+    if (!round.isOver()) {
+      round.safeReached().ifPresent(this::enterTheSafe);
     }
     if (round.statisticsDue(roundNow())) {
       RoundStatistics statistics = round.statistics();

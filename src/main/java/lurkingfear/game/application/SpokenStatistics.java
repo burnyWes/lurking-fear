@@ -108,7 +108,7 @@ final class SpokenStatistics {
 
   private static String exitReachedIn(PlayedLevel level) {
     return switch (level) {
-      case PlayedLevel.Story story -> "Level " + story.level().number() + " geschafft. ";
+      case PlayedLevel.Story story -> story.level().title() + " geschafft. ";
       case PlayedLevel.Random random -> "Fahrstuhl erreicht. ";
       case PlayedLevel.Tutorial tutorial ->
           throw new IllegalArgumentException("the tutorial has no exit");
@@ -123,7 +123,7 @@ final class SpokenStatistics {
       return Optional.empty();
     }
     String press = controls.either("Tippe", "Drücke Enter");
-    return story.level().next().map(next -> press + ", um Level " + next.number() + " zu starten.");
+    return story.level().next().map(next -> press + ", um " + next.title() + " zu starten.");
   }
 
   private static List<String> enemiesOutOf(Kills kills, PlayedLevel.Random level, Mood mood) {

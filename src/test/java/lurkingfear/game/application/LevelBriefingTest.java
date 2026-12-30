@@ -148,6 +148,21 @@ class LevelBriefingTest {
   }
 
   @Test
+  void the_safe_test_points_to_the_pinging_safe_and_shows_its_password() {
+    LevelBriefing briefing =
+        LevelBriefing.of(
+            new PlayedLevel.Story(StoryLevel.SAFE_TEST, StoryArrival.LOADED),
+            Mood.SCARY,
+            ControlScheme.TOUCH);
+
+    assertThat(briefing.heading()).isEqualTo("Testlevel — Der Tresor");
+    assertThat(briefing.paragraphs())
+        .containsExactly(
+            "Irgendwo in diesem Raum steht ein Tresor. Er pingt alle drei Sekunden. " + WALKING,
+            "Passwort: ↓ ↓ ↑ ↑");
+  }
+
+  @Test
   void the_scary_arcade_tells_of_zombies_and_dogs() {
     LevelBriefing briefing =
         LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY, ControlScheme.TOUCH);

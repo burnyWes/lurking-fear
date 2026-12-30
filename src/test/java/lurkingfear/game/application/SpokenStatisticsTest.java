@@ -277,6 +277,19 @@ class SpokenStatisticsTest {
   }
 
   @Test
+  void sums_up_the_safe_test_by_its_title() {
+    assertThat(
+            SpokenStatistics.of(
+                    exitReachedAfterEightySeconds(),
+                    false,
+                    Mood.SCARY,
+                    new PlayedLevel.Story(StoryLevel.SAFE_TEST, StoryArrival.LOADED),
+                    ControlScheme.TOUCH)
+                .text())
+        .startsWith("Testlevel geschafft. ");
+  }
+
+  @Test
   void a_death_in_level_one_ends_with_the_statistics() {
     assertThat(
             SpokenStatistics.of(

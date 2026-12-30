@@ -15,6 +15,7 @@ public record RoundRules(
     Optional<Integer> mostEnemiesInAll,
     Optional<Speed> walkingPace,
     Optional<Tile> exit,
+    Optional<Tile> safe,
     List<EnemyPlacement> placements) {
 
   private static final int TUTORIAL_MOST_ZOMBIES = 1;
@@ -35,6 +36,36 @@ public record RoundRules(
     if (exit.filter(tile -> !arena.contains(tile)).isPresent()) {
       throw new IllegalArgumentException("the exit must lie inside the arena");
     }
+    if (safe.filter(tile -> !arena.contains(tile)).isPresent()) {
+      throw new IllegalArgumentException("the safe must lie inside the arena");
+    }
+  }
+
+  public RoundRules(
+      Arena arena,
+      Position player,
+      SpawnPoint enemySpawn,
+      ZombieKind zombies,
+      DogKind dogs,
+      SpawnSchedule schedule,
+      Optional<Integer> killsToClear,
+      Optional<Integer> mostEnemiesInAll,
+      Optional<Speed> walkingPace,
+      Optional<Tile> exit,
+      List<EnemyPlacement> placements) {
+    this(
+        arena,
+        player,
+        enemySpawn,
+        zombies,
+        dogs,
+        schedule,
+        killsToClear,
+        mostEnemiesInAll,
+        walkingPace,
+        exit,
+        Optional.empty(),
+        placements);
   }
 
   public RoundRules(
@@ -106,16 +137,27 @@ public record RoundRules(
         arena.tileMarked(TileMark.PLAYER),
         arena.tilesMarked(TileMark.ZOMBIE),
         List.of(),
-        arena.tileMarked(TileMark.EXIT));
+        arena.tileMarked(TileMark.EXIT),
+        arena.tilesMarked(TileMark.SAFE).stream().findFirst());
   }
 
   public static RoundRules random(GeneratedLevel level) {
     return walkingToTheExit(
-        level.arena(), level.start(), level.zombies(), level.dogs(), level.exit());
+        level.arena(),
+        level.start(),
+        level.zombies(),
+        level.dogs(),
+        level.exit(),
+        Optional.empty());
   }
 
   private static RoundRules walkingToTheExit(
-      Arena arena, Tile start, List<Tile> zombieTiles, List<Tile> dogTiles, Tile exit) {
+      Arena arena,
+      Tile start,
+      List<Tile> zombieTiles,
+      List<Tile> dogTiles,
+      Tile exit,
+      Optional<Tile> safe) {
     List<Position> zombieSpots = zombieTiles.stream().map(arena::centerOf).toList();
     int zombies = zombieSpots.size();
     List<EnemyPlacement> placements = new ArrayList<>();
@@ -138,6 +180,7 @@ public record RoundRules(
         Optional.of(placements.size()),
         Optional.of(STORY_WALKING_PACE),
         Optional.of(exit),
+        safe,
         placements);
   }
 

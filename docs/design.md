@@ -64,6 +64,13 @@ Gemessen als Web-App in Safari auf dem iPhone, mit Kopfhörern, Seite unter
 - Mit LF-008 kommt Wischen nach oben als sechste Geste hinzu, mit denselben Schwellen
   wie Wischen nach unten (siehe „Informationen per Wisch nach oben“).
 
+### M6 – Rotor
+
+- Offen: Wie gut lässt sich das Tresorrad mit zwei Fingern drehen (siehe „Tresor“)?
+- Zu messen: wie viel Grad eine bequeme Fingerdrehung schafft, ob 6° je Zahl zu fein oder
+  zu grob sind und ob die Drehung beim Rückwärtsdrehen zuverlässig erkannt wird.
+- Bis zur Messung gilt: 6° Fingerdrehung je Zahl, 40 Zahlen je Umdrehung.
+
 ## Hauptmenü
 
 Plan LF-005 (`docs/agents/plans/2026-12-23-hauptmenue.md`).
@@ -184,7 +191,7 @@ Plan LF-032 (`docs/agents/plans/2026-12-27-level-startbildschirme.md`).
 Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`), Level 2 ab Plan LF-031
 (`docs/agents/plans/2026-12-27-storymodus-level-2.md`). Jedes Level ist mit Kachelkarte,
 Umgebungskarte und Legende in `docs/levels/` gezeichnet (`tutorial.md`, `arcade.md`,
-`level-1.md`, `level-2.md`).
+`level-1.md`, `level-2.md`, `safe-test.md`).
 
 ### Levelfolge
 
@@ -230,6 +237,38 @@ Umgebungskarte und Legende in `docs/levels/` gezeichnet (`tutorial.md`, `arcade.
   Weitere Gegner erscheinen nicht.
 - Musik, Ausgang, Laufen, Wandsummen und Raumklänge wie in Level 1.
 - Startbildschirm „Level 2 — Der 11. Stock“ (siehe „Startbildschirme“).
+
+### Tresor
+
+Plan LF-045 (`docs/agents/plans/2026-12-30-tresor-im-testlevel.md`), gezeichnet in
+`docs/levels/safe-test.md`.
+
+- Eine Tresorkachel (`T` in `Arena.drawn`) pingt mit dem Ausgangsklang alle drei
+  Sekunden, solange der Tresor zu ist. Der Ausgang schweigt und beendet das Level erst,
+  wenn der Tresor offen ist (`Goals`).
+- Wer die Tresorkachel betritt, hält die Runde an und landet am Tresor
+  (`PlayGame`, Phase `IN_SAFE`). Laufen, Wandsummen, Raumklänge und Rundenzeit ruhen, die
+  Musik ist gedämpft.
+- Das Rad hat 40 Zahlen. Die Kombination aus drei Zahlen wird je Runde gewürfelt, jede
+  mindestens drei Zahlen von der vorigen entfernt (`Combination`).
+- Drehen: zwei Finger drehen das Rad, 6° Fingerdrehung je Zahl, im Uhrzeigersinn nach
+  oben (`TouchSession` meldet `Rotated`). Am PC drehen Pfeil links und rechts um je eine
+  Zahl.
+- Jede Zahl tickt. Die gesuchte Zahl klackt stattdessen und vibriert kurz.
+- Festlegen: zwei Zahlen zurückdrehen legt die Zahl fest, an der die Drehung umkehrte.
+  Danach darf in beide Richtungen weitergedreht werden.
+- Die dritte Zahl öffnet den Tresor oder lässt ihn rasseln. Dann beginnt alles von vorn.
+- Ansage beim Öffnen: „Der Tresor ist offen. Darin liegt ein Schlüssel.“ Danach läuft die
+  Runde von selbst weiter, und der Ausgang pingt.
+- Wisch nach unten (PC: Pfeil runter) verlässt den Tresor. Festgelegte Zahlen gehen dabei
+  verloren.
+- Wisch nach oben (PC: I) nennt die nächste Zahl und die Bedienung.
+- Tippen mit zwei Fingern (PC: Escape) öffnet die Pause. „Weiter“ kehrt an den Tresor
+  zurück.
+- Bild: ein Rad im Schatten ohne Zahlen, nur ein Strich, der sich mitdreht, und darunter
+  drei Kerben, die sich mit jeder festgelegten Zahl füllen (`SafeView`, `SafeDial`).
+- Klänge selbst erzeugt mit `audio-sources/safe/build_safe_sounds.py`, gleich in beiden
+  Stimmungen.
 
 ### Mitgenommene Ausrüstung
 
@@ -1118,9 +1157,9 @@ Plan LF-009 (`docs/agents/plans/2026-12-23-pause-menue.md`), „Optionen“ seit
 
 ### Öffnen und Bereiche
 
-- Tippen unten in einer laufenden Runde (Tutorial oder Arcade) pausiert. Tippen oben
-  bleibt in der Runde ohne Wirkung, zwischen Tod und Statistik und nach Rundenende
-  pausiert nichts.
+- Tippen mit zwei Fingern in einer laufenden Runde pausiert, ebenso am Tresor. Tippen
+  oben und unten bleibt in der Runde ohne Wirkung, zwischen Tod und Statistik und nach
+  Rundenende pausiert nichts.
 - Die Pause legt ein eigenes „vorne“ in der aktuellen Blickrichtung fest. „Weiter“ ist
   ausgewählt.
   - Weiter: −15° bis +15°

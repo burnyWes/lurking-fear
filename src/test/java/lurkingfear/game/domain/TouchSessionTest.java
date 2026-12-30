@@ -1,7 +1,9 @@
 package lurkingfear.game.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -185,11 +187,62 @@ class TouchSessionTest {
     assertThat(session.fingerMoved(SECOND, new TouchSample(350, 300, 30), WITH_MAP))
         .containsExactly(
             new TouchOutcome.Pinched(
-                new ScreenPoint(200, 300), new ScreenPoint(250, 300), 2, FRAME));
+                new ScreenPoint(200, 300), new ScreenPoint(250, 300), 2, FRAME),
+            new TouchOutcome.Rotated(new Angle(0)));
     assertThat(session.fingerMoved(FIRST, new TouchSample(250, 300, 40), WITH_MAP))
         .containsExactly(
             new TouchOutcome.Pinched(
-                new ScreenPoint(250, 300), new ScreenPoint(300, 300), 0.5, FRAME));
+                new ScreenPoint(250, 300), new ScreenPoint(300, 300), 0.5, FRAME),
+            new TouchOutcome.Rotated(new Angle(0)));
+  }
+
+  @Test
+  void two_fingers_turning_clockwise_on_screen_rotate_by_the_turn_of_the_line_between_them() {
+    session.fingerDown(FIRST, new TouchSample(100, 400, 0), SCREEN);
+    session.fingerDown(SECOND, new TouchSample(300, 400, 10), SCREEN);
+
+    List<TouchOutcome> moved =
+        session.fingerMoved(
+            SECOND, new TouchSample(300, 400 + 200 * Math.tan(Math.toRadians(12)), 30), SCREEN);
+
+    assertThat(moved).hasSize(1);
+    assertThat(((TouchOutcome.Rotated) moved.getFirst()).turned().degrees())
+        .isCloseTo(12, within(1e-9));
+  }
+
+  @Test
+  void turning_anticlockwise_rotates_by_a_negative_angle() {
+    session.fingerDown(FIRST, new TouchSample(100, 400, 0), SCREEN);
+    session.fingerDown(SECOND, new TouchSample(300, 400, 10), SCREEN);
+
+    List<TouchOutcome> moved =
+        session.fingerMoved(
+            SECOND, new TouchSample(300, 400 - 200 * Math.tan(Math.toRadians(6)), 30), SCREEN);
+
+    assertThat(((TouchOutcome.Rotated) moved.getFirst()).turned().degrees())
+        .isCloseTo(-6, within(1e-9));
+  }
+
+  @Test
+  void setting_down_a_new_pair_of_fingers_turns_nothing() {
+    session.fingerDown(FIRST, new TouchSample(100, 400, 0), SCREEN);
+    session.fingerDown(SECOND, new TouchSample(300, 400, 10), SCREEN);
+    session.fingerUp(SECOND, new TouchSample(300, 400, 900), SCREEN);
+    session.fingerUp(FIRST, new TouchSample(100, 400, 950), SCREEN);
+
+    assertThat(session.fingerDown(FIRST, new TouchSample(200, 300, 1000), SCREEN))
+        .doesNotHaveAnyElementsOfTypes(TouchOutcome.Rotated.class);
+    assertThat(session.fingerDown(SECOND, new TouchSample(220, 500, 1010), SCREEN))
+        .doesNotHaveAnyElementsOfTypes(TouchOutcome.Rotated.class);
+    assertThat(session.fingerMoved(SECOND, new TouchSample(220, 500, 1030), SCREEN))
+        .containsExactly(new TouchOutcome.Rotated(new Angle(0)));
+  }
+
+  @Test
+  void a_single_finger_without_a_map_turns_nothing() {
+    session.fingerDown(FIRST, new TouchSample(100, 400, 0), SCREEN);
+
+    assertThat(session.fingerMoved(FIRST, new TouchSample(150, 450, 20), SCREEN)).isEmpty();
   }
 
   @Test

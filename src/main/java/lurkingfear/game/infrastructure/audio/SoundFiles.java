@@ -39,6 +39,11 @@ final class SoundFiles {
       case PLAYER_STEP_2 -> "player/step-02.wav";
       case PLAYER_STEP_3 -> "player/step-03.wav";
       case WALL_BUMP -> "player/wall-bump.wav";
+      case SAFE_TICK -> "safe/tick.wav";
+      case SAFE_CLUNK -> "safe/clunk.wav";
+      case SAFE_LOCK -> "safe/lock.wav";
+      case SAFE_RATTLE -> "safe/rattle.wav";
+      case SAFE_OPEN -> "safe/open.wav";
       case EXIT_PING,
           MENU_EDGE_LEFT,
           MENU_EDGE_RIGHT,

@@ -1,0 +1,55 @@
+package lurkingfear.game.application;
+
+import lurkingfear.game.domain.Angle;
+import lurkingfear.game.domain.Combination;
+import lurkingfear.game.domain.Display;
+import lurkingfear.game.domain.Safe;
+import lurkingfear.game.domain.SafeView;
+import lurkingfear.game.domain.SoundStage;
+import lurkingfear.game.domain.Speaker;
+
+final class SafeScreen {
+
+  private final Speaker speaker;
+  private final SoundStage stage;
+  private final Display display;
+  private final ControlScheme controls;
+  private Safe safe;
+
+  SafeScreen(Speaker speaker, SoundStage stage, Display display, ControlScheme controls) {
+    this.speaker = speaker;
+    this.stage = stage;
+    this.display = display;
+    this.controls = controls;
+  }
+
+  void open(Safe opened) {
+    safe = opened;
+    showDial();
+    speaker.say(SpokenSafe.introduction(controls));
+  }
+
+  void resume() {
+    showDial();
+    speaker.say(SpokenSafe.RESUMED);
+  }
+
+  boolean turn(Angle by) {
+    safe.turn(by).forEach(stage::play);
+    showDial();
+    return safe.isOpen();
+  }
+
+  void describe() {
+    int nextNumber = Math.min(safe.locked() + 1, Combination.LENGTH);
+    speaker.say(SpokenSafe.description(nextNumber, controls));
+  }
+
+  void announceOpened() {
+    speaker.say(SpokenSafe.OPENED);
+  }
+
+  private void showDial() {
+    display.show(new SafeView(SpokenSafe.HEADING, safe.mark(), safe.locked()));
+  }
+}

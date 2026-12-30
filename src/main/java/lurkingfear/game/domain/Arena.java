@@ -73,6 +73,7 @@ public final class Arena {
           Fixture.neonTube(new Tile(7, 13)),
           Fixture.drip(new Tile(2, 2)),
           Fixture.drip(new Tile(11, 7)));
+  private static final List<String> STORY_SAFE_TEST = List.of("T000E", "0   0", "P   0");
 
   private final Set<Tile> floor;
   private final Map<TileMark, List<Tile>> marks;
@@ -155,6 +156,10 @@ public final class Arena {
 
   public static Arena storyLevelTwo() {
     return drawn(STORY_LEVEL_TWO).withFixtures(STORY_LEVEL_TWO_FIXTURES);
+  }
+
+  public static Arena storySafeTest() {
+    return drawn(STORY_SAFE_TEST);
   }
 
   public Arena withFixtures(List<Fixture> added) {

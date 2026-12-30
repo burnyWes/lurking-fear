@@ -13,7 +13,10 @@ final class KeyboardControls {
   }
 
   private static boolean repeatsWhileHeld(KeyCommand command) {
-    return command == KeyCommand.RAISE || command == KeyCommand.LOWER;
+    return command == KeyCommand.RAISE
+        || command == KeyCommand.LOWER
+        || command == KeyCommand.TURN_DIAL_LEFT
+        || command == KeyCommand.TURN_DIAL_RIGHT;
   }
 
   private static Optional<KeyCommand> commandFor(Key key, KeyContext context) {
@@ -25,6 +28,7 @@ final class KeyboardControls {
       case ROUND -> inRound(key);
       case PAUSE -> inPause(key);
       case PASSWORD_ENTRY -> inPasswordEntry(key);
+      case SAFE -> inSafe(key);
     };
   }
 
@@ -82,6 +86,17 @@ final class KeyboardControls {
       case ARROW_RIGHT -> Optional.of(KeyCommand.STROKE_RIGHT);
       case I -> Optional.of(KeyCommand.INFORM);
       case ESCAPE -> Optional.of(KeyCommand.BACK);
+      default -> Optional.empty();
+    };
+  }
+
+  private static Optional<KeyCommand> inSafe(Key key) {
+    return switch (key) {
+      case ARROW_LEFT -> Optional.of(KeyCommand.TURN_DIAL_LEFT);
+      case ARROW_RIGHT -> Optional.of(KeyCommand.TURN_DIAL_RIGHT);
+      case ARROW_DOWN -> Optional.of(KeyCommand.LEAVE_SAFE);
+      case I -> Optional.of(KeyCommand.INFORM);
+      case ESCAPE -> Optional.of(KeyCommand.PAUSE);
       default -> Optional.empty();
     };
   }

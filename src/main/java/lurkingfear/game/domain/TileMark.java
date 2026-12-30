@@ -6,7 +6,8 @@ import java.util.Optional;
 public enum TileMark {
   PLAYER('P'),
   ZOMBIE('Z'),
-  EXIT('E');
+  EXIT('E'),
+  SAFE('T');
 
   private final char symbol;
 
