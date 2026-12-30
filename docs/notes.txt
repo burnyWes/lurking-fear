@@ -167,6 +167,8 @@ x Levelerkundung im Zufallslevel.
 x Blaue Schemen als Wand: Keine Draufsicht. Nähert man sich einer Wand, erscheint sie als verschwommener blauer
   Schemen, der deutlicher wird, je näher man kommt.
 x Menübuttons so anpassen, dass man sieht, vielleicht auch hört, dass es links und rechts weitere Menüpunkte gibt.
+x Wegfindung für den Hund durchdenken: Bisher ist sie nur für Zombies gelöst (LF-028). Wie verhalten sich Anlauf,
+  Kreisen und Umkehren des Hundes, wenn Wände im Weg sind?
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -211,8 +213,6 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Android (LF-011): Richtungshören (M1) und Zielgenauigkeit (M4) auf einem echten Android-Gerät prüfen.
 - Raumklänge im niedlichen Modus eventuell anpassen.
 m Musik für Startscreens ändern.
-- Wegfindung für den Hund durchdenken: Bisher ist sie nur für Zombies gelöst (LF-028). Wie verhalten sich Anlauf,
-  Kreisen und Umkehren des Hundes, wenn Wände im Weg sind?
 - Grill-me-Session über Spielideen für den Storymodus.
 - Level 3: Erdgeschoss mit großer Eingangshalle und vielen Zombies, weil im Haus eine Party war. Sind alle Zombies
   tot, kommt der erste Hund als Endgegner, vielleicht etwas stärker als normale Hunde.

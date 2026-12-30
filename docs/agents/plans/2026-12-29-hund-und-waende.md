@@ -5,7 +5,7 @@ branch: main
 story: LF-043
 topic: "Hund mit Wänden, Hunde im Zufallsmodus und Hunderang"
 tags: [plan, dog, arena, random-mode, maze-generator, ranking, briefing, settings]
-status: ready
+status: done
 ---
 
 # PLAN: LF-043 — Hund und Wände
@@ -360,14 +360,14 @@ Briefing und Startknopf. Danach ist ein Zufallslevel mit Hunden spielbar.
 - [x] `gradlew build` grün (TeaVM-Übersetzung)
 
 **Manuelle Verifikation**:
-- [ ] Zufallsmodus, Klein, 0 Zombies, 1 Hund: Briefing nennt den Hund; der Hund ist bis
+- [x] Zufallsmodus, Klein, 0 Zombies, 1 Hund: Briefing nennt den Hund; der Hund ist bis
   zum Sichtkontakt stumm, bellt dann und jagt.
-- [ ] Um eine Ecke gehen: Man hört den Hund über den Gang folgen, nicht durch die Wand.
-- [ ] In einem Raum: Der Hund kreist hörbar an den Wänden entlang, kehrt in Ecken um und
+- [x] Um eine Ecke gehen: Man hört den Hund über den Gang folgen, nicht durch die Wand.
+- [x] In einem Raum: Der Hund kreist hörbar an den Wänden entlang, kehrt in Ecken um und
   springt, wenn er nah kommt.
-- [ ] Beim Bellen vor dem Sprung quer weggehen: Der Sprung verfehlt, man hört die Landung.
-- [ ] Mit dem Rücken zur Wand stehen: Der Hund landet nach dem Biss nicht in der Wand.
-- [ ] Arcade: Hunde verhalten sich hörbar wie bisher.
+- [x] Beim Bellen vor dem Sprung quer weggehen: Der Sprung verfehlt, man hört die Landung.
+- [x] Mit dem Rücken zur Wand stehen: Der Hund landet nach dem Biss nicht in der Wand.
+- [x] Arcade: Hunde verhalten sich hörbar wie bisher.
 
 ### Phase 3: Ranking mit Hunden
 
@@ -392,9 +392,9 @@ Hunderang, Gesamtrang, Ansage und Ergebnisbildschirme.
 - [x] `gradlew build` grün
 
 **Manuelle Verifikation**:
-- [ ] Zufallslevel mit Zombies und Hunden bis zum Fahrstuhl spielen: Ansage und
+- [x] Zufallslevel mit Zombies und Hunden bis zum Fahrstuhl spielen: Ansage und
   Bildschirm zeigen den Hunderang wie skizziert.
-- [ ] Im selben Setup sterben: Game Over zeigt „Hunde x von y“ ohne Rang.
+- [x] Im selben Setup sterben: Game Over zeigt „Hunde x von y“ ohne Rang.
 
 ## Notizen zur Umsetzung
 
