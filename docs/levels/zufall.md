@@ -1,7 +1,7 @@
 # Zufallsmodus
 
-Norden oben, Zeile 0 unten, Spalte 0 links. Plan LF-033
-(`docs/agents/plans/2026-12-28-zufallsmodus.md`).
+Plan LF-033 (`docs/agents/plans/2026-12-28-zufallsmodus.md`). Lesart der Karten:
+`legende.md`.
 
 Jeder Start erzeugt ein neues Level (`MazeGenerator.generate`). Die Regeln stehen hier,
 das Beispiel unten ist ein echtes Generatorergebnis (Klein, 3 Zombies).
@@ -77,40 +77,50 @@ Beispiel mit Sollzeit 3:00 (180 Bodenkacheln):
 
 Das Beispiel-Level unten hat 82 Bodenkacheln, also eine Sollzeit von 1:22.
 
+-------------------
+
 ## Beispiel-Level (Klein, 3 Zombies)
 
+### Layout
+
 ```
-Zeile 10  E 0 0 0 0 0 0 0 0 0 0
-Zeile 9                       0
-Zeile 8   0 R R 0 Z   0 0 0   0
-Zeile 7   0 R R       Z   0   0
-Zeile 6   Z 0 0 0 R R R R 0 0 0
-Zeile 5           R R R R     0
-Zeile 4   0   0 0 R R R R 0   0
-Zeile 3   0   0   R R R R 0   0
-Zeile 2   0 0 0   R R R R 0   0
-Zeile 1   0               0   0
-Zeile 0   0 0 0 0 0 0 P 0 0   0
-          Spalte 0
+                    F
+  0 0 0 0 0 0 0 0 0 0 0
+                      0
+F 0 R R 0 0   0 0 0   0
+  0 R R       0   0   0
+  0 0 0 0 R R R R 0 0 0
+          R R R R     0
+  0   0 0 R N R R 0   0 F
+  0   0   R R R R 0   0
+  N 0 0   R R R R 0   0
+  0               0   0
+  0 0 0 0 0 0 0 0 0   W
 ```
 
-- 0 = Gangkachel (1 m × 1 m), R = Raumkachel, Leerzeichen = Wand
-- P = Spieler (Start)
-- Z = Zombie
-- E = Ende (Ausgang, pingender Fahrstuhl)
+### Positionierung
 
-- Räume: (4, 2) mit 4 × 5 Kacheln und (1, 7) mit 2 × 2 Kacheln.
-- Zombies auf (0, 6), (4, 8) und (6, 7).
+```
+  E 0 0 0 0 0 0 0 0 0 0
+                      0
+  0 0 0 0 Z   0 0 0   0
+  0 0 0       Z   0   0
+  Z 0 0 0 0 0 0 0 0 0 0
+          0 0 0 0     0
+  0   0 0 0 0 0 0 0   0
+  0   0   0 0 0 0 0   0
+  0 0 0   0 0 0 0 0   0
+  0               0   0
+  0 0 0 0 0 0 P 0 0   0
+```
 
-## Umgebung des Beispiels
+Blick beim Start: Norden
 
-Fenster:
+### Erläuterungen
 
-- Westwand bei (0, 8)
-- Ostwand bei (10, 4)
-- Nordwand bei (9, 10)
-
-Neonröhren über (5, 4) (Mitte des großen Raums) und (0, 2) (Gangkreuzung). Der kleine Raum
-bekommt keine, weil das Fenster bei (0, 8) näher als 4 m liegt.
-
-Tropfen in der Mitte von (10, 0) (Sackgasse).
+- R = Raumkachel. Das Zeichen gibt es nur in diesem Beispiel, es zeigt die gewürfelten
+  Räume: (4, 2) mit 4 × 5 Kacheln und (1, 7) mit 2 × 2 Kacheln.
+- Die Neonröhre über (5, 4) hängt in der Mitte des großen Raums, die über (0, 2) an einer
+  Gangkreuzung. Der kleine Raum bekommt keine, weil das Fenster bei (0, 8) näher als 4 m
+  liegt.
+- Der Tropfen auf (10, 0) liegt in einer Sackgasse.

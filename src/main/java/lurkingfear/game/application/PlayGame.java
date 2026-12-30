@@ -7,6 +7,7 @@ import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Button;
 import lurkingfear.game.domain.Calendar;
 import lurkingfear.game.domain.Clock;
+import lurkingfear.game.domain.CompassDirection;
 import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.DialMenu;
 import lurkingfear.game.domain.Display;
@@ -1124,7 +1125,7 @@ public final class PlayGame {
   }
 
   private void startRound(PlayedLevel chosen, Loadout loadout) {
-    fixFront();
+    fixFront(chosen.startFacing());
     level = chosen;
     nextStoryLevel = Optional.empty();
     carriedLoadout = Loadout.fresh();
@@ -1253,7 +1254,11 @@ public final class PlayGame {
   }
 
   private void fixFront() {
-    front = new HeadingReference(headingSource.currentFacing());
+    fixFront(CompassDirection.NORTH);
+  }
+
+  private void fixFront(CompassDirection worldFront) {
+    front = new HeadingReference(headingSource.currentFacing(), worldFront);
   }
 
   private Moment roundNow() {

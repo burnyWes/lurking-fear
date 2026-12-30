@@ -189,9 +189,10 @@ Plan LF-032 (`docs/agents/plans/2026-12-27-level-startbildschirme.md`).
 ## Storymodus
 
 Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`), Level 2 ab Plan LF-031
-(`docs/agents/plans/2026-12-27-storymodus-level-2.md`). Jedes Level ist mit Kachelkarte,
-Umgebungskarte und Legende in `docs/levels/` gezeichnet (`tutorial.md`, `arcade.md`,
-`level-1.md`, `level-2.md`, `safe-test.md`).
+(`docs/agents/plans/2026-12-27-storymodus-level-2.md`). Jedes Level ist in `docs/levels/`
+gezeichnet (`tutorial.md`, `arcade.md`, `level-1.md`, `level-2.md`, `safe-test.md`), mit
+Layout, Positionierung und gegebenenfalls Erläuterungen. Die Lesart steht einmal in
+`docs/levels/legende.md`.
 
 ### Levelfolge
 
@@ -205,26 +206,18 @@ Umgebungskarte und Legende in `docs/levels/` gezeichnet (`tutorial.md`, `arcade.
   verlässt den Storymodus. Wer aus der Pause ins Hauptmenü geht, verlässt ihn ebenso.
 - Ergebnisanzeige und Ansage nennen nur die Werte des gerade gespielten Levels. Der
   Storymodus schreibt keinen Highscore.
-- Ein weiteres Level braucht nur einen neuen Wert in `StoryLevel` und eine Karte in
-  `Arena`.
+- Ein weiteres Level braucht nur einen neuen Wert in `StoryLevel` samt Startblickrichtung
+  (`StoryLevel.startFacing`) und eine Karte in `Arena`.
 
 ### Level 1
 
-- Zeichnung: `docs/levels/level-1.md`.
-- Karte, 1 m je Kachel, Norden oben (`Arena.storyLevelOne`, gelesen mit `Arena.drawn`):
-
-  ```
-  Zeile 9   0 0 0 0 0 0 0 0 Z E
-  Zeile 8   0
-  ...
-  Zeile 3   0
-  Zeile 2   0 0 0
-  Zeile 1   0 0 0
-  Zeile 0   0 P 0
-  ```
-
-- Alles außer den Kacheln ist Wand. Der Spieler startet in der Mitte von P und blickt
-  nach Norden, „vorne“ wird beim Start festgelegt. Musik wie im Arcade-Modus.
+- Karte und Raumelemente stehen in `docs/levels/level-1.md` (`Arena.storyLevelOne`,
+  gelesen mit `Arena.drawn`).
+- Der Spieler startet in der Mitte von P und blickt in die Startrichtung des Levels
+  (`StoryLevel.startFacing`, bei Level 1 Süden), „vorne“ wird beim Start festgelegt
+  (`HeadingReference` mit Weltrichtung, seit LF-046). Das gilt auch für „Erneut
+  versuchen“; die Rückkehr aus der Pause stellt dieses „vorne“ wieder her. Alle anderen
+  Modi und Levels starten mit Blick nach Norden. Musik wie im Arcade-Modus.
 - Startbildschirm „Level 1 — Der 13. Stock“ (siehe „Startbildschirme“). Ein Wisch nach
   oben im Level nennt nur den Status, wie im Arcade (seit LF-032, davor zuerst „Oberen
   Rand gedrückt halten läuft,“ und die Gesten).
@@ -344,30 +337,13 @@ Plan LF-039 (`docs/agents/plans/2026-12-28-wandschemen.md`).
 
 Plan LF-029 (`docs/agents/plans/2026-12-27-raumklaenge-level-1.md`).
 
-- Raumelemente (`Fixture`, `FixtureKind`) gehören zur Arena (`Arena.fixtures`). Nur Level 1
-  hat welche, Tutorial und Arcade keine:
-
-  ```
-                F       F
-  Zeile 9   T 0 0 0 N 0 0 0 Z E(N)
-  Zeile 8   0
-  Zeile 7   0
-  Zeile 6 F 0
-  Zeile 5   0
-  Zeile 4   N
-  Zeile 3   0
-  Zeile 2 F 0 0 0
-  Zeile 1   N 0 N
-  Zeile 0   0 P 0
-              F
-  ```
-
-  - Fenster (F) liegen in der Mitte der Wandkante: Nordwand über (2, 9) und (6, 9),
-    Westwand neben (0, 6) und (0, 2), Südwand unter (1, 0). Ein Fenster muss zwischen Boden
-    und Wand liegen, sonst lehnt `Arena.withFixtures` es ab.
-  - Neonröhren (N) hängen über der Kachelmitte von (4, 9), (9, 9), (0, 4), (0, 1) und
-    (2, 1), 1,2 m über Ohrhöhe.
-  - Die Tropfstelle (T) liegt in der Mitte von (0, 9), auf Ohrhöhe.
+- Raumelemente (`Fixture`, `FixtureKind`) gehören zur Arena (`Arena.fixtures`). Die
+  Story-Levels haben welche, Tutorial und Arcade keine. Ihre Lage steht im Layout der
+  Level-Dateien in `docs/levels/`.
+  - Fenster (F) liegen in der Mitte der Wandkante. Ein Fenster muss zwischen Boden und
+    Wand liegen, sonst lehnt `Arena.withFixtures` es ab.
+  - Neonröhren (N) hängen über der Kachelmitte, 1,2 m über Ohrhöhe.
+  - Tropfstellen (W) liegen in der Kachelmitte, auf Ohrhöhe.
 - Reichweite: voll an der Quelle, linear leiser mit dem Abstand am Boden, still ab 8 m
   (`Fixture.loudnessFor`), bei 4 m also halb so laut. Die Deckenhöhe zählt nicht mit.
   Weiter entfernte Quellen erreichen die Bühne nicht. Die Bühne dämpft diese Klänge nicht

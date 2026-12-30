@@ -24,6 +24,10 @@ public record Angle(double degrees) {
     return new Angle(degrees - other.degrees);
   }
 
+  public Angle plus(Angle other) {
+    return new Angle(degrees + other.degrees);
+  }
+
   public Angle opposite() {
     return new Angle(degrees + HALF_TURN);
   }

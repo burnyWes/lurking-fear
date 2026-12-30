@@ -56,4 +56,10 @@ class AngleTest {
     assertThat(new Angle(-90).opposite()).isEqualTo(new Angle(90));
     assertThat(new Angle(180).opposite()).isEqualTo(new Angle(0));
   }
+
+  @Test
+  void plus_adds_and_wraps_around_the_back() {
+    assertThat(new Angle(30).plus(new Angle(60))).isEqualTo(new Angle(90));
+    assertThat(new Angle(170).plus(new Angle(30)).degrees()).isCloseTo(-160, within(1e-9));
+  }
 }

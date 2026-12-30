@@ -4147,7 +4147,7 @@ class PlayGameTest {
   private static final TouchSample TOP_EDGE_RELEASED = new TouchSample(200, 100, 60_000);
   private static final TouchSample MIDDLE = new TouchSample(200, 400, 0);
   private static final TouchSample BOTTOM_EDGE = new TouchSample(200, 700, 0);
-  private static final Position STORY_START = new Position(1.5, 0.5);
+  private static final Position STORY_START = new Position(7.5, 9.5);
 
   @Test
   void a_tap_on_the_story_mode_starts_level_one_with_the_arcade_music() {
@@ -4159,15 +4159,55 @@ class PlayGameTest {
   }
 
   @Test
+  void level_one_starts_facing_south() {
+    startStory();
+
+    assertThat(stage.heading().direction().degrees()).isCloseTo(180, within(1e-9));
+    game.onFingerDown(0, TOP_EDGE, SCREEN);
+    walkFrames(10);
+    assertThat(stage.listener().aheadMeters())
+        .isCloseTo(STORY_START.aheadMeters() - 1, within(1e-9));
+  }
+
+  @Test
+  void level_one_still_faces_south_after_the_pause() {
+    startStory();
+    twoFingerTap(game);
+
+    continueFromThePause();
+    game.onFingerDown(0, TOP_EDGE, SCREEN);
+    walkFrames(10);
+
+    assertThat(stage.heading().direction().degrees()).isCloseTo(180, within(1e-9));
+    assertThat(stage.listener().aheadMeters())
+        .isCloseTo(STORY_START.aheadMeters() - 1, within(1e-9));
+  }
+
+  @Test
+  void retry_of_level_one_faces_south_again() {
+    startStory();
+    walkFacing(-90, 1000);
+    walkFacing(0, 9000);
+    biteToDeath();
+    clock.advance(5000);
+    game.onFrame();
+
+    touch(game, tap());
+
+    assertThat(stage.listener()).isEqualTo(STORY_START);
+    assertThat(stage.heading().direction().degrees()).isCloseTo(180, within(1e-9));
+  }
+
+  @Test
   void holding_the_top_edge_walks_and_the_listener_follows() {
     startStory();
 
     game.onFingerDown(0, TOP_EDGE, SCREEN);
     walkFrames(10);
 
-    assertThat(stage.listener().aheadMeters()).isCloseTo(1.5, within(1e-9));
+    assertThat(stage.listener().aheadMeters()).isCloseTo(8.5, within(1e-9));
 
-    walkFrames(10);
+    walkFrames(30);
 
     assertThat(stage.hums()).isNotEmpty();
   }
@@ -4195,8 +4235,8 @@ class PlayGameTest {
     game.onFingerDown(0, BOTTOM_EDGE, SCREEN);
     walkFrames(10);
 
-    assertThat(stage.listener().aheadMeters()).isCloseTo(1.0, within(1e-9));
-    assertThat(stage.listener().rightMeters()).isCloseTo(1.5, within(1e-9));
+    assertThat(stage.listener().aheadMeters()).isCloseTo(9.0, within(1e-9));
+    assertThat(stage.listener().rightMeters()).isCloseTo(7.5, within(1e-9));
   }
 
   @Test
@@ -4405,6 +4445,7 @@ class PlayGameTest {
     walkFacing(0, 9000);
     shootUntilHeard(90, Sound.ZOMBIE_DEATH, Sound.UNICORN_SNORT);
     walkFacing(90, 9000);
+    walkFacing(180, 1000);
 
     assertThat(stage.ambience()).isEmpty();
   }
@@ -4438,6 +4479,7 @@ class PlayGameTest {
     walkFacing(0, 9000);
     shootUntilHeard(90, Sound.ZOMBIE_DEATH, Sound.UNICORN_SNORT);
     walkFacing(90, 9000);
+    walkFacing(180, 1000);
 
     assertThat(music.calls())
         .containsExactly("play MENU", "play BRIEFING", "play ARCADE", "stop", "play BRIEFING");
@@ -4813,6 +4855,7 @@ class PlayGameTest {
       walkFrames(1);
     }
     walkFacing(90, 9000);
+    walkFacing(180, 1000);
     assertThat(speaker.lastSpoken()).endsWith("Tippe, um Level 2 zu starten.");
   }
 
@@ -4853,6 +4896,7 @@ class PlayGameTest {
     walkFacing(0, 9000);
     shootUntilHeard(90, Sound.ZOMBIE_DEATH, Sound.UNICORN_SNORT);
     walkFacing(90, 9000);
+    walkFacing(180, 1000);
   }
 
   private void startStory() {

@@ -30,6 +30,7 @@ TODO-List
 - Idee: Fehlversuch am Tresor macht Lärm und lockt Zombies an.
 DONE
 ----------------------------------------------------------------------------------------------------------------------------------
+x Level 1 um 180° drehen, damit es besser ins Layout des Hauses passt.
 x Tresor-Rätsel: eigener Screen, Spiel steht still, Rotor-Geste mit zwei Fingern, 40 Zahlen à 6°, drei zufällige
   Zahlen, die richtige rastet hörbar ein, Umkehr der Drehrichtung legt fest (Rückfall: Tippen), Fehlversuch setzt
   zurück, Wisch nach unten verlässt. Zuerst in einem winzigen Testlevel, erreichbar über Spiel laden.
@@ -243,4 +244,3 @@ m Musik für Startscreens ändern.
   in dem ein Rätsel zu lösen ist.
 - Sirene / Alarmanlage im 5. Level mit Autos auf den Straßen, 3 Zombies direkt zu Beginn und einer hinter einem Auto
   versteckt.
-- Level 1 um 180° drehen, damit es besser ins Layout des Hauses passt.

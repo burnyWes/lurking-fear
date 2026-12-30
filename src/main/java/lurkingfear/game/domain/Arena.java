@@ -28,20 +28,32 @@ public final class Arena {
   private static final char DRAWN_FLOOR = '0';
   private static final char DRAWN_WALL = ' ';
   private static final List<String> STORY_LEVEL_ONE =
-      List.of("00000000ZE", "0", "0", "0", "0", "0", "0", "000", "000", "0P0");
+      List.of(
+          "     00P0",
+          "     0000",
+          "     0000",
+          "     0000",
+          "     0000",
+          "        0",
+          "        0",
+          "        0",
+          "E       0",
+          "Z00000000");
   private static final List<Fixture> STORY_LEVEL_ONE_FIXTURES =
       List.of(
-          Fixture.window(new Tile(2, 9), WallFace.Side.NORTH),
           Fixture.window(new Tile(6, 9), WallFace.Side.NORTH),
-          Fixture.window(new Tile(0, 6), WallFace.Side.WEST),
-          Fixture.window(new Tile(0, 2), WallFace.Side.WEST),
-          Fixture.window(new Tile(1, 0), WallFace.Side.SOUTH),
-          Fixture.neonTube(new Tile(4, 9)),
-          Fixture.neonTube(new Tile(9, 9)),
-          Fixture.neonTube(new Tile(0, 4)),
-          Fixture.neonTube(new Tile(0, 1)),
-          Fixture.neonTube(new Tile(2, 1)),
-          Fixture.drip(new Tile(0, 9)));
+          Fixture.window(new Tile(8, 7), WallFace.Side.EAST),
+          Fixture.window(new Tile(8, 2), WallFace.Side.EAST),
+          Fixture.window(new Tile(2, 0), WallFace.Side.SOUTH),
+          Fixture.window(new Tile(6, 0), WallFace.Side.SOUTH),
+          Fixture.neonTube(new Tile(6, 8)),
+          Fixture.neonTube(new Tile(7, 8)),
+          Fixture.neonTube(new Tile(6, 6)),
+          Fixture.neonTube(new Tile(7, 6)),
+          Fixture.neonTube(new Tile(8, 1)),
+          Fixture.neonTube(new Tile(4, 0)),
+          Fixture.neonTube(new Tile(0, 0)),
+          Fixture.drip(new Tile(8, 0)));
   private static final List<String> STORY_LEVEL_TWO =
       List.of(
           "   E000000",

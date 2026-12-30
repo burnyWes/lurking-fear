@@ -80,4 +80,11 @@ class StoryLevelTest {
                     PasswordStroke.DOWN)))
         .isEqualTo(Optional.empty());
   }
+
+  @Test
+  void level_one_starts_facing_south_and_the_others_north() {
+    assertThat(StoryLevel.ONE.startFacing()).isEqualTo(CompassDirection.SOUTH);
+    assertThat(StoryLevel.TWO.startFacing()).isEqualTo(CompassDirection.NORTH);
+    assertThat(StoryLevel.SAFE_TEST.startFacing()).isEqualTo(CompassDirection.NORTH);
+  }
 }

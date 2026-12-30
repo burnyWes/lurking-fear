@@ -26,6 +26,13 @@ public enum StoryLevel {
     };
   }
 
+  public CompassDirection startFacing() {
+    return switch (this) {
+      case ONE -> CompassDirection.SOUTH;
+      case TWO, SAFE_TEST -> CompassDirection.NORTH;
+    };
+  }
+
   public Optional<StoryLevel> next() {
     return switch (this) {
       case ONE -> Optional.of(TWO);

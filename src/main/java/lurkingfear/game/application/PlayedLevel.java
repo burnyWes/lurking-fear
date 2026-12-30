@@ -2,6 +2,7 @@ package lurkingfear.game.application;
 
 import java.util.Objects;
 import java.util.Optional;
+import lurkingfear.game.domain.CompassDirection;
 import lurkingfear.game.domain.GeneratedLevel;
 import lurkingfear.game.domain.Loadout;
 import lurkingfear.game.domain.Moment;
@@ -24,6 +25,10 @@ sealed interface PlayedLevel {
       case Story story -> Round.story(story.level(), now, randomness, loadout);
       case Random random -> Round.random(random.level(), now, randomness);
     };
+  }
+
+  default CompassDirection startFacing() {
+    return this instanceof Story story ? story.level().startFacing() : CompassDirection.NORTH;
   }
 
   default Music music() {

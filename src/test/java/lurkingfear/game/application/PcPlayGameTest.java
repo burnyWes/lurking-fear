@@ -351,7 +351,7 @@ class PcPlayGameTest {
     frames(10);
     Position walked = stage.listener();
 
-    assertThat(walked.aheadMeters()).isGreaterThan(start.aheadMeters());
+    assertThat(walked.aheadMeters()).isLessThan(start.aheadMeters());
 
     game.onKeyReleased(Key.ARROW_UP);
     frames(5);
@@ -369,7 +369,7 @@ class PcPlayGameTest {
     frames(5);
     game.onKeyReleased(Key.ARROW_DOWN);
 
-    assertThat(stage.listener().aheadMeters()).isLessThan(ahead.aheadMeters());
+    assertThat(stage.listener().aheadMeters()).isGreaterThan(ahead.aheadMeters());
   }
 
   @Test

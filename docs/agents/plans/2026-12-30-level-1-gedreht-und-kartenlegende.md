@@ -211,10 +211,10 @@ Level 1 wird nach der neuen Zeichnung gebaut und gedreht, und der Spieler blickt
 Start ins Level.
 
 **Aufgaben**:
-- [ ] `HeadingReferenceTest`: fehlschlagender Test, dass eine Referenz mit Weltrichtung
+- [x] `HeadingReferenceTest`: fehlschlagender Test, dass eine Referenz mit Weltrichtung
   `SOUTH` die Gerätelage beim Start als 180° liefert und eine Drehung um 90° nach rechts
   als 270°. Ein weiterer Test hält fest, dass der bisherige Konstruktor Norden bedeutet.
-- [ ] `HeadingReference` um `CompassDirection worldFront` erweitern:
+- [x] `HeadingReference` um `CompassDirection worldFront` erweitern:
   ```java
   public record HeadingReference(Angle startFacing, CompassDirection worldFront) {
     public HeadingReference(Angle startFacing) {
@@ -226,41 +226,41 @@ Start ins Level.
     }
   }
   ```
-- [ ] `Angle.plus` gibt es noch nicht (nur `minus`, `opposite`, `reducedBy`): zuerst
+- [x] `Angle.plus` gibt es noch nicht (nur `minus`, `opposite`, `reducedBy`): zuerst
   ein Test in `AngleTest`, dann `plus` passend zu `minus` anlegen.
-- [ ] `StoryLevelTest`: fehlschlagender Test, dass `ONE` nach `SOUTH` blickt und `TWO`
+- [x] `StoryLevelTest`: fehlschlagender Test, dass `ONE` nach `SOUTH` blickt und `TWO`
   sowie `SAFE_TEST` nach `NORTH`. Danach `StoryLevel.startFacing()` umsetzen.
-- [ ] `PlayedLevel.startFacing()`: `Story` liefert `level().startFacing()`, alle anderen
+- [x] `PlayedLevel.startFacing()`: `Story` liefert `level().startFacing()`, alle anderen
   Modi `NORTH`.
-- [ ] `PlayGameTest`: fehlschlagender Test, dass nach dem Start von Level 1 ohne Drehung
+- [x] `PlayGameTest`: fehlschlagender Test, dass nach dem Start von Level 1 ohne Drehung
   des Geräts der Spieler beim Laufen nach Süden geht (Position sinkt in der Zeile). Ein
   weiterer Test zeigt, dass das nach der Rückkehr aus der Pause und nach „Erneut
   versuchen“ weiter gilt. Ein dritter Test zeigt, dass Level 2 weiter nach Norden
   startet.
-- [ ] `PlayGame`: `fixFront` bekommt eine Variante mit Weltrichtung, `startRound` ruft
+- [x] `PlayGame`: `fixFront` bekommt eine Variante mit Weltrichtung, `startRound` ruft
   sie mit `chosen.startFacing()` auf. Die übrigen Aufrufe von `fixFront()` bleiben.
-- [ ] `ArenaTest`: die Tests zu Level 1 auf die neue Karte umziehen. Gleiche Absicht,
+- [x] `ArenaTest`: die Tests zu Level 1 auf die neue Karte umziehen. Gleiche Absicht,
   neue Koordinaten: Laufen gegen Wände und Ecken, Wandsummen im Gang, Raumkacheln,
   Laufwege, `fixtures()` mit der vollständigen neuen Liste.
-- [ ] `Arena.STORY_LEVEL_ONE` und `STORY_LEVEL_ONE_FIXTURES` auf die gedrehte Karte
+- [x] `Arena.STORY_LEVEL_ONE` und `STORY_LEVEL_ONE_FIXTURES` auf die gedrehte Karte
   setzen (Zielbild oben, Raumelemente laut Akzeptanzkriterien).
-- [ ] `ZombieTest`, `StoryRoundTest` und `PlayGameTest` (unter anderem
+- [x] `ZombieTest`, `StoryRoundTest` und `PlayGameTest` (unter anderem
   `ambienceAround` bei Zeile 4422) auf die neuen Koordinaten umstellen. Wo ein Test nur
   einen Gang oder eine Sichtlinie braucht, die neue Lage im Gang in Spalte 8 oder
   Zeile 0 nehmen.
-- [ ] `docs/design.md`, Abschnitt „Level 1“: Kartenkopie entfernen, auf
+- [x] `docs/design.md`, Abschnitt „Level 1“: Kartenkopie entfernen, auf
   `docs/levels/level-1.md` verweisen. „blickt nach Norden“ ersetzen durch: Der Spieler
   startet in der Mitte von P und blickt in die Startrichtung des Levels
   (`StoryLevel.startFacing`), „vorne“ wird beim Start festgelegt. Die Neonröhre hängt
   nicht mehr über dem Ausgang, der Satz dazu entfällt.
-- [ ] `docs/design.md`, Abschnitt „Storymodus“: „Ein weiteres Level braucht nur einen
+- [x] `docs/design.md`, Abschnitt „Storymodus“: „Ein weiteres Level braucht nur einen
   neuen Wert in `StoryLevel` und eine Karte in `Arena`“ um die Startrichtung ergänzen.
 
 **Automatisierte Verifikation**:
-- [ ] `HeadingReferenceTest`, `StoryLevelTest`, `ArenaTest`, `ZombieTest`,
+- [x] `HeadingReferenceTest`, `StoryLevelTest`, `ArenaTest`, `ZombieTest`,
   `StoryRoundTest`, `PlayGameTest` laufen grün.
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün (inklusive Architekturtest).
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün (inklusive Architekturtest).
 
 **Manuelle Verifikation**:
 - [ ] Level 1 starten: Geradeaus laufen führt in den Raum, der Gang liegt vorne rechts.
@@ -274,7 +274,7 @@ Abhängigkeiten: Phase 1
 Die Lesart steht einmal in der Legende, die Level-Dateien enthalten nur noch das Level.
 
 **Aufgaben**:
-- [ ] `docs/levels/legende.md` anlegen mit:
+- [x] `docs/levels/legende.md` anlegen mit:
   - Aufbau einer Level-Datei: Layout, Positionierung, Erläuterungen, jeweils mit Linie
     und Überschrift.
   - Lesart: Norden oben, unterste Kartenzeile = Zeile 0, linke Kachelspalte = Spalte 0,
@@ -295,35 +295,44 @@ Die Lesart steht einmal in der Legende, die Level-Dateien enthalten nur noch das
     `level-1.md` → `Arena.storyLevelOne()`; `level-2.md` → `Arena.storyLevelTwo()`;
     `safe-test.md` → `Arena.storySafeTest()`; `zufall.md` → `MazeGenerator.generate`;
     Startrichtung → `StoryLevel.startFacing()`.
-- [ ] `docs/levels/level-1.md` exakt wie im Zielbild.
-- [ ] `docs/levels/level-2.md` ins neue Format: Layout mit `W` statt `T`, Positionierung,
+- [x] `docs/levels/level-1.md` exakt wie im Zielbild.
+- [x] `docs/levels/level-2.md` ins neue Format: Layout mit `W` statt `T`, Positionierung,
   „Blick beim Start: Norden“. Die Koordinatenlisten, die Sätze zur Sackgasse und zu den
   zwei Wegen und die Zombie-Liste fallen weg.
-- [ ] `docs/levels/safe-test.md` ins neue Format, Erläuterung: erreichbar nur über
+- [x] `docs/levels/safe-test.md` ins neue Format, Erläuterung: erreichbar nur über
   „Spiel laden“ mit dem Passwort unten, unten, oben, oben.
-- [ ] `docs/levels/tutorial.md` ins neue Format. Erläuterungen: Es steht immer nur ein
+- [x] `docs/levels/tutorial.md` ins neue Format. Erläuterungen: Es steht immer nur ein
   Zombie im Raum, er bewegt sich nicht; die Z-Felder sind die Plätze der Reihe nach,
   von unten nach oben, 5 s nach jedem Tod; nach 5 Zombies geschafft, kein Ausgang.
-- [ ] `docs/levels/arcade.md` ins neue Format. Erläuterungen: Start genau auf der Ecke
+- [x] `docs/levels/arcade.md` ins neue Format. Erläuterungen: Start genau auf der Ecke
   zwischen (9, 9), (10, 9), (9, 10) und (10, 10), P steht auf (10, 10); Gegner erscheinen
   gemischt in zufälliger Richtung 0,5 m vor dem Rand nach dem Arcade-Zeitplan; kein
   Ausgang.
-- [ ] `docs/levels/zufall.md`: Beispiel-Level auf Layout und Positionierung umstellen
+- [x] `docs/levels/zufall.md`: Beispiel-Level auf Layout und Positionierung umstellen
   (Raumkacheln `R` bleiben als Erläuterung des Beispiels), `W` statt `T`, eigene
   Zeichenliste durch Verweis auf `legende.md` ersetzen; Generatorregeln und Ranking
   unverändert. Schritt 6.3 spricht weiter von „Tropfen“.
-- [ ] `docs/design.md`, Abschnitt „Storymodus“: Der Satz über die Zeichnungen in
+- [x] `docs/design.md`, Abschnitt „Storymodus“: Der Satz über die Zeichnungen in
   `docs/levels/` nennt Layout, Positionierung und Erläuterungen sowie `legende.md`.
 
 **Automatisierte Verifikation**:
-- [ ] `docs/levels/legende.md` existiert.
-- [ ] In `docs/levels/*.md` kommt keine Zeile mehr vor, die mit `Zeile ` beginnt, und
+- [x] `docs/levels/legende.md` existiert.
+- [x] In `docs/levels/*.md` kommt keine Zeile mehr vor, die mit `Zeile ` beginnt, und
   kein `Spalte 0` als Beschriftung (`grep`).
-- [ ] Jede Level-Datei außer `zufall.md` enthält `## Layout`, `## Positionierung` und
+- [x] Jede Level-Datei außer `zufall.md` enthält `## Layout`, `## Positionierung` und
   genau eine Zeile `Blick beim Start:` (`grep`).
-- [ ] `gradlew build` läuft grün.
+- [x] `gradlew build` läuft grün.
 
 ## Notizen zur Umsetzung
+
+- Das Zielbild von `level-1.md` war ab Zeile 1 aufwärts um ein Zeichen nach links
+  verrutscht und zeigte die Neonröhren im Raum als `N N 0 0`. Umgesetzt ist die Lage aus
+  den Akzeptanzkriterien ((6, 8), (7, 8), (6, 6), (7, 6)) mit durchgehend gleicher
+  Spaltenausrichtung. Die Karten stehen in Codeblöcken, damit Markdown sie nicht umbricht.
+- Auch der Abschnitt „Raumklänge“ in `design.md` enthielt eine Kopie der Level-1-Karte;
+  sie ist durch die allgemeinen Regeln und den Verweis auf `docs/levels/` ersetzt.
+- „Level 2 startet weiter nach Norden“ deckt der bestehende Test
+  `after_level_one_a_tap_starts_level_two_with_the_arcade_music` ab (Blickrichtung 0°).
 
 ## Verweise
 

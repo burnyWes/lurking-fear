@@ -19,9 +19,9 @@ class ZombieTest {
   private static final ZombieRevival ALWAYS_AFTER_TEN_SECONDS =
       new ZombieRevival(1.0, new Milliseconds(10_000), new Milliseconds(10_000), 2, 1, 4);
 
-  private static final Position LEVEL_ONE_START = new Position(1.5, 0.5);
-  private static final Position LEVEL_ONE_ZOMBIE = new Position(8.5, 9.5);
-  private static final Position LEVEL_ONE_CORNER = new Position(0.5, 9.5);
+  private static final Position LEVEL_ONE_START = new Position(7.5, 9.5);
+  private static final Position LEVEL_ONE_ZOMBIE = new Position(0.5, 0.5);
+  private static final Position LEVEL_ONE_CORNER = new Position(8.5, 0.5);
 
   private final FixedRandomness randomness = new FixedRandomness(0);
   private final Zombie zombie =
@@ -447,15 +447,15 @@ class ZombieTest {
     sleeper.hunt(LEVEL_ONE_CORNER, levelOne, after(1000));
     sleeper.hunt(LEVEL_ONE_START, levelOne, after(3000));
 
-    assertThat(sleeper.position()).isEqualTo(new Position(7.5, 9.5));
+    assertThat(sleeper.position()).isEqualTo(new Position(1.5, 0.5));
     assertThat(sleeper.soundsDue(after(3000), randomness))
-        .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, new Position(7.5, 9.5)));
+        .contains(SoundCue.at(Sound.ZOMBIE_SHUFFLE_1, new Position(1.5, 0.5)));
   }
 
   @Test
   void an_awake_zombie_walks_around_the_corner_and_bites() {
     Zombie walker = levelOneZombie();
-    Position prey = new Position(0.5, 7.5);
+    Position prey = new Position(8.5, 2.5);
     walker.hunt(LEVEL_ONE_CORNER, levelOne, APPEARED);
 
     Optional<Bite> bite = Optional.empty();
@@ -479,13 +479,13 @@ class ZombieTest {
   @Test
   void a_shove_in_the_corridor_slides_along_the_wall() {
     Zombie walker =
-        wokenUp(Zombie.appear(new Position(0.5, 6.5), ZombieKind.arcade(), APPEARED, randomness));
+        wokenUp(Zombie.appear(new Position(8.5, 3.5), ZombieKind.arcade(), APPEARED, randomness));
 
-    Stride recoil = walker.shoveAwayFrom(new Position(0.7, 4.5), levelOne, after(1000));
+    Stride recoil = walker.shoveAwayFrom(new Position(8.3, 5.5), levelOne, after(1000));
 
     assertThat(walker.position()).isEqualTo(recoil.reached());
-    assertThat(walker.position().rightMeters()).isCloseTo(0.3, within(1e-9));
-    assertThat(walker.position().aheadMeters()).isGreaterThan(9.4);
+    assertThat(walker.position().rightMeters()).isCloseTo(8.7, within(1e-9));
+    assertThat(walker.position().aheadMeters()).isLessThan(0.6);
     assertThat(recoil.blocked()).isTrue();
   }
 

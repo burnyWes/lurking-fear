@@ -93,13 +93,13 @@ class RoundRulesTest {
   }
 
   @Test
-  void the_story_starts_in_the_middle_of_the_bottom_room_and_walks_one_meter_per_second() {
+  void the_story_starts_in_the_middle_of_its_start_tile_and_walks_one_meter_per_second() {
     RoundRules story = RoundRules.story(StoryLevel.ONE);
 
     assertThat(story.arena()).isEqualTo(Arena.storyLevelOne());
-    assertThat(story.player()).isEqualTo(new Position(1.5, 0.5));
+    assertThat(story.player()).isEqualTo(new Position(7.5, 9.5));
     assertThat(story.walkingPace()).contains(new Speed(1));
-    assertThat(story.exit()).contains(new Tile(9, 9));
+    assertThat(story.exit()).contains(new Tile(0, 1));
   }
 
   @Test
@@ -108,7 +108,7 @@ class RoundRulesTest {
 
     assertThat(story.zombies()).isEqualTo(RISING_ARCADE_ZOMBIES);
     assertThat(story.enemySpawn())
-        .isEqualTo(new SpawnPoint.InSequence(List.of(new Position(8.5, 9.5))));
+        .isEqualTo(new SpawnPoint.InSequence(List.of(new Position(0.5, 0.5))));
     assertThat(story.schedule())
         .isEqualTo(
             SpawnSchedule.only(EnemyKind.ZOMBIE, 1, new Milliseconds(0), new Milliseconds(0)));
