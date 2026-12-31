@@ -4519,7 +4519,7 @@ class PlayGameTest {
             "play MENU", "play BRIEFING", "play ARCADE", "stop", "play BRIEFING", "play ARCADE");
     assertThat(stage.listener()).isEqualTo(LEVEL_TWO_START);
     assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
-    assertThat(stage.heading().direction().degrees()).isCloseTo(0, within(1e-9));
+    assertThat(stage.heading().direction().degrees()).isCloseTo(180, within(1e-9));
   }
 
   @Test
@@ -4549,8 +4549,7 @@ class PlayGameTest {
     startStory();
     finishLevelOne();
     startLevelTwo();
-    walkAlong(LEVEL_TWO_ROUTE.subList(0, 2));
-    walkTo(new Position(8.5, 5.5));
+    walkAlong(LEVEL_TWO_ROUTE.subList(0, 4));
 
     biteToDeath();
     clock.advance(5000);
@@ -4748,8 +4747,7 @@ class PlayGameTest {
     enterLevelTwoPassword();
     heading.turnTo(FRONT);
     touch(game, tap());
-    walkAlong(LEVEL_TWO_ROUTE.subList(0, 2));
-    walkTo(new Position(8.5, 5.5));
+    walkAlong(LEVEL_TWO_ROUTE.subList(0, 4));
     biteToDeath();
     clock.advance(5000);
     game.onFrame();
@@ -4809,7 +4807,7 @@ class PlayGameTest {
               ControlScheme.TOUCH)
           .spoken()
           .text();
-  private static final Position LEVEL_TWO_START = new Position(1.5, 0.5);
+  private static final Position LEVEL_TWO_START = new Position(1.5, 2.5);
 
   @Test
   void level_two_starts_with_the_weapon_magazine_and_health_left_at_the_end_of_level_one() {
@@ -4871,12 +4869,15 @@ class PlayGameTest {
 
   private static final List<Position> LEVEL_TWO_ROUTE =
       List.of(
-          new Position(1.5, 1.5),
-          new Position(8.5, 1.5),
-          new Position(8.5, 10.5),
-          new Position(9.5, 10.5),
-          new Position(9.5, 13.5),
-          new Position(3.5, 13.5));
+          new Position(1.5, 0.5),
+          new Position(9.5, 0.5),
+          new Position(9.5, 4.5),
+          new Position(8.5, 4.5),
+          new Position(8.5, 9.5),
+          new Position(9.5, 9.5),
+          new Position(9.5, 12.5),
+          new Position(3.5, 12.5),
+          new Position(3.5, 11.5));
 
   private void walkTo(Position target) {
     game.onFingerDown(0, TOP_EDGE, SCREEN);
@@ -4885,7 +4886,9 @@ class PlayGameTest {
       if (here.distanceTo(target).meters() < 0.1 || display.lastScreen() instanceof RecordScreen) {
         break;
       }
-      heading.turnTo(FRONT + here.bearingTo(target).degrees());
+      double turnInTheWorld =
+          here.bearingTo(target).degrees() - stage.heading().direction().degrees();
+      heading.turnTo(heading.currentFacing().degrees() + turnInTheWorld);
       walkFrames(1);
     }
     releaseTopEdge(game);

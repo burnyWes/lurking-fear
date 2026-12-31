@@ -82,9 +82,9 @@ class StoryLevelTest {
   }
 
   @Test
-  void level_one_starts_facing_south_and_the_others_north() {
+  void level_one_and_level_two_start_facing_south_and_the_safe_test_north() {
     assertThat(StoryLevel.ONE.startFacing()).isEqualTo(CompassDirection.SOUTH);
-    assertThat(StoryLevel.TWO.startFacing()).isEqualTo(CompassDirection.NORTH);
+    assertThat(StoryLevel.TWO.startFacing()).isEqualTo(CompassDirection.SOUTH);
     assertThat(StoryLevel.SAFE_TEST.startFacing()).isEqualTo(CompassDirection.NORTH);
   }
 }

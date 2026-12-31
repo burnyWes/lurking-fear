@@ -56,8 +56,8 @@ public final class Arena {
           Fixture.drip(new Tile(8, 0)));
   private static final List<String> STORY_LEVEL_TWO =
       List.of(
-          "   E000000",
-          "      Z  0",
+          "   0000000",
+          "   E  Z  0",
           "         0",
           "        000Z",
           "        0000",
@@ -65,26 +65,30 @@ public final class Arena {
           "        0  0",
           "        0  0",
           "  Z000000000",
-          "        0",
-          "        0",
-          "000     0",
-          "000000000",
-          "0P0");
+          "         0",
+          " P       0",
+          "000      0",
+          "0000000000");
   private static final List<Fixture> STORY_LEVEL_TWO_FIXTURES =
       List.of(
-          Fixture.window(new Tile(0, 1), WallFace.Side.WEST),
-          Fixture.window(new Tile(5, 1), WallFace.Side.SOUTH),
-          Fixture.window(new Tile(2, 5), WallFace.Side.WEST),
-          Fixture.window(new Tile(11, 9), WallFace.Side.EAST),
-          Fixture.window(new Tile(6, 13), WallFace.Side.NORTH),
-          Fixture.neonTube(new Tile(4, 1)),
-          Fixture.neonTube(new Tile(8, 3)),
-          Fixture.neonTube(new Tile(5, 5)),
-          Fixture.neonTube(new Tile(10, 9)),
-          Fixture.neonTube(new Tile(9, 12)),
-          Fixture.neonTube(new Tile(7, 13)),
-          Fixture.drip(new Tile(2, 2)),
-          Fixture.drip(new Tile(11, 7)));
+          Fixture.window(new Tile(6, 12), WallFace.Side.NORTH),
+          Fixture.window(new Tile(9, 12), WallFace.Side.EAST),
+          Fixture.window(new Tile(11, 8), WallFace.Side.EAST),
+          Fixture.window(new Tile(11, 4), WallFace.Side.EAST),
+          Fixture.window(new Tile(9, 0), WallFace.Side.EAST),
+          Fixture.window(new Tile(1, 0), WallFace.Side.SOUTH),
+          Fixture.window(new Tile(5, 0), WallFace.Side.SOUTH),
+          Fixture.neonTube(new Tile(7, 12)),
+          Fixture.neonTube(new Tile(9, 11)),
+          Fixture.neonTube(new Tile(9, 8)),
+          Fixture.neonTube(new Tile(5, 4)),
+          Fixture.neonTube(new Tile(8, 4)),
+          Fixture.neonTube(new Tile(9, 2)),
+          Fixture.neonTube(new Tile(3, 0)),
+          Fixture.neonTube(new Tile(7, 0)),
+          Fixture.drip(new Tile(11, 6)),
+          Fixture.drip(new Tile(2, 4)),
+          Fixture.drip(new Tile(2, 1)));
   private static final List<String> STORY_SAFE_TEST = List.of("T000E", "0   0", "P   0");
 
   private final Set<Tile> floor;

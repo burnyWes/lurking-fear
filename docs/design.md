@@ -217,7 +217,7 @@ Layout, Positionierung und gegebenenfalls Erläuterungen. Die Lesart steht einma
   (`StoryLevel.startFacing`, bei Level 1 Süden), „vorne“ wird beim Start festgelegt
   (`HeadingReference` mit Weltrichtung, seit LF-046). Das gilt auch für „Erneut
   versuchen“; die Rückkehr aus der Pause stellt dieses „vorne“ wieder her. Alle anderen
-  Modi und Levels starten mit Blick nach Norden. Musik wie im Arcade-Modus.
+  Modi und Levels starten mit Blick nach Norden, außer Level 2. Musik wie im Arcade-Modus.
 - Startbildschirm „Level 1 — Der 13. Stock“ (siehe „Startbildschirme“). Ein Wisch nach
   oben im Level nennt nur den Status, wie im Arcade (seit LF-032, davor zuerst „Oberen
   Rand gedrückt halten läuft,“ und die Gesten).
@@ -226,6 +226,7 @@ Layout, Positionierung und gegebenenfalls Erläuterungen. Die Lesart steht einma
 
 - Karte und Raumelemente stehen nur in `docs/levels/level-2.md` (`Arena.storyLevelTwo`).
   Der Nutzer erkundet das Level blind, deshalb beschreibt dieses Dokument den Aufbau nicht.
+- Der Spieler startet mit Blick nach Süden (`StoryLevel.startFacing`).
 - Drei Arcade-Zombies, je einer auf jedem Z-Feld. Jeder schläft, bis er den Spieler sieht.
   Weitere Gegner erscheinen nicht.
 - Musik, Ausgang, Laufen, Wandsummen und Raumklänge wie in Level 1.
