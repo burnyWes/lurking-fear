@@ -132,6 +132,16 @@ public final class Round {
     return rules.arena().wallHumsAround(player);
   }
 
+  public List<WindowGlow> windowGlows(Heading heading) {
+    if (!allowsWalking()) {
+      return List.of();
+    }
+    return rules.arena().windowsInSightOf(player).stream()
+        .map(window -> WindowGlow.of(window, player, heading))
+        .flatMap(Optional::stream)
+        .toList();
+  }
+
   public List<AmbientSound> ambience() {
     if (!allowsWalking()) {
       return List.of();

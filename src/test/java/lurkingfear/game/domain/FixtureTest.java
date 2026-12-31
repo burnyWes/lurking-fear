@@ -22,6 +22,14 @@ class FixtureTest {
   }
 
   @Test
+  void a_window_reaches_forty_centimeters_to_both_sides_along_its_wall_edge() {
+    assertThat(Fixture.window(new Tile(1, 1), WallFace.Side.NORTH).windowEdges())
+        .containsExactly(new Position(1.1, 2.0), new Position(1.9, 2.0));
+    assertThat(Fixture.window(new Tile(1, 1), WallFace.Side.EAST).windowEdges())
+        .containsExactly(new Position(2.0, 1.1), new Position(2.0, 1.9));
+  }
+
+  @Test
   void a_neon_tube_and_a_drip_lie_in_the_middle_of_their_tile() {
     assertThat(Fixture.neonTube(new Tile(1, 9)).spot()).isEqualTo(new Position(1.5, 9.5));
     assertThat(Fixture.drip(TOP_LEFT).spot()).isEqualTo(new Position(0.5, 9.5));

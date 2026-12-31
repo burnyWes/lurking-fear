@@ -202,34 +202,34 @@ Abhängigkeiten: keine
 Jedes sichtbare Flackern einer Neonröhre blitzt im Takt der Knackser in Richtung der Röhre auf.
 
 **Aufgaben**:
-- [ ] `domain/ScreenBearingTest` (zuerst rot): vorne ergibt 0,5, links 0, rechts 1, 45° rechts 0,75. Die Sichtbarkeit ist 1 bis 90°, 0,5 bei 100° und 0 ab 110°.
-- [ ] `domain/ScreenBearing.java` anlegen und `WallShade` darauf umstellen. `WallShadeTest` bleibt grün.
-- [ ] `domain/SoundTest` (zuerst rot): `NEON_FLICKER_1.flickerPeaks()` ist `[50]`, `NEON_FLICKER_2` ist `[50, 370, 920]`, `PISTOL_SHOT` ist leer. Danach `Sound.flickerPeaks()` ergänzen.
-- [ ] `domain/TubeFlickerTest` (zuerst rot). Der Spieler steht im Ursprung und blickt nach Norden:
+- [x] `domain/ScreenBearingTest` (zuerst rot): vorne ergibt 0,5, links 0, rechts 1, 45° rechts 0,75. Die Sichtbarkeit ist 1 bis 90°, 0,5 bei 100° und 0 ab 110°.
+- [x] `domain/ScreenBearing.java` anlegen und `WallShade` darauf umstellen. `WallShadeTest` bleibt grün.
+- [x] `domain/SoundTest` (zuerst rot): `NEON_FLICKER_1.flickerPeaks()` ist `[50]`, `NEON_FLICKER_2` ist `[50, 370, 920]`, `PISTOL_SHOT` ist leer. Danach `Sound.flickerPeaks()` ergänzen.
+- [x] `domain/TubeFlickerTest` (zuerst rot). Der Spieler steht im Ursprung und blickt nach Norden:
   - Eine Röhre direkt vorne mit voller Lautstärke ergibt Mitte 0,5, Breite 0,6 und Deckkraft 0,5.
   - Mit Lautstärke 0,5 ergibt sie Breite 0,4 und Deckkraft 0,25.
   - Eine Röhre bei 100° rechts ergibt Mitte 1,0 und die halbe Deckkraft.
   - Liegt die Röhre hinten, ist der Cue `muffled` oder ist der Klang kein Flackern, ist das Ergebnis leer.
   - Die Spitzen werden vom `Sound` übernommen.
-- [ ] `domain/TubeFlicker.java` anlegen, bis der Test grün ist.
-- [ ] `domain/Display.java`: `flicker(TubeFlicker)` ergänzen. `RecordingDisplay` bekommt `flickers()`.
-- [ ] `PlayGameTest` (zuerst rot):
+- [x] `domain/TubeFlicker.java` anlegen, bis der Test grün ist.
+- [x] `domain/Display.java`: `flicker(TubeFlicker)` ergänzen. `RecordingDisplay` bekommt `flickers()`.
+- [x] `PlayGameTest` (zuerst rot):
   - In einem Testlevel mit einer Röhre vor dem Spieler blitzt es, sobald das erste Flackern fällig ist.
   - Mit einer Wand dazwischen blitzt es nicht.
   - Muster für die Zeitsteuerung: vorhandene Tests zu Flacker- und Tropfklängen.
-- [ ] `application/SeenSoundStage.play`: `TubeFlicker.of(...)` an `display.flicker` geben.
-- [ ] `PageDisplay.flicker` → `PageEffects.flicker`. Dazu kommen `#tubes`, die Klasse `.tube`, die Animation mit mehreren Spitzen und das Abbrechen in `clear()`.
-- [ ] `index.html`: `#tubes` zwischen `#shades` und `#muzzle` einfügen und das CSS für `#tubes` und `.tube` ergänzen.
-- [ ] `PageLayoutTest`:
+- [x] `application/SeenSoundStage.play`: `TubeFlicker.of(...)` an `display.flicker` geben.
+- [x] `PageDisplay.flicker` → `PageEffects.flicker`. Dazu kommen `#tubes`, die Klasse `.tube`, die Animation mit mehreren Spitzen und das Abbrechen in `clear()`.
+- [x] `index.html`: `#tubes` zwischen `#shades` und `#muzzle` einfügen und das CSS für `#tubes` und `.tube` ergänzen.
+- [x] `PageLayoutTest`:
   - `the_surface_holds_the_effects` um `TUBES_ID` erweitern.
   - Neuer Test `the_tube_flickers_lie_between_wall_shades_and_muzzle_flash`.
   - Neuer Test: `.tube` nutzt `var(--ink)` und `transparent`.
   - Neuer Test: `#surface > #tubes` setzt `opacity: 1`.
-- [ ] `docs/design.md`: Unterabschnitt „Röhrenblitz“ unter „Raumklänge“ mit Zeitpunkten, Stärke, Lage und Ebene. Dazu der Hinweis, dass die Zeitpunkte beim Austausch einer Flacker-Datei nachgezogen werden müssen.
+- [x] `docs/design.md`: Unterabschnitt „Röhrenblitz“ unter „Raumklänge“ mit Zeitpunkten, Stärke, Lage und Ebene. Dazu der Hinweis, dass die Zeitpunkte beim Austausch einer Flacker-Datei nachgezogen werden müssen.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` ist grün, insbesondere `ScreenBearingTest`, `SoundTest`, `TubeFlickerTest`, `WallShadeTest`, die neuen Fälle in `PlayGameTest` und `PageLayoutTest`.
-- [ ] `gradlew check -x test` und `gradlew build` sind grün.
+- [x] `gradlew test` ist grün, insbesondere `ScreenBearingTest`, `SoundTest`, `TubeFlickerTest`, `WallShadeTest`, die neuen Fälle in `PlayGameTest` und `PageLayoutTest`.
+- [x] `gradlew check -x test` und `gradlew build` sind grün.
 
 **Manuelle Verifikation**:
 - [ ] In Level 1 blitzt eine sichtbare Röhre im Takt der Knackser, beim Dreifach-Knacks dreimal.
@@ -245,48 +245,48 @@ Abhängigkeiten: Phase 1 (`ScreenBearing`)
 Sichtbare Fenster erscheinen als ruhige, kalte Vierecke, und aus der Nähe kommt ein Lichtfleck auf dem Boden dazu.
 
 **Aufgaben**:
-- [ ] `domain/FixtureTest` (zuerst rot): `windowEdges()` eines Fensters an der Nordwand liegt 0,4 m westlich und östlich der Mitte, an der Ostwand 0,4 m südlich und nördlich. Danach `Fixture.windowEdges()` ergänzen.
-- [ ] `domain/ArenaTest` (zuerst rot):
+- [x] `domain/FixtureTest` (zuerst rot): `windowEdges()` eines Fensters an der Nordwand liegt 0,4 m westlich und östlich der Mitte, an der Ostwand 0,4 m südlich und nördlich. Danach `Fixture.windowEdges()` ergänzen.
+- [x] `domain/ArenaTest` (zuerst rot):
   - `windowsInSightOf` liefert ein Fenster im selben Raum.
   - Hinter einer Zwischenwand liefert es keines.
   - Neonröhren liefert es nie.
   - Danach `Arena.windowsInSightOf` ergänzen.
-- [ ] `domain/WindowGlowTest` (zuerst rot). Der Spieler blickt nach Norden auf ein Fenster an der Nordwand:
+- [x] `domain/WindowGlowTest` (zuerst rot). Der Spieler blickt nach Norden auf ein Fenster an der Nordwand:
   - Aus 1 m Abstand liegen die Kanten symmetrisch um 0,5, mit einer Breite von etwa 0,24.
   - Aus 4 m Abstand ist die Breite etwa 0,06.
   - Schräger Blick: Das Fenster steht 2 m vorne und 2 m rechts. Es ist schmaler als bei frontalem Blick aus gleichem Abstand.
   - Der Bodenfleck hat bei 1,5 m eine Deckkraft von 0,075 und ist ab 3 m bei 0.
   - Liegt das Fenster hinten, ist das Ergebnis leer.
   - Liegt eine Kante bei 100°, wird sie auf den Rand geklemmt.
-- [ ] `domain/WindowGlow.java` anlegen, bis der Test grün ist.
-- [ ] `domain/Round.windowGlows(Heading)`, leer, wenn `!allowsWalking()`.
-- [ ] `domain/Display.java`: `glow(List<WindowGlow>)` ergänzen. `RecordingDisplay` bekommt `glows()`.
-- [ ] `PlayGameTest` (zuerst rot):
+- [x] `domain/WindowGlow.java` anlegen, bis der Test grün ist.
+- [x] `domain/Round.windowGlows(Heading)`, leer, wenn `!allowsWalking()`.
+- [x] `domain/Display.java`: `glow(List<WindowGlow>)` ergänzen. `RecordingDisplay` bekommt `glows()`.
+- [x] `PlayGameTest` (zuerst rot):
   - In Level 1 ist `display.glows()` nicht leer, sobald der Spieler sich zu einem sichtbaren Fenster dreht.
   - In der Pause ist die Liste leer.
   - Im Arcade ist die Liste leer.
-- [ ] `application/PlayGame`: `advanceRound` ruft `display.glow(round.windowGlows(currentHeading()))` auf, `holdRound` ruft `display.glow(List.of())` auf.
-- [ ] `PageDisplay.glow` → `PageEffects.glow` mit einem Pool aus `.window` und `.window-floor`. `clear()` blendet das Fensterlicht aus.
+- [x] `application/PlayGame`: `advanceRound` ruft `display.glow(round.windowGlows(currentHeading()))` auf, `holdRound` ruft `display.glow(List.of())` auf.
+- [x] `PageDisplay.glow` → `PageEffects.glow` mit einem Pool aus `.window` und `.window-floor`. `clear()` blendet das Fensterlicht aus.
   - Die Lage des Vierecks ist `left = leftShare`, `width = rightShare - leftShare`, mit Deckkraft 0,3.
   - Der Bodenfleck ist doppelt so breit und liegt mittig darunter, mit `floorOpacity`.
-- [ ] `index.html`:
+- [x] `index.html`:
   - `--window-glow` in beiden Paletten ergänzen.
   - `#windows` zwischen `#shades` und `#tubes` einfügen.
   - Das CSS für `#windows`, `.window` und `.window-floor` ergänzen.
-- [ ] `PageLayoutTest`:
+- [x] `PageLayoutTest`:
   - `the_surface_holds_the_effects` um `WINDOWS_ID` erweitern.
   - Neuer Test: `#windows` liegt zwischen `#shades` und `#tubes`.
   - Neuer Test: `.window` und `.window-floor` nutzen `var(--window-glow)`.
   - Neuer Test: `#surface > #windows` setzt `opacity: 1`.
-- [ ] `PagePaletteTest`: `--window-glow` in die erwarteten Variablen aufnehmen. Das Komplement prüft der Test bereits.
-- [ ] `docs/design.md`: Unterabschnitt „Fensterlicht“ unter „Raumklänge“ mit Farbe, Geometrie, Bodenfleck, Sichtbarkeit und Ebene.
-- [ ] `docs/notes.txt` unter TODO anhängen:
+- [x] `PagePaletteTest`: `--window-glow` in die erwarteten Variablen aufnehmen. Das Komplement prüft der Test bereits.
+- [x] `docs/design.md`: Unterabschnitt „Fensterlicht“ unter „Raumklänge“ mit Farbe, Geometrie, Bodenfleck, Sichtbarkeit und Ebene.
+- [x] `docs/notes.txt` unter TODO anhängen:
   - `- Gewitter: alle 40 bis 120 s leuchten sichtbare Fenster grell auf, der Raum hellt schwach auf, 1 bis 3 s später Donner aus Richtung des nächsten Fensters (Donner-Klang unter freier Lizenz nötig).`
   - `- Schattenrisse: läuft ein Gegner zwischen Spieler und Fenster durch, verdunkelt sich das Fenster kurz.`
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` ist grün, insbesondere `FixtureTest`, `ArenaTest`, `WindowGlowTest`, die neuen Fälle in `PlayGameTest`, `PageLayoutTest` und `PagePaletteTest`.
-- [ ] `gradlew check -x test` und `gradlew build` sind grün.
+- [x] `gradlew test` ist grün, insbesondere `FixtureTest`, `ArenaTest`, `WindowGlowTest`, die neuen Fälle in `PlayGameTest`, `PageLayoutTest` und `PagePaletteTest`.
+- [x] `gradlew check -x test` und `gradlew build` sind grün.
 
 **Manuelle Verifikation**:
 - [ ] In Level 1 und Level 2 erscheinen sichtbare Fenster als matte, kalte Vierecke in ihrer Richtung. Nahe Fenster sind größer, ferne klein.
@@ -298,6 +298,18 @@ Sichtbare Fenster erscheinen als ruhige, kalte Vierecke, und aus der Nähe kommt
 - [ ] In der Pause und auf dem Ergebnisbildschirm ist kein Fensterlicht zu sehen.
 
 ## Notizen zur Umsetzung
+
+- `PlayGameTest`, Röhre hinter der Wand: Level 1 hat keinen Ort, an dem nur verdeckte Röhren
+  vor dem Spieler liegen. Der Test stellt den Spieler in den Gang (8,5 | 3,0) mit Blick
+  nach Norden. Dort liegen die verdeckten Röhren vor ihm, nur die Röhre (7 | 8) ist durch
+  die Türöffnung sichtbar. Geprüft wird, dass genau deren Flackern blitzt.
+- `PlayGameTest`, Fensterlicht: Von der Startposition in Level 1 ist in jeder Blickrichtung
+  ein Fenster zu sehen. Der Test prüft deshalb, dass das Licht nach dem Drehen nicht leer
+  ist und sich mit der Blickrichtung ändert.
+- `WindowGlow.of` rechnet die zweite Kante über die Winkeldifferenz zur ersten aus und nicht
+  einzeln normalisiert. So läuft ein Fenster, das hinter die Schulter reicht, zu seinem
+  eigenen Bildrand und nicht quer über den Bildschirm.
+- Der Röhrenblitz übergibt die Zeitpunkte als `int[]` an `@JSBody`, wie `NavigatorVibration`.
 
 ## Verweise
 

@@ -594,6 +594,44 @@ class ArenaTest {
   }
 
   @Test
+  void a_window_in_the_same_room_is_in_sight() {
+    Fixture window = Fixture.window(new Tile(1, 2), WallFace.Side.NORTH);
+    Arena rooms = twoRoomsWith(window);
+
+    assertThat(rooms.windowsInSightOf(new Position(0.5, 2.5))).containsExactly(window);
+  }
+
+  @Test
+  void a_window_behind_a_wall_is_out_of_sight() {
+    Arena rooms =
+        twoRoomsWith(
+            Fixture.window(new Tile(1, 2), WallFace.Side.NORTH),
+            Fixture.window(new Tile(2, 2), WallFace.Side.EAST));
+
+    assertThat(rooms.windowsInSightOf(new Position(1.5, 0.5))).isEmpty();
+  }
+
+  @Test
+  void a_window_on_the_west_wall_is_in_sight_from_its_room() {
+    Fixture window = Fixture.window(new Tile(0, 0), WallFace.Side.WEST);
+    Arena rooms = twoRoomsWith(window);
+
+    assertThat(rooms.windowsInSightOf(new Position(2.5, 0.5))).containsExactly(window);
+    assertThat(rooms.windowsInSightOf(new Position(2.5, 2.5))).isEmpty();
+  }
+
+  @Test
+  void neon_tubes_are_no_windows() {
+    Arena rooms = twoRoomsWith(Fixture.neonTube(new Tile(1, 2)));
+
+    assertThat(rooms.windowsInSightOf(new Position(0.5, 2.5))).isEmpty();
+  }
+
+  private static Arena twoRoomsWith(Fixture... fixtures) {
+    return Arena.drawn(List.of("000", "   ", "000")).withFixtures(List.of(fixtures));
+  }
+
+  @Test
   void an_arena_can_be_laid_out_from_any_floor_tiles() {
     Set<Tile> floor = Set.of(new Tile(0, 0), new Tile(1, 0), new Tile(1, 1));
 

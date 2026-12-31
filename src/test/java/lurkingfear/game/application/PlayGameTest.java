@@ -58,6 +58,7 @@ import lurkingfear.game.domain.Vibration;
 import lurkingfear.game.domain.Volume;
 import lurkingfear.game.domain.WeaponKind;
 import lurkingfear.game.domain.WeaponStatus;
+import lurkingfear.game.domain.WindowGlow;
 import org.junit.jupiter.api.Test;
 
 class PlayGameTest {
@@ -4400,6 +4401,74 @@ class PlayGameTest {
     walkFrames(1);
 
     assertThat(display.shades()).isEmpty();
+  }
+
+  @Test
+  void a_neon_tube_in_sight_flashes_once_its_flicker_is_due() {
+    startStory();
+    walkFrames(35);
+    assertThat(display.flickers()).isEmpty();
+
+    walkFrames(10);
+
+    assertThat(display.flickers()).isNotEmpty();
+  }
+
+  @Test
+  void a_neon_tube_behind_a_wall_does_not_flash() {
+    Position tubeInSightThroughTheDoor = new Position(7.5, 8.5);
+    startStory();
+    walkFacing(-90, 1000);
+    walkFacing(0, 6500);
+    heading.turnTo(FRONT + 180);
+    stage.takePlayed();
+    int flashedBefore = display.flickers().size();
+
+    walkFrames(50);
+
+    List<SoundCue> flickers =
+        stage.takePlayed().stream()
+            .filter(cue -> Sound.NEON_FLICKERS.contains(cue.sound()))
+            .toList();
+    long flickersInSight =
+        flickers.stream()
+            .filter(cue -> cue.source().orElseThrow().equals(tubeInSightThroughTheDoor))
+            .count();
+    assertThat(flickers).anyMatch(SoundCue::muffled);
+    assertThat(flickersInSight).isPositive();
+    assertThat(display.flickers()).hasSize(flashedBefore + (int) flickersInSight);
+  }
+
+  @Test
+  void the_windows_in_sight_glow_where_the_player_faces_them() {
+    startStory();
+    walkFrames(1);
+    List<WindowGlow> facingFront = display.glows();
+
+    heading.turnTo(FRONT + 180);
+    walkFrames(1);
+
+    assertThat(facingFront).isNotEmpty();
+    assertThat(display.glows()).isNotEmpty().isNotEqualTo(facingFront);
+  }
+
+  @Test
+  void the_window_light_goes_out_in_the_pause() {
+    startStory();
+    walkFrames(1);
+    assertThat(display.glows()).isNotEmpty();
+
+    twoFingerTap(game);
+
+    assertThat(display.glows()).isEmpty();
+  }
+
+  @Test
+  void the_arcade_has_no_window_light() {
+    startArcade();
+    walkFrames(1);
+
+    assertThat(display.glows()).isEmpty();
   }
 
   @Test

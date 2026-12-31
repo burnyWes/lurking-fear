@@ -8,8 +8,10 @@ import lurkingfear.game.domain.MapPicture;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.RoundScreen;
 import lurkingfear.game.domain.Screen;
+import lurkingfear.game.domain.TubeFlicker;
 import lurkingfear.game.domain.Turn;
 import lurkingfear.game.domain.WallShade;
+import lurkingfear.game.domain.WindowGlow;
 
 public final class PageDisplay implements Display {
 
@@ -60,6 +62,16 @@ public final class PageDisplay implements Display {
   @Override
   public void shade(List<WallShade> shades) {
     effects.shade(shades);
+  }
+
+  @Override
+  public void flicker(TubeFlicker flicker) {
+    effects.flicker(flicker);
+  }
+
+  @Override
+  public void glow(List<WindowGlow> glows) {
+    effects.glow(glows);
   }
 
   private void clearEffectsLeaving(Screen shown) {

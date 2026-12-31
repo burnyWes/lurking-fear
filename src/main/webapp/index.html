@@ -22,6 +22,7 @@
       --map-player: #80ff80;
       --map-exit-blink: #ffffff;
       --wall-shade: #050d30;
+      --window-glow: #2e3a52;
     }
     :root[data-colors='inverted'] {
       --surface: #ffffff;
@@ -33,6 +34,7 @@
       --map-player: #7f007f;
       --map-exit-blink: #000000;
       --wall-shade: #faf2cf;
+      --window-glow: #d1c5ad;
     }
     html { --button-text-size: min(calc((100vw - 4rem) / 11), calc((100dvh - 9.5rem) / 13.5)); }
     html, body { margin: 0; height: 100%; background: var(--surface); color: var(--ink); font-family: system-ui, sans-serif; overscroll-behavior: none; }
@@ -113,7 +115,12 @@
     #surface * { pointer-events: none; }
     #surface > .effect { position: absolute; inset: 0; grid-area: auto; pointer-events: none; opacity: 0; }
     #surface > #shades { opacity: 1; }
+    #surface > #windows { opacity: 1; }
+    #surface > #tubes { opacity: 1; }
     .shade { position: absolute; top: 0; bottom: 0; background: linear-gradient(to right, transparent, var(--wall-shade) 35%, var(--wall-shade) 65%, transparent); }
+    .window { position: absolute; top: 50%; transform: translateY(-50%); aspect-ratio: 2 / 3; background: radial-gradient(ellipse at center, var(--window-glow) 40%, transparent 75%); }
+    .window-floor { position: absolute; top: 60%; bottom: 0; background: radial-gradient(ellipse at top, var(--window-glow), transparent 70%); }
+    .tube { position: absolute; top: 0; height: 50%; background: radial-gradient(ellipse at center, var(--ink), transparent 70%); opacity: 0; }
     #muzzle.pistol { background: radial-gradient(circle, var(--ink) 15%, var(--surface) 70%); }
     #muzzle.shotgun { background: radial-gradient(circle, var(--ink) 35%, var(--surface) 90%); }
     #pulse { background: var(--accent); }
@@ -143,6 +150,8 @@
   </main>
   <div id="surface" hidden>
     <div id="shades" class="effect"></div>
+    <div id="windows" class="effect"></div>
+    <div id="tubes" class="effect"></div>
     <div id="muzzle" class="effect"></div>
     <div id="pulse" class="effect"></div>
     <div id="vignette" class="effect"></div>

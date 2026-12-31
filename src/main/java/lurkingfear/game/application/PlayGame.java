@@ -856,6 +856,7 @@ public final class PlayGame {
     round.stopWalking();
     stage.hum(List.of());
     stage.ambience(List.of());
+    display.glow(List.of());
     roundTime.pause(clock.now());
     music.muffle();
     pausedFacing = currentHeading().direction();
@@ -1149,6 +1150,7 @@ public final class PlayGame {
     round.emitterPositions().forEach(stage::follow);
     stage.hum(round.wallHums());
     stage.ambience(round.ambience());
+    display.glow(round.windowGlows(currentHeading()));
     showRoundIfChanged();
     if (wasRunning) {
       round.ending().ifPresent(this::playMusicFor);

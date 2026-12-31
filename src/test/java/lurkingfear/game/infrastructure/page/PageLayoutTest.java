@@ -114,6 +114,8 @@ class PageLayoutTest {
     assertThat(page)
         .contains(
             "id=\"" + PageEffects.SHADES_ID + "\"",
+            "id=\"" + PageEffects.WINDOWS_ID + "\"",
+            "id=\"" + PageEffects.TUBES_ID + "\"",
             "id=\"" + PageEffects.MUZZLE_ID + "\"",
             "id=\"" + PageEffects.PULSE_ID + "\"",
             "id=\"" + PageEffects.VIGNETTE_ID + "\"");
@@ -141,6 +143,56 @@ class PageLayoutTest {
   void the_wall_shades_stay_visible_while_the_other_effects_wait() throws IOException {
     assertThat(Files.readString(PAGE))
         .containsPattern("#surface > #" + PageEffects.SHADES_ID + "\\s*\\{[^}]*opacity:\\s*1");
+  }
+
+  @Test
+  void the_window_light_lies_between_wall_shades_and_tube_flickers() throws IOException {
+    String page = Files.readString(PAGE);
+
+    assertThat(page.indexOf("id=\"" + PageEffects.WINDOWS_ID + "\""))
+        .isGreaterThan(page.indexOf("id=\"" + PageEffects.SHADES_ID + "\""))
+        .isLessThan(page.indexOf("id=\"" + PageEffects.TUBES_ID + "\""));
+  }
+
+  @Test
+  void the_window_light_stays_visible_while_the_other_effects_wait() throws IOException {
+    assertThat(Files.readString(PAGE))
+        .containsPattern("#surface > #" + PageEffects.WINDOWS_ID + "\\s*\\{[^}]*opacity:\\s*1");
+  }
+
+  @Test
+  void the_window_and_its_floor_glow_in_the_window_color() throws IOException {
+    String page = Files.readString(PAGE);
+
+    for (String windowClass :
+        new String[] {PageEffects.WINDOW_CLASS, PageEffects.WINDOW_FLOOR_CLASS}) {
+      assertThat(page)
+          .as(windowClass)
+          .containsPattern(
+              "\\." + windowClass + "\\s*\\{[^}]*var\\(--window-glow\\)[^}]*transparent");
+    }
+  }
+
+  @Test
+  void the_tube_flickers_lie_between_wall_shades_and_muzzle_flash() throws IOException {
+    String page = Files.readString(PAGE);
+
+    assertThat(page.indexOf("id=\"" + PageEffects.TUBES_ID + "\""))
+        .isGreaterThan(page.indexOf("id=\"" + PageEffects.SHADES_ID + "\""))
+        .isLessThan(page.indexOf("id=\"" + PageEffects.MUZZLE_ID + "\""));
+  }
+
+  @Test
+  void the_tube_flickers_stay_visible_while_the_other_effects_wait() throws IOException {
+    assertThat(Files.readString(PAGE))
+        .containsPattern("#surface > #" + PageEffects.TUBES_ID + "\\s*\\{[^}]*opacity:\\s*1");
+  }
+
+  @Test
+  void the_tube_flicker_is_a_soft_patch_of_ink() throws IOException {
+    assertThat(Files.readString(PAGE))
+        .containsPattern(
+            "\\." + PageEffects.TUBE_CLASS + "\\s*\\{[^}]*var\\(--ink\\)[^}]*transparent");
   }
 
   @Test

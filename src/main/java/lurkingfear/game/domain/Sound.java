@@ -112,6 +112,15 @@ public enum Sound {
 
   public static final List<Sound> DRIPS = List.of(DRIP_1, DRIP_2, DRIP_3, DRIP_4);
 
+  public List<Milliseconds> flickerPeaks() {
+    return switch (this) {
+      case NEON_FLICKER_1 -> List.of(new Milliseconds(50));
+      case NEON_FLICKER_2 ->
+          List.of(new Milliseconds(50), new Milliseconds(370), new Milliseconds(920));
+      default -> List.of();
+    };
+  }
+
   public boolean comesFromCeiling() {
     return this == NEON_HUM || NEON_FLICKERS.contains(this);
   }

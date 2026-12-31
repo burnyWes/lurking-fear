@@ -25,6 +25,7 @@ public final class Arena {
   private static final double HUM_FULL_WITHIN_METERS = 0.1;
   private static final double HUM_SILENT_FROM_METERS = 1;
   private static final double MEASURING_TOLERANCE_METERS = 1e-9;
+  private static final double JUST_BEFORE_THE_WINDOW_METERS = 0.001;
   private static final char DRAWN_FLOOR = '0';
   private static final char DRAWN_WALL = ' ';
   private static final List<String> STORY_LEVEL_ONE =
@@ -411,6 +412,30 @@ public final class Arena {
       }
     }
     return ambience;
+  }
+
+  public List<Fixture> windowsInSightOf(Position listener) {
+    return fixtures.stream()
+        .filter(fixture -> fixture.kind() == FixtureKind.WINDOW)
+        .filter(window -> canSee(listener, justBeforeTheWindow(window.spot())))
+        .toList();
+  }
+
+  private Position justBeforeTheWindow(Position onWallEdge) {
+    if (isWhole(onWallEdge.rightMeters())) {
+      int eastColumn = (int) Math.rint(onWallEdge.rightMeters());
+      double towardsFloor =
+          isFloor(eastColumn, lineOf(onWallEdge.aheadMeters()))
+              ? JUST_BEFORE_THE_WINDOW_METERS
+              : -JUST_BEFORE_THE_WINDOW_METERS;
+      return new Position(eastColumn + towardsFloor, onWallEdge.aheadMeters());
+    }
+    int northRow = (int) Math.rint(onWallEdge.aheadMeters());
+    double towardsFloor =
+        isFloor(lineOf(onWallEdge.rightMeters()), northRow)
+            ? JUST_BEFORE_THE_WINDOW_METERS
+            : -JUST_BEFORE_THE_WINDOW_METERS;
+    return new Position(onWallEdge.rightMeters(), northRow + towardsFloor);
   }
 
   private void requireFitting(Fixture fixture) {

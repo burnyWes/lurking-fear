@@ -17,4 +17,8 @@ public interface Display {
   void redraw(MapPicture picture);
 
   void shade(List<WallShade> shades);
+
+  void flicker(TubeFlicker flicker);
+
+  void glow(List<WindowGlow> glows);
 }

@@ -12,6 +12,7 @@ import lurkingfear.game.domain.Position;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
+import lurkingfear.game.domain.TubeFlicker;
 import lurkingfear.game.domain.Volume;
 import lurkingfear.game.domain.WallHum;
 import lurkingfear.game.domain.WallShade;
@@ -43,6 +44,7 @@ final class SeenSoundStage implements SoundStage {
   @Override
   public void play(SoundCue cue) {
     flashOf(cue.sound()).ifPresent(display::flash);
+    TubeFlicker.of(cue, listener, heading).ifPresent(display::flicker);
     heard.play(cue);
   }
 

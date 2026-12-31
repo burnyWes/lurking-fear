@@ -379,6 +379,56 @@ Plan LF-029 (`docs/agents/plans/2026-12-27-raumklaenge-level-1.md`).
 - In Pause, bei verdeckter Seite und nach Rundenende verstummen alle Raumklänge, beim
   Fortsetzen kommen die Schleifen zurück. Im niedlichen Modus klingt alles gleich.
 
+#### Röhrenblitz
+
+Plan LF-047 (`docs/agents/plans/2026-12-31-licht-und-schatten.md`).
+
+- Zu jedem Knacks eines sichtbaren Flackerns blitzt ein weicher, verschwommener Lichtfleck
+  in `--ink` auf: in etwa 20 ms hell, in etwa 150 ms wieder aus. Die Zeitpunkte stehen am
+  Klang (`Sound.flickerPeaks`): `neon-flicker-01` knackt nach 50 ms, `neon-flicker-02`
+  nach 50, 370 und 920 ms (gemessen mit `ffmpeg astats` in Fenstern von 46 ms).
+  **Wird eine Flacker-Datei ausgetauscht, müssen ihre Zeitpunkte nachgezogen werden.**
+- Lage wie bei den Wandschemen (`ScreenBearing`): 0° in der Mitte, ±90° am Rand, zwischen
+  90° und 110° am Rand und linear ausblendend, ab 110° nicht zu sehen. Der helle Kern sitzt
+  in der oberen Bildhälfte bei 25 % der Höhe.
+- Deckkraft höchstens 0,5, mal Lautstärke des Flackerns, also 0 ab 8 m. Die Breite wächst
+  mit der Lautstärke linear von 20 % auf 60 % der Bildschirmbreite (`TubeFlicker.of`).
+- Ein dumpfes Flackern (`muffled`, Wand dazwischen) blitzt nicht. Lage und Stärke werden
+  beim Einsatz festgelegt und wandern beim Drehen nicht mit. Mehrere Röhren können
+  gleichzeitig blitzen.
+- Ebene `#tubes` zwischen `#shades` und `#muzzle`. `SeenSoundStage.play` gibt den Blitz an
+  `Display.flicker`, `PageEffects` legt je Blitz ein `div` mit einer Web-Animation an, das
+  sich am Ende selbst entfernt. Wie der Mündungsblitz auch bei reduzierter Bewegung.
+
+#### Fensterlicht
+
+Plan LF-047 (`docs/agents/plans/2026-12-31-licht-und-schatten.md`).
+
+- Draußen ist eine regnerische Nacht mit Stadtschein. Jedes frei sichtbare Fenster
+  erscheint als ruhiges, verschwommenes Viereck in `--window-glow` (`#2e3a52`, invertiert
+  das Komplement `#d1c5ad`) auf Augenhöhe, mittig in der Höhe. Es ist heller als die Wand,
+  sonst wäre es auf dem fast schwarzen Grund unsichtbar.
+- Deckkraft fest 0,3, unabhängig vom Abstand. Eine leuchtende Fläche wird mit dem Abstand
+  nur kleiner, nicht dunkler. Es gibt keine Abstandsgrenze, nur die Sicht zählt.
+- Geometrie: Das Fenster ist 0,8 m breit und sitzt mittig auf seiner Wandkante
+  (`Fixture.windowEdges`). Linke und rechte Bildkante ergeben sich aus den Winkeln der
+  beiden Fensterkanten mit derselben Winkelabbildung wie die Wandschemen
+  (`ScreenBearing`). Bei schrägem Blick wird das Fenster von selbst schmaler. Die Höhe ist
+  1,5 × die Breite. Kanten zwischen 90° und 110° werden am Rand festgehalten, liegen beide
+  über 110° entfernt, ist das Fenster nicht zu sehen (`WindowGlow.of`).
+- Bodenfleck: Bis 3 m Abstand liegt in der unteren Bildhälfte ein breiter Lichtfleck,
+  doppelt so breit wie das Fenster und mittig darunter. Deckkraft 0,15, linear auf 0 bei
+  3 m.
+- Sicht: Ein Fenster leuchtet nur, wenn der Spieler einen Punkt knapp vor ihm auf der
+  Bodenseite sieht (`Arena.windowsInSightOf`). Hinter einer Wand leuchtet nichts.
+- Ebene `#windows` zwischen `#shades` und `#tubes`. `PlayGame` gibt in jedem Bild
+  `Round.windowGlows` an `Display.glow`, `PageEffects` hält dafür einen Pool aus Viereck
+  und Bodenfleck. Das Licht läuft über `Round` und nicht über den Klang, weil der
+  Regenklang die Bühne nur bis 8 m erreicht.
+- In Pause, nach Rundenende und beim Wechsel auf einen anderen Bildschirm verschwindet es.
+  Tutorial und Arcade haben keine Fenster. Im niedlichen Modus leuchtet es genauso, es
+  gibt keinen Schalter.
+
 ### Ausgang
 
 - E pingt alle 3 s, zuerst beim Start: Sinus 1,3 kHz, 40 ms Anschwellen, 600 ms Ausklingen,

@@ -3,7 +3,9 @@ package lurkingfear.game.infrastructure.page;
 import java.util.ArrayList;
 import java.util.List;
 import lurkingfear.game.domain.Flash;
+import lurkingfear.game.domain.TubeFlicker;
 import lurkingfear.game.domain.WallShade;
+import lurkingfear.game.domain.WindowGlow;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.dom.html.HTMLDocument;
 import org.teavm.jso.dom.html.HTMLElement;
@@ -11,11 +13,16 @@ import org.teavm.jso.dom.html.HTMLElement;
 public final class PageEffects {
 
   static final String SHADES_ID = "shades";
+  static final String WINDOWS_ID = "windows";
+  static final String TUBES_ID = "tubes";
   static final String MUZZLE_ID = "muzzle";
   static final String PULSE_ID = "pulse";
   static final String VIGNETTE_ID = "vignette";
   static final String EFFECT_CLASS = "effect";
   static final String SHADE_CLASS = "shade";
+  static final String WINDOW_CLASS = "window";
+  static final String WINDOW_FLOOR_CLASS = "window-floor";
+  static final String TUBE_CLASS = "tube";
   static final String PISTOL_CLASS = "pistol";
   static final String SHOTGUN_CLASS = "shotgun";
 
@@ -23,16 +30,29 @@ public final class PageEffects {
   private static final int SHOTGUN_FLASH_MILLIS = 300;
 
   private static final double PERCENT = 100;
+  private static final double WINDOW_OPACITY = 0.3;
+  private static final double FLOOR_WIDTH_PER_WINDOW_WIDTH = 2;
 
   private final HTMLElement shades;
   private final List<HTMLElement> shadePool = new ArrayList<>();
+  private final HTMLElement windows;
+  private final List<HTMLElement> windowPool = new ArrayList<>();
+  private final List<HTMLElement> windowFloorPool = new ArrayList<>();
+  private final HTMLElement tubes;
   private final HTMLElement muzzle;
   private final HTMLElement pulse;
   private final HTMLElement vignette;
 
   private PageEffects(
-      HTMLElement shades, HTMLElement muzzle, HTMLElement pulse, HTMLElement vignette) {
+      HTMLElement shades,
+      HTMLElement windows,
+      HTMLElement tubes,
+      HTMLElement muzzle,
+      HTMLElement pulse,
+      HTMLElement vignette) {
     this.shades = shades;
+    this.windows = windows;
+    this.tubes = tubes;
     this.muzzle = muzzle;
     this.pulse = pulse;
     this.vignette = vignette;
@@ -42,6 +62,8 @@ public final class PageEffects {
     HTMLDocument document = HTMLDocument.current();
     return new PageEffects(
         document.getElementById(SHADES_ID),
+        document.getElementById(WINDOWS_ID),
+        document.getElementById(TUBES_ID),
         document.getElementById(MUZZLE_ID),
         document.getElementById(PULSE_ID),
         document.getElementById(VIGNETTE_ID));
@@ -75,8 +97,45 @@ public final class PageEffects {
     }
   }
 
+  public void glow(List<WindowGlow> shown) {
+    while (windowPool.size() < shown.size()) {
+      windowFloorPool.add(addShadeTo(windows, WINDOW_FLOOR_CLASS));
+      windowPool.add(addShadeTo(windows, WINDOW_CLASS));
+    }
+    for (int index = 0; index < windowPool.size(); index++) {
+      if (index < shown.size()) {
+        WindowGlow glow = shown.get(index);
+        double width = glow.rightShare() - glow.leftShare();
+        double middle = (glow.leftShare() + glow.rightShare()) / 2;
+        double floorWidth = width * FLOOR_WIDTH_PER_WINDOW_WIDTH;
+        place(windowPool.get(index), glow.leftShare() * PERCENT, width * PERCENT, WINDOW_OPACITY);
+        place(
+            windowFloorPool.get(index),
+            (middle - floorWidth / 2) * PERCENT,
+            floorWidth * PERCENT,
+            glow.floorOpacity());
+      } else {
+        hide(windowPool.get(index));
+        hide(windowFloorPool.get(index));
+      }
+    }
+  }
+
+  public void flicker(TubeFlicker flicker) {
+    int[] peakMillis = flicker.peaks().stream().mapToInt(peak -> (int) peak.value()).toArray();
+    flash(
+        tubes,
+        TUBE_CLASS,
+        (flicker.centerShare() - flicker.widthShare() / 2) * PERCENT,
+        flicker.widthShare() * PERCENT,
+        flicker.opacity(),
+        peakMillis);
+  }
+
   public void clear() {
     shade(List.of());
+    glow(List.of());
+    extinguish(tubes);
     reset(muzzle);
     reset(pulse);
     reset(vignette);
@@ -104,6 +163,50 @@ public final class PageEffects {
           """)
   private static native void place(
       HTMLElement shade, double leftPercent, double widthPercent, double opacity);
+
+  @JSBody(
+      params = {"layer", "tubeClass", "leftPercent", "widthPercent", "opacity", "peakMillis"},
+      script =
+          """
+          if (!layer.animate) { return; }
+          var tube = document.createElement('div');
+          tube.className = tubeClass;
+          tube.style.left = leftPercent + '%';
+          tube.style.width = widthPercent + '%';
+          layer.appendChild(tube);
+          var duration = peakMillis[peakMillis.length - 1] + 170;
+          var keyframes = [{ opacity: 0, offset: 0 }];
+          for (var index = 0; index < peakMillis.length; index++) {
+            var peak = peakMillis[index];
+            keyframes.push({ opacity: 0, offset: peak / duration });
+            keyframes.push({ opacity: opacity, offset: (peak + 20) / duration });
+            keyframes.push({ opacity: 0, offset: (peak + 170) / duration });
+          }
+          var flashing = tube.animate(keyframes, { duration: duration });
+          flashing.onfinish = function () { tube.remove(); };
+          flashing.oncancel = function () { tube.remove(); };
+          """)
+  private static native void flash(
+      HTMLElement layer,
+      String tubeClass,
+      double leftPercent,
+      double widthPercent,
+      double opacity,
+      int[] peakMillis);
+
+  @JSBody(
+      params = "layer",
+      script =
+          """
+          while (layer.firstChild) {
+            var tube = layer.firstChild;
+            if (tube.getAnimations) {
+              tube.getAnimations().forEach(function (running) { running.cancel(); });
+            }
+            tube.remove();
+          }
+          """)
+  private static native void extinguish(HTMLElement layer);
 
   @JSBody(params = "shade", script = "shade.style.opacity = '0';")
   private static native void hide(HTMLElement shade);

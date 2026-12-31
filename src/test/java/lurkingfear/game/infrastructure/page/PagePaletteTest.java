@@ -30,8 +30,9 @@ class PagePaletteTest {
           Pattern.CASE_INSENSITIVE);
 
   @Test
-  void the_palette_consists_of_surface_ink_accent_button_frame_map_colors_and_wall_shade()
-      throws IOException {
+  void
+      the_palette_consists_of_surface_ink_accent_button_frame_map_colors_wall_shade_and_window_glow()
+          throws IOException {
     Map<String, String> normal = variablesIn(NORMAL_PALETTE, styleOf(page()));
 
     assertThat(normal)
@@ -45,7 +46,8 @@ class PagePaletteTest {
                 "--map-wall", "ffffff",
                 "--map-player", "80ff80",
                 "--map-exit-blink", "ffffff",
-                "--wall-shade", "050d30"));
+                "--wall-shade", "050d30",
+                "--window-glow", "2e3a52"));
   }
 
   @Test

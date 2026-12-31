@@ -244,3 +244,5 @@ m Musik für Startscreens ändern.
   in dem ein Rätsel zu lösen ist.
 - Sirene / Alarmanlage im 5. Level mit Autos auf den Straßen, 3 Zombies direkt zu Beginn und einer hinter einem Auto
   versteckt.
+- Gewitter: alle 40 bis 120 s leuchten sichtbare Fenster grell auf, der Raum hellt schwach auf, 1 bis 3 s später Donner aus Richtung des nächsten Fensters (Donner-Klang unter freier Lizenz nötig).
+- Schattenrisse: läuft ein Gegner zwischen Spieler und Fenster durch, verdunkelt sich das Fenster kurz.

@@ -9,8 +9,10 @@ import lurkingfear.game.domain.Flash;
 import lurkingfear.game.domain.MapPicture;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.Screen;
+import lurkingfear.game.domain.TubeFlicker;
 import lurkingfear.game.domain.Turn;
 import lurkingfear.game.domain.WallShade;
+import lurkingfear.game.domain.WindowGlow;
 
 final class RecordingDisplay implements Display {
 
@@ -21,6 +23,8 @@ final class RecordingDisplay implements Display {
   private final List<Flash> flashes = new ArrayList<>();
   private final List<MapPicture> redrawn = new ArrayList<>();
   private List<WallShade> shades = List.of();
+  private final List<TubeFlicker> flickers = new ArrayList<>();
+  private List<WindowGlow> glows = List.of();
   private Optional<Mood> mood = Optional.empty();
 
   @Override
@@ -56,6 +60,24 @@ final class RecordingDisplay implements Display {
   @Override
   public void shade(List<WallShade> shades) {
     this.shades = List.copyOf(shades);
+  }
+
+  @Override
+  public void flicker(TubeFlicker flicker) {
+    flickers.add(flicker);
+  }
+
+  List<TubeFlicker> flickers() {
+    return List.copyOf(flickers);
+  }
+
+  @Override
+  public void glow(List<WindowGlow> glows) {
+    this.glows = List.copyOf(glows);
+  }
+
+  List<WindowGlow> glows() {
+    return glows;
   }
 
   Optional<Mood> mood() {

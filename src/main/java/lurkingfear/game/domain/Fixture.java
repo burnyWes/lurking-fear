@@ -1,9 +1,13 @@
 package lurkingfear.game.domain;
 
+import java.util.List;
+
 public record Fixture(FixtureKind kind, Position spot) {
 
   private static final double TO_TILE_CENTER = 0.5;
   private static final double SILENT_FROM_METERS = 8;
+  private static final double HALF_WINDOW_WIDTH_METERS = 0.4;
+  private static final double MEASURING_TOLERANCE_METERS = 1e-9;
 
   public static Fixture window(Tile tile, WallFace.Side side) {
     Position center = centerOf(tile);
@@ -25,6 +29,25 @@ public record Fixture(FixtureKind kind, Position spot) {
   public Loudness loudnessFor(Position listener) {
     double apart = listener.distanceTo(spot).meters();
     return new Loudness(Math.max(0, 1 - apart / SILENT_FROM_METERS));
+  }
+
+  public List<Position> windowEdges() {
+    if (kind != FixtureKind.WINDOW) {
+      throw new IllegalStateException("only a window has edges: " + this);
+    }
+    if (runsFromNorthToSouth()) {
+      return List.of(
+          new Position(spot.rightMeters(), spot.aheadMeters() - HALF_WINDOW_WIDTH_METERS),
+          new Position(spot.rightMeters(), spot.aheadMeters() + HALF_WINDOW_WIDTH_METERS));
+    }
+    return List.of(
+        new Position(spot.rightMeters() - HALF_WINDOW_WIDTH_METERS, spot.aheadMeters()),
+        new Position(spot.rightMeters() + HALF_WINDOW_WIDTH_METERS, spot.aheadMeters()));
+  }
+
+  private boolean runsFromNorthToSouth() {
+    return Math.abs(spot.rightMeters() - Math.rint(spot.rightMeters()))
+        < MEASURING_TOLERANCE_METERS;
   }
 
   private static Position centerOf(Tile tile) {
