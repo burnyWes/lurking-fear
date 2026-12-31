@@ -5,7 +5,7 @@ branch: main
 story: LF-047
 topic: "Licht und Schatten: flackernde Neonröhren und Fensterlicht"
 tags: [plan, display, effects, fixtures, page]
-status: ready
+status: done
 ---
 
 # PLAN: LF-047 — Licht und Schatten
@@ -232,11 +232,11 @@ Jedes sichtbare Flackern einer Neonröhre blitzt im Takt der Knackser in Richtun
 - [x] `gradlew check -x test` und `gradlew build` sind grün.
 
 **Manuelle Verifikation**:
-- [ ] In Level 1 blitzt eine sichtbare Röhre im Takt der Knackser, beim Dreifach-Knacks dreimal.
-- [ ] Der Blitz liegt in der Richtung der Röhre und oben im Bild. Nahe Röhren blitzen größer und heller als ferne.
-- [ ] Der Blitz ist deutlich schwächer als der Pistolenblitz und verschwommen.
-- [ ] Röhren hinter einer Wand oder hinter dem Spieler blitzen nicht.
-- [ ] Im invertierten Modus ist der Blitz dunkel auf hellem Grund.
+- [x] In Level 1 blitzt eine sichtbare Röhre im Takt der Knackser, beim Dreifach-Knacks dreimal.
+- [x] Der Blitz liegt in der Richtung der Röhre und oben im Bild. Nahe Röhren blitzen größer und heller als ferne.
+- [x] Der Blitz ist deutlich schwächer als der Pistolenblitz und verschwommen.
+- [x] Röhren hinter einer Wand oder hinter dem Spieler blitzen nicht.
+- [x] Im invertierten Modus ist der Blitz dunkel auf hellem Grund.
 
 ### Phase 2: Fensterlicht
 
@@ -289,13 +289,13 @@ Sichtbare Fenster erscheinen als ruhige, kalte Vierecke, und aus der Nähe kommt
 - [x] `gradlew check -x test` und `gradlew build` sind grün.
 
 **Manuelle Verifikation**:
-- [ ] In Level 1 und Level 2 erscheinen sichtbare Fenster als matte, kalte Vierecke in ihrer Richtung. Nahe Fenster sind größer, ferne klein.
-- [ ] Bei schrägem Blick ist das Fenster schmaler.
-- [ ] Direkt vor einem Fenster erscheint der Lichtfleck auf dem Boden, ab 3 m ist er weg.
-- [ ] Fenster hinter einer Wand oder hinter dem Spieler sind nicht zu sehen.
-- [ ] Fensterlicht ist deutlich ruhiger und schwächer als ein Röhrenblitz. Text bleibt lesbar.
-- [ ] Im invertierten Modus sind die Fenster blass sandfarben.
-- [ ] In der Pause und auf dem Ergebnisbildschirm ist kein Fensterlicht zu sehen.
+- [x] In Level 1 und Level 2 erscheinen sichtbare Fenster als matte, kalte Vierecke in ihrer Richtung. Nahe Fenster sind größer, ferne klein.
+- [x] Bei schrägem Blick ist das Fenster schmaler.
+- [x] Direkt vor einem Fenster erscheint der Lichtfleck auf dem Boden, ab 3 m ist er weg.
+- [x] Fenster hinter einer Wand oder hinter dem Spieler sind nicht zu sehen.
+- [x] Fensterlicht ist deutlich ruhiger und schwächer als ein Röhrenblitz. Text bleibt lesbar.
+- [x] Im invertierten Modus sind die Fenster blass sandfarben.
+- [x] In der Pause und auf dem Ergebnisbildschirm ist kein Fensterlicht zu sehen.
 
 ## Notizen zur Umsetzung
 
