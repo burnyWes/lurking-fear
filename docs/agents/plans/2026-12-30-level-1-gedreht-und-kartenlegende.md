@@ -5,7 +5,7 @@ branch: main
 story: LF-046
 topic: "Level 1 nach neuer Karte umbauen, um 180° drehen, Startblickrichtung je Level und Kartenlegende"
 tags: [plan, story, arena, heading, docs, levels]
-status: ready
+status: done
 ---
 
 # PLAN: LF-046 — Level 1 gedreht und Kartenlegende
@@ -263,9 +263,9 @@ Start ins Level.
 - [x] `gradlew check -x test` läuft grün (inklusive Architekturtest).
 
 **Manuelle Verifikation**:
-- [ ] Level 1 starten: Geradeaus laufen führt in den Raum, der Gang liegt vorne rechts.
+- [x] Level 1 starten: Geradeaus laufen führt in den Raum, der Gang liegt vorne rechts.
   Am Ende des Gangs geht es nach rechts zum Fahrstuhl.
-- [ ] Die Karte im Pausemenü zeigt das gedrehte Level.
+- [x] Die Karte im Pausemenü zeigt das gedrehte Level.
 
 ### Phase 2: Kartenlegende und aufgeräumte Level-Dateien
 
