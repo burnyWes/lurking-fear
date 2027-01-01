@@ -49,6 +49,10 @@ sealed interface PlayedLevel {
         : Optional.empty();
   }
 
+  default Optional<Share> shownExplorationOf(Share exploration) {
+    return this instanceof Story ? Optional.of(exploration) : Optional.empty();
+  }
+
   record Tutorial() implements PlayedLevel {}
 
   record Arcade() implements PlayedLevel {}

@@ -13,6 +13,7 @@ import lurkingfear.game.domain.RandomRanking;
 import lurkingfear.game.domain.Rank;
 import lurkingfear.game.domain.RecordRow;
 import lurkingfear.game.domain.RoundStatistics;
+import lurkingfear.game.domain.Share;
 
 final class ShownRecord {
 
@@ -22,6 +23,7 @@ final class ShownRecord {
   private static final String RANK = "Rang";
   private static final String TIME = "Zeit";
   private static final String EXPLORATION = "Erkundung";
+  private static final String DURATION = "Dauer";
   private static final long SECONDS_PER_MINUTE = 60;
 
   private ShownRecord() {}
@@ -60,6 +62,31 @@ final class ShownRecord {
     return rowsOf(round, mood, level);
   }
 
+  static List<RecordRow> rowsOf(
+      RoundStatistics round,
+      Mood mood,
+      PlayedLevel level,
+      Optional<RandomRanking> ranking,
+      Optional<Share> exploration) {
+    List<RecordRow> rows = rowsOf(round, mood, level, ranking);
+    return exploration.map(shown -> withExploration(rows, shown)).orElse(rows);
+  }
+
+  private static List<RecordRow> withExploration(List<RecordRow> rows, Share exploration) {
+    List<RecordRow> explored = new ArrayList<>(rows);
+    int belowTheDuration = rows.indexOf(rowLabelled(rows, DURATION)) + 1;
+    explored.add(belowTheDuration, new RecordRow(EXPLORATION, percentOf(exploration)));
+    return List.copyOf(explored);
+  }
+
+  private static RecordRow rowLabelled(List<RecordRow> rows, String label) {
+    return rows.stream().filter(row -> row.label().equals(label)).findFirst().orElseThrow();
+  }
+
+  private static String percentOf(Share share) {
+    return share.wholePercent() + " %";
+  }
+
   static Optional<RecordRow> highlightOf(Optional<RandomRanking> ranking) {
     return ranking.map(shown -> new RecordRow(RANK, shown.overall().letter()));
   }
@@ -71,8 +98,7 @@ final class ShownRecord {
     rows.add(new RecordRow(TIME, ranked(ranking.timeRank(), durationOf(round.duration()))));
     rows.add(
         new RecordRow(
-            EXPLORATION,
-            ranked(ranking.explorationRank(), ranking.exploration().wholePercent() + " %")));
+            EXPLORATION, ranked(ranking.explorationRank(), percentOf(ranking.exploration()))));
     rows.add(
         new RecordRow(
             EnemyNames.of(EnemyKind.ZOMBIE, mood).plural(),
@@ -105,7 +131,7 @@ final class ShownRecord {
 
   private static List<RecordRow> rowsOf(RoundStatistics round, Mood mood, List<RecordRow> kills) {
     List<RecordRow> rows = new ArrayList<>(kills);
-    rows.add(new RecordRow("Dauer", durationOf(round.duration())));
+    rows.add(new RecordRow(DURATION, durationOf(round.duration())));
     rows.addAll(shotRowsOf(round, mood));
     return List.copyOf(rows);
   }

@@ -169,6 +169,27 @@ class ShownRecordTest {
   }
 
   @Test
+  void a_story_level_shows_its_exploration_below_the_duration() {
+    RoundStatistics round = recordLasting(204_000, CHRISTMAS_EVE).round();
+
+    assertThat(
+            ShownRecord.rowsOf(
+                round,
+                Mood.SCARY,
+                new PlayedLevel.Story(StoryLevel.THREE, StoryArrival.REACHED),
+                Optional.empty(),
+                Optional.of(new Share(0.6875))))
+        .containsExactly(
+            new RecordRow("Gegner", "12"),
+            new RecordRow("Zombies", "12"),
+            new RecordRow("Dauer", "3:24"),
+            new RecordRow("Erkundung", "68 %"),
+            new RecordRow("Schüsse", "31"),
+            new RecordRow("Treffer", "20"),
+            new RecordRow("Kopfschüsse", "4"));
+  }
+
+  @Test
   void a_ranked_random_level_shows_each_rank_beside_its_figure() {
     assertThat(
             ShownRecord.rowsOf(

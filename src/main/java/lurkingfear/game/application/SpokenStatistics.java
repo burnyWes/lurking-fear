@@ -11,6 +11,7 @@ import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.RandomRanking;
 import lurkingfear.game.domain.RoundEnding;
 import lurkingfear.game.domain.RoundStatistics;
+import lurkingfear.game.domain.Share;
 
 final class SpokenStatistics {
 
@@ -38,6 +39,17 @@ final class SpokenStatistics {
       PlayedLevel level,
       ControlScheme controls,
       Optional<RandomRanking> ranking) {
+    return of(statistics, newHighscore, mood, level, controls, ranking, Optional.empty());
+  }
+
+  static Announcement of(
+      RoundStatistics statistics,
+      boolean newHighscore,
+      Mood mood,
+      PlayedLevel level,
+      ControlScheme controls,
+      Optional<RandomRanking> ranking,
+      Optional<Share> exploration) {
     Announcement opening = new Announcement(openingFor(statistics.ending(), mood, level));
     Announcement ranked = ranking.map(shown -> opening.then(ranksOf(shown, mood))).orElse(opening);
     Announcement summary =
@@ -47,7 +59,11 @@ final class SpokenStatistics {
                 mood,
                 enemiesOutOf(statistics.kills(), random, mood),
                 ranking.map(SpokenStatistics::explorationOf))
-            : summaryOf(statistics, mood);
+            : summaryOf(
+                statistics,
+                mood,
+                countedEnemies(statistics.kills(), mood),
+                exploration.map(SpokenStatistics::explored));
     Announcement statisticsOnly =
         (newHighscore ? ranked.then(NEW_HIGHSCORE) : ranked).then(summary);
     return closingFor(statistics.ending(), level, controls)
@@ -91,7 +107,11 @@ final class SpokenStatistics {
   }
 
   private static String explorationOf(RandomRanking ranking) {
-    return ranking.exploration().wholePercent() + " Prozent erkundet.";
+    return explored(ranking.exploration());
+  }
+
+  private static String explored(Share exploration) {
+    return exploration.wholePercent() + " Prozent erkundet.";
   }
 
   private static String openingFor(RoundEnding ending, Mood mood, PlayedLevel level) {

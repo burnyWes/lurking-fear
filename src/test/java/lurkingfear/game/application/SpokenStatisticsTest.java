@@ -301,6 +301,23 @@ class SpokenStatisticsTest {
   }
 
   @Test
+  void a_story_level_tells_how_much_of_it_was_explored() {
+    assertThat(
+            SpokenStatistics.of(
+                    exitReachedAfterEightySeconds(),
+                    false,
+                    Mood.SCARY,
+                    new PlayedLevel.Story(StoryLevel.THREE, StoryArrival.REACHED),
+                    ControlScheme.TOUCH,
+                    Optional.empty(),
+                    Optional.of(new Share(0.6875)))
+                .text())
+        .isEqualTo(
+            "Level 3 geschafft. 1 Zombie in 1 Minute 20. 68 Prozent erkundet. 9 Schüsse, 5"
+                + " Treffer, davon 1 Kopfschuss.");
+  }
+
+  @Test
   void sums_up_the_safe_test_by_its_title() {
     assertThat(
             SpokenStatistics.of(

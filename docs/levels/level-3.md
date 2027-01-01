@@ -62,8 +62,15 @@ Zielkette: Feld 1 → Feld 2 → Tresor → Ausgang. Beim Start pingt nichts.
   - niedlich: „Mist, der Haupteingang ist mit Kuscheltieren zugestapelt. Hier komme ich
     nicht raus. Im Keller gibt es noch eine Hintertür, aber dafür brauche ich den
     Kellerschlüssel. Der sollte im Pförtnerbüro zu finden sein.“
-  - Danach pingt der Tresor `T` im Pförtnerbüro. Geöffnet sagt er „Darin liegt ein
-    Schlüssel.“, dann pingt der Ausgang.
+  - Danach pingt der Tresor `T` im Pförtnerbüro. Geöffnet sagt er
+    - gruselig: „Der Tresor ist offen. Darin liegt ein Schlüssel an einem Anhänger mit
+      einem eingeprägten K. Das ist der Kellerschlüssel! Damit komme ich durch die
+      Hintertür im Keller endlich raus aus diesem Gebäude. Jetzt schnell zur Kellertür.“
+    - niedlich: „Der Tresor ist offen. Darin liegt ein Schlüssel an einem Plüschherz mit
+      einem aufgestickten K. Das ist der Kellerschlüssel! Damit komme ich durch die
+      Hintertür im Keller endlich raus aus diesem Gebäude. Jetzt schnell zur Kellertür,
+      bevor mich noch jemand verknuddelt.“
+    - Dann pingt der Ausgang.
 - 3 = Trigger-Feld quer durch die Halle (`EventField.trigger(3, ChainLink.SAFE)`). Es wird
   erst scharf, wenn der Tresor offen ist. Dann klirrt das Südfenster an `H`, und 0,8 s
   später bricht der Boss-Hund herein.
@@ -75,13 +82,15 @@ Passwort: oben, rechts, unten, links.
 Startbildschirm „Level 3 — Das Erdgeschoss“:
 
 - gruselig: „Der zweite Fahrstuhl trägt dich ohne Zwischenfall nach unten. Mit einem Ruck
-  hält er, die Türen gleiten auf: Erdgeschoss. Es riecht nach verschüttetem Bier und
-  kaltem Rauch. Gestern Abend war unten in der Eingangshalle eine Party, du hast die Musik
-  bis in den 13. Stock gehört. Jetzt ist es still, bis auf ein Stöhnen, das von überall zu
-  kommen scheint. Die Gäste sind noch da.“
+  hält er, die Türen gleiten auf: Erdgeschoss. Nur noch durch die Eingangshalle, dann bist
+  du draußen. Doch die Halle klingt falsch. Unter deinen Schuhen knirschen Scherben, es
+  riecht nach kaltem Rauch und nach etwas Süßlichem, über das du nicht nachdenken willst.
+  Regen trommelt gegen die großen Fenster. Und dazwischen stöhnt es, nicht an einer
+  Stelle, sondern von überall. Hier unten sind viele von ihnen.“
 - niedlich: „Der zweite Fahrstuhl trägt dich ohne Zwischenfall nach unten. Mit einem Ruck
-  hält er, die Türen gleiten auf: Erdgeschoss. Es duftet nach Zuckerwatte und Luftballons.
-  Gestern Abend war unten in der Eingangshalle eine Party, du hast die Musik bis in den
-  13. Stock gehört. Jetzt ist es still, bis auf ein zufriedenes Schnauben, das von überall
-  zu kommen scheint. Die Gäste sind noch da.“
+  hält er, die Türen gleiten auf: Erdgeschoss. Nur noch durch die Eingangshalle, dann bist
+  du draußen. Doch die Halle klingt seltsam. Unter deinen Schuhen knistert Konfetti, es
+  duftet nach Zuckerwatte und frisch gemähter Wiese. Regen trommelt gegen die großen
+  Fenster. Und dazwischen schnaubt es zufrieden, nicht an einer Stelle, sondern von
+  überall. Hier unten sind viele von ihnen.“
 - danach in beiden Stimmungen: „Noch pingt nichts. Geh los, und du findest deinen Weg.“

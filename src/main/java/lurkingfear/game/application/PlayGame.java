@@ -51,6 +51,7 @@ import lurkingfear.game.domain.RoundTime;
 import lurkingfear.game.domain.Safe;
 import lurkingfear.game.domain.ScreenSize;
 import lurkingfear.game.domain.SettingsStore;
+import lurkingfear.game.domain.Share;
 import lurkingfear.game.domain.Sound;
 import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SoundStage;
@@ -933,7 +934,7 @@ public final class PlayGame {
   private void openTheSafeWhen(boolean cracked) {
     if (cracked) {
       round.openSafe(roundNow());
-      safeScreen.announceOpened();
+      safeScreen.announceOpenedIn(level, options.mood());
       phase = Phase.SAFE_OPENED;
     }
   }
@@ -1201,16 +1202,23 @@ public final class PlayGame {
     }
     if (round.statisticsDue(roundNow())) {
       RoundStatistics statistics = round.statistics();
-      Optional<RandomRanking> ranking =
-          level.rankingOf(statistics, round.exploredMap().exploration());
+      Share exploration = round.exploredMap().exploration();
+      Optional<RandomRanking> ranking = level.rankingOf(statistics, exploration);
+      Optional<Share> shownExploration = level.shownExplorationOf(exploration);
       Announcement spoken =
           SpokenStatistics.of(
-              statistics, isNewHighscore(statistics), options.mood(), level, controls, ranking);
+              statistics,
+              isNewHighscore(statistics),
+              options.mood(),
+              level,
+              controls,
+              ranking,
+              shownExploration);
       RecordScreen record =
           new RecordScreen(
               ShownResult.headingOf(statistics.ending(), level),
               ShownRecord.highlightOf(ranking),
-              ShownRecord.rowsOf(statistics, options.mood(), level, ranking));
+              ShownRecord.rowsOf(statistics, options.mood(), level, ranking, shownExploration));
       playResultMusicAfter(statistics.ending());
       nextStoryLevel = storyLevelAfter(statistics.ending());
       if (nextStoryLevel.isPresent()) {

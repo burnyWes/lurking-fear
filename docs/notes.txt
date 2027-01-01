@@ -15,9 +15,6 @@ Legende:
 
 TODO-List
 ---------
-- Ereignisfelder: Story-Feld (Text alle 10 s, solange man darauf steht), Zielkette (ein Ping für alle Ziele, Ausgang
-  als letztes Glied), Trigger (Klang an einem Ort, Gegner erscheint, Text; einmalig), Rätsel-Feld. Ein Feld ist eine
-  Fläche aus Kacheln mit Kennung. Letzter Hinweis per Wisch nach unten in der Pause.
 - Idee: Karte verändert sich per Trigger (Tür fällt zu, Einsturz, Barrikade bricht), für Fluchtlevel.
 - Idee: Zungenschnalzen (Echoortung), weckt Zombies in der Nähe. Offen: Nutzen neben der Karte, akustische Umsetzung.
 - Idee: Suchen nach Klang: Munition, Verband, Schlüssel liegen hörbar im Level.
@@ -30,6 +27,15 @@ TODO-List
 - Besseren Fensterklirr-Sound für den Boss-Hund suchen (WINDOW_SHATTER), der jetzige ist nur vorläufig.
 DONE
 ----------------------------------------------------------------------------------------------------------------------------------
+x Ereignisfelder: Story-Feld (Text alle 10 s, solange man darauf steht), Zielkette (ein Ping für alle Ziele, Ausgang
+  als letztes Glied), Trigger (Klang an einem Ort, Gegner erscheint, Text; einmalig), Rätsel-Feld. Ein Feld ist eine
+  Fläche aus Kacheln mit Kennung. Letzter Hinweis per Wisch nach unten in der Pause.
+x Tresorrätsel.
+x Action-/Triggerzonen, die Sprache abspielen und/oder das Ziel versetzen. Rätselzonen, die einen Rätselscreen öffnen,
+  in dem ein Rätsel zu lösen ist.
+x Regen an den Fenstern etwas lauter.
+x Erkundung pro Level in % im Endscreen des Levels anzeigen.
+x Texte ausarbeiten, insbesondere nach dem Tresor in Level 3 und alle Startscreens.
 x Level 3: Erdgeschoss mit großer Eingangshalle und vielen Zombies, weil im Haus eine Party war. Sind alle Zombies
   tot, kommt der erste Hund als Endgegner, vielleicht etwas stärker als normale Hunde.
 x Idee: Hund-Boss, ausgelöst durch Trigger nach dem Tresor.
@@ -241,11 +247,8 @@ m Musik für Startscreens ändern.
 - Grill-me-Session über Spielideen für den Storymodus.
 - Level 4: Keller, weil der Haupteingang versperrt ist. Hier vielleicht die Geräuschkulisse ändern, da es keine
   Fenster mehr gibt.
-- Tresorrätsel.
 - Untermenüs in den Optionen, wenn der Kreis voll ist.
 - Level 5: Straße. Gewitteridee aufgreifen, helle blitze, regen, schwierige akustik
-- Action-/Triggerzonen, die Sprache abspielen und/oder das Ziel versetzen. Rätselzonen, die einen Rätselscreen öffnen,
-  in dem ein Rätsel zu lösen ist.
 - Sirene / Alarmanlage im 5. Level mit Autos auf den Straßen, 3 Zombies direkt zu Beginn und einer hinter einem Auto
   versteckt.
 - Gewitter: alle 40 bis 120 s leuchten sichtbare Fenster grell auf, der Raum hellt schwach auf, 1 bis 3 s später Donner aus Richtung des nächsten Fensters (Donner-Klang unter freier Lizenz nötig).
@@ -253,7 +256,6 @@ m Musik für Startscreens ändern.
 - Storykachel (Hinweisfeld) in Level 1 einbauen und dort testen.
 m Hindernisschemen im Spiel zusätzlich zur Höhe farblich unterscheiden (z. B. Türkis für m, Grün für s).
 m Hindernisse (s, m) auch im Zufallsmodus, als eigener Plan nach den Hindernissen im Storymodus.
-- Regen an den Fenstern etwas lauter.
 - Items durch Swipe nach oben an Hindernissen einsammeln.
 - Klären, wie Health benutzt und angezeigt wird.
 - Wenn die Waffe leer ist und keine Ersatzmunition mehr da ist, auch das Waffen-Icon rot zeichnen.
@@ -264,6 +266,5 @@ m Hindernisse (s, m) auch im Zufallsmodus, als eigener Plan nach den Hindernisse
 - Actionsequenzen mit anderer Musik untermalen.
 - Beim Laufen gegen Hindernisse sagen, was es ist: "Ein Tisch", "Ein Schrank" etc.
 - Kellerlevel mit Küche und langem Tresen mit Zombies dahinter.
-- Erkundung pro Level in % im Endscreen des Levels anzeigen.
 - Die grafischen Fenster nach oben hin größer machen.
 - Auch am Fenster etwas sagen, wenn nach oben geswipt wird, z. B. "Ein Fenster, es regnet stark."

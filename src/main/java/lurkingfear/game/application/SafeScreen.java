@@ -5,6 +5,7 @@ import lurkingfear.game.domain.Angle;
 import lurkingfear.game.domain.Combination;
 import lurkingfear.game.domain.Display;
 import lurkingfear.game.domain.Moment;
+import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.Safe;
 import lurkingfear.game.domain.SafeView;
 import lurkingfear.game.domain.SoundCue;
@@ -58,8 +59,8 @@ final class SafeScreen {
     speaker.say(SpokenSafe.description(nextNumber, controls));
   }
 
-  void announceOpened() {
-    speaker.say(SpokenSafe.OPENED);
+  void announceOpenedIn(PlayedLevel level, Mood mood) {
+    speaker.say(SpokenSafe.openedIn(level, mood));
   }
 
   private void showDial() {

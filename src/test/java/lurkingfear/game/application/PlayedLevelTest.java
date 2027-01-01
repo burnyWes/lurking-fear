@@ -55,6 +55,20 @@ class PlayedLevelTest {
   }
 
   @Test
+  void only_a_story_level_shows_its_exploration() {
+    assertThat(
+            new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME)
+                .shownExplorationOf(HALF_EXPLORED))
+        .contains(HALF_EXPLORED);
+    assertThat(
+            LevelBriefingTest.randomLevel(3, new EnemyCount.Exact(3))
+                .shownExplorationOf(HALF_EXPLORED))
+        .isEmpty();
+    assertThat(new PlayedLevel.Arcade().shownExplorationOf(HALF_EXPLORED)).isEmpty();
+    assertThat(new PlayedLevel.Tutorial().shownExplorationOf(HALF_EXPLORED)).isEmpty();
+  }
+
+  @Test
   void the_other_modes_are_not_ranked() {
     RoundStatistics reached = endedBy(RoundEnding.EXIT_REACHED);
 

@@ -223,21 +223,38 @@ final class LevelBriefing {
           List.of(
               "Du lebst seit Jahren in deinem Apartment im 13. Stock.",
               "Sehen kannst du nichts, aber du kennst jedes Geräusch dieses Hauses.",
-              "Heute Nacht klingt es anders.",
-              "Erst Sirenen in der Ferne, dann Schreie im Treppenhaus, dann Stille.",
-              "Im Radio war von einem Ausbruch die Rede: Menschen, die über andere herfallen.",
+              "Seit drei Tagen berichtet das Radio von einer merkwürdigen Seuche.",
+              "Erst hieß es Fieber, dann Verwirrung, dann sprach der Sprecher von Menschen, die"
+                  + " ohne Grund aggressiv werden, die andere anfallen und beißen.",
+              "Heute Abend brach die Sendung mitten im Satz ab, seitdem rauscht es nur noch.",
+              "Der Kühlschrank brummt, der Strom ist also noch da.",
+              "Trotzdem funktioniert nichts mehr, wie es soll.",
+              "Das Telefon bleibt stumm, kein Freizeichen, und die Lampe im Flur, deren Summen"
+                  + " du sonst kaum bemerkst, knistert und setzt immer wieder aus.",
+              "Dann Sirenen in der Ferne, Schreie im Treppenhaus, und danach Stille.",
               "Draußen im Flur schlurft etwas.",
+              "Es bleibt vor deiner Tür stehen, atmet rasselnd und zieht weiter.",
               "Du musst raus aus diesem Gebäude.",
               "Das Treppenhaus ist zu gefährlich, dir bleibt nur der Fahrstuhl.");
       case CUTE ->
           List.of(
               "Du lebst seit Jahren in deinem Apartment im 13. Stock.",
               "Sehen kannst du nichts, aber du kennst jedes Geräusch dieses Hauses.",
-              "Heute Nacht klingt es anders.",
-              "Erst fernes Wiehern, dann Glitzerkichern im Treppenhaus, dann Stille.",
-              "Im Radio hieß es, eine Herde verschmuster Einhörner sei ausgebrochen, und wer"
-                  + " ihnen begegnet, wird gnadenlos verknuddelt.",
+              "Seit drei Tagen berichtet das Radio von einem merkwürdigen Glitzerfieber.",
+              "Erst hieß es Schnupfen, dann Kicheranfälle, dann sprach der Sprecher von"
+                  + " Menschen, die sich in verschmuste Einhörner verwandeln und jeden"
+                  + " gnadenlos verknuddeln, der ihnen begegnet.",
+              "Heute Abend brach die Sendung mitten im Satz ab, seitdem dudelt nur noch eine"
+                  + " Spieluhr.",
+              "Der Kühlschrank brummt, der Strom ist also noch da.",
+              "Trotzdem funktioniert nichts mehr, wie es soll.",
+              "Das Telefon spielt nur noch ein Kinderlied, und die Lampe im Flur, deren Summen"
+                  + " du sonst kaum bemerkst, bimmelt wie ein Glöckchen und setzt immer wieder"
+                  + " aus.",
+              "Dann fernes Wiehern, Glitzerkichern im Treppenhaus, und danach Stille.",
               "Draußen im Flur klappern Hufe.",
+              "Sie bleiben vor deiner Tür stehen, etwas schnaubt zufrieden, dann ziehen sie"
+                  + " weiter.",
               "Du musst raus aus diesem Gebäude.",
               "Das Treppenhaus ist voller Glitzer, dir bleibt nur der Fahrstuhl.");
     };
@@ -250,12 +267,15 @@ final class LevelBriefing {
               "Die Fahrstuhltür schließt sich hinter dir.",
               "Du tastest nach dem untersten Knopf, Erdgeschoss, und drückst.",
               "Der Fahrstuhl ruckt an, ein paar Sekunden lang summt nur der Motor.",
+              "Über deinem Kopf knistert die Kabinenlampe, mal an, mal aus.",
               "Dann kreischt Metall auf Metall.",
               "Die Kabine schlägt hart an und bleibt stehen.",
+              "Du drückst den Notrufknopf, doch niemand meldet sich, nicht einmal ein Rauschen.",
               "Die Türen gleiten auf.",
               "Du zählst mit: 11. Stock.",
-              "Hier oben liegen die Lagerräume, einer neben dem anderen, und irgendwo dazwischen"
-                  + " gibt es einen zweiten Fahrstuhl.",
+              "Hier oben liegen die Lagerräume, einer neben dem anderen, und irgendwo"
+                  + " dazwischen gibt es einen zweiten Fahrstuhl.",
+              "Die Luft ist kalt und riecht nach Staub und feuchtem Karton.",
               "Aus der Dunkelheit kommt ein Stöhnen.",
               "Du bist nicht allein.");
       case CUTE ->
@@ -263,13 +283,16 @@ final class LevelBriefing {
               "Die Fahrstuhltür schließt sich hinter dir.",
               "Du tastest nach dem untersten Knopf, Erdgeschoss, und drückst.",
               "Der Fahrstuhl ruckt an, ein paar Sekunden lang summt nur der Motor.",
+              "Über deinem Kopf bimmelt die Kabinenlampe, mal an, mal aus.",
               "Dann quietscht es, als hätte jemand ein Quietscheentchen in die Seilwinde"
                   + " gestopft.",
               "Die Kabine hüpft und bleibt stehen.",
+              "Du drückst den Notrufknopf, doch statt einer Stimme spielt eine Spieluhr.",
               "Die Türen gleiten auf.",
               "Du zählst mit: 11. Stock.",
-              "Hier oben liegen die Lagerräume, einer neben dem anderen, und irgendwo dazwischen"
-                  + " gibt es einen zweiten Fahrstuhl.",
+              "Hier oben liegen die Lagerräume, einer neben dem anderen, und irgendwo"
+                  + " dazwischen gibt es einen zweiten Fahrstuhl.",
+              "Die Luft riecht nach Puderzucker und Plüsch.",
               "Aus der Dunkelheit kommt ein zufriedenes Schnauben.",
               "Du bist nicht allein.");
     };
@@ -281,21 +304,25 @@ final class LevelBriefing {
           List.of(
               "Der zweite Fahrstuhl trägt dich ohne Zwischenfall nach unten.",
               "Mit einem Ruck hält er, die Türen gleiten auf: Erdgeschoss.",
-              "Es riecht nach verschüttetem Bier und kaltem Rauch.",
-              "Gestern Abend war unten in der Eingangshalle eine Party, du hast die Musik bis in"
-                  + " den 13. Stock gehört.",
-              "Jetzt ist es still, bis auf ein Stöhnen, das von überall zu kommen scheint.",
-              "Die Gäste sind noch da.");
+              "Nur noch durch die Eingangshalle, dann bist du draußen.",
+              "Doch die Halle klingt falsch.",
+              "Unter deinen Schuhen knirschen Scherben, es riecht nach kaltem Rauch und nach"
+                  + " etwas Süßlichem, über das du nicht nachdenken willst.",
+              "Regen trommelt gegen die großen Fenster.",
+              "Und dazwischen stöhnt es, nicht an einer Stelle, sondern von überall.",
+              "Hier unten sind viele von ihnen.");
       case CUTE ->
           List.of(
               "Der zweite Fahrstuhl trägt dich ohne Zwischenfall nach unten.",
               "Mit einem Ruck hält er, die Türen gleiten auf: Erdgeschoss.",
-              "Es duftet nach Zuckerwatte und Luftballons.",
-              "Gestern Abend war unten in der Eingangshalle eine Party, du hast die Musik bis in"
-                  + " den 13. Stock gehört.",
-              "Jetzt ist es still, bis auf ein zufriedenes Schnauben, das von überall zu kommen"
-                  + " scheint.",
-              "Die Gäste sind noch da.");
+              "Nur noch durch die Eingangshalle, dann bist du draußen.",
+              "Doch die Halle klingt seltsam.",
+              "Unter deinen Schuhen knistert Konfetti, es duftet nach Zuckerwatte und frisch"
+                  + " gemähter Wiese.",
+              "Regen trommelt gegen die großen Fenster.",
+              "Und dazwischen schnaubt es zufrieden, nicht an einer Stelle, sondern von"
+                  + " überall.",
+              "Hier unten sind viele von ihnen.");
     };
   }
 

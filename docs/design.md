@@ -206,6 +206,10 @@ Layout, Positionierung und gegebenenfalls Erläuterungen. Die Lesart steht einma
   verlässt den Storymodus. Wer aus der Pause ins Hauptmenü geht, verlässt ihn ebenso.
 - Ergebnisanzeige und Ansage nennen nur die Werte des gerade gespielten Levels. Der
   Storymodus schreibt keinen Highscore.
+- Dazu nennen sie, wie viel des Levels erkundet ist, gemessen wie im Zufallsmodus
+  (`ExploredMap.exploration`), aber ohne Rang: in der Tabelle „Erkundung“ mit „68 %“ unter
+  der Dauer, in der Ansage „68 Prozent erkundet.“ nach der Dauer
+  (`PlayedLevel.shownExplorationOf`).
 - Ein weiteres Level braucht nur einen neuen Wert in `StoryLevel` samt Startblickrichtung
   (`StoryLevel.startFacing`) und eine Karte in `Arena`.
 
@@ -256,8 +260,10 @@ Plan LF-045 (`docs/agents/plans/2026-12-30-tresor-im-testlevel.md`), gezeichnet 
 - Öffnen: Wer nach zwei festgelegten Zahlen 1 s auf der Zahl stehen bleibt, die klackt,
   öffnet den Tresor, wenn die ersten beiden stimmten. Sonst rasselt er, und alles
   beginnt von vorn. Ein Richtungswechsel auf der dritten Zahl prüft ebenso.
-- Ansage beim Öffnen: „Der Tresor ist offen. Darin liegt ein Schlüssel.“ Danach läuft die
-  Runde von selbst weiter, und der Ausgang pingt.
+- Ansage beim Öffnen: „Der Tresor ist offen. Darin liegt ein Schlüssel.“ In Level 3 ist es
+  der Kellerschlüssel, der aus dem Gebäude führt (`SpokenSafe.openedIn`, Texte in
+  `docs/levels/level-3.md`). Danach läuft die Runde von selbst weiter, und der Ausgang
+  pingt.
 - Wisch nach unten (PC: Pfeil runter) verlässt den Tresor. Festgelegte Zahlen gehen dabei
   verloren.
 - Wisch nach oben (PC: I) nennt die nächste Zahl und die Bedienung.
@@ -454,7 +460,7 @@ Plan LF-029 (`docs/agents/plans/2026-12-27-raumklaenge-level-1.md`).
   (`setTargetAtTime`, Zeitkonstante 0,07 s). Flacker- und Tropfklänge behalten Lautstärke
   und Klangfarbe ihres Einsatzes (`SoundCue.loudness`, `SoundCue.muffled`).
 - Schleifen (`SoundStage.ambience`, je Frame aus `Round.ambience`):
-  - Fenster: Regen, `sounds/ambience/rain-window.wav`, Grundlautstärke 0,3. 30 s aus
+  - Fenster: Regen, `sounds/ambience/rain-window.wav`, Grundlautstärke 0,45. 30 s aus
     BigSoundBank #1295 „Rain on car windshield“ (ab 10 s), das Ende über 1 s auf den
     Anfang überblendet, https://bigsoundbank.com/rain-on-car-windshield-s1295.html, CC0.
   - Neonröhre: Brummen, `sounds/ambience/neon-hum.wav`, Grundlautstärke 0,0075 (die Aufnahme ist mit −9 dB im Mittel
