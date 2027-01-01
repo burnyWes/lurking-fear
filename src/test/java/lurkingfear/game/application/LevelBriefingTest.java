@@ -192,6 +192,20 @@ class LevelBriefingTest {
   }
 
   @Test
+  void a_reached_level_three_carries_weapons_and_health_over_from_level_two() {
+    LevelBriefing briefing =
+        LevelBriefing.of(
+            new PlayedLevel.Story(StoryLevel.THREE, StoryArrival.REACHED),
+            Mood.SCARY,
+            ControlScheme.TOUCH);
+
+    assertThat(briefing.paragraphs())
+        .endsWith(
+            "Waffen und Gesundheit hast du aus Level 2 mitgenommen. " + LEVEL_THREE_HINT,
+            LEVEL_THREE_PASSWORD);
+  }
+
+  @Test
   void the_safe_test_points_to_the_pinging_safe_and_shows_its_password() {
     LevelBriefing briefing =
         LevelBriefing.of(

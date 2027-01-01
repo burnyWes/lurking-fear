@@ -46,7 +46,8 @@ public enum StoryLevel {
   public Optional<StoryLevel> next() {
     return switch (this) {
       case ONE -> Optional.of(TWO);
-      case TWO, THREE, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> Optional.empty();
+      case TWO -> Optional.of(THREE);
+      case THREE, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> Optional.empty();
     };
   }
 

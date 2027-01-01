@@ -30,6 +30,8 @@ TODO-List
 - Besseren Fensterklirr-Sound für den Boss-Hund suchen (WINDOW_SHATTER), der jetzige ist nur vorläufig.
 DONE
 ----------------------------------------------------------------------------------------------------------------------------------
+x Level 3: Erdgeschoss mit großer Eingangshalle und vielen Zombies, weil im Haus eine Party war. Sind alle Zombies
+  tot, kommt der erste Hund als Endgegner, vielleicht etwas stärker als normale Hunde.
 x Idee: Hund-Boss, ausgelöst durch Trigger nach dem Tresor.
 x Level 1 um 180° drehen, damit es besser ins Layout des Hauses passt.
 x Tresor-Rätsel: eigener Screen, Spiel steht still, Rotor-Geste mit zwei Fingern, 40 Zahlen à 6°, drei zufällige
@@ -237,8 +239,6 @@ programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
 - Raumklänge im niedlichen Modus eventuell anpassen.
 m Musik für Startscreens ändern.
 - Grill-me-Session über Spielideen für den Storymodus.
-- Level 3: Erdgeschoss mit großer Eingangshalle und vielen Zombies, weil im Haus eine Party war. Sind alle Zombies
-  tot, kommt der erste Hund als Endgegner, vielleicht etwas stärker als normale Hunde.
 - Level 4: Keller, weil der Haupteingang versperrt ist. Hier vielleicht die Geräuschkulisse ändern, da es keine
   Fenster mehr gibt.
 - Tresorrätsel.

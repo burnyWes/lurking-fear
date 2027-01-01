@@ -4591,7 +4591,7 @@ class PlayGameTest {
   }
 
   @Test
-  void after_level_two_the_main_menu_entry_starts_the_story_mode_again_at_level_one() {
+  void after_level_two_a_tap_shows_level_three_as_reached() {
     startStory();
     finishLevelOne();
     startLevelTwo();
@@ -4599,17 +4599,20 @@ class PlayGameTest {
     walkAlong(LEVEL_TWO_ROUTE);
 
     assertThat(((RecordScreen) display.lastScreen()).heading()).isEqualTo("Level geschafft");
-    assertThat(speaker.lastSpoken()).startsWith("Level 2 geschafft. ").endsWith(RESULT_MENU_OPENED);
+    assertThat(speaker.lastSpoken())
+        .startsWith("Level 2 geschafft. ")
+        .endsWith("Tippe, um Level 3 zu starten.");
     assertThat(highscores.load()).isEmpty();
 
-    turnRightOfTheResultFront();
+    heading.turnTo(FRONT + 120);
     touch(game, tap());
-    assertThat(speaker.lastSpoken()).isEqualTo(MENU_OPENED);
-    touch(game, tap());
-    touch(game, tap());
-    assertThat(speaker.lastSpoken()).isEqualTo(STORY_STARTED);
-    touch(game, tap());
-    assertThat(stage.listener()).isEqualTo(STORY_START);
+    assertThat(display.lastScreen())
+        .isEqualTo(
+            LevelBriefing.of(
+                    new PlayedLevel.Story(StoryLevel.THREE, StoryArrival.REACHED),
+                    Mood.SCARY,
+                    ControlScheme.TOUCH)
+                .shownAt(SpeechRate.NORMAL));
   }
 
   @Test
@@ -4651,18 +4654,22 @@ class PlayGameTest {
   }
 
   @Test
-  void retry_after_the_last_story_level_replays_it() {
-    startStory();
-    finishLevelOne();
-    startLevelTwo();
-    walkAlong(LEVEL_TWO_ROUTE);
+  void retry_after_a_story_level_without_a_successor_replays_it() {
+    walkToTheSafe();
+    crackTheSafe();
+    walkFrames(1);
+    walkTo(SAFE_TEST_EXIT);
+    while (!(display.lastScreen() instanceof RecordScreen)) {
+      walkFrames(1);
+    }
+    assertThat(speaker.lastSpoken()).endsWith(RESULT_MENU_OPENED);
 
     touch(game, tap());
 
     assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
-    assertThat(stage.listener()).isEqualTo(LEVEL_TWO_START);
+    assertThat(stage.listener()).isEqualTo(new Position(0.5, 0.5));
     touch(game, swipeUp());
-    assertThat(speaker.lastSpoken()).isEqualTo("Pistole, 14 von 15 Schuss. 3 von 3 Leben.");
+    assertThat(speaker.lastSpoken()).isEqualTo("Pistole, 15 von 15 Schuss. 3 von 3 Leben.");
   }
 
   @Test

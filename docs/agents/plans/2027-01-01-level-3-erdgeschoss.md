@@ -330,28 +330,28 @@ Abhängigkeiten: Phase 2
 Level 3 schließt an Level 2 an. Die Tests kommen zuerst.
 
 **Aufgaben**:
-- [ ] `StoryLevelTest.level_one_leads_to_level_two_and_level_two_to_no_further_level`
+- [x] `StoryLevelTest.level_one_leads_to_level_two_and_level_two_to_no_further_level`
   umbenennen in `level_one_leads_to_level_two_level_two_to_level_three_and_level_three_nowhere`
   und anpassen. Er schlägt zunächst fehl.
-- [ ] `SpokenStatisticsTest`: Nach „Level 2 geschafft“ lautet der Schluss „Tippe, um
+- [x] `SpokenStatisticsTest`: Nach „Level 2 geschafft“ lautet der Schluss „Tippe, um
   Level 3 zu starten.“ bzw. „Drücke Enter, um Level 3 zu starten.“
-- [ ] `PlayGameTest`: Vorhandene Annahmen, dass nach Level 2 Schluss ist, auf Level 3
+- [x] `PlayGameTest`: Vorhandene Annahmen, dass nach Level 2 Schluss ist, auf Level 3
   umstellen. Ein Test prüft, dass Tippen nach „Level 2 geschafft“ den Startbildschirm
   von Level 3 mit `StoryArrival.REACHED` zeigt.
-- [ ] `LevelBriefingTest`: Level 3 mit `StoryArrival.REACHED` nennt „Waffen und
+- [x] `LevelBriefingTest`: Level 3 mit `StoryArrival.REACHED` nennt „Waffen und
   Gesundheit hast du aus Level 2 mitgenommen.“ vor „Noch pingt nichts. …“. Bei
   `LOADED` fehlt der Satz.
-- [ ] `StoryLevel.next()`: `TWO -> Optional.of(THREE)`, `THREE -> Optional.empty()`.
-- [ ] `LevelBriefing.carriedOver`: Der Satz nennt das Vorgängerlevel, statt „Level 1“
+- [x] `StoryLevel.next()`: `TWO -> Optional.of(THREE)`, `THREE -> Optional.empty()`.
+- [x] `LevelBriefing.carriedOver`: Der Satz nennt das Vorgängerlevel, statt „Level 1“
   fest einzusetzen. Level 2 sagt weiter „aus Level 1“, Level 3 „aus Level 2“.
-- [ ] `docs/notes.txt`: Den Eintrag „Level 3: Erdgeschoss mit großer Eingangshalle …“
+- [x] `docs/notes.txt`: Den Eintrag „Level 3: Erdgeschoss mit großer Eingangshalle …“
   auf `x` setzen und nach DONE verschieben.
 
 **Automatisierte Verifikation**:
-- [ ] Die angepassten und neuen Tests laufen grün.
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün.
-- [ ] `gradlew build` läuft durch.
+- [x] Die angepassten und neuen Tests laufen grün.
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün.
+- [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Level 2 per Passwort laden und bis zum Fahrstuhl spielen. Der Ergebnisbildschirm
@@ -373,6 +373,9 @@ Level 3 schließt an Level 2 an. Die Tests kommen zuerst.
   dem Tresor, Südfenster an `H`). Einen vollständigen Lauf durch die Halle mit 16
   Zombies gibt es nicht; das Verhalten vor und nach dem Tresor deckt `TriggerRoundTest`
   allgemein ab.
+- `PlayGameTest.retry_after_the_last_story_level_replays_it` setzte voraus, dass Level 2
+  das letzte Level ist. Er prüft jetzt als
+  `retry_after_a_story_level_without_a_successor_replays_it` dasselbe am Tresor-Testlevel.
 
 ## Verweise
 

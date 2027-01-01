@@ -262,7 +262,7 @@ class SpokenStatisticsTest {
   }
 
   @Test
-  void sums_up_level_two_without_a_closing() {
+  void sums_up_level_two_and_invites_to_level_three() {
     assertThat(
             SpokenStatistics.of(
                     exitReachedAfterEightySeconds(),
@@ -273,6 +273,30 @@ class SpokenStatisticsTest {
                 .text())
         .isEqualTo(
             "Level 2 geschafft. 1 Zombie in 1 Minute 20. 9 Schüsse, 5 Treffer, davon 1"
+                + " Kopfschuss. Tippe, um Level 3 zu starten.");
+    assertThat(
+            SpokenStatistics.of(
+                    exitReachedAfterEightySeconds(),
+                    false,
+                    Mood.SCARY,
+                    new PlayedLevel.Story(StoryLevel.TWO, StoryArrival.LOADED),
+                    ControlScheme.KEYBOARD)
+                .text())
+        .endsWith("Drücke Enter, um Level 3 zu starten.");
+  }
+
+  @Test
+  void sums_up_level_three_without_a_closing() {
+    assertThat(
+            SpokenStatistics.of(
+                    exitReachedAfterEightySeconds(),
+                    false,
+                    Mood.SCARY,
+                    new PlayedLevel.Story(StoryLevel.THREE, StoryArrival.REACHED),
+                    ControlScheme.TOUCH)
+                .text())
+        .isEqualTo(
+            "Level 3 geschafft. 1 Zombie in 1 Minute 20. 9 Schüsse, 5 Treffer, davon 1"
                 + " Kopfschuss.");
   }
 

@@ -11,9 +11,10 @@ import org.junit.jupiter.api.Test;
 class StoryLevelTest {
 
   @Test
-  void level_one_leads_to_level_two_and_level_two_to_no_further_level() {
+  void level_one_leads_to_level_two_level_two_to_level_three_and_level_three_nowhere() {
     assertThat(StoryLevel.ONE.next()).contains(StoryLevel.TWO);
-    assertThat(StoryLevel.TWO.next()).isEmpty();
+    assertThat(StoryLevel.TWO.next()).contains(StoryLevel.THREE);
+    assertThat(StoryLevel.THREE.next()).isEmpty();
   }
 
   @Test

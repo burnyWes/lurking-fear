@@ -1,6 +1,7 @@
 package lurkingfear.game.application;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -19,8 +20,6 @@ final class LevelBriefing {
   private static final String SHOWN_SEPARATOR = " — ";
   private static final String SPOKEN_SEPARATOR = ", ";
 
-  private static final String CARRIED_OVER =
-      "Waffen und Gesundheit hast du aus Level 1 mitgenommen.";
   private static final String SECOND_LIFT = "Auch der zweite Fahrstuhl pingt alle drei Sekunden.";
   private static final List<String> NOTHING_PINGS_YET =
       List.of("Noch pingt nichts.", "Geh los, und du findest deinen Weg.");
@@ -120,8 +119,8 @@ final class LevelBriefing {
     List<List<String>> paragraphs =
         switch (storyLevel) {
           case ONE -> List.of(levelOne(mood), howToReachTheLift(controls));
-          case TWO -> List.of(levelTwo(mood), carriedOver(story.arrival()));
-          case THREE -> List.of(levelThree(mood), NOTHING_PINGS_YET);
+          case TWO -> List.of(levelTwo(mood), carriedOver(story, List.of(SECOND_LIFT)));
+          case THREE -> List.of(levelThree(mood), carriedOver(story, NOTHING_PINGS_YET));
           case SAFE_TEST -> List.of(howToFindTheSafe(controls));
           case FIELD_TEST -> List.of(howToFindTheFields(controls));
           case OBSTACLE_TEST -> List.of(howToPassTheObstacles(controls));
@@ -185,10 +184,24 @@ final class LevelBriefing {
         .toList();
   }
 
-  private static List<String> carriedOver(StoryArrival arrival) {
-    return arrival == StoryArrival.REACHED
-        ? List.of(CARRIED_OVER, SECOND_LIFT)
-        : List.of(SECOND_LIFT);
+  private static List<String> carriedOver(PlayedLevel.Story story, List<String> followedBy) {
+    if (story.arrival() != StoryArrival.REACHED) {
+      return followedBy;
+    }
+    return Stream.concat(
+            previousOf(story.level()).map(LevelBriefing::carriedOverFrom).stream(),
+            followedBy.stream())
+        .toList();
+  }
+
+  private static Optional<StoryLevel> previousOf(StoryLevel level) {
+    return Arrays.stream(StoryLevel.values())
+        .filter(earlier -> earlier.next().equals(Optional.of(level)))
+        .findFirst();
+  }
+
+  private static String carriedOverFrom(StoryLevel previous) {
+    return "Waffen und Gesundheit hast du aus " + previous.title() + " mitgenommen.";
   }
 
   private static List<String> howToReachTheLift(ControlScheme controls) {
