@@ -5,7 +5,7 @@ branch: main
 story: LF-050
 topic: "Trigger-Felder und Boss-Hund"
 tags: [plan, story, round, fields, dog, arena, sound, docs]
-status: ready
+status: done
 ---
 
 # PLAN: LF-050 — Trigger-Felder und Boss-Hund
@@ -289,11 +289,11 @@ Arcade-Hundes.
 - [x] `gradlew build`
 
 **Manuelle Verifikation** (auf dem Handy im Testlevel „Der Hund“):
-- [ ] Auf dem Weg zum Tresor passiert auf der 3er-Reihe nichts.
-- [ ] Nach dem Tresor klirrt auf der Reihe das Glas hörbar aus Richtung Süden, kurz
+- [x] Auf dem Weg zum Tresor passiert auf der 3er-Reihe nichts.
+- [x] Nach dem Tresor klirrt auf der Reihe das Glas hörbar aus Richtung Süden, kurz
   danach landet der Hund bellend und greift sofort an.
-- [ ] Im niedlichen Modus klingt ein Windspiel, und ein Welpe kommt.
-- [ ] Die Testlevel „Der Tresor“, „Die Felder“ und „Die Hindernisse“ spielen sich wie
+- [x] Im niedlichen Modus klingt ein Windspiel, und ein Welpe kommt.
+- [x] Die Testlevel „Der Tresor“, „Die Felder“ und „Die Hindernisse“ spielen sich wie
   vorher.
 
 ### Phase 2: Stärke des Bosses
@@ -326,9 +326,9 @@ Der hereinbrechende Hund wird zum Boss: 8 bis 10 Treffer, kein Kopfschuss.
 - [x] `gradlew build`
 
 **Manuelle Verifikation** (auf dem Handy im Testlevel „Der Hund“):
-- [ ] Der Boss hält spürbar mehr aus als ein Arcade-Hund, und auch gut gezielte Schüsse
+- [x] Der Boss hält spürbar mehr aus als ein Arcade-Hund, und auch gut gezielte Schüsse
   ergeben keinen Kopfschuss-Klang.
-- [ ] Der Ergebnisbildschirm zählt den Boss als Hund, ohne Kopfschüsse.
+- [x] Der Ergebnisbildschirm zählt den Boss als Hund, ohne Kopfschüsse.
 
 ## Notizen zur Umsetzung
 
@@ -345,7 +345,8 @@ Der hereinbrechende Hund wird zum Boss: 8 bis 10 Treffer, kein Kopfschuss.
 
 - Phase 2: `RoundRules` bekam `boss` als letzte Komponente, die bisherigen Erzeuger
   setzen `DogKind.boss()` über einen Zusatzkonstruktor ohne Trigger und Boss.
-- Manuelle Verifikation beider Phasen steht noch aus (Handy, Testlevel „Der Hund“).
+- Manuelle Verifikation beider Phasen vom Nutzer bestätigt. Der Glasbruch wurde nach der
+  ersten Abhörrunde geschichtet neu gebaut, ein besserer Klang bleibt als Notiz offen.
 
 ## Verweise
 

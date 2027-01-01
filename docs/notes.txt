@@ -27,6 +27,7 @@ TODO-List
 - Idee: Mehrere Ziele gleichzeitig in beliebiger Reihenfolge (z. B. drei Sicherungen finden).
 - Idee: Eigener Ping je Zielart (Wegpunkt, Rätsel, Ausgang).
 - Idee: Fehlversuch am Tresor macht Lärm und lockt Zombies an.
+- Besseren Fensterklirr-Sound für den Boss-Hund suchen (WINDOW_SHATTER), der jetzige ist nur vorläufig.
 DONE
 ----------------------------------------------------------------------------------------------------------------------------------
 x Idee: Hund-Boss, ausgelöst durch Trigger nach dem Tresor.
