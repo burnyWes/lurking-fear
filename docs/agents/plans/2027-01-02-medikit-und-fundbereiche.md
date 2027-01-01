@@ -197,9 +197,9 @@ Abhängigkeiten: keine
 - [x] `gradlew check -x test` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Neues Spiel: HUD zeigt „[Koffer] 0“ rot. Alle Schuss abgeben und nachladen: „0 / 0“
+- [x] Neues Spiel: HUD zeigt „[Koffer] 0“ rot. Alle Schuss abgeben und nachladen: „0 / 0“
   komplett rot. Küchenschrank leeren: „[Koffer] 1“ weiß.
-- [ ] Arcade: kein Medikit-Symbol, „/ ∞“ wie bisher.
+- [x] Arcade: kein Medikit-Symbol, „/ ∞“ wie bisher.
 
 ### Phase 2: Medikit benutzen
 
@@ -245,12 +245,12 @@ Abhängigkeiten: Phase 1
 - [x] `gradlew check -x test` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Neues Spiel auf dem Handy: Küchenschrank untersuchen, der Hinweis zur Geste kommt.
+- [x] Neues Spiel auf dem Handy: Küchenschrank untersuchen, der Hinweis zur Geste kommt.
   Zwei-Finger-Wisch bei voller Gesundheit: „Ich bin unverletzt.“
-- [ ] Sich beißen lassen bis zum Herzschlag, Zwei-Finger-Wisch: Medikit-Klang, grüne
+- [x] Sich beißen lassen bis zum Herzschlag, Zwei-Finger-Wisch: Medikit-Klang, grüne
   Vignette, Herzschlag verstummt, HUD „+ 3 [Koffer] 0“.
-- [ ] Noch einmal wischen nach einem Biss: „Ich habe kein Medikit.“
-- [ ] Am PC dasselbe mit `M`, in invertierten Farben ist die Vignette magenta.
+- [x] Noch einmal wischen nach einem Biss: „Ich habe kein Medikit.“
+- [x] Am PC dasselbe mit `M`, in invertierten Farben ist die Vignette magenta.
 
 ### Phase 3: Fundbereiche in der Umgebungsansage
 
@@ -284,7 +284,7 @@ Abhängigkeiten: keine
 - [x] `gradlew check -x test` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Neues Spiel: Im Apartment pausieren, Zwei-Finger-Tipp sagt „Hier liegt noch etwas.“
+- [x] Neues Spiel: Im Apartment pausieren, Zwei-Finger-Tipp sagt „Hier liegt noch etwas.“
   Nach dem Leeren von Schrank und Küchenschrank fehlt der Satz.
 
 ## Notizen zur Umsetzung
