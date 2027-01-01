@@ -202,6 +202,25 @@ class LevelBriefingTest {
   }
 
   @Test
+  void the_dog_test_sends_you_to_the_safe_and_back_and_shows_its_password() {
+    for (Mood mood : Mood.values()) {
+      LevelBriefing briefing =
+          LevelBriefing.of(
+              new PlayedLevel.Story(StoryLevel.DOG_TEST, StoryArrival.LOADED),
+              mood,
+              ControlScheme.TOUCH);
+
+      assertThat(briefing.heading()).isEqualTo("Testlevel — Der Hund");
+      assertThat(briefing.paragraphs())
+          .containsExactly(
+              "Am Ende dieses Rundgangs steht ein Tresor. Er pingt alle drei Sekunden. Öffne ihn"
+                  + " und geh zurück zum Ausgang. Halte die Ohren offen. "
+                  + WALKING,
+              "Passwort: → → ← ←");
+    }
+  }
+
+  @Test
   void the_scary_arcade_tells_of_zombies_and_dogs() {
     LevelBriefing briefing =
         LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY, ControlScheme.TOUCH);

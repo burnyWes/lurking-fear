@@ -78,6 +78,12 @@ public final class Dog implements Enemy {
     return new Dog(spot, kind, now, randomness);
   }
 
+  public static Dog appearAwake(Position spot, DogKind kind, Moment now, Randomness randomness) {
+    Dog awake = new Dog(spot, kind, now, randomness);
+    awake.phase = DogPhase.TRACKING;
+    return awake;
+  }
+
   public DogPhase phase() {
     return phase;
   }

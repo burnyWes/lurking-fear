@@ -122,6 +122,7 @@ final class LevelBriefing {
           case SAFE_TEST -> List.of(howToFindTheSafe(controls));
           case FIELD_TEST -> List.of(howToFindTheFields(controls));
           case OBSTACLE_TEST -> List.of(howToPassTheObstacles(controls));
+          case DOG_TEST -> List.of(howToMeetTheDog(controls));
         };
     return new LevelBriefing(
         List.of(storyLevel.title(), subtitleOf(storyLevel)),
@@ -137,6 +138,7 @@ final class LevelBriefing {
       case SAFE_TEST -> "Der Tresor";
       case FIELD_TEST -> "Die Felder";
       case OBSTACLE_TEST -> "Die Hindernisse";
+      case DOG_TEST -> "Der Hund";
     };
   }
 
@@ -164,6 +166,17 @@ final class LevelBriefing {
                 "Über die Kiste kannst du hinwegschießen, das Regal hält Kugeln auf wie eine Wand.",
                 "Hinter beiden lauert ein Zombie.",
                 "Der Fahrstuhl ist hinten links."),
+            SpokenControls.walking(controls).stream())
+        .toList();
+  }
+
+  private static List<String> howToMeetTheDog(ControlScheme controls) {
+    return Stream.concat(
+            Stream.of(
+                "Am Ende dieses Rundgangs steht ein Tresor.",
+                "Er pingt alle drei Sekunden.",
+                "Öffne ihn und geh zurück zum Ausgang.",
+                "Halte die Ohren offen."),
             SpokenControls.walking(controls).stream())
         .toList();
   }

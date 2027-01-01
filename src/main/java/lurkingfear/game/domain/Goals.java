@@ -28,6 +28,10 @@ public final class Goals {
     return current().filter(goal -> goal instanceof Goal.Exit && goal.covers(tile)).isPresent();
   }
 
+  public boolean hasPassed(ChainLink link) {
+    return chain.subList(0, reached).stream().anyMatch(goal -> goal.standsFor(link));
+  }
+
   public void safeOpened() {
     if (current().filter(Goal.Safe.class::isInstance).isPresent()) {
       reached++;

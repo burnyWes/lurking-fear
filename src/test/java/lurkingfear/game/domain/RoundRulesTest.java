@@ -295,4 +295,106 @@ class RoundRulesTest {
                 .goals())
         .hasSize(2);
   }
+
+  private static final Tile DOG_ENTRANCE = new Tile(2, 0);
+  private static final Fixture ENTRANCE_WINDOW = Fixture.window(DOG_ENTRANCE, WallFace.Side.SOUTH);
+  private static final List<ChainLink> SAFE_THEN_EXIT = List.of(ChainLink.SAFE, ChainLink.EXIT);
+
+  @Test
+  void a_trigger_field_sends_the_dog_through_the_window_of_its_entrance() {
+    RoundRules rules =
+        RoundRules.story(
+            withEntranceWindow("T0000", "P3H0E"),
+            List.of(EventField.trigger(3, ChainLink.SAFE)),
+            SAFE_THEN_EXIT);
+
+    assertThat(rules.trigger())
+        .contains(
+            new TriggerField(
+                FieldNumber.of(3),
+                Set.of(new Tile(1, 0)),
+                Optional.of(ChainLink.SAFE),
+                new Position(2.5, 0.5),
+                ENTRANCE_WINDOW));
+    assertThat(rules.goals()).hasSize(2);
+  }
+
+  @Test
+  void a_trigger_field_without_a_link_is_armed_from_the_start() {
+    RoundRules rules =
+        RoundRules.story(
+            withEntranceWindow("P3H0E"),
+            List.of(EventField.of(3, FieldKind.TRIGGER)),
+            List.of(ChainLink.EXIT));
+
+    assertThat(rules.trigger())
+        .hasValueSatisfying(trigger -> assertThat(trigger.armedAfter()).isEmpty());
+  }
+
+  @Test
+  void a_trigger_field_and_a_dog_entrance_with_a_window_go_together() {
+    assertThatThrownBy(() ->
+            RoundRules.story(
+                Arena.drawn(List.of("T0000", "P300E")),
+                List.of(EventField.trigger(3, ChainLink.SAFE)),
+                SAFE_THEN_EXIT))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(
+            () -> RoundRules.story(withEntranceWindow("T0000", "P0H0E"), List.of(), SAFE_THEN_EXIT))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() ->
+            RoundRules.story(
+                Arena.drawn(List.of("T0000", "P3H0E")),
+                List.of(EventField.trigger(3, ChainLink.SAFE)),
+                SAFE_THEN_EXIT))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void a_level_holds_at_most_one_trigger_field() {
+    assertThatThrownBy(() ->
+            RoundRules.story(
+                withEntranceWindow("P3H4E"),
+                List.of(EventField.of(3, FieldKind.TRIGGER), EventField.of(4, FieldKind.TRIGGER)),
+                List.of(ChainLink.EXIT)))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void a_trigger_is_armed_only_by_a_link_of_the_chain_and_never_in_it() {
+    assertThatThrownBy(() ->
+            RoundRules.story(
+                withEntranceWindow("P3H0E"),
+                List.of(EventField.trigger(3, ChainLink.SAFE)),
+                List.of(ChainLink.EXIT)))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() ->
+            RoundRules.story(
+                withEntranceWindow("P3H0E"),
+                List.of(EventField.of(3, FieldKind.TRIGGER)),
+                List.of(ChainLink.field(3), ChainLink.EXIT)))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void only_a_trigger_field_may_wait_for_a_link() {
+    assertThatThrownBy(
+            () -> new EventField(FieldNumber.of(3), FieldKind.SILENT, Optional.of(ChainLink.SAFE)))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThat(EventField.of(3, FieldKind.SILENT).armedAfter()).isEmpty();
+  }
+
+  @Test
+  void the_story_levels_without_a_dog_entrance_have_no_trigger() {
+    for (StoryLevel level : StoryLevel.values()) {
+      if (level.arena().tilesMarked(TileMark.DOG_ENTRANCE).isEmpty()) {
+        assertThat(RoundRules.story(level).trigger()).as(level.name()).isEmpty();
+      }
+    }
+    assertThat(RoundRules.arcade().trigger()).isEmpty();
+  }
+
+  private static Arena withEntranceWindow(String... rowsFromTop) {
+    return Arena.drawn(List.of(rowsFromTop)).withFixtures(List.of(ENTRANCE_WINDOW));
+  }
 }

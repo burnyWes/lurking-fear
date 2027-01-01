@@ -9,7 +9,8 @@ public enum StoryLevel {
   TWO("Level 2"),
   SAFE_TEST("Testlevel"),
   FIELD_TEST("Testlevel"),
-  OBSTACLE_TEST("Testlevel");
+  OBSTACLE_TEST("Testlevel"),
+  DOG_TEST("Testlevel");
 
   private final String title;
 
@@ -28,13 +29,14 @@ public enum StoryLevel {
       case SAFE_TEST -> Arena.storySafeTest();
       case FIELD_TEST -> Arena.storyFieldTest();
       case OBSTACLE_TEST -> Arena.storyObstacleTest();
+      case DOG_TEST -> Arena.storyDogTest();
     };
   }
 
   public CompassDirection startFacing() {
     return switch (this) {
       case ONE, TWO -> CompassDirection.SOUTH;
-      case SAFE_TEST, OBSTACLE_TEST -> CompassDirection.NORTH;
+      case SAFE_TEST, OBSTACLE_TEST, DOG_TEST -> CompassDirection.NORTH;
       case FIELD_TEST -> CompassDirection.EAST;
     };
   }
@@ -42,7 +44,7 @@ public enum StoryLevel {
   public Optional<StoryLevel> next() {
     return switch (this) {
       case ONE -> Optional.of(TWO);
-      case TWO, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST -> Optional.empty();
+      case TWO, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> Optional.empty();
     };
   }
 
@@ -71,6 +73,13 @@ public enum StoryLevel {
           Optional.of(
               StoryPassword.of(
                   PasswordStroke.UP, PasswordStroke.UP, PasswordStroke.DOWN, PasswordStroke.DOWN));
+      case DOG_TEST ->
+          Optional.of(
+              StoryPassword.of(
+                  PasswordStroke.RIGHT,
+                  PasswordStroke.RIGHT,
+                  PasswordStroke.LEFT,
+                  PasswordStroke.LEFT));
     };
   }
 
@@ -82,13 +91,14 @@ public enum StoryLevel {
               EventField.of(1, FieldKind.SILENT),
               EventField.of(2, FieldKind.HINT),
               EventField.of(3, FieldKind.PINGING));
+      case DOG_TEST -> List.of(EventField.trigger(3, ChainLink.SAFE));
     };
   }
 
   public List<ChainLink> goalChain() {
     return switch (this) {
       case ONE, TWO, OBSTACLE_TEST -> List.of(ChainLink.EXIT);
-      case SAFE_TEST -> List.of(ChainLink.SAFE, ChainLink.EXIT);
+      case SAFE_TEST, DOG_TEST -> List.of(ChainLink.SAFE, ChainLink.EXIT);
       case FIELD_TEST -> List.of(ChainLink.field(1), ChainLink.field(3), ChainLink.EXIT);
     };
   }

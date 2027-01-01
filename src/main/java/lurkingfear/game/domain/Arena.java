@@ -2,6 +2,7 @@ package lurkingfear.game.domain;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -99,6 +100,10 @@ public final class Arena {
       List.of("E0033", "    0", "    0", "    0", "P1200");
   private static final List<String> STORY_OBSTACLE_TEST =
       List.of("E000000", "00Z0Z00", "00s0m00", "0000000", "000P000");
+  private static final List<String> STORY_DOG_TEST =
+      List.of("T0000", "0   0", "33333", "0   0", "P0H0E");
+  private static final List<Fixture> STORY_DOG_TEST_FIXTURES =
+      List.of(Fixture.window(new Tile(2, 0), WallFace.Side.SOUTH));
 
   private final Set<Tile> floor;
   private final Map<Tile, Barrier> obstacles;
@@ -216,6 +221,10 @@ public final class Arena {
     return drawn(STORY_OBSTACLE_TEST);
   }
 
+  public static Arena storyDogTest() {
+    return drawn(STORY_DOG_TEST).withFixtures(STORY_DOG_TEST_FIXTURES);
+  }
+
   public Arena withFixtures(List<Fixture> added) {
     return new Arena(floor, obstacles, marks, fields, added);
   }
@@ -230,6 +239,13 @@ public final class Arena {
 
   public List<Fixture> fixtures() {
     return fixtures;
+  }
+
+  public Optional<Fixture> windowAt(Tile tile) {
+    return Arrays.stream(WallFace.Side.values())
+        .map(side -> Fixture.window(tile, side))
+        .filter(fixtures::contains)
+        .findFirst();
   }
 
   public boolean contains(Tile tile) {

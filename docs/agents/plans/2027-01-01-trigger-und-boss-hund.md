@@ -216,25 +216,25 @@ Das Trigger-Feld löst im Testlevel „Der Hund“ nach dem Tresor einmal aus: G
 Arcade-Hundes.
 
 **Aufgaben**:
-- [ ] Test zuerst: `GoalsTest` – `hasPassed(SAFE)` ist vor dem Öffnen falsch, danach
+- [x] Test zuerst: `GoalsTest` – `hasPassed(SAFE)` ist vor dem Öffnen falsch, danach
   wahr. `hasPassed(field(n))` wird erst nach Erreichen des Feldes wahr. Ein Glied, das
   nicht in der Kette steht, ist nie erreicht.
-- [ ] `Goal.standsFor(ChainLink)` und `Goals.hasPassed(ChainLink)`.
-- [ ] Test zuerst: `ArenaTest` – `H` wird Boden und `tileMarked(DOG_ENTRANCE)`, ein
+- [x] `Goal.standsFor(ChainLink)` und `Goals.hasPassed(ChainLink)`.
+- [x] Test zuerst: `ArenaTest` – `H` wird Boden und `tileMarked(DOG_ENTRANCE)`, ein
   zweites `H` wird abgelehnt. `windowAt` findet ein Fenster an jeder der vier Kanten
   einer Kachel und liefert sonst leer.
-- [ ] `TileMark.DOG_ENTRANCE('H')`, `Arena.windowAt(Tile)`.
-- [ ] Test zuerst: `DogTest` – `appearAwake` jagt sofort los, auch ohne Sichtlinie
+- [x] `TileMark.DOG_ENTRANCE('H')`, `Arena.windowAt(Tile)`.
+- [x] Test zuerst: `DogTest` – `appearAwake` jagt sofort los, auch ohne Sichtlinie
   (Wegfindung um eine Wand), `appear` schläft weiter wie bisher.
-- [ ] `Dog.appearAwake`, `DogKind.appearAwake` bzw. passende Fabrik.
-- [ ] Test zuerst: `RoundRulesTest` mit kleinen gezeichneten Karten – `story` baut
+- [x] `Dog.appearAwake`, `DogKind.appearAwake` bzw. passende Fabrik.
+- [x] Test zuerst: `RoundRulesTest` mit kleinen gezeichneten Karten – `story` baut
   `trigger` aus einem `TRIGGER`-Feld mit `H` und Fenster. Abgelehnt werden: `TRIGGER`
   ohne `H`, `H` ohne `TRIGGER`, `H` ohne Fenster, zwei `TRIGGER`-Felder, `armedAfter`
   mit einem Glied außerhalb der Kette, `armedAfter` an einem Feld, das kein `TRIGGER`
   ist, `TRIGGER` in der Kette. Alle bestehenden Story-Level haben keinen Trigger.
-- [ ] `FieldKind.TRIGGER`, `EventField.armedAfter` mit `EventField.trigger`,
+- [x] `FieldKind.TRIGGER`, `EventField.armedAfter` mit `EventField.trigger`,
   `TriggerField`, `RoundRules.trigger` samt Prüfungen.
-- [ ] Test zuerst: neuer `TriggerRoundTest` mit kleiner gezeichneter Arena:
+- [x] Test zuerst: neuer `TriggerRoundTest` mit kleiner gezeichneter Arena:
   - Betreten vor dem Tresor → kein Klang, kein Gegner
   - nach `openSafe` Betreten → genau ein `WINDOW_SHATTER` am Fenster, gedämpft, wenn es
     nicht in Sicht ist
@@ -245,17 +245,17 @@ Arcade-Hundes.
   - ein sofort scharfer Trigger löst ohne Tresor aus
   - der Ausgang beendet das Level, auch wenn der Hund lebt
   - der Ping und die Kette laufen unverändert weiter
-- [ ] `Round.noticeTrigger(now)` und das Erscheinen bei `bossDueAt` in `advance`. Der Hund
+- [x] `Round.noticeTrigger(now)` und das Erscheinen bei `bossDueAt` in `advance`. Der Hund
   erscheint über `appear(EnemyKind.DOG …)` mit `Dog.appearAwake` und bekommt einen
   eigenen `Emitter`. Pausiert man in den 0,8 s, zählt die Rundenzeit wie bei allen
   geplanten Klängen.
-- [ ] Glasklang unter freier Lizenz suchen, Original und Lizenzhinweis nach
+- [x] Glasklang unter freier Lizenz suchen, Original und Lizenzhinweis nach
   `audio-sources/ambience/`, zugeschnitten als `sounds/ambience/window-shatter.wav`.
   Ebenso ein helles Windspiel nach `sounds/cute/ambience/wind-chime.wav`, die Herkunft
   wie bei den übrigen niedlichen Klängen in `audio-sources/cute/`.
-- [ ] `Sound.WINDOW_SHATTER`, `Sound.WIND_CHIME`, `Mood` (gruselig bleibt, niedlich wird
+- [x] `Sound.WINDOW_SHATTER`, `Sound.WIND_CHIME`, `Mood` (gruselig bleibt, niedlich wird
   `WIND_CHIME`), `SoundFiles`, `SoundMix`. `MoodTest` und `SoundTest` ergänzen.
-- [ ] `StoryLevel.DOG_TEST`: Titel „Testlevel“, Blick nach Norden, Passwort `RIGHT, RIGHT,
+- [x] `StoryLevel.DOG_TEST`: Titel „Testlevel“, Blick nach Norden, Passwort `RIGHT, RIGHT,
   LEFT, LEFT`, kein Folgelevel. `Arena.storyDogTest()` mit
   ```java
   List.of("T0000", "0   0", "33333", "0   0", "P0H0E")
@@ -264,29 +264,29 @@ Arcade-Hundes.
   `EventField.trigger(3, ChainLink.SAFE)`. Kette: `SAFE`, `EXIT`.
   `StoryLevelTest` und `StoryPasswordTest` ergänzen („Passwort entsperrt das Testlevel
   Der Hund“, „Passwörter sind eindeutig“).
-- [ ] `SpokenFields`: `DOG_TEST` zu den Leveln ohne sprechende Felder.
-- [ ] Test zuerst: `LevelBriefingTest` – „Testlevel — Der Hund“ in der Du-Form: „Am Ende
+- [x] `SpokenFields`: `DOG_TEST` zu den Leveln ohne sprechende Felder.
+- [x] Test zuerst: `LevelBriefingTest` – „Testlevel — Der Hund“ in der Du-Form: „Am Ende
   dieses Rundgangs steht ein Tresor. Er pingt alle drei Sekunden. Öffne ihn und geh
   zurück zum Ausgang. Halte die Ohren offen.“ Danach folgen die Laufanleitung und das
   Passwort.
-- [ ] `LevelBriefing` ergänzen (Text für beide Stimmungen gleich, wie bei den anderen
+- [x] `LevelBriefing` ergänzen (Text für beide Stimmungen gleich, wie bei den anderen
   Testleveln).
-- [ ] `docs/levels/dog-test.md` nach der Legende anlegen: Layout mit Fenster,
+- [x] `docs/levels/dog-test.md` nach der Legende anlegen: Layout mit Fenster,
   Positionierung, Blick Norden, Erläuterungen mit Kette, Trigger und Passwort.
-- [ ] `docs/levels/legende.md`: `H` unter „Zeichen in der Positionierung“, Feldart
+- [x] `docs/levels/legende.md`: `H` unter „Zeichen in der Positionierung“, Feldart
   „Trigger“ unter „Feldarten“, `dog-test.md` in die Quellen.
-- [ ] `docs/design.md`: Abschnitt „Ereignisfelder“ um Trigger ergänzen, `dog-test.md` in
+- [x] `docs/design.md`: Abschnitt „Ereignisfelder“ um Trigger ergänzen, `dog-test.md` in
   die Liste der Level-Dateien.
 
 **Automatisierte Verifikation**:
-- [ ] `GoalsTest`, `ArenaTest`, `DogTest`, `RoundRulesTest`, `TriggerRoundTest`,
+- [x] `GoalsTest`, `ArenaTest`, `DogTest`, `RoundRulesTest`, `TriggerRoundTest`,
   `MoodTest`, `SoundTest`, `StoryLevelTest`, `StoryPasswordTest`, `LevelBriefingTest`
   sind grün.
-- [ ] `SafeRoundTest`, `FieldRoundTest`, `ObstacleRoundTest`, `StoryRoundTest` und
+- [x] `SafeRoundTest`, `FieldRoundTest`, `ObstacleRoundTest`, `StoryRoundTest` und
   `RandomRoundTest` sind unverändert grün.
-- [ ] `gradlew test`
-- [ ] `gradlew check -x test`
-- [ ] `gradlew build`
+- [x] `gradlew test`
+- [x] `gradlew check -x test`
+- [x] `gradlew build`
 
 **Manuelle Verifikation** (auf dem Handy im Testlevel „Der Hund“):
 - [ ] Auf dem Weg zum Tresor passiert auf der 3er-Reihe nichts.
@@ -331,6 +331,17 @@ Der hereinbrechende Hund wird zum Boss: 8 bis 10 Treffer, kein Kopfschuss.
 - [ ] Der Ergebnisbildschirm zählt den Boss als Hund, ohne Kopfschüsse.
 
 ## Notizen zur Umsetzung
+
+- Phase 1: `TriggerField` trägt das Fenster als `Fixture` statt als `Position`. So prüft
+  `Round` die Sicht über `Arena.windowsInSightOf`, wie beim Fensterlicht, statt über einen
+  Punkt genau auf der Wandkante.
+- Phase 1: Die Tests „Passwort entsperrt das Testlevel Der Hund“ und der Testlevel-Aufbau
+  stehen in `StoryLevelTest`. `StoryPasswordTest` prüft die Eindeutigkeit bereits über
+  alle `StoryLevel.values()` und brauchte keine Änderung.
+- Phase 1: Klänge von BigSoundBank (CC0): Glasbruch #0148 „Glass shattering“, Windspiel
+  aus #2687 „Cluster Chimes #1“ (27,0 s bis 29,5 s). Originale, Herkunft und
+  `build_window_sounds.sh` liegen in `audio-sources/ambience/` (nicht versioniert, wie
+  alle Originale), die Herkunft steht zusätzlich in `docs/design.md`.
 
 ## Verweise
 

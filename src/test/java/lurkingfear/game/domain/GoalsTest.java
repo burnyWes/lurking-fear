@@ -92,4 +92,36 @@ class GoalsTest {
     goals.reachFieldAt(SILENT_TILE);
     assertThat(goals.isOpenExitAt(EXIT)).isTrue();
   }
+
+  @Test
+  void the_safe_is_passed_only_once_it_is_open() {
+    Goals goals = new Goals(List.of(new Goal.Safe(SAFE), new Goal.Exit(EXIT)));
+
+    assertThat(goals.hasPassed(ChainLink.SAFE)).isFalse();
+    goals.safeOpened();
+    assertThat(goals.hasPassed(ChainLink.SAFE)).isTrue();
+    assertThat(goals.hasPassed(ChainLink.EXIT)).isFalse();
+  }
+
+  @Test
+  void a_field_is_passed_only_once_it_is_reached() {
+    Goals goals = new Goals(List.of(SILENT_FIELD, PINGING_FIELD, new Goal.Exit(EXIT)));
+
+    assertThat(goals.hasPassed(ChainLink.field(1))).isFalse();
+    goals.reachFieldAt(SILENT_TILE);
+    assertThat(goals.hasPassed(ChainLink.field(1))).isTrue();
+    assertThat(goals.hasPassed(ChainLink.field(3))).isFalse();
+    goals.reachFieldAt(PINGING_TILE);
+    assertThat(goals.hasPassed(ChainLink.field(3))).isTrue();
+  }
+
+  @Test
+  void a_link_outside_the_chain_is_never_passed() {
+    Goals goals = new Goals(List.of(SILENT_FIELD, new Goal.Exit(EXIT)));
+
+    goals.reachFieldAt(SILENT_TILE);
+
+    assertThat(goals.hasPassed(ChainLink.SAFE)).isFalse();
+    assertThat(goals.hasPassed(ChainLink.field(2))).isFalse();
+  }
 }

@@ -53,6 +53,9 @@ zum Beispiel eine Neonröhre über einem Zombie.
 - `Z` — Zombie
 - `E` — Ausgang (Fahrstuhl)
 - `T` — Tresor
+- `H` — Einstieg des Boss-Hundes, Boden. Höchstens einmal je Level, nur zusammen mit einem
+  Trigger-Feld. An einer Kante dieser Kachel muss im Layout ein Fenster hängen: Dort
+  klirrt das Glas, und der Hund landet in der Mitte der Kachel.
 - `1` bis `9` — Ereignisfelder. Alle Kacheln mit derselben Ziffer bilden ein Feld. Was
   dort passiert, steht unter „Erläuterungen“. Im Spiel legt `StoryLevel.fields()` die Art
   jedes Feldes fest und `StoryLevel.goalChain()` die Zielkette. Jede gezeichnete Ziffer
@@ -68,6 +71,10 @@ zum Beispiel eine Neonröhre über einem Zombie.
   es an der Reihe ist. Diese Mitte muss auf Boden liegen.
 - Hinweisfeld: gehört nicht zur Kette, pingt nie und spricht, sobald man es betritt, und
   wieder 10 s nach dem Ende jeder Ansage, solange man darauf steht.
+- Trigger-Feld: gehört nicht zur Kette, pingt nie, spricht nie und erscheint nie auf der
+  Karte. Es ist sofort scharf oder erst, wenn ein genanntes Kettenglied erreicht ist, etwa
+  der Tresor. Steht man scharf darauf, löst es genau einmal aus: Das Fenster an `H`
+  klirrt, 0,8 s später bricht der Boss-Hund herein. Höchstens ein Trigger-Feld je Level.
 
 Feldtexte stehen in der Ich-Form (innerer Monolog), Startbildschirme in der Du-Form
 (Erzähler). Jeder Feldtext hat eine gruselige und eine niedliche Fassung.
@@ -117,6 +124,7 @@ ist. Wer nach dem Start geradeaus läuft, läuft in diese Richtung.
 | `safe-test.md` | `Arena.storySafeTest()`                        |
 | `field-test.md`| `Arena.storyFieldTest()`                       |
 | `obstacle-test.md` | `Arena.storyObstacleTest()`                |
+| `dog-test.md`  | `Arena.storyDogTest()`                         |
 | `zufall.md`    | `MazeGenerator.generate`                       |
 
 Die Startrichtung eines Story-Levels steht in `StoryLevel.startFacing()`. Alle anderen

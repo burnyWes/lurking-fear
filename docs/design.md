@@ -190,7 +190,7 @@ Plan LF-032 (`docs/agents/plans/2026-12-27-level-startbildschirme.md`).
 
 Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`), Level 2 ab Plan LF-031
 (`docs/agents/plans/2026-12-27-storymodus-level-2.md`). Jedes Level ist in `docs/levels/`
-gezeichnet (`tutorial.md`, `arcade.md`, `level-1.md`, `level-2.md`, `safe-test.md`, `field-test.md`, `obstacle-test.md`), mit
+gezeichnet (`tutorial.md`, `arcade.md`, `level-1.md`, `level-2.md`, `safe-test.md`, `field-test.md`, `obstacle-test.md`, `dog-test.md`), mit
 Layout, Positionierung und gegebenenfalls Erläuterungen. Die Lesart steht einmal in
 `docs/levels/legende.md`.
 
@@ -301,6 +301,28 @@ Felder“ (`docs/levels/field-test.md`, Passwort links, links, rechts, rechts).
   und Hinweisfelder erscheinen nie. Der Tresor erscheint deshalb jetzt auf der Karte.
 - Umgebungsbeschreibung: Vor dem Ausgang nennt sie das aktuelle pingende Ziel, gemessen
   bis zur nächsten erkundeten Kachel, etwa „Ziel vorne rechts, 4 Meter.“
+- Trigger-Felder (Plan LF-050, `docs/agents/plans/2027-01-01-trigger-und-boss-hund.md`,
+  erprobt im Testlevel „Der Hund“, `docs/levels/dog-test.md`, Passwort rechts, rechts,
+  links, links): Feldart `TRIGGER`, höchstens eine je Level. Sie gehört nicht zur Kette,
+  pingt nie, spricht nie und erscheint nie auf der Karte. `EventField.trigger(n, glied)`
+  macht sie erst scharf, wenn das Kettenglied erreicht ist (`Goals.hasPassed`),
+  `EventField.of(n, TRIGGER)` sofort. Sie löst genau einmal aus, sobald man scharf auf
+  einer ihrer Kacheln steht, auch wenn man schon dort stand, als sie scharf wurde.
+- Zum Trigger gehört das Kartenzeichen `H` mit einem Fenster an einer seiner Kanten
+  (`Arena.windowAt`). Fehlt eines der drei, lehnt `RoundRules.story` das Level ab
+  (`TriggerField`). Beim Auslösen klirrt sofort Glas an diesem Fenster
+  (`Sound.WINDOW_SHATTER`), gedämpft, wenn das Fenster nicht in Sicht ist. 0,8 s später
+  (`Round.bossDueAt`, Rundenzeit wie bei allen geplanten Klängen) erscheint der Hund in
+  der Mitte von `H`, wach und sofort auf der Fährte (`Dog.appearAwake`, Phase
+  `TRACKING`), mit Aufprall (`DOG_FALL`) und Bellen. Es kommt kein Text, Feldansagen und
+  der letzte Hinweis bleiben unberührt. Der Ausgang zählt unabhängig davon, ob der Hund
+  lebt.
+- Klänge: `sounds/ambience/window-shatter.wav` aus BigSoundBank „Glass shattering“
+  (#0148), https://bigsoundbank.com/glass-burst-s0148.html, CC0, ausgeblendet und auf
+  −14 LUFS angeglichen, `SoundMix` Faktor 2. Im niedlichen Modus ein Windspiel,
+  `sounds/cute/ambience/wind-chime.wav`: BigSoundBank „Cluster Chimes #1“ (#2687), 27,0 s
+  bis 29,5 s, https://bigsoundbank.com/cluster-chimes-1-s2687.html, CC0, Faktor 1,5.
+  Beide mono, 44,1 kHz, 16 Bit, erzeugt mit `audio-sources/ambience/build_window_sounds.sh`.
 
 ### Hindernisse
 

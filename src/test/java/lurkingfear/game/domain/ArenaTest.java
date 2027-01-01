@@ -879,4 +879,36 @@ class ArenaTest {
     assertThat(Arena.drawn(List.of("0s0"))).isNotEqualTo(Arena.drawn(List.of("0m0")));
     assertThat(Arena.drawn(List.of("0s0"))).isEqualTo(Arena.drawn(List.of("0s0")));
   }
+
+  @Test
+  void the_dog_entrance_is_floor_and_may_be_drawn_only_once() {
+    Arena arena = Arena.drawn(List.of("P0H0E"));
+
+    assertThat(arena.contains(new Tile(2, 0))).isTrue();
+    assertThat(arena.tileMarked(TileMark.DOG_ENTRANCE)).isEqualTo(new Tile(2, 0));
+    assertThatThrownBy(() -> Arena.drawn(List.of("H0H")))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void finds_the_window_on_any_edge_of_a_tile() {
+    Tile middle = new Tile(1, 1);
+    for (WallFace.Side side : WallFace.Side.values()) {
+      Fixture window = Fixture.window(middle, side);
+
+      assertThat(lonelyTileWith(window).windowAt(middle)).contains(window);
+    }
+  }
+
+  @Test
+  void a_tile_without_a_window_has_none() {
+    Arena arena = lonelyTileWith(Fixture.window(new Tile(1, 1), WallFace.Side.NORTH));
+
+    assertThat(arena.windowAt(new Tile(0, 2))).isEmpty();
+    assertThat(Arena.drawn(List.of("000", "000", "000")).windowAt(new Tile(1, 1))).isEmpty();
+  }
+
+  private static Arena lonelyTileWith(Fixture window) {
+    return Arena.drawn(List.of("0  ", " 0 ", "   ")).withFixtures(List.of(window));
+  }
 }

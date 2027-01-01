@@ -19,6 +19,7 @@ public final class Round {
   private static final Milliseconds KNOCKBACK_FLIGHT = new Milliseconds(300);
   private static final Milliseconds GOAL_PING_INTERVAL = new Milliseconds(3000);
   private static final Milliseconds HINT_REPEAT_PAUSE = new Milliseconds(10_000);
+  private static final Milliseconds BOSS_BREAKING_IN = new Milliseconds(800);
 
   private final RoundRules rules;
   private final Randomness randomness;
@@ -56,6 +57,8 @@ public final class Round {
   private boolean goalPingAfterSpeech;
   private Optional<HintField> standingOnHint = Optional.empty();
   private Optional<Moment> nextHintRepeat = Optional.empty();
+  private boolean triggerFired;
+  private Optional<Moment> bossDueAt = Optional.empty();
   private final Map<Fixture, Moment> nextFixtureSounds = new LinkedHashMap<>();
   private final ExploredMap explored;
 
@@ -182,6 +185,8 @@ public final class Round {
     noticeTheSafe();
     noticeHintFields(now);
     noticeChainFields();
+    cues.addAll(noticeTrigger(now));
+    cues.addAll(bossArrivesWhenDue(now));
     cues.addAll(goalPingDue(now));
     cues.addAll(fixtureSoundsDue(now));
     planNextSpawn(now);
@@ -391,6 +396,32 @@ public final class Round {
           goalPingAfterSpeech = true;
           speak(field);
         });
+  }
+
+  private List<SoundCue> noticeTrigger(Moment now) {
+    Optional<TriggerField> armed =
+        rules.trigger().filter(trigger -> !triggerFired && trigger.isArmedBy(goals));
+    if (armed.filter(trigger -> trigger.covers(tileUnderPlayer())).isEmpty()) {
+      return List.of();
+    }
+    triggerFired = true;
+    bossDueAt = Optional.of(now.plus(BOSS_BREAKING_IN));
+    Fixture window = armed.get().window();
+    SoundCue shatter = SoundCue.at(Sound.WINDOW_SHATTER, window.spot());
+    boolean windowInSight = rules.arena().windowsInSightOf(player).contains(window);
+    return List.of(windowInSight ? shatter : shatter.behindWall());
+  }
+
+  private List<SoundCue> bossArrivesWhenDue(Moment now) {
+    if (bossDueAt.filter(now::hasReached).isEmpty()) {
+      return List.of();
+    }
+    bossDueAt = Optional.empty();
+    Position entrance = rules.trigger().orElseThrow().entrance();
+    enter(Dog.appearAwake(entrance, rules.dogs(), now, randomness));
+    return List.of(
+        muffledUnlessInSight(SoundCue.at(Sound.DOG_FALL, entrance)),
+        muffledUnlessInSight(SoundCue.at(Sound.DOG_BARK, entrance)));
   }
 
   private void speak(FieldNumber field) {
@@ -674,7 +705,10 @@ public final class Round {
   }
 
   private void appear(EnemyKind kind, Position spot, Moment now) {
-    Enemy appeared = rules.blueprintOf(kind).appear(spot, now, randomness);
+    enter(rules.blueprintOf(kind).appear(spot, now, randomness));
+  }
+
+  private void enter(Enemy appeared) {
     enemies.add(appeared);
     emitters.put(appeared, new Emitter(enemiesSpawned));
     enemiesSpawned++;

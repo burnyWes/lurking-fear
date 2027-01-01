@@ -7,7 +7,8 @@ public enum TileMark {
   PLAYER('P'),
   ZOMBIE('Z'),
   EXIT('E'),
-  SAFE('T');
+  SAFE('T'),
+  DOG_ENTRANCE('H');
 
   private final char symbol;
 

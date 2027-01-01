@@ -62,6 +62,7 @@ public enum Mood {
       case SHOTGUN_SWITCH -> Sound.POUCH_RUSTLE_LONG;
       case MENU_EDGE_LEFT -> Sound.MENU_EDGE_GLASS_LEFT;
       case MENU_EDGE_RIGHT -> Sound.MENU_EDGE_GLASS_RIGHT;
+      case WINDOW_SHATTER -> Sound.WIND_CHIME;
       default -> sound;
     };
   }

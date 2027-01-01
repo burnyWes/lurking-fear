@@ -66,6 +66,20 @@ class DogTest {
   }
 
   @Test
+  void appearing_awake_it_tracks_the_player_around_the_corner_at_once() {
+    Dog intruder = Dog.appearAwake(CORRIDOR_END, DogKind.arcade(), START, randomness);
+
+    assertThat(intruder.phase()).isEqualTo(DogPhase.TRACKING);
+    for (Moment at = START.plus(FRAME); !at.hasReached(new Moment(1001)); at = at.plus(FRAME)) {
+      intruder.hunt(AROUND_THE_CORNER, CORNER, at);
+    }
+
+    assertThat(intruder.phase()).isEqualTo(DogPhase.TRACKING);
+    assertThat(intruder.position().rightMeters()).isCloseTo(7.5, within(1e-6));
+    assertThat(intruder.position().aheadMeters()).isCloseTo(0.5, within(1e-6));
+  }
+
+  @Test
   void stays_asleep_and_silent_while_it_cannot_see_the_player() {
     Dog sleeper = Dog.appear(CORRIDOR_END, DogKind.arcade(), START, randomness);
 

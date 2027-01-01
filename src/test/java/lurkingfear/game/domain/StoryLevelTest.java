@@ -164,4 +164,39 @@ class StoryLevelTest {
     assertThat(arena.tileMarked(TileMark.PLAYER)).isEqualTo(new Tile(3, 0));
     assertThat(arena.tileMarked(TileMark.EXIT)).isEqualTo(new Tile(0, 4));
   }
+
+  @Test
+  void the_dog_test_starts_facing_north_leads_nowhere_and_waits_for_the_safe() {
+    assertThat(StoryLevel.DOG_TEST.title()).isEqualTo("Testlevel");
+    assertThat(StoryLevel.DOG_TEST.arena()).isEqualTo(Arena.storyDogTest());
+    assertThat(StoryLevel.DOG_TEST.startFacing()).isEqualTo(CompassDirection.NORTH);
+    assertThat(StoryLevel.DOG_TEST.next()).isEmpty();
+    assertThat(Arrays.stream(StoryLevel.values()).map(StoryLevel::next))
+        .doesNotContain(Optional.of(StoryLevel.DOG_TEST));
+    assertThat(StoryLevel.DOG_TEST.fields()).containsExactly(EventField.trigger(3, ChainLink.SAFE));
+    assertThat(StoryLevel.DOG_TEST.goalChain()).containsExactly(ChainLink.SAFE, ChainLink.EXIT);
+  }
+
+  @Test
+  void the_password_right_right_left_left_unlocks_the_dog_test() {
+    assertThat(
+            StoryLevel.unlockedBy(
+                StoryPassword.of(
+                    PasswordStroke.RIGHT,
+                    PasswordStroke.RIGHT,
+                    PasswordStroke.LEFT,
+                    PasswordStroke.LEFT)))
+        .contains(StoryLevel.DOG_TEST);
+  }
+
+  @Test
+  void the_dog_test_breaks_the_dog_in_through_the_south_window_of_its_entrance() {
+    Arena arena = Arena.storyDogTest();
+
+    assertThat(arena.tileMarked(TileMark.DOG_ENTRANCE)).isEqualTo(new Tile(2, 0));
+    assertThat(arena.windowAt(new Tile(2, 0)))
+        .contains(Fixture.window(new Tile(2, 0), WallFace.Side.SOUTH));
+    assertThat(arena.tilesMarked(TileMark.ZOMBIE)).isEmpty();
+    assertThat(arena.fieldTiles(FieldNumber.of(3))).hasSize(5);
+  }
 }

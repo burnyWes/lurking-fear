@@ -3,9 +3,10 @@ package lurkingfear.game.domain;
 public enum FieldKind {
   HINT,
   SILENT,
-  PINGING;
+  PINGING,
+  TRIGGER;
 
   public boolean belongsToTheChain() {
-    return this != HINT;
+    return this == SILENT || this == PINGING;
   }
 }

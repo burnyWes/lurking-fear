@@ -1,0 +1,200 @@
+package lurkingfear.game.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class TriggerRoundTest {
+
+  private static final Moment START = new Moment(0);
+  private static final Angle NORTH = new Angle(0);
+  private static final Angle EAST = new Angle(90);
+  private static final Angle SOUTH = new Angle(180);
+  private static final Milliseconds FRAME = new Milliseconds(100);
+  private static final Milliseconds BREAKING_IN = new Milliseconds(800);
+  private static final Tile DOG_ENTRANCE = new Tile(2, 0);
+  private static final Fixture ENTRANCE_WINDOW = Fixture.window(DOG_ENTRANCE, WallFace.Side.SOUTH);
+  private static final Position ENTRANCE_CENTER = new Position(2.5, 0.5);
+  private static final Moment AT_THE_SAFE = new Moment(3000);
+
+  private final Round round =
+      Round.under(
+          RoundRules.story(
+              Arena.drawn(List.of("T0E", "0  ", "3  ", "P0H"))
+                  .withFixtures(List.of(ENTRANCE_WINDOW)),
+              List.of(EventField.trigger(3, ChainLink.SAFE)),
+              List.of(ChainLink.SAFE, ChainLink.EXIT)),
+          START,
+          new FixedRandomness(0));
+
+  @Test
+  void crossing_the_trigger_before_the_safe_is_open_does_nothing() {
+    List<SoundCue> heard = walk(round, NORTH, START, new Moment(1200));
+    heard.addAll(advanceInSteps(round, new Moment(1300), new Moment(5000), NORTH));
+
+    assertThat(tileOf(round)).isEqualTo(new Tile(0, 1));
+    assertThat(shatters(heard)).isEmpty();
+    assertThat(round.emitterPositions()).isEmpty();
+  }
+
+  @Test
+  void crossing_the_trigger_after_the_safe_shatters_the_hidden_window_once_and_muffled() {
+    openTheSafe();
+
+    Shattering shattering = walkSouthUntilTheGlassShatters();
+
+    assertThat(tileOf(round)).isEqualTo(new Tile(0, 1));
+    assertThat(shattering.heard())
+        .containsExactly(SoundCue.at(Sound.WINDOW_SHATTER, ENTRANCE_WINDOW.spot()).behindWall());
+  }
+
+  @Test
+  void the_dog_breaks_in_at_the_middle_of_its_entrance_eight_tenths_of_a_second_later() {
+    openTheSafe();
+    Moment fired = walkSouthUntilTheGlassShatters().at();
+
+    List<SoundCue> before =
+        advanceInSteps(round, fired.plus(FRAME), fired.plus(new Milliseconds(700)), SOUTH);
+    assertThat(round.emitterPositions()).isEmpty();
+    assertThat(before).extracting(SoundCue::sound).doesNotContain(Sound.DOG_FALL, Sound.DOG_BARK);
+
+    List<SoundCue> arrival = round.advance(fired.plus(BREAKING_IN), SOUTH);
+
+    assertThat(round.emitterPositions().values()).containsExactly(ENTRANCE_CENTER);
+    assertThat(arrival).extracting(SoundCue::sound).contains(Sound.DOG_FALL, Sound.DOG_BARK);
+    assertThat(arrival)
+        .filteredOn(cue -> cue.sound() == Sound.DOG_FALL || cue.sound() == Sound.DOG_BARK)
+        .extracting(SoundCue::source)
+        .containsOnly(Optional.of(ENTRANCE_CENTER));
+  }
+
+  @Test
+  void standing_on_the_trigger_while_the_safe_opens_fires_it_with_the_next_frame() {
+    Safe safe = walkOntoTheSafe();
+    SafeTest.enter(safe, Combination.rolled(new FixedRandomness(0)), AT_THE_SAFE);
+    List<SoundCue> heard = walk(round, SOUTH, AT_THE_SAFE, new Moment(5000));
+    assertThat(tileOf(round)).isEqualTo(new Tile(0, 1));
+    assertThat(shatters(heard)).isEmpty();
+
+    round.openSafe(new Moment(5100));
+
+    assertThat(shatters(round.advance(new Moment(5100), SOUTH))).hasSize(1);
+  }
+
+  @Test
+  void stepping_onto_the_trigger_again_brings_no_second_dog() {
+    openTheSafe();
+    Moment fired = walkSouthUntilTheGlassShatters().at();
+    advanceInSteps(round, fired.plus(FRAME), fired.plus(BREAKING_IN), SOUTH);
+
+    List<SoundCue> heard = walk(round, NORTH, fired.plus(BREAKING_IN), new Moment(12_000));
+    heard.addAll(walk(round, SOUTH, new Moment(12_000), new Moment(14_000)));
+
+    assertThat(shatters(heard)).isEmpty();
+    assertThat(round.emitterPositions()).hasSize(1);
+  }
+
+  @Test
+  void a_trigger_armed_from_the_start_fires_without_a_safe_and_the_window_in_sight_rings_clear() {
+    Round armed = armedFromTheStart();
+
+    List<SoundCue> heard = walk(armed, EAST, START, new Moment(700));
+
+    assertThat(shatters(heard))
+        .containsExactly(SoundCue.at(Sound.WINDOW_SHATTER, ENTRANCE_WINDOW.spot()));
+  }
+
+  @Test
+  void the_exit_ends_the_level_while_the_dog_still_lives() {
+    Round armed = armedFromTheStart();
+
+    walk(armed, EAST, START, new Moment(4000));
+
+    assertThat(armed.ending()).contains(RoundEnding.EXIT_REACHED);
+    assertThat(armed.emitterPositions()).hasSize(1);
+  }
+
+  @Test
+  void the_exit_keeps_pinging_after_the_dog_broke_in() {
+    openTheSafe();
+    Moment fired = walkSouthUntilTheGlassShatters().at();
+
+    List<SoundCue> heard =
+        advanceInSteps(round, fired.plus(FRAME), fired.plus(new Milliseconds(6000)), SOUTH);
+
+    assertThat(heard).extracting(SoundCue::sound).contains(Sound.EXIT_PING);
+    assertThat(round.pingingGoalTiles()).isEmpty();
+    assertThat(round.isOver()).isFalse();
+  }
+
+  @Test
+  void levels_without_a_trigger_never_shatter_a_window() {
+    Round levelOne = Round.story(StoryLevel.ONE, START, new FixedRandomness(0));
+
+    assertThat(shatters(walk(levelOne, NORTH, START, new Moment(5000)))).isEmpty();
+  }
+
+  private Round armedFromTheStart() {
+    return Round.under(
+        RoundRules.story(
+            Arena.drawn(List.of("P3H0E")).withFixtures(List.of(ENTRANCE_WINDOW)),
+            List.of(EventField.of(3, FieldKind.TRIGGER)),
+            List.of(ChainLink.EXIT)),
+        START,
+        new FixedRandomness(0));
+  }
+
+  private Shattering walkSouthUntilTheGlassShatters() {
+    round.startWalking(AT_THE_SAFE, WalkDirection.FORWARD);
+    Moment giveUp = new Moment(10_000);
+    for (Moment now = AT_THE_SAFE.plus(FRAME); giveUp.hasReached(now); now = now.plus(FRAME)) {
+      List<SoundCue> shattered = shatters(round.advance(now, SOUTH));
+      if (!shattered.isEmpty()) {
+        round.stopWalking();
+        return new Shattering(now, shattered);
+      }
+    }
+    throw new AssertionError("the glass never shattered");
+  }
+
+  private record Shattering(Moment at, List<SoundCue> heard) {}
+
+  private Safe walkOntoTheSafe() {
+    walk(round, NORTH, START, AT_THE_SAFE);
+    assertThat(tileOf(round)).isEqualTo(new Tile(0, 3));
+    return round.safeReached().orElseThrow();
+  }
+
+  private void openTheSafe() {
+    Safe safe = walkOntoTheSafe();
+    SafeTest.enter(safe, Combination.rolled(new FixedRandomness(0)), AT_THE_SAFE);
+    round.openSafe(AT_THE_SAFE);
+  }
+
+  private static Tile tileOf(Round round) {
+    Position at = round.playerPosition();
+    return new Tile((int) Math.floor(at.rightMeters()), (int) Math.floor(at.aheadMeters()));
+  }
+
+  private static List<SoundCue> walk(Round round, Angle aim, Moment from, Moment until) {
+    round.startWalking(from, WalkDirection.FORWARD);
+    List<SoundCue> heard = advanceInSteps(round, from.plus(FRAME), until, aim);
+    round.stopWalking();
+    return heard;
+  }
+
+  private static List<SoundCue> advanceInSteps(Round round, Moment from, Moment until, Angle aim) {
+    List<SoundCue> heard = new ArrayList<>();
+    for (Moment now = from; until.hasReached(now) && !round.isOver(); now = now.plus(FRAME)) {
+      heard.addAll(round.advance(now, aim));
+    }
+    return heard;
+  }
+
+  private static List<SoundCue> shatters(List<SoundCue> heard) {
+    return heard.stream().filter(cue -> cue.sound() == Sound.WINDOW_SHATTER).toList();
+  }
+}

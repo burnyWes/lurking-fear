@@ -22,4 +22,11 @@ class SoundTest {
     assertThat(Sound.PISTOL_SHOT.flickerPeaks()).isEmpty();
     assertThat(Sound.NEON_HUM.flickerPeaks()).isEmpty();
   }
+
+  @Test
+  void the_shattering_window_is_a_recorded_sound_that_stays_where_it_broke() {
+    assertThat(Sound.WINDOW_SHATTER.isSynthesized()).isFalse();
+    assertThat(Sound.WINDOW_SHATTER.followsItsSource()).isFalse();
+    assertThat(Sound.WIND_CHIME.isSynthesized()).isFalse();
+  }
 }

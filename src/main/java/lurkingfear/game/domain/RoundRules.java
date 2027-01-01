@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -21,7 +22,8 @@ public record RoundRules(
     Optional<Tile> safe,
     List<EnemyPlacement> placements,
     List<Goal> goals,
-    List<HintField> hints) {
+    List<HintField> hints,
+    Optional<TriggerField> trigger) {
 
   private static final int TUTORIAL_MOST_ZOMBIES = 1;
   private static final Milliseconds TUTORIAL_SPAWN_PAUSE = new Milliseconds(5000);
@@ -34,6 +36,7 @@ public record RoundRules(
     placements = List.copyOf(placements);
     goals = List.copyOf(goals);
     hints = List.copyOf(hints);
+    Objects.requireNonNull(trigger);
     if (killsToClear.filter(kills -> kills < 1).isPresent()) {
       throw new IllegalArgumentException("clearing a round needs at least one kill");
     }
@@ -46,6 +49,39 @@ public record RoundRules(
     if (safe.filter(tile -> !arena.contains(tile)).isPresent()) {
       throw new IllegalArgumentException("the safe must lie inside the arena");
     }
+  }
+
+  public RoundRules(
+      Arena arena,
+      Position player,
+      SpawnPoint enemySpawn,
+      ZombieKind zombies,
+      DogKind dogs,
+      SpawnSchedule schedule,
+      Optional<Integer> killsToClear,
+      Optional<Integer> mostEnemiesInAll,
+      Optional<Speed> walkingPace,
+      Optional<Tile> exit,
+      Optional<Tile> safe,
+      List<EnemyPlacement> placements,
+      List<Goal> goals,
+      List<HintField> hints) {
+    this(
+        arena,
+        player,
+        enemySpawn,
+        zombies,
+        dogs,
+        schedule,
+        killsToClear,
+        mostEnemiesInAll,
+        walkingPace,
+        exit,
+        safe,
+        placements,
+        goals,
+        hints,
+        Optional.empty());
   }
 
   public RoundRules(
@@ -194,7 +230,8 @@ public record RoundRules(
         exit,
         safe,
         goals,
-        hints);
+        hints,
+        triggerOf(fields, chain, arena));
   }
 
   public static RoundRules random(GeneratedLevel level) {
@@ -206,7 +243,44 @@ public record RoundRules(
         level.exit(),
         Optional.empty(),
         List.of(new Goal.Exit(level.exit())),
-        List.of());
+        List.of(),
+        Optional.empty());
+  }
+
+  private static Optional<TriggerField> triggerOf(
+      List<EventField> fields, List<ChainLink> chain, Arena arena) {
+    List<EventField> triggers =
+        fields.stream().filter(field -> field.kind() == FieldKind.TRIGGER).toList();
+    if (triggers.size() > 1) {
+      throw new IllegalArgumentException("a level holds at most one trigger field");
+    }
+    Optional<Tile> entrance = arena.tilesMarked(TileMark.DOG_ENTRANCE).stream().findFirst();
+    if (entrance.isPresent() == triggers.isEmpty()) {
+      throw new IllegalArgumentException("a dog entrance and a trigger field go together");
+    }
+    if (triggers.isEmpty()) {
+      return Optional.empty();
+    }
+    EventField field = triggers.getFirst();
+    field
+        .armedAfter()
+        .filter(link -> !chain.contains(link))
+        .ifPresent(link -> {
+          throw new IllegalArgumentException("the trigger waits for a link outside the chain");
+        });
+    Tile entranceTile = entrance.get();
+    Fixture window =
+        arena
+            .windowAt(entranceTile)
+            .orElseThrow(
+                () -> new IllegalArgumentException("the dog entrance needs a window to break in"));
+    return Optional.of(
+        new TriggerField(
+            field.number(),
+            arena.fieldTiles(field.number()),
+            field.armedAfter(),
+            arena.centerOf(entranceTile),
+            window));
   }
 
   private static Map<FieldNumber, FieldKind> kindsOf(List<EventField> fields, Arena arena) {
@@ -275,7 +349,8 @@ public record RoundRules(
       Tile exit,
       Optional<Tile> safe,
       List<Goal> goals,
-      List<HintField> hints) {
+      List<HintField> hints,
+      Optional<TriggerField> trigger) {
     List<Position> zombieSpots = zombieTiles.stream().map(arena::centerOf).toList();
     int zombies = zombieSpots.size();
     List<EnemyPlacement> placements = new ArrayList<>();
@@ -301,7 +376,8 @@ public record RoundRules(
         safe,
         placements,
         goals,
-        hints);
+        hints,
+        trigger);
   }
 
   public boolean allowsAnotherEnemyAfter(int enemiesSpawned) {

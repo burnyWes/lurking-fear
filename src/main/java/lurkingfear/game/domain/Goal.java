@@ -13,6 +13,8 @@ public sealed interface Goal {
 
   Set<Tile> shownTiles();
 
+  boolean standsFor(ChainLink link);
+
   record Field(FieldNumber number, Set<Tile> tiles, boolean pings) implements Goal {
 
     public Field {
@@ -36,6 +38,11 @@ public sealed interface Goal {
     @Override
     public Set<Tile> shownTiles() {
       return pings ? tiles : Set.of();
+    }
+
+    @Override
+    public boolean standsFor(ChainLink link) {
+      return link.equals(new ChainLink.Field(number));
     }
   }
 
@@ -64,6 +71,11 @@ public sealed interface Goal {
     public Set<Tile> shownTiles() {
       return Set.of(tile);
     }
+
+    @Override
+    public boolean standsFor(ChainLink link) {
+      return link.equals(ChainLink.SAFE);
+    }
   }
 
   record Exit(Tile tile) implements Goal {
@@ -90,6 +102,11 @@ public sealed interface Goal {
     @Override
     public Set<Tile> shownTiles() {
       return Set.of();
+    }
+
+    @Override
+    public boolean standsFor(ChainLink link) {
+      return link.equals(ChainLink.EXIT);
     }
   }
 }
