@@ -237,7 +237,7 @@ Fundstücke gibt es noch nicht.
 - [x] `gradlew check -x test` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Testlevel Hindernisse (Passwort hoch, hoch, runter, runter): vor einer Kiste und
+- [x] Testlevel Hindernisse (Passwort hoch, hoch, runter, runter): vor einer Kiste und
   vor einem Fenster nach oben wischen. Es kommt der Text, einen Schritt zurück der
   Rundenstatus.
 
@@ -278,9 +278,9 @@ Nachladen nimmt im Storymodus aus dem Vorrat. Ein neues Spiel startet nur mit de
 - [x] `gradlew check -x test` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Neues Spiel: 12 Schuss abgeben und nachladen, es klickt nur. Das HUD zeigt
+- [x] Neues Spiel: 12 Schuss abgeben und nachladen, es klickt nur. Das HUD zeigt
   „0 / 0“, das Waffensymbol ist rot. Der Wisch nach links sagt „Ich habe nur die Pistole.“
-- [ ] Arcade: Nachladen und Waffenwechsel wie bisher.
+- [x] Arcade: Nachladen und Waffenwechsel wie bisher.
 
 ### Phase 3: Fundorte und Aufsammeln
 
@@ -328,7 +328,7 @@ Fundorte aus der dritten Karte, Aufsammeln mit Klang, die Schrotflinte in Level 
 - [x] `gradlew check -x test` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Level 3 per Passwort: Der Wisch nach links sagt „Ich habe nur die Pistole.“ Am
+- [x] Level 3 per Passwort: Der Wisch nach links sagt „Ich habe nur die Pistole.“ Am
   Schreibtisch neben dem Tresor nach oben wischen, danach ist die Schrotflinte da.
 
 ### Phase 4: Rote Bereiche auf der Karte
@@ -355,7 +355,7 @@ Abhängigkeiten: Phase 3
 - [x] `gradlew check -x test` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Level 3: Die Karte zeigt den Raum am Tresor rot, sobald er erkundet ist. Nach dem
+- [x] Level 3: Die Karte zeigt den Raum am Tresor rot, sobald er erkundet ist. Nach dem
   Aufsammeln ist er nicht mehr rot. Die Kartenansage nennt die Zahl.
 
 ### Phase 5: Level 1 einrichten
@@ -391,7 +391,7 @@ Texte vor. Der folgende Stand ist der Vorschlag aus dem Gespräch.
 - [x] `gradlew check -x test` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Neues Spiel: Im Apartment alle fünf Möbel untersuchen, Munition und Medikit
+- [x] Neues Spiel: Im Apartment alle fünf Möbel untersuchen, Munition und Medikit
   aufsammeln. Die Karte zeigt das Apartment rot, bis beides aufgesammelt ist. Im Fahrstuhl
   stehen 30 Kugeln und 1 Medikit im Rundenstatus von Level 2.
 
