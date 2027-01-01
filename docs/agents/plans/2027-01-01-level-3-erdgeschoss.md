@@ -5,7 +5,7 @@ branch: main
 story: LF-051
 topic: "Storymodus Level 3, das Erdgeschoss"
 tags: [plan, story, arena, fields, safe, dog, briefing, docs]
-status: ready
+status: done
 ---
 
 # PLAN: LF-051 — Level 3, das Erdgeschoss
@@ -310,18 +310,18 @@ angehängt. Die Tests kommen zuerst.
 - [x] `gradlew build` läuft durch (TeaVM-Ausgabe).
 
 **Manuelle Verifikation**:
-- [ ] Im Browser „Spiel laden“ mit oben, rechts, unten, links öffnen. Der
+- [x] Im Browser „Spiel laden“ mit oben, rechts, unten, links öffnen. Der
   Startbildschirm heißt „Level 3 — Das Erdgeschoss“ und nennt keine mitgenommenen Waffen.
-- [ ] Nach dem Start pingt nichts. Ein paar Schritte nach Süden lösen die Ansage von
+- [x] Nach dem Start pingt nichts. Ein paar Schritte nach Süden lösen die Ansage von
   Feld 1 aus, danach pingt der Haupteingang.
-- [ ] Am Haupteingang sind die Fenster über der Barrikade gedämpft zu hören.
-- [ ] Feld 2 spricht den Kellerschlüssel-Text, danach pingt der Tresor.
-- [ ] Auf dem Weg durch die Halle zum Tresor passiert auf der Reihe 3 nichts.
-- [ ] Nach dem Öffnen klirrt auf dem Rückweg durch die Halle das Südfenster, und der
+- [x] Am Haupteingang sind die Fenster über der Barrikade gedämpft zu hören.
+- [x] Feld 2 spricht den Kellerschlüssel-Text, danach pingt der Tresor.
+- [x] Auf dem Weg durch die Halle zum Tresor passiert auf der Reihe 3 nichts.
+- [x] Nach dem Öffnen klirrt auf dem Rückweg durch die Halle das Südfenster, und der
   Hund bricht herein.
-- [ ] Die Kellertür im Westgang pingt und beendet das Level mit „Level 3 geschafft“.
+- [x] Die Kellertür im Westgang pingt und beendet das Level mit „Level 3 geschafft“.
   Der Ergebnisbildschirm führt ins Hauptmenü.
-- [ ] Dasselbe einmal im niedlichen Modus mit den niedlichen Texten.
+- [x] Dasselbe einmal im niedlichen Modus mit den niedlichen Texten.
 
 ### Phase 3: Level 2 führt zu Level 3
 
@@ -354,11 +354,11 @@ Level 3 schließt an Level 2 an. Die Tests kommen zuerst.
 - [x] `gradlew build` läuft durch.
 
 **Manuelle Verifikation**:
-- [ ] Level 2 per Passwort laden und bis zum Fahrstuhl spielen. Der Ergebnisbildschirm
+- [x] Level 2 per Passwort laden und bis zum Fahrstuhl spielen. Der Ergebnisbildschirm
   bietet Level 3 an.
-- [ ] Nach dem Tippen nennt der Startbildschirm von Level 3 die mitgenommenen Waffen
+- [x] Nach dem Tippen nennt der Startbildschirm von Level 3 die mitgenommenen Waffen
   und die Gesundheit.
-- [ ] Munition und Gesundheit aus Level 2 sind in Level 3 tatsächlich vorhanden.
+- [x] Munition und Gesundheit aus Level 2 sind in Level 3 tatsächlich vorhanden.
 
 ## Notizen zur Umsetzung
 
