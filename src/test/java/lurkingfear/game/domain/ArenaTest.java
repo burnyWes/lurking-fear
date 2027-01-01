@@ -859,6 +859,43 @@ class ArenaTest {
   }
 
   @Test
+  void a_window_on_the_outer_wall_behind_an_obstacle_fits() {
+    Arena arena = Arena.drawn(List.of("ms", "00"));
+    List<Fixture> windows =
+        List.of(
+            Fixture.window(new Tile(0, 1), WallFace.Side.NORTH),
+            Fixture.window(new Tile(0, 1), WallFace.Side.WEST),
+            Fixture.window(new Tile(1, 1), WallFace.Side.NORTH),
+            Fixture.window(new Tile(1, 1), WallFace.Side.EAST));
+
+    assertThat(arena.withFixtures(windows).fixtures()).containsExactlyElementsOf(windows);
+  }
+
+  @Test
+  void a_window_behind_a_shelf_is_muffled_and_out_of_sight() {
+    Fixture window = Fixture.window(new Tile(0, 1), WallFace.Side.NORTH);
+    Arena arena = Arena.drawn(List.of("m", "0")).withFixtures(List.of(window));
+    Position listener = new Position(0.5, 0.5);
+
+    assertThat(arena.ambienceAround(listener))
+        .singleElement()
+        .satisfies(sound -> assertThat(sound.muffled()).isTrue());
+    assertThat(arena.windowsInSightOf(listener)).isEmpty();
+  }
+
+  @Test
+  void a_window_behind_a_crate_is_clear_and_in_sight() {
+    Fixture window = Fixture.window(new Tile(0, 1), WallFace.Side.NORTH);
+    Arena arena = Arena.drawn(List.of("s", "0")).withFixtures(List.of(window));
+    Position listener = new Position(0.5, 0.5);
+
+    assertThat(arena.ambienceAround(listener))
+        .singleElement()
+        .satisfies(sound -> assertThat(sound.muffled()).isFalse());
+    assertThat(arena.windowsInSightOf(listener)).containsExactly(window);
+  }
+
+  @Test
   void the_obstruction_ahead_tells_the_nearest_barrier_in_the_way_and_its_distance() {
     Arena arena = roomAroundA('s');
 

@@ -534,25 +534,31 @@ public final class Arena {
   public List<Fixture> windowsInSightOf(Position listener) {
     return fixtures.stream()
         .filter(fixture -> fixture.kind() == FixtureKind.WINDOW)
-        .filter(window -> canSee(listener, justBeforeTheWindow(window.spot())))
+        .filter(window -> isInSight(listener, justBeforeTheWindow(window.spot())))
         .toList();
+  }
+
+  private boolean isInSight(Position listener, Position beforeTheWindow) {
+    boolean hiddenBehindAnObstacle =
+        barrierAt(tileUnder(beforeTheWindow)).filter(Barrier::blocksSight).isPresent();
+    return !hiddenBehindAnObstacle && canSee(listener, beforeTheWindow);
   }
 
   private Position justBeforeTheWindow(Position onWallEdge) {
     if (isWhole(onWallEdge.rightMeters())) {
       int eastColumn = (int) Math.rint(onWallEdge.rightMeters());
-      double towardsFloor =
-          isFloor(eastColumn, lineOf(onWallEdge.aheadMeters()))
+      double towardsTheRoom =
+          isRoomArea(eastColumn, lineOf(onWallEdge.aheadMeters()))
               ? JUST_BEFORE_THE_WINDOW_METERS
               : -JUST_BEFORE_THE_WINDOW_METERS;
-      return new Position(eastColumn + towardsFloor, onWallEdge.aheadMeters());
+      return new Position(eastColumn + towardsTheRoom, onWallEdge.aheadMeters());
     }
     int northRow = (int) Math.rint(onWallEdge.aheadMeters());
-    double towardsFloor =
-        isFloor(lineOf(onWallEdge.rightMeters()), northRow)
+    double towardsTheRoom =
+        isRoomArea(lineOf(onWallEdge.rightMeters()), northRow)
             ? JUST_BEFORE_THE_WINDOW_METERS
             : -JUST_BEFORE_THE_WINDOW_METERS;
-    return new Position(onWallEdge.rightMeters(), northRow + towardsFloor);
+    return new Position(onWallEdge.rightMeters(), northRow + towardsTheRoom);
   }
 
   private void requireFitting(Fixture fixture) {
@@ -580,11 +586,11 @@ public final class Arena {
     int row = onRowLine ? (int) Math.rint(spot.aheadMeters()) : lineOf(spot.aheadMeters());
     int beforeColumn = onColumnLine ? column - 1 : column;
     int beforeRow = onColumnLine ? row : row - 1;
-    boolean floorBefore = isFloor(beforeColumn, beforeRow);
-    boolean floorBehind = isFloor(column, row);
-    Optional<Barrier> beyondTheFloor =
-        floorBefore ? barrierAt(column, row) : barrierAt(beforeColumn, beforeRow);
-    return floorBefore != floorBehind && beyondTheFloor.equals(Optional.of(Barrier.WALL));
+    boolean roomBefore = isRoomArea(beforeColumn, beforeRow);
+    boolean roomBehind = isRoomArea(column, row);
+    Optional<Barrier> beyondTheRoom =
+        roomBefore ? barrierAt(column, row) : barrierAt(beforeColumn, beforeRow);
+    return roomBefore != roomBehind && beyondTheRoom.equals(Optional.of(Barrier.WALL));
   }
 
   private static boolean isWhole(double meters) {

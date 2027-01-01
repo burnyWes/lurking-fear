@@ -93,6 +93,8 @@ Ein Hindernis belegt eine ganze Kachel und ist kein Boden.
 - Mittleres Hindernis `m`: Bei Sicht, Schüssen, Dämpfung und Licht wirkt es wie eine Wand.
 - Eine Neonröhre darf über einem Hindernis hängen. Eine Tropfstelle auf einem Hindernis
   und ein Fenster zwischen Boden und Hindernis lehnt das Spiel ab.
+- Ein Fenster an einer Außenwand darf auch hinter einem Hindernis hängen. Hinter `m` ist
+  es gedämpft und unsichtbar, über `s` hinweg frei.
 
 -------------------
 

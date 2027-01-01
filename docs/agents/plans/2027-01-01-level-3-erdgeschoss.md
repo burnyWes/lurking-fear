@@ -182,7 +182,7 @@ An einer Außenwand darf ein Fenster auch hinter einem Hindernis hängen. Die Te
 kommen zuerst.
 
 **Aufgaben**:
-- [ ] `ArenaTest`: neue fehlschlagende Tests
+- [x] `ArenaTest`: neue fehlschlagende Tests
   - `a_window_on_the_outer_wall_behind_an_obstacle_fits`: gezeichnete Arena mit `m` und
     `s` am Rand, Fenster an deren Außenkante, `withFixtures` wirft nicht.
   - `a_window_behind_a_shelf_is_muffled_and_out_of_sight`: Hörer auf Boden vor dem
@@ -192,18 +192,18 @@ kommen zuerst.
     gedämpft und in Sicht.
   - Der bestehende Test `drips_on_obstacles_and_windows_between_floor_and_obstacle_are_rejected`
     bleibt unverändert grün.
-- [ ] `Arena.liesOnWallEdge`: Auf der Raumseite zählt statt `isFloor` Boden oder
+- [x] `Arena.liesOnWallEdge`: Auf der Raumseite zählt statt `isFloor` Boden oder
   Hindernis (`isRoomArea`). Auf der anderen Seite muss weiterhin `Barrier.WALL` liegen.
-- [ ] `Arena.justBeforeTheWindow`: Die Richtung wird über `isRoomArea` statt `isFloor`
+- [x] `Arena.justBeforeTheWindow`: Die Richtung wird über `isRoomArea` statt `isFloor`
   bestimmt, damit der Sichtpunkt in der Hinderniskachel liegt und nicht in der Wand.
-- [ ] `docs/levels/legende.md`, Abschnitt „Hindernisse“: Satz ergänzen: „Ein Fenster an
+- [x] `docs/levels/legende.md`, Abschnitt „Hindernisse“: Satz ergänzen: „Ein Fenster an
   einer Außenwand darf auch hinter einem Hindernis hängen. Hinter `m` ist es gedämpft
   und unsichtbar, über `s` hinweg frei.“
 
 **Automatisierte Verifikation**:
-- [ ] Die drei neuen Tests in `ArenaTest` laufen grün.
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün.
+- [x] Die drei neuen Tests in `ArenaTest` laufen grün.
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün.
 
 ### Phase 2: Level 3 spielbar über „Spiel laden“
 
