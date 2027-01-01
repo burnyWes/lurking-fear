@@ -249,3 +249,6 @@ m Musik für Startscreens ändern.
 - Kleine und große Hindernisse: Kleine Hindernisse können überschossen werden, Gegner können darüber schauen,
   sonst wie Wände. Große Hindernisse genau wie Wände, aber nicht ganz so hoch.
   - Karte: s = small, m = medium
+- Storykachel (Hinweisfeld) in Level 1 einbauen und dort testen.
+m Hindernisschemen im Spiel zusätzlich zur Höhe farblich unterscheiden (z. B. Türkis für m, Grün für s).
+m Hindernisse (s, m) auch im Zufallsmodus, als eigener Plan nach den Hindernissen im Storymodus.
