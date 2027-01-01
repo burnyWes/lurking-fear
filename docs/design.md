@@ -317,9 +317,15 @@ Felder“ (`docs/levels/field-test.md`, Passwort links, links, rechts, rechts).
   `TRACKING`), mit Aufprall (`DOG_FALL`) und Bellen. Es kommt kein Text, Feldansagen und
   der letzte Hinweis bleiben unberührt. Der Ausgang zählt unabhängig davon, ob der Hund
   lebt.
-- Klänge: `sounds/ambience/window-shatter.wav` aus BigSoundBank „Glass shattering“
-  (#0148), https://bigsoundbank.com/glass-burst-s0148.html, CC0, ausgeblendet und auf
-  −14 LUFS angeglichen, `SoundMix` Faktor 2. Im niedlichen Modus ein Windspiel,
+- Klänge: `sounds/ambience/window-shatter.wav`, 2,2 s, geschichtet mit
+  `audio-sources/ambience/build_window_shatter.py`: ein synthetischer dumpfer Aufprall
+  (70 Hz fallend auf 40 Hz, dazu tief gefiltertes Rauschen), sofort darauf der scharfe
+  Bruch aus OpenGameArt „Glass Break“ von Till Behrend
+  (https://opengameart.org/content/glass-break), dazu BigSoundBank „Broken Glass of
+  Champagne“ (#1591) 3 Halbtöne tiefer, als Scherbenregen „Glass shattering“ (#0148) ab
+  0,3 s und als Nachrieseln „Broken glass“ (#0771), alle CC0. Weich übersteuert, Spitze
+  −0,5 dB, `SoundMix` Faktor 3 wie das Bellen. Die erste Fassung nur aus #0148 klang in
+  der Abhörrunde nicht schön und erschreckte nicht. Im niedlichen Modus ein Windspiel,
   `sounds/cute/ambience/wind-chime.wav`: BigSoundBank „Cluster Chimes #1“ (#2687), 27,0 s
   bis 29,5 s, https://bigsoundbank.com/cluster-chimes-1-s2687.html, CC0, Faktor 1,5.
   Beide mono, 44,1 kHz, 16 Bit, erzeugt mit `audio-sources/ambience/build_window_sounds.sh`.
