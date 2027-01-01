@@ -120,6 +120,7 @@ final class LevelBriefing {
           case ONE -> List.of(levelOne(mood), howToReachTheLift(controls));
           case TWO -> List.of(levelTwo(mood), carriedOver(story.arrival()));
           case SAFE_TEST -> List.of(howToFindTheSafe(controls));
+          case FIELD_TEST -> List.of(howToFindTheFields(controls));
         };
     return new LevelBriefing(
         List.of(storyLevel.title(), subtitleOf(storyLevel)),
@@ -133,12 +134,23 @@ final class LevelBriefing {
       case ONE -> "Der 13. Stock";
       case TWO -> "Der 11. Stock";
       case SAFE_TEST -> "Der Tresor";
+      case FIELD_TEST -> "Die Felder";
     };
   }
 
   private static List<String> howToFindTheSafe(ControlScheme controls) {
     return Stream.concat(
             Stream.of("Irgendwo in diesem Raum steht ein Tresor.", "Er pingt alle drei Sekunden."),
+            SpokenControls.walking(controls).stream())
+        .toList();
+  }
+
+  private static List<String> howToFindTheFields(ControlScheme controls) {
+    return Stream.concat(
+            Stream.of(
+                "In diesem Gang sprechen manche Stellen zu dir.",
+                "Am Anfang pingt nichts.",
+                "Lauf los, du stößt von allein auf die erste."),
             SpokenControls.walking(controls).stream())
         .toList();
   }

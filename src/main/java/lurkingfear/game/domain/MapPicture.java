@@ -9,6 +9,7 @@ public record MapPicture(
     Set<Tile> floor,
     List<WallLine> walls,
     Optional<Tile> exit,
+    Set<Tile> goal,
     Position player,
     Angle facing,
     MapView view) {
@@ -17,6 +18,7 @@ public record MapPicture(
     floor = Set.copyOf(floor);
     walls = List.copyOf(walls);
     Objects.requireNonNull(exit);
+    goal = Set.copyOf(goal);
     Objects.requireNonNull(player);
     Objects.requireNonNull(facing);
     Objects.requireNonNull(view);

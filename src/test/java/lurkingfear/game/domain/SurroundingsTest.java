@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.within;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class SurroundingsTest {
@@ -115,7 +116,7 @@ class SurroundingsTest {
     assertThat(map.surroundingsOf(player, NORTH, DirectionStyle.COMPASS).exit()).isEmpty();
 
     map.reveal(new Tile(2, 0));
-    ExitReading exit =
+    TargetReading exit =
         map.surroundingsOf(player, NORTH, DirectionStyle.COMPASS).exit().orElseThrow();
     assertThat(exit.bearing().degrees()).isCloseTo(90, within(1e-9));
     assertThat(exit.distance()).isEqualTo(new Distance(3));
@@ -125,5 +126,22 @@ class SurroundingsTest {
     ExploredMap map = new ExploredMap(arena, Optional.empty());
     map.reveal(standingOn);
     return map;
+  }
+
+  @Test
+  void the_goal_is_measured_to_its_nearest_revealed_tile() {
+    ExploredMap map = new ExploredMap(Arena.drawn(List.of("000000")), Optional.empty());
+    Position player = new Position(0.5, 0.5);
+    Set<Tile> goal = Set.of(new Tile(3, 0), new Tile(4, 0));
+    map.reveal(new Tile(0, 0));
+
+    assertThat(map.surroundingsOf(player, NORTH, DirectionStyle.COMPASS, goal).goal()).isEmpty();
+
+    map.reveal(new Tile(4, 0));
+    TargetReading nearest =
+        map.surroundingsOf(player, NORTH, DirectionStyle.COMPASS, goal).goal().orElseThrow();
+    assertThat(nearest.bearing().degrees()).isCloseTo(90, within(1e-9));
+    assertThat(nearest.distance()).isEqualTo(new Distance(3));
+    assertThat(map.surroundingsOf(player, NORTH, DirectionStyle.COMPASS).goal()).isEmpty();
   }
 }

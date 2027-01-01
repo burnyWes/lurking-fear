@@ -2,9 +2,9 @@ package lurkingfear.game.domain;
 
 import java.util.Objects;
 
-public record ExitReading(Angle bearing, Distance distance) {
+public record TargetReading(Angle bearing, Distance distance) {
 
-  public ExitReading {
+  public TargetReading {
     Objects.requireNonNull(bearing);
     Objects.requireNonNull(distance);
   }

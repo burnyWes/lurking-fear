@@ -129,4 +129,15 @@ class SafeRoundTest {
     }
     return cues;
   }
+
+  @Test
+  void the_closed_safe_is_the_shown_goal_and_the_exit_is_not() {
+    assertThat(round.pingingGoalTiles()).containsExactly(new Tile(0, 2));
+
+    Safe safe = walkOntoTheSafe();
+    open(safe);
+    round.openSafe(new Moment(2000));
+
+    assertThat(round.pingingGoalTiles()).isEmpty();
+  }
 }

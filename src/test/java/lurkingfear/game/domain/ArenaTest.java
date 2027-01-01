@@ -691,4 +691,48 @@ class ArenaTest {
     assertThat(corridor.tilesCrossed(new Position(0.5, 0.5), new Angle(0)))
         .containsExactly(new Tile(0, 0));
   }
+
+  @Test
+  void digits_are_field_tiles_and_one_field_may_span_several_tiles() {
+    Arena arena = Arena.drawn(List.of("E0033", "    0", "P1200"));
+
+    assertThat(arena.drawnFields())
+        .containsExactly(FieldNumber.of(1), FieldNumber.of(2), FieldNumber.of(3));
+    assertThat(arena.fieldTiles(FieldNumber.of(1))).containsExactly(new Tile(1, 0));
+    assertThat(arena.fieldTiles(FieldNumber.of(3))).containsExactly(new Tile(3, 2), new Tile(4, 2));
+    assertThat(arena.fieldTiles(FieldNumber.of(9))).isEmpty();
+    assertThat(arena.contains(new Tile(3, 2))).isTrue();
+  }
+
+  @Test
+  void zeros_stay_floor_and_blanks_stay_walls_without_any_field() {
+    Arena arena = Arena.drawn(List.of("0 0"));
+
+    assertThat(arena.drawnFields()).isEmpty();
+    assertThat(arena.contains(new Tile(0, 0))).isTrue();
+    assertThat(arena.contains(new Tile(1, 0))).isFalse();
+  }
+
+  @Test
+  void the_center_of_several_tiles_is_the_middle_of_their_centers() {
+    Arena arena = Arena.drawn(List.of("000"));
+
+    assertThat(arena.centerOf(List.of(new Tile(0, 0), new Tile(1, 0))))
+        .isEqualTo(new Position(1, 0.5));
+    assertThat(arena.centerOf(List.of(new Tile(2, 0)))).isEqualTo(new Position(2.5, 0.5));
+  }
+
+  @Test
+  void a_center_inside_a_wall_is_rejected() {
+    Arena arena = Arena.drawn(List.of("0 0"));
+
+    assertThatThrownBy(() -> arena.centerOf(List.of(new Tile(0, 0), new Tile(2, 0))))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void arenas_with_different_fields_differ() {
+    assertThat(Arena.drawn(List.of("010"))).isNotEqualTo(Arena.drawn(List.of("020")));
+    assertThat(Arena.drawn(List.of("010"))).isEqualTo(Arena.drawn(List.of("010")));
+  }
 }

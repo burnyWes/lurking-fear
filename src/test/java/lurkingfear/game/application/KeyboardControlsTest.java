@@ -135,4 +135,12 @@ class KeyboardControlsTest {
   private static Optional<KeyCommand> command(Key key, KeyContext context) {
     return KeyboardControls.commandFor(key, context, false);
   }
+
+  @Test
+  void h_repeats_the_last_hint_only_in_the_pause() {
+    assertThat(command(Key.H, KeyContext.PAUSE)).contains(KeyCommand.REPEAT_HINT);
+    assertThat(command(Key.H, KeyContext.ROUND)).isEmpty();
+    assertThat(command(Key.H, KeyContext.MAIN_MENU)).isEmpty();
+    assertThat(command(Key.H, KeyContext.SAFE)).isEmpty();
+  }
 }

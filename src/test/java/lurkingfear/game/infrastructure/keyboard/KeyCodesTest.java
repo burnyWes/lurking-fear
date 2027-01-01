@@ -11,6 +11,7 @@ class KeyCodesTest {
   void letters_are_read_by_their_position() {
     assertThat(KeyCodes.keyOf("KeyW")).contains(Key.W);
     assertThat(KeyCodes.keyOf("KeyI")).contains(Key.I);
+    assertThat(KeyCodes.keyOf("KeyH")).contains(Key.H);
   }
 
   @Test

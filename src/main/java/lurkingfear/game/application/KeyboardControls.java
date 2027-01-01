@@ -104,6 +104,7 @@ final class KeyboardControls {
   private static Optional<KeyCommand> inPause(Key key) {
     return switch (key) {
       case U -> Optional.of(KeyCommand.DESCRIBE_SURROUNDINGS);
+      case H -> Optional.of(KeyCommand.REPEAT_HINT);
       default -> inMenu(key);
     };
   }

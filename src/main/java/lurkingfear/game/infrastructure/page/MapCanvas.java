@@ -71,6 +71,7 @@ final class MapCanvas {
     context.fillRect(0, 0, width, height);
     drawFloor(context, picture, projection);
     drawExit(context, picture, projection);
+    drawGoal(context, picture, projection);
     drawWalls(context, picture, projection);
     drawPlayer(context, picture, projection);
   }
@@ -86,10 +87,23 @@ final class MapCanvas {
     picture
         .exit()
         .ifPresent(exit -> {
-          boolean accent = exitLit || prefersReducedMotion();
-          context.setFillStyle(colorOf(accent ? "--accent" : "--map-exit-blink"));
+          context.setFillStyle(blinkingTargetColor());
           fillTile(context, exit, projection);
         });
+  }
+
+  private void drawGoal(
+      CanvasRenderingContext2D context, MapPicture picture, Projection projection) {
+    if (picture.goal().isEmpty()) {
+      return;
+    }
+    context.setFillStyle(blinkingTargetColor());
+    picture.goal().forEach(tile -> fillTile(context, tile, projection));
+  }
+
+  private String blinkingTargetColor() {
+    boolean accent = exitLit || prefersReducedMotion();
+    return colorOf(accent ? "--accent" : "--map-exit-blink");
   }
 
   private static void fillTile(CanvasRenderingContext2D context, Tile tile, Projection projection) {

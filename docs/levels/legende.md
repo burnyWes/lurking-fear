@@ -49,8 +49,24 @@ zum Beispiel eine Neonröhre über einem Zombie.
 - `Z` — Zombie
 - `E` — Ausgang (Fahrstuhl)
 - `T` — Tresor
-- `1` bis `9` — Ereignisfelder. Was dort passiert, steht unter „Erläuterungen“. Im Spiel
-  werden sie noch nicht ausgewertet, dort sind sie normaler Boden.
+- `1` bis `9` — Ereignisfelder. Alle Kacheln mit derselben Ziffer bilden ein Feld. Was
+  dort passiert, steht unter „Erläuterungen“. Im Spiel legt `StoryLevel.fields()` die Art
+  jedes Feldes fest und `StoryLevel.goalChain()` die Zielkette. Jede gezeichnete Ziffer
+  braucht eine Festlegung und umgekehrt, sonst startet das Level nicht.
+
+-------------------
+
+## Feldarten
+
+- Stilles Kettenfeld: spricht einmal, wenn es an der Reihe ist und man es betritt, und
+  setzt die Zielkette weiter. Es pingt nicht.
+- Pingendes Kettenfeld: wie ein stilles, pingt aber aus der Mitte seiner Kacheln, solange
+  es an der Reihe ist. Diese Mitte muss auf Boden liegen.
+- Hinweisfeld: gehört nicht zur Kette, pingt nie und spricht, sobald man es betritt, und
+  wieder 10 s nach dem Ende jeder Ansage, solange man darauf steht.
+
+Feldtexte stehen in der Ich-Form (innerer Monolog), Startbildschirme in der Du-Form
+(Erzähler). Jeder Feldtext hat eine gruselige und eine niedliche Fassung.
 
 -------------------
 
@@ -64,9 +80,10 @@ ist. Wer nach dem Start geradeaus läuft, läuft in diese Richtung.
 ## Allgemeine Regeln
 
 - Zombies im Storymodus und im Zufallsmodus schlafen, bis sie den Spieler sehen.
-- Der Ausgang pingt alle drei Sekunden, gedämpft hinter Wänden.
-- Hat ein Level einen Tresor, pingt zuerst der Tresor. Erst nach dem Öffnen pingt der
-  Ausgang, vorher beendet er das Level nicht.
+- Jedes Story-Level hat eine Zielkette aus Feldern, Tresor und Ausgang, der Ausgang ist
+  das letzte Glied. Nur das aktuelle Glied pingt, alle drei Sekunden und gedämpft hinter
+  Wänden, und zwar nur Tresor, Ausgang und pingende Felder. Der Ausgang beendet das Level
+  erst, wenn er an der Reihe ist.
 
 -------------------
 
@@ -79,6 +96,7 @@ ist. Wer nach dem Start geradeaus läuft, läuft in diese Richtung.
 | `level-1.md`   | `Arena.storyLevelOne()`                        |
 | `level-2.md`   | `Arena.storyLevelTwo()`                        |
 | `safe-test.md` | `Arena.storySafeTest()`                        |
+| `field-test.md`| `Arena.storyFieldTest()`                       |
 | `zufall.md`    | `MazeGenerator.generate`                       |
 
 Die Startrichtung eines Story-Levels steht in `StoryLevel.startFacing()`. Alle anderen

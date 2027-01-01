@@ -786,4 +786,24 @@ class PcPlayGameTest {
       game.onFrame();
     }
   }
+
+  @Test
+  void h_in_the_pause_repeats_the_last_hint() {
+    startTutorial();
+    press(Key.ESCAPE);
+
+    press(Key.H);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Noch kein Hinweis.");
+  }
+
+  @Test
+  void i_in_the_pause_of_the_tutorial_leaves_out_the_hint_key() {
+    startTutorial();
+    press(Key.ESCAPE);
+
+    press(Key.I);
+
+    assertThat(speaker.lastSpoken()).doesNotContain("H wiederholt");
+  }
 }

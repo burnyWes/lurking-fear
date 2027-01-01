@@ -15,7 +15,7 @@ public final class ExploredMap {
       List.of(new Angle(0), new Angle(90), new Angle(180), new Angle(-90));
   private static final double HALF_METERS_PER_METER = 2;
   private static final double CLOSEST_WALL_METERS = 0.5;
-  private static final double CLOSEST_EXIT_METERS = 1;
+  private static final double CLOSEST_TARGET_METERS = 1;
 
   private final Arena arena;
   private final Optional<Tile> exit;
@@ -81,10 +81,20 @@ public final class ExploredMap {
   }
 
   public MapPicture picture(Position player, Angle facing, MapView view) {
-    return new MapPicture(revealedFloor(), wallLines(), revealedExit(), player, facing, view);
+    return picture(player, facing, view, Set.of());
+  }
+
+  public MapPicture picture(Position player, Angle facing, MapView view, Set<Tile> goal) {
+    return new MapPicture(
+        revealedFloor(), wallLines(), revealedExit(), revealedOf(goal), player, facing, view);
   }
 
   public Surroundings surroundingsOf(Position player, Angle facing, DirectionStyle style) {
+    return surroundingsOf(player, facing, style, Set.of());
+  }
+
+  public Surroundings surroundingsOf(
+      Position player, Angle facing, DirectionStyle style, Set<Tile> goal) {
     Tile standingOn = tileUnder(player);
     return new Surroundings(
         CompassDirection.of(facing),
@@ -92,7 +102,18 @@ public final class ExploredMap {
             .map(direction -> wallReadingTowards(player, direction))
             .toList(),
         placeAround(standingOn),
-        revealedExit().map(exit -> exitReadingFrom(player, exit)));
+        revealedExit().map(exit -> readingFrom(player, exit)),
+        revealedOf(goal).stream()
+            .min(
+                Comparator.comparingDouble(
+                    tile -> player.distanceTo(arena.centerOf(tile)).meters()))
+            .map(nearest -> readingFrom(player, nearest)));
+  }
+
+  private Set<Tile> revealedOf(Set<Tile> tiles) {
+    Set<Tile> seen = new HashSet<>(tiles);
+    seen.retainAll(revealed);
+    return Set.copyOf(seen);
   }
 
   private static List<Angle> wallDirectionsFor(Angle facing, DirectionStyle style) {
@@ -161,11 +182,11 @@ public final class ExploredMap {
     return continuations;
   }
 
-  private ExitReading exitReadingFrom(Position player, Tile exit) {
-    Position exitCenter = arena.centerOf(exit);
+  private TargetReading readingFrom(Position player, Tile target) {
+    Position targetCenter = arena.centerOf(target);
     double meters =
-        Math.max(CLOSEST_EXIT_METERS, Math.round(player.distanceTo(exitCenter).meters()));
-    return new ExitReading(player.bearingTo(exitCenter), new Distance(meters));
+        Math.max(CLOSEST_TARGET_METERS, Math.round(player.distanceTo(targetCenter).meters()));
+    return new TargetReading(player.bearingTo(targetCenter), new Distance(meters));
   }
 
   private static Optional<Tile> neighborOf(Tile tile, int[] step) {

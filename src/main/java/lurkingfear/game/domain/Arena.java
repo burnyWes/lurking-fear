@@ -2,18 +2,21 @@ package lurkingfear.game.domain;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 
 public final class Arena {
@@ -91,21 +94,31 @@ public final class Arena {
           Fixture.drip(new Tile(2, 4)),
           Fixture.drip(new Tile(2, 1)));
   private static final List<String> STORY_SAFE_TEST = List.of("T000E", "0   0", "P   0");
+  private static final List<String> STORY_FIELD_TEST =
+      List.of("E0033", "    0", "    0", "    0", "P1200");
 
   private final Set<Tile> floor;
   private final Map<TileMark, List<Tile>> marks;
+  private final Map<FieldNumber, Set<Tile>> fields;
   private final int columns;
   private final int rows;
   private final List<WallFace> wallFaces;
   private final List<Fixture> fixtures;
 
-  private Arena(Set<Tile> floor, Map<TileMark, List<Tile>> marks, List<Fixture> fixtures) {
+  private Arena(
+      Set<Tile> floor,
+      Map<TileMark, List<Tile>> marks,
+      Map<FieldNumber, Set<Tile>> fields,
+      List<Fixture> fixtures) {
     if (floor.isEmpty()) {
       throw new IllegalArgumentException("an arena needs at least one tile");
     }
     this.floor = Set.copyOf(floor);
     this.marks = new EnumMap<>(TileMark.class);
     marks.forEach((mark, tiles) -> this.marks.put(mark, List.copyOf(tiles)));
+    this.fields = new TreeMap<>(Comparator.comparingInt(FieldNumber::value));
+    fields.forEach((number, tiles) ->
+        this.fields.put(number, Collections.unmodifiableSet(new LinkedHashSet<>(tiles))));
     this.columns = floor.stream().mapToInt(Tile::column).max().orElseThrow() + 1;
     this.rows = floor.stream().mapToInt(Tile::row).max().orElseThrow() + 1;
     this.wallFaces = collectWallFaces();
@@ -123,12 +136,13 @@ public final class Arena {
         floor.add(new Tile(column, row));
       }
     }
-    return new Arena(floor, Map.of(), List.of());
+    return new Arena(floor, Map.of(), Map.of(), List.of());
   }
 
   public static Arena drawn(List<String> rowsFromTop) {
     Set<Tile> floor = new HashSet<>();
     Map<TileMark, List<Tile>> marks = new EnumMap<>(TileMark.class);
+    Map<FieldNumber, Set<Tile>> fields = new HashMap<>();
     int rowCount = rowsFromTop.size();
     for (int line = 0; line < rowCount; line++) {
       String drawnRow = rowsFromTop.get(line);
@@ -140,7 +154,10 @@ public final class Arena {
         }
         Tile tile = new Tile(column, row);
         floor.add(tile);
-        if (symbol != DRAWN_FLOOR) {
+        Optional<FieldNumber> field = FieldNumber.drawnAs(symbol);
+        if (field.isPresent()) {
+          fields.computeIfAbsent(field.get(), unused -> new LinkedHashSet<>()).add(tile);
+        } else if (symbol != DRAWN_FLOOR) {
           TileMark mark =
               TileMark.drawnAs(symbol)
                   .orElseThrow(() -> new IllegalArgumentException("unknown tile " + symbol));
@@ -152,11 +169,11 @@ public final class Arena {
         }
       }
     }
-    return new Arena(floor, marks, List.of());
+    return new Arena(floor, marks, fields, List.of());
   }
 
   public static Arena withFloor(Set<Tile> floor) {
-    return new Arena(floor, Map.of(), List.of());
+    return new Arena(floor, Map.of(), Map.of(), List.of());
   }
 
   public static Arena tutorial() {
@@ -179,8 +196,20 @@ public final class Arena {
     return drawn(STORY_SAFE_TEST);
   }
 
+  public static Arena storyFieldTest() {
+    return drawn(STORY_FIELD_TEST);
+  }
+
   public Arena withFixtures(List<Fixture> added) {
-    return new Arena(floor, marks, added);
+    return new Arena(floor, marks, fields, added);
+  }
+
+  public Set<FieldNumber> drawnFields() {
+    return Collections.unmodifiableSet(fields.keySet());
+  }
+
+  public Set<Tile> fieldTiles(FieldNumber number) {
+    return fields.getOrDefault(number, Set.of());
   }
 
   public List<Fixture> fixtures() {
@@ -250,6 +279,26 @@ public final class Arena {
       throw new IllegalArgumentException("tile lies outside the arena");
     }
     return new Position(tile.column() + TO_TILE_CENTER, tile.row() + TO_TILE_CENTER);
+  }
+
+  public Position centerOf(Collection<Tile> tiles) {
+    if (tiles.isEmpty()) {
+      throw new IllegalArgumentException("the center needs at least one tile");
+    }
+    Position center =
+        new Position(
+            tiles.stream()
+                .mapToDouble(tile -> centerOf(tile).rightMeters())
+                .average()
+                .orElseThrow(),
+            tiles.stream()
+                .mapToDouble(tile -> centerOf(tile).aheadMeters())
+                .average()
+                .orElseThrow());
+    if (!isFloorAt(center)) {
+      throw new IllegalArgumentException("the center of the tiles lies inside a wall");
+    }
+    return center;
   }
 
   public Position edgeSpotFacing(Position from, Angle direction) {
@@ -636,12 +685,13 @@ public final class Arena {
     return other instanceof Arena arena
         && floor.equals(arena.floor)
         && marks.equals(arena.marks)
+        && fields.equals(arena.fields)
         && fixtures.equals(arena.fixtures);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(floor, marks, fixtures);
+    return Objects.hash(floor, marks, fields, fixtures);
   }
 
   @Override

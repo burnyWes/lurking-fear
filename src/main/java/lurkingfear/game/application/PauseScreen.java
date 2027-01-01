@@ -35,6 +35,7 @@ final class PauseScreen {
   private final DialMenu<PauseMenuItem> menu = new DialMenu<>(PauseMenuItem.fromLeftToRight());
   private MapView view = MapView.standard();
   private Optional<PausedMap> map = Optional.empty();
+  private boolean hintsRepeatable;
 
   PauseScreen(Speaker speaker, SoundStage stage, Display display, ControlScheme controls) {
     this.controls = controls;
@@ -43,8 +44,9 @@ final class PauseScreen {
     this.display = display;
   }
 
-  void open(Optional<PausedMap> paused) {
+  void open(Optional<PausedMap> paused, boolean repeatableHints) {
     map = paused;
+    hintsRepeatable = repeatableHints;
     map.ifPresent(shown -> view = view.centeredOn(shown.player()));
     menu.open();
     showSelection();
@@ -106,11 +108,7 @@ final class PauseScreen {
 
   void describeSurroundings(DirectionStyle style) {
     map.ifPresent(shown ->
-        speaker.say(
-            SpokenSurroundings.of(
-                shown.map().surroundingsOf(shown.player(), shown.facing(), style),
-                shown.facing(),
-                style)));
+        speaker.say(SpokenSurroundings.of(shown.surroundingsFor(style), shown.facing(), style)));
   }
 
   private void moveViewTo(MapView moved, PausedMap shown) {
@@ -144,10 +142,14 @@ final class PauseScreen {
             .then(
                 menu.selected()
                     .map(item ->
-                        new Announcement(SpokenPause.nameOf(item) + ".")
-                            .then(SpokenPause.howToChoose(controls, map.isPresent())))
+                        new Announcement(SpokenPause.nameOf(item) + ".").then(howToChoose()))
                     .orElse(new Announcement(SpokenMenu.NOTHING_SELECTED)))
             .then(roundStatus));
+  }
+
+  private Announcement howToChoose() {
+    Announcement choosing = SpokenPause.howToChoose(controls, map.isPresent());
+    return hintsRepeatable ? choosing.then(SpokenPause.howToRepeatTheHint(controls)) : choosing;
   }
 
   private void announce(MenuChange<PauseMenuItem> change) {

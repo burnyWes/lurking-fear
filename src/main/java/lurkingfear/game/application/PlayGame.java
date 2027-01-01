@@ -11,6 +11,7 @@ import lurkingfear.game.domain.CompassDirection;
 import lurkingfear.game.domain.DevicePlatform;
 import lurkingfear.game.domain.DialMenu;
 import lurkingfear.game.domain.Display;
+import lurkingfear.game.domain.FieldNumber;
 import lurkingfear.game.domain.Gesture;
 import lurkingfear.game.domain.GestureRecognizer;
 import lurkingfear.game.domain.GestureThresholds;
@@ -148,6 +149,7 @@ public final class PlayGame {
   private Moment lastFrame = new Moment(0);
   private Angle pausedFacing = new Angle(0);
   private PauseOrigin pauseOrigin = PauseOrigin.ROUND;
+  private Optional<FieldNumber> lastField = Optional.empty();
 
   public PlayGame(
       Speaker speaker,
@@ -315,6 +317,7 @@ public final class PlayGame {
       case SWITCH_WEAPON -> whileRoundRuns(this::switchWeapon);
       case PAUSE -> pauseInPhase();
       case DESCRIBE_SURROUNDINGS -> describeSurroundings();
+      case REPEAT_HINT -> repeatLastHint();
       case STROKE_UP -> enter(PasswordStroke.UP);
       case STROKE_DOWN -> enter(PasswordStroke.DOWN);
       case STROKE_LEFT -> enter(PasswordStroke.LEFT);
@@ -479,6 +482,32 @@ public final class PlayGame {
     }
   }
 
+  private void repeatLastHint() {
+    if (phase != Phase.PAUSED) {
+      return;
+    }
+    speaker.say(
+        lastField
+            .flatMap(field -> playedStoryLevel().map(story -> spokenField(story, field)))
+            .orElse(SpokenFields.NO_HINT_YET));
+  }
+
+  private Optional<StoryLevel> playedStoryLevel() {
+    return level instanceof PlayedLevel.Story story ? Optional.of(story.level()) : Optional.empty();
+  }
+
+  private Announcement spokenField(StoryLevel story, FieldNumber field) {
+    return SpokenFields.of(story, field, options.mood());
+  }
+
+  private void speakField(FieldNumber field) {
+    playedStoryLevel()
+        .ifPresent(story -> {
+          lastField = Optional.of(field);
+          speaker.say(spokenField(story, field));
+        });
+  }
+
   private void turnByHeldKeys() {
     Milliseconds elapsed = sinceLastFrame();
     heldKeys
@@ -632,6 +661,8 @@ public final class PlayGame {
       case PAUSED -> {
         if (gesture == Gesture.TWO_FINGER_TAP) {
           describeSurroundings();
+        } else if (gesture == Gesture.SWIPE_DOWN) {
+          repeatLastHint();
         } else if (gesture.isTap()) {
           confirmInPhase();
         }
@@ -868,7 +899,7 @@ public final class PlayGame {
     fixFront();
     restartFrameTiming();
     phase = Phase.PAUSED;
-    pauseScreen.open(pausedMap());
+    pauseScreen.open(pausedMap(), playedStoryLevel().isPresent());
   }
 
   private void continueFromPause() {
@@ -940,7 +971,12 @@ public final class PlayGame {
 
   private Optional<PausedMap> pausedMap() {
     return level.hasMap()
-        ? Optional.of(new PausedMap(round.exploredMap(), round.playerPosition(), pausedFacing))
+        ? Optional.of(
+            new PausedMap(
+                round.exploredMap(),
+                round.playerPosition(),
+                pausedFacing,
+                round.pingingGoalTiles()))
         : Optional.empty();
   }
 
@@ -1130,6 +1166,7 @@ public final class PlayGame {
     level = chosen;
     nextStoryLevel = Optional.empty();
     carriedLoadout = Loadout.fresh();
+    lastField = Optional.empty();
     roundTime = RoundTime.startingAt(clock.now());
     restartFrameTiming();
     round = chosen.startAt(roundNow(), randomness, loadout);
@@ -1143,10 +1180,14 @@ public final class PlayGame {
 
   private void advanceRound() {
     stage.face(currentHeading());
+    if (round.awaitsFieldSpeech() && !speaker.isSpeaking()) {
+      round.fieldSpoken(roundNow());
+    }
     boolean wasRunning = !round.isOver();
     List<SoundCue> cues = round.advance(roundNow(), currentHeading().direction());
     stage.placeListener(round.playerPosition());
     play(cues);
+    round.fieldToSpeak().ifPresent(this::speakField);
     round.emitterPositions().forEach(stage::follow);
     stage.hum(round.wallHums());
     stage.ambience(round.ambience());

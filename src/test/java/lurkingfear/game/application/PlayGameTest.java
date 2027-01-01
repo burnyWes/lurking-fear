@@ -1954,13 +1954,12 @@ class PlayGameTest {
   }
 
   @Test
-  void swipes_in_the_pause_stay_silent() {
+  void sideways_swipes_in_the_pause_stay_silent() {
     startRound();
     twoFingerTap(game);
     stage.takePlayed();
     int spokenBefore = speaker.spoken().size();
 
-    touch(game, swipeDown());
     touch(game, swipeRight());
     touch(game, swipeLeft());
 
@@ -5188,5 +5187,218 @@ class PlayGameTest {
     }
     game.onFingerUp(1, new TouchSample(centerX, centerY, 5000), SCREEN);
     game.onFingerUp(0, new TouchSample(centerX - radius, centerY, 5010), SCREEN);
+  }
+
+  private static final Position FIELD_ONE = new Position(1.5, 0.5);
+  private static final Position HINT_FIELD = new Position(2.5, 0.5);
+  private static final Position FIELD_TEST_CORNER = new Position(4.5, 0.5);
+  private static final Position FIELD_THREE_CENTER = new Position(4, 4.5);
+  private static final Position FIELD_TEST_EXIT = new Position(0.5, 4.5);
+  private static final String SCARY_FIELD_ONE =
+      "Der Boden unter mir knarzt. Irgendwo weiter vorn muss der Weg hinausführen. Ich folge"
+          + " dem Piepen.";
+  private static final String CUTE_FIELD_ONE =
+      "Unter meinen Füßen knistert Glitzer. Irgendwo weiter vorn muss der Weg hinausführen."
+          + " Ich folge dem Piepen.";
+  private static final String SCARY_HINT =
+      "Hier zieht es eiskalt durch eine Ritze. Ich sollte nicht stehen bleiben.";
+
+  @Test
+  void left_left_right_right_loads_the_field_test() {
+    openPasswordEntry();
+
+    enterFieldTestPassword();
+
+    assertThat(display.lastScreen())
+        .isEqualTo(
+            LevelBriefing.of(
+                    new PlayedLevel.Story(StoryLevel.FIELD_TEST, StoryArrival.LOADED),
+                    Mood.SCARY,
+                    ControlScheme.TOUCH)
+                .shownAt(SpeechRate.NORMAL));
+  }
+
+  @Test
+  void stepping_onto_the_first_field_speaks_it_and_the_next_field_pings_once_it_is_spoken() {
+    startFieldTest();
+    walkFrames(30);
+    assertThat(pingsFrom(stage.takePlayed())).isEmpty();
+    speaker.speaking(true);
+
+    walkTo(FIELD_ONE);
+
+    assertThat(speaker.lastSpoken()).isEqualTo(SCARY_FIELD_ONE);
+    walkFrames(40);
+    assertThat(pingsFrom(stage.takePlayed())).isEmpty();
+    speaker.speaking(false);
+    walkFrames(2);
+    assertThat(pingsFrom(stage.takePlayed())).containsExactly(Optional.of(FIELD_THREE_CENTER));
+  }
+
+  @Test
+  void the_cute_mood_speaks_the_cute_field_text() {
+    settings.save(GameSettings.defaults().withMood(Mood.CUTE));
+    startFieldTest();
+
+    walkTo(FIELD_ONE);
+
+    assertThat(speaker.spoken()).contains(CUTE_FIELD_ONE);
+  }
+
+  @Test
+  void after_the_pinging_field_the_exit_pings() {
+    startFieldTest();
+    walkTo(FIELD_TEST_CORNER);
+    walkTo(new Position(4.5, 4.2));
+    walkFrames(1);
+    stage.takePlayed();
+
+    walkFrames(31);
+
+    assertThat(pingsFrom(stage.takePlayed())).contains(Optional.of(FIELD_TEST_EXIT));
+  }
+
+  @Test
+  void the_hint_field_repeats_ten_seconds_after_it_was_spoken() {
+    startFieldTest();
+    speaker.speaking(true);
+    walkTo(HINT_FIELD);
+    assertThat(speaker.lastSpoken()).isEqualTo(SCARY_HINT);
+    int spokenBefore = speaker.spoken().size();
+    walkFrames(50);
+    speaker.speaking(false);
+    walkFrames(1);
+
+    walkFrames(99);
+    assertThat(speaker.spoken()).hasSize(spokenBefore);
+    walkFrames(1);
+
+    assertThat(speaker.spoken()).hasSize(spokenBefore + 1);
+    assertThat(speaker.lastSpoken()).isEqualTo(SCARY_HINT);
+  }
+
+  @Test
+  void swiping_down_in_the_pause_repeats_the_last_field_text() {
+    startFieldTest();
+    walkTo(FIELD_ONE);
+    pauseFacingTheFront();
+
+    touch(game, swipeDown());
+
+    assertThat(speaker.lastSpoken()).isEqualTo(SCARY_FIELD_ONE);
+  }
+
+  @Test
+  void the_repeated_hint_follows_the_mood_chosen_meanwhile() {
+    startFieldTest();
+    walkTo(FIELD_ONE);
+    pauseFacingTheFront();
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    touch(game, tap());
+    heading.turnTo(FRONT + 30 + 240);
+    game.onFrame();
+    touch(game, tap());
+    heading.turnTo(FRONT + 30 + 120);
+    game.onFrame();
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    touch(game, tap());
+
+    touch(game, swipeDown());
+
+    assertThat(speaker.lastSpoken()).isEqualTo(CUTE_FIELD_ONE);
+  }
+
+  @Test
+  void without_a_field_spoken_in_this_round_there_is_no_hint_yet() {
+    startFieldTest();
+    pauseFacingTheFront();
+
+    touch(game, swipeDown());
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Noch kein Hinweis.");
+  }
+
+  @Test
+  void a_new_round_forgets_the_last_hint() {
+    startFieldTest();
+    walkTo(FIELD_ONE);
+    pauseFacingTheFront();
+    heading.turnTo(FRONT + 60);
+    game.onFrame();
+    touch(game, tap());
+    heading.turnTo(FRONT);
+    game.onFrame();
+    touch(game, tap());
+    heading.turnTo(FRONT + 30);
+    game.onFrame();
+    touch(game, tap());
+    enterFieldTestPassword();
+    heading.turnTo(FRONT);
+    touch(game, tap());
+    pauseFacingTheFront();
+
+    touch(game, swipeDown());
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Noch kein Hinweis.");
+  }
+
+  @Test
+  void the_pause_of_a_story_level_names_the_hint_gesture() {
+    startFieldTest();
+    pauseFacingTheFront();
+
+    touch(game, swipeUp());
+
+    assertThat(speaker.lastSpoken()).contains("Wische nach unten für den letzten Hinweis.");
+  }
+
+  @Test
+  void the_pause_outside_the_story_keeps_quiet_about_hints() {
+    startRound();
+    twoFingerTap(game);
+
+    touch(game, swipeUp());
+
+    assertThat(speaker.lastSpoken()).doesNotContain("Hinweis");
+  }
+
+  @Test
+  void swiping_down_in_the_pause_of_the_tutorial_finds_no_hint() {
+    startRound();
+    twoFingerTap(game);
+
+    touch(game, swipeDown());
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Noch kein Hinweis.");
+  }
+
+  private void startFieldTest() {
+    openPasswordEntry();
+    enterFieldTestPassword();
+    heading.turnTo(FRONT);
+    touch(game, tap());
+    stage.takePlayed();
+  }
+
+  private void enterFieldTestPassword() {
+    touch(game, swipeLeft());
+    touch(game, swipeLeft());
+    touch(game, swipeRight());
+    touch(game, swipeRight());
+  }
+
+  private void pauseFacingTheFront() {
+    heading.turnTo(FRONT);
+    game.onFrame();
+    twoFingerTap(game);
+  }
+
+  private static List<Optional<Position>> pingsFrom(List<SoundCue> played) {
+    return played.stream()
+        .filter(cue -> cue.sound() == Sound.EXIT_PING)
+        .map(SoundCue::source)
+        .toList();
   }
 }

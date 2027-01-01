@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class ExploredMapTest {
@@ -113,5 +114,23 @@ class ExploredMapTest {
 
   private static WallLine line(int fromRight, int fromAhead, int toRight, int toAhead) {
     return new WallLine(new Position(fromRight, fromAhead), new Position(toRight, toAhead));
+  }
+
+  @Test
+  void the_picture_shows_only_the_revealed_tiles_of_the_goal() {
+    ExploredMap map = new ExploredMap(Arena.drawn(List.of("000000")), Optional.empty());
+    map.reveal(new Tile(0, 0));
+    map.reveal(new Tile(1, 0));
+
+    MapPicture picture =
+        map.picture(
+            new Position(0.5, 0.5),
+            new Angle(90),
+            MapView.standard(),
+            Set.of(new Tile(2, 0), new Tile(3, 0)));
+
+    assertThat(picture.goal()).containsExactly(new Tile(2, 0));
+    assertThat(map.picture(new Position(0.5, 0.5), new Angle(90), MapView.standard()).goal())
+        .isEmpty();
   }
 }

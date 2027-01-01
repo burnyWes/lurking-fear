@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -186,5 +187,102 @@ class RoundRulesTest {
       assertThat(rules.exit()).isEmpty();
       assertThat(rules.allowsAnotherEnemyAfter(1000)).isTrue();
     }
+  }
+
+  @Test
+  void the_story_levels_build_their_goal_chains() {
+    Arena safeTest = Arena.storySafeTest();
+
+    assertThat(RoundRules.story(StoryLevel.ONE).goals())
+        .containsExactly(new Goal.Exit(new Tile(0, 1)));
+    assertThat(RoundRules.story(StoryLevel.TWO).goals())
+        .containsExactly(new Goal.Exit(Arena.storyLevelTwo().tileMarked(TileMark.EXIT)));
+    assertThat(RoundRules.story(StoryLevel.SAFE_TEST).goals())
+        .containsExactly(
+            new Goal.Safe(safeTest.tileMarked(TileMark.SAFE)),
+            new Goal.Exit(safeTest.tileMarked(TileMark.EXIT)));
+  }
+
+  @Test
+  void the_field_test_chains_a_silent_field_a_pinging_field_and_the_exit() {
+    RoundRules rules = RoundRules.story(StoryLevel.FIELD_TEST);
+
+    assertThat(rules.goals())
+        .containsExactly(
+            new Goal.Field(FieldNumber.of(1), Set.of(new Tile(1, 0)), false),
+            new Goal.Field(FieldNumber.of(3), Set.of(new Tile(3, 4), new Tile(4, 4)), true),
+            new Goal.Exit(new Tile(0, 4)));
+    assertThat(rules.hints())
+        .containsExactly(new HintField(FieldNumber.of(2), Set.of(new Tile(2, 0))));
+    assertThat(rules.placements()).isEmpty();
+  }
+
+  @Test
+  void random_levels_chain_only_the_exit_and_tutorial_and_arcade_nothing() {
+    GeneratedLevel level =
+        new GeneratedLevel(
+            Arena.drawn(List.of("0000")),
+            new Tile(0, 0),
+            new Tile(3, 0),
+            List.of(),
+            List.of(),
+            List.of());
+
+    assertThat(RoundRules.random(level).goals()).containsExactly(new Goal.Exit(new Tile(3, 0)));
+    assertThat(RoundRules.tutorial().goals()).isEmpty();
+    assertThat(RoundRules.arcade().goals()).isEmpty();
+  }
+
+  @Test
+  void a_drawn_digit_needs_a_declared_field_and_a_declared_field_a_drawn_digit() {
+    Arena arena = Arena.drawn(List.of("P10E"));
+
+    assertThatThrownBy(() -> RoundRules.story(arena, List.of(), List.of(ChainLink.EXIT)))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() ->
+            RoundRules.story(
+                arena,
+                List.of(EventField.of(1, FieldKind.SILENT), EventField.of(2, FieldKind.HINT)),
+                List.of(ChainLink.field(1), ChainLink.EXIT)))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void a_hint_field_must_stay_out_of_the_chain_and_a_chain_field_must_be_in_it() {
+    Arena arena = Arena.drawn(List.of("P10E"));
+
+    assertThatThrownBy(() ->
+            RoundRules.story(
+                arena,
+                List.of(EventField.of(1, FieldKind.HINT)),
+                List.of(ChainLink.field(1), ChainLink.EXIT)))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() ->
+            RoundRules.story(
+                arena, List.of(EventField.of(1, FieldKind.SILENT)), List.of(ChainLink.EXIT)))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() ->
+            RoundRules.story(
+                arena, List.of(EventField.of(1, FieldKind.PINGING)), List.of(ChainLink.EXIT)))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void a_pinging_field_whose_center_lies_in_a_wall_is_rejected() {
+    Arena arena = Arena.drawn(List.of("1 1", "P0E"));
+
+    assertThatThrownBy(() ->
+            RoundRules.story(
+                arena,
+                List.of(EventField.of(1, FieldKind.PINGING)),
+                List.of(ChainLink.field(1), ChainLink.EXIT)))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThat(
+            RoundRules.story(
+                    arena,
+                    List.of(EventField.of(1, FieldKind.SILENT)),
+                    List.of(ChainLink.field(1), ChainLink.EXIT))
+                .goals())
+        .hasSize(2);
   }
 }

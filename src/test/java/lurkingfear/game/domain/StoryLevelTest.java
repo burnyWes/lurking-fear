@@ -87,4 +87,44 @@ class StoryLevelTest {
     assertThat(StoryLevel.TWO.startFacing()).isEqualTo(CompassDirection.SOUTH);
     assertThat(StoryLevel.SAFE_TEST.startFacing()).isEqualTo(CompassDirection.NORTH);
   }
+
+  @Test
+  void the_field_test_starts_facing_east_and_leads_nowhere() {
+    assertThat(StoryLevel.FIELD_TEST.title()).isEqualTo("Testlevel");
+    assertThat(StoryLevel.FIELD_TEST.arena()).isEqualTo(Arena.storyFieldTest());
+    assertThat(StoryLevel.FIELD_TEST.startFacing()).isEqualTo(CompassDirection.EAST);
+    assertThat(StoryLevel.FIELD_TEST.next()).isEmpty();
+    assertThat(Arrays.stream(StoryLevel.values()).map(StoryLevel::next))
+        .doesNotContain(Optional.of(StoryLevel.FIELD_TEST));
+  }
+
+  @Test
+  void the_password_left_left_right_right_unlocks_the_field_test() {
+    assertThat(
+            StoryLevel.unlockedBy(
+                StoryPassword.of(
+                    PasswordStroke.LEFT,
+                    PasswordStroke.LEFT,
+                    PasswordStroke.RIGHT,
+                    PasswordStroke.RIGHT)))
+        .contains(StoryLevel.FIELD_TEST);
+  }
+
+  @Test
+  void the_field_test_declares_its_fields_and_chain() {
+    assertThat(StoryLevel.FIELD_TEST.fields())
+        .containsExactly(
+            EventField.of(1, FieldKind.SILENT),
+            EventField.of(2, FieldKind.HINT),
+            EventField.of(3, FieldKind.PINGING));
+    assertThat(StoryLevel.FIELD_TEST.goalChain())
+        .containsExactly(ChainLink.field(1), ChainLink.field(3), ChainLink.EXIT);
+    assertThat(StoryLevel.ONE.goalChain()).containsExactly(ChainLink.EXIT);
+    assertThat(StoryLevel.SAFE_TEST.goalChain()).containsExactly(ChainLink.SAFE, ChainLink.EXIT);
+  }
+
+  @Test
+  void every_level_can_be_set_up() {
+    assertThat(StoryLevel.values()).allSatisfy(level -> RoundRules.story(level));
+  }
 }

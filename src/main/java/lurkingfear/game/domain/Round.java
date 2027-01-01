@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 public final class Round {
 
@@ -17,6 +18,7 @@ public final class Round {
   private static final Milliseconds BITE_PROTECTION = new Milliseconds(2000);
   private static final Milliseconds KNOCKBACK_FLIGHT = new Milliseconds(300);
   private static final Milliseconds GOAL_PING_INTERVAL = new Milliseconds(3000);
+  private static final Milliseconds HINT_REPEAT_PAUSE = new Milliseconds(10_000);
 
   private final RoundRules rules;
   private final Randomness randomness;
@@ -49,6 +51,11 @@ public final class Round {
   private final Optional<Safe> safe;
   private boolean standingAtSafe;
   private boolean safeJustReached;
+  private Optional<FieldNumber> fieldDueToSpeak = Optional.empty();
+  private boolean fieldSpeaking;
+  private boolean goalPingAfterSpeech;
+  private Optional<HintField> standingOnHint = Optional.empty();
+  private Optional<Moment> nextHintRepeat = Optional.empty();
   private final Map<Fixture, Moment> nextFixtureSounds = new LinkedHashMap<>();
   private final ExploredMap explored;
 
@@ -66,8 +73,8 @@ public final class Round {
     explored.reveal(tileUnderPlayer());
     this.lastWalked = started;
     this.nextStep = started;
-    this.goals = new Goals(rules.safe(), rules.exit());
-    this.nextGoalPing = goals.current().map(goal -> started);
+    this.goals = new Goals(rules.goals());
+    this.nextGoalPing = goals.pinging().map(goal -> started);
     this.standingAtSafe = goals.isSafeAt(tileUnderPlayer());
     if (rules.placements().isEmpty()) {
       spawn(started);
@@ -173,6 +180,8 @@ public final class Round {
       return cues;
     }
     noticeTheSafe();
+    noticeHintFields(now);
+    noticeChainFields();
     cues.addAll(goalPingDue(now));
     cues.addAll(fixtureSoundsDue(now));
     planNextSpawn(now);
@@ -216,6 +225,34 @@ public final class Round {
     return safe;
   }
 
+  public Optional<FieldNumber> fieldToSpeak() {
+    Optional<FieldNumber> due = fieldDueToSpeak;
+    fieldDueToSpeak = Optional.empty();
+    return due;
+  }
+
+  public boolean awaitsFieldSpeech() {
+    return fieldSpeaking;
+  }
+
+  public void fieldSpoken(Moment now) {
+    if (!fieldSpeaking) {
+      return;
+    }
+    fieldSpeaking = false;
+    if (goalPingAfterSpeech) {
+      goalPingAfterSpeech = false;
+      nextGoalPing = goals.pinging().map(goal -> now);
+    }
+    if (standingOnHint.isPresent()) {
+      nextHintRepeat = Optional.of(now.plus(HINT_REPEAT_PAUSE));
+    }
+  }
+
+  public Set<Tile> pingingGoalTiles() {
+    return goals.pinging().map(Goal::shownTiles).orElse(Set.of());
+  }
+
   public void leaveSafe() {
     safe.ifPresent(Safe::leave);
   }
@@ -226,7 +263,7 @@ public final class Round {
     }
     goals.safeOpened();
     standingAtSafe = false;
-    nextGoalPing = goals.current().map(goal -> now);
+    nextGoalPing = goals.pinging().map(goal -> now);
   }
 
   public void settleAim() {
@@ -330,6 +367,37 @@ public final class Round {
     standingAtSafe = atSafe;
   }
 
+  private void noticeHintFields(Moment now) {
+    Tile standingOn = tileUnderPlayer();
+    Optional<HintField> hint =
+        rules.hints().stream().filter(field -> field.covers(standingOn)).findFirst();
+    boolean entered = hint.isPresent() && !hint.equals(standingOnHint);
+    standingOnHint = hint;
+    if (hint.isEmpty()) {
+      nextHintRepeat = Optional.empty();
+      return;
+    }
+    if (entered || nextHintRepeat.filter(now::hasReached).isPresent()) {
+      nextHintRepeat = Optional.empty();
+      speak(hint.get().number());
+    }
+  }
+
+  private void noticeChainFields() {
+    goals
+        .reachFieldAt(tileUnderPlayer())
+        .ifPresent(field -> {
+          nextGoalPing = Optional.empty();
+          goalPingAfterSpeech = true;
+          speak(field);
+        });
+  }
+
+  private void speak(FieldNumber field) {
+    fieldDueToSpeak = Optional.of(field);
+    fieldSpeaking = true;
+  }
+
   private void reachExit(Moment now) {
     finish(now, RoundEnding.EXIT_REACHED);
     bulletsInFlight.clear();
@@ -338,11 +406,16 @@ public final class Round {
   }
 
   private List<SoundCue> goalPingDue(Moment now) {
-    if (nextGoalPing.filter(now::hasReached).isEmpty()) {
+    if (fieldSpeaking || nextGoalPing.filter(now::hasReached).isEmpty()) {
+      return List.of();
+    }
+    Optional<Goal> pinging = goals.pinging();
+    if (pinging.isEmpty()) {
+      nextGoalPing = Optional.empty();
       return List.of();
     }
     nextGoalPing = Optional.of(now.plus(GOAL_PING_INTERVAL));
-    Position goal = rules.arena().centerOf(goals.current().orElseThrow());
+    Position goal = pinging.get().pingSpotIn(rules.arena());
     return List.of(muffledUnlessInSight(SoundCue.at(Sound.EXIT_PING, goal)));
   }
 

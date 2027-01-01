@@ -246,3 +246,6 @@ m Musik für Startscreens ändern.
   versteckt.
 - Gewitter: alle 40 bis 120 s leuchten sichtbare Fenster grell auf, der Raum hellt schwach auf, 1 bis 3 s später Donner aus Richtung des nächsten Fensters (Donner-Klang unter freier Lizenz nötig).
 - Schattenrisse: läuft ein Gegner zwischen Spieler und Fenster durch, verdunkelt sich das Fenster kurz.
+- Kleine und große Hindernisse: Kleine Hindernisse können überschossen werden, Gegner können darüber schauen,
+  sonst wie Wände. Große Hindernisse genau wie Wände, aber nicht ganz so hoch.
+  - Karte: s = small, m = medium

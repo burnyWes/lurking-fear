@@ -8,10 +8,10 @@ import lurkingfear.game.domain.Angle;
 import lurkingfear.game.domain.CompassDirection;
 import lurkingfear.game.domain.DirectionStyle;
 import lurkingfear.game.domain.Distance;
-import lurkingfear.game.domain.ExitReading;
 import lurkingfear.game.domain.Place;
 import lurkingfear.game.domain.RoomSize;
 import lurkingfear.game.domain.Surroundings;
+import lurkingfear.game.domain.TargetReading;
 import lurkingfear.game.domain.WallReading;
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +29,7 @@ class SpokenSurroundingsTest {
             CompassDirection.NORTH_EAST,
             List.of(wall(NORTH, 1.5), unknownWall(EAST), wall(SOUTH, 0.5), wall(WEST, 1)),
             new Place.Room(Optional.of(new RoomSize(3, 4)), List.of(NORTH, WEST)),
-            Optional.of(new ExitReading(new Angle(45), new Distance(4))));
+            Optional.of(new TargetReading(new Angle(45), new Distance(4))));
 
     assertThat(SpokenSurroundings.of(surroundings, new Angle(45), DirectionStyle.COMPASS).text())
         .isEqualTo(
@@ -98,7 +98,7 @@ class SpokenSurroundingsTest {
             CompassDirection.NORTH,
             List.of(wall(NORTH, 1), wall(EAST, 1), wall(SOUTH, 1), wall(WEST, 1)),
             new Place.Room(Optional.empty(), List.of()),
-            Optional.of(new ExitReading(new Angle(135), new Distance(7))));
+            Optional.of(new TargetReading(new Angle(135), new Distance(7))));
 
     assertThat(SpokenSurroundings.of(surroundings, NORTH, DirectionStyle.RELATIVE).text())
         .endsWith("Ausgang hinten rechts, 7 Meter.");
@@ -118,5 +118,19 @@ class SpokenSurroundingsTest {
 
   private static WallReading unknownWall(Angle direction) {
     return new WallReading(direction, Optional.empty());
+  }
+
+  @Test
+  void names_the_goal_before_the_exit() {
+    Surroundings surroundings =
+        new Surroundings(
+            CompassDirection.NORTH,
+            List.of(wall(NORTH, 1), wall(EAST, 1), wall(SOUTH, 1), wall(WEST, 1)),
+            new Place.Passage(List.of()),
+            Optional.of(new TargetReading(new Angle(180), new Distance(7))),
+            Optional.of(new TargetReading(new Angle(45), new Distance(4))));
+
+    assertThat(SpokenSurroundings.of(surroundings, NORTH, DirectionStyle.RELATIVE).text())
+        .endsWith("Ziel vorne rechts, 4 Meter. Ausgang hinten, 7 Meter.");
   }
 }

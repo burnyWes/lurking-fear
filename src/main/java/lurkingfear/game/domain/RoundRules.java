@@ -1,8 +1,11 @@
 package lurkingfear.game.domain;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 public record RoundRules(
     Arena arena,
@@ -16,7 +19,9 @@ public record RoundRules(
     Optional<Speed> walkingPace,
     Optional<Tile> exit,
     Optional<Tile> safe,
-    List<EnemyPlacement> placements) {
+    List<EnemyPlacement> placements,
+    List<Goal> goals,
+    List<HintField> hints) {
 
   private static final int TUTORIAL_MOST_ZOMBIES = 1;
   private static final Milliseconds TUTORIAL_SPAWN_PAUSE = new Milliseconds(5000);
@@ -27,6 +32,8 @@ public record RoundRules(
 
   public RoundRules {
     placements = List.copyOf(placements);
+    goals = List.copyOf(goals);
+    hints = List.copyOf(hints);
     if (killsToClear.filter(kills -> kills < 1).isPresent()) {
       throw new IllegalArgumentException("clearing a round needs at least one kill");
     }
@@ -39,6 +46,37 @@ public record RoundRules(
     if (safe.filter(tile -> !arena.contains(tile)).isPresent()) {
       throw new IllegalArgumentException("the safe must lie inside the arena");
     }
+  }
+
+  public RoundRules(
+      Arena arena,
+      Position player,
+      SpawnPoint enemySpawn,
+      ZombieKind zombies,
+      DogKind dogs,
+      SpawnSchedule schedule,
+      Optional<Integer> killsToClear,
+      Optional<Integer> mostEnemiesInAll,
+      Optional<Speed> walkingPace,
+      Optional<Tile> exit,
+      Optional<Tile> safe,
+      List<EnemyPlacement> placements) {
+    this(
+        arena,
+        player,
+        enemySpawn,
+        zombies,
+        dogs,
+        schedule,
+        killsToClear,
+        mostEnemiesInAll,
+        walkingPace,
+        exit,
+        safe,
+        placements,
+        Stream.concat(safe.<Goal>map(Goal.Safe::new).stream(), exit.map(Goal.Exit::new).stream())
+            .toList(),
+        List.of());
   }
 
   public RoundRules(
@@ -131,14 +169,32 @@ public record RoundRules(
   }
 
   public static RoundRules story(StoryLevel level) {
-    Arena arena = level.arena();
+    return story(level.arena(), level.fields(), level.goalChain());
+  }
+
+  static RoundRules story(Arena arena, List<EventField> fields, List<ChainLink> chain) {
+    Tile exit = arena.tileMarked(TileMark.EXIT);
+    Optional<Tile> safe = arena.tilesMarked(TileMark.SAFE).stream().findFirst();
+    Map<FieldNumber, FieldKind> kinds = kindsOf(fields, arena);
+    requireKindsFittingTheChain(kinds, chain);
+    if (safe.isPresent() != chain.contains(ChainLink.SAFE)) {
+      throw new IllegalArgumentException("a drawn safe and a safe in the chain go together");
+    }
+    List<Goal> goals = chain.stream().map(link -> goalOf(link, kinds, arena, exit, safe)).toList();
+    List<HintField> hints =
+        fields.stream()
+            .filter(field -> field.kind() == FieldKind.HINT)
+            .map(field -> new HintField(field.number(), arena.fieldTiles(field.number())))
+            .toList();
     return walkingToTheExit(
         arena,
         arena.tileMarked(TileMark.PLAYER),
         arena.tilesMarked(TileMark.ZOMBIE),
         List.of(),
-        arena.tileMarked(TileMark.EXIT),
-        arena.tilesMarked(TileMark.SAFE).stream().findFirst());
+        exit,
+        safe,
+        goals,
+        hints);
   }
 
   public static RoundRules random(GeneratedLevel level) {
@@ -148,7 +204,67 @@ public record RoundRules(
         level.zombies(),
         level.dogs(),
         level.exit(),
-        Optional.empty());
+        Optional.empty(),
+        List.of(new Goal.Exit(level.exit())),
+        List.of());
+  }
+
+  private static Map<FieldNumber, FieldKind> kindsOf(List<EventField> fields, Arena arena) {
+    Map<FieldNumber, FieldKind> kinds = new HashMap<>();
+    for (EventField field : fields) {
+      if (kinds.put(field.number(), field.kind()) != null) {
+        throw new IllegalArgumentException("a field may be declared only once: " + field);
+      }
+    }
+    if (!kinds.keySet().equals(arena.drawnFields())) {
+      throw new IllegalArgumentException(
+          "the drawn fields "
+              + arena.drawnFields()
+              + " differ from the declared fields "
+              + kinds.keySet());
+    }
+    return kinds;
+  }
+
+  private static void requireKindsFittingTheChain(
+      Map<FieldNumber, FieldKind> kinds, List<ChainLink> chain) {
+    kinds.forEach((number, kind) -> {
+      boolean inTheChain = chain.contains(new ChainLink.Field(number));
+      if (inTheChain != kind.belongsToTheChain()) {
+        throw new IllegalArgumentException(
+            "field " + number.value() + " of kind " + kind + " does not fit the chain");
+      }
+    });
+  }
+
+  private static Goal goalOf(
+      ChainLink link,
+      Map<FieldNumber, FieldKind> kinds,
+      Arena arena,
+      Tile exit,
+      Optional<Tile> safe) {
+    return switch (link) {
+      case ChainLink.Exit unused -> new Goal.Exit(exit);
+      case ChainLink.Safe unused -> new Goal.Safe(safe.orElseThrow());
+      case ChainLink.Field field -> {
+        FieldKind kind = kinds.get(field.number());
+        if (kind == null) {
+          throw new IllegalArgumentException(
+              "the chain names an undeclared field: " + field.number().value());
+        }
+        Goal.Field goal =
+            new Goal.Field(
+                field.number(), arena.fieldTiles(field.number()), kind == FieldKind.PINGING);
+        if (goal.pings()) {
+          requirePingSpotOnTheFloor(goal, arena);
+        }
+        yield goal;
+      }
+    };
+  }
+
+  private static void requirePingSpotOnTheFloor(Goal goal, Arena arena) {
+    goal.pingSpotIn(arena);
   }
 
   private static RoundRules walkingToTheExit(
@@ -157,7 +273,9 @@ public record RoundRules(
       List<Tile> zombieTiles,
       List<Tile> dogTiles,
       Tile exit,
-      Optional<Tile> safe) {
+      Optional<Tile> safe,
+      List<Goal> goals,
+      List<HintField> hints) {
     List<Position> zombieSpots = zombieTiles.stream().map(arena::centerOf).toList();
     int zombies = zombieSpots.size();
     List<EnemyPlacement> placements = new ArrayList<>();
@@ -181,7 +299,9 @@ public record RoundRules(
         Optional.of(STORY_WALKING_PACE),
         Optional.of(exit),
         safe,
-        placements);
+        placements,
+        goals,
+        hints);
   }
 
   public boolean allowsAnotherEnemyAfter(int enemiesSpawned) {

@@ -259,23 +259,23 @@ sprechen einmal. Das Testlevel ist spielbar, noch ohne Feld 2: Die unterste Zeil
 `P 1 0 0 0`.
 
 **Aufgaben**:
-- [ ] Test zuerst: `ArenaTest` – Ziffern werden Feldkacheln (mehrere Kacheln je Ziffer,
+- [x] Test zuerst: `ArenaTest` – Ziffern werden Feldkacheln (mehrere Kacheln je Ziffer,
   Lesereihenfolge), `fieldTiles`, `drawnFields`, `centerOf` mehrerer Kacheln, `0` und
   Leerzeichen bleiben Boden bzw. Wand.
-- [ ] `FieldNumber`, `FieldKind`, `EventField`, `ChainLink`, `Goal` anlegen. `Arena.drawn`
+- [x] `FieldNumber`, `FieldKind`, `EventField`, `ChainLink`, `Goal` anlegen. `Arena.drawn`
   liest Ziffern über `FieldNumber.drawnAs`. `TileMark` bleibt unverändert.
-- [ ] Test zuerst: `GoalsTest` – leere Kette, Ausgang allein, Tresor dann Ausgang (das
+- [x] Test zuerst: `GoalsTest` – leere Kette, Ausgang allein, Tresor dann Ausgang (das
   heutige Verhalten bleibt), stilles Feld ohne Ping, pingendes Feld, `reach` nur für das
   aktuelle Glied, `isOpenExitAt` erst, wenn der Ausgang an der Reihe ist.
-- [ ] `Goals` zur Kette umbauen, der Konstruktor nimmt `List<Goal>`.
-- [ ] Test zuerst: `RoundRulesTest` – `story` baut die Kette aus `StoryLevel.goalChain()`.
+- [x] `Goals` zur Kette umbauen, der Konstruktor nimmt `List<Goal>`.
+- [x] Test zuerst: `RoundRulesTest` – `story` baut die Kette aus `StoryLevel.goalChain()`.
   Level 1 und 2 haben `[Exit]`, das Tresor-Testlevel hat `[Safe, Exit]`. `random` hat
   `[Exit]`, Tutorial und Arcade haben `[]`. Abgelehnt werden: Ziffer ohne Festlegung,
   Festlegung ohne Ziffer, `HINT` in der Kette, `SILENT`/`PINGING` außerhalb der Kette
   und ein pingendes Feld, dessen Mittelpunkt in einer Wand liegt.
-- [ ] `RoundRules` um `goals` erweitern und die Prüfungen einbauen.
+- [x] `RoundRules` um `goals` erweitern und die Prüfungen einbauen.
   `StoryLevel.fields()` und `StoryLevel.goalChain()` für alle Level.
-- [ ] Test zuerst: `StoryRoundTest` bzw. neuer `FieldRoundTest` mit einer kleinen
+- [x] Test zuerst: `StoryRoundTest` bzw. neuer `FieldRoundTest` mit einer kleinen
   gezeichneten Arena:
   - beim Start kein Ping, wenn das erste Glied still ist
   - Betreten des stillen Feldes → `fieldToSpeak()` liefert die Nummer genau einmal,
@@ -286,10 +286,10 @@ sprechen einmal. Das Testlevel ist spielbar, noch ohne Feld 2: Die unterste Zeil
   - erneutes Betreten eines erreichten Feldes bleibt stumm
   - der Ausgang beendet das Level erst als aktuelles Glied
   - `SafeRoundTest` bleibt grün
-- [ ] `Round` umsetzen: Kettenfelder in `advance` prüfen, `fieldToSpeak`,
+- [x] `Round` umsetzen: Kettenfelder in `advance` prüfen, `fieldToSpeak`,
   `awaitsFieldSpeech`, `fieldSpoken`. `goalPingDue` pingt nur pingende Glieder und ruht,
   solange eine Ansage läuft. `openSafe` wie bisher.
-- [ ] `StoryLevel.FIELD_TEST`: Titel „Testlevel“, Blick nach Osten, Passwort `LEFT, LEFT,
+- [x] `StoryLevel.FIELD_TEST`: Titel „Testlevel“, Blick nach Osten, Passwort `LEFT, LEFT,
   RIGHT, RIGHT`, kein Folgelevel. `Arena.storyFieldTest()` mit
   ```java
   List.of("E0033", "    0", "    0", "    0", "P1000")
@@ -297,12 +297,12 @@ sprechen einmal. Das Testlevel ist spielbar, noch ohne Feld 2: Die unterste Zeil
   Felder: 1 `SILENT`, 3 `PINGING`. Kette: `field(1)`, `field(3)`, `EXIT`.
   `StoryLevelTest` und `StoryPasswordTest` ergänzen, etwa „Passwort entsperrt das
   Testlevel“ und „Passwörter sind eindeutig“.
-- [ ] Test zuerst: `PlayGameTest` – Betreten von Feld 1 sagt den gruseligen Text
+- [x] Test zuerst: `PlayGameTest` – Betreten von Feld 1 sagt den gruseligen Text
   (unterbricht laufende Sprache). In der niedlichen Stimmung kommt die niedliche Fassung.
   Erst wenn der `RecordingSpeaker` nicht mehr spricht, pingt Feld 3. Nach Feld 3 pingt
   der Ausgang. Das Ende der Ansage steuert der Test über das vorhandene
   `RecordingSpeaker.speaking(boolean)`.
-- [ ] `SpokenFields` anlegen mit den Texten des Testlevels (Ich-Form):
+- [x] `SpokenFields` anlegen mit den Texten des Testlevels (Ich-Form):
   - Feld 1, gruselig: „Der Boden unter mir knarzt. Irgendwo weiter vorn muss der Weg
     hinausführen. Ich folge dem Piepen.“
   - Feld 1, niedlich: „Unter meinen Füßen knistert Glitzer. Irgendwo weiter vorn muss der
@@ -311,35 +311,35 @@ sprechen einmal. Das Testlevel ist spielbar, noch ohne Feld 2: Die unterste Zeil
     Gangs.“
   - Feld 3, niedlich: „Diese Tür ist mit Regenbogenband zugeklebt. Ich muss zum
     Fahrstuhl am Ende des Gangs.“
-- [ ] `PlayGame.advanceRound`: zuerst, wenn `round.awaitsFieldSpeech()` und
+- [x] `PlayGame.advanceRound`: zuerst, wenn `round.awaitsFieldSpeech()` und
   `!speaker.isSpeaking()`, dann `round.fieldSpoken(roundNow())`. Erst danach
   `round.advance` und `round.fieldToSpeak()` abholen und den Text sprechen. Diese
   Reihenfolge stellt sicher, dass das Ende frühestens im nächsten Frame erkannt wird,
   also nicht, bevor die Sprachausgabe überhaupt begonnen hat.
-- [ ] Test zuerst: `LevelBriefingTest` – Startbildschirm „Testlevel — Die Felder“ in der
+- [x] Test zuerst: `LevelBriefingTest` – Startbildschirm „Testlevel — Die Felder“ in der
   Du-Form: „In diesem Gang sprechen manche Stellen zu dir. Am Anfang pingt nichts. Lauf
   los, du stößt von allein auf die erste.“ Danach folgen die Laufanleitung und das
   Passwort.
-- [ ] `LevelBriefing` ergänzen (Text für beide Stimmungen gleich, wie beim
+- [x] `LevelBriefing` ergänzen (Text für beide Stimmungen gleich, wie beim
   Tresor-Testlevel).
-- [ ] `docs/levels/field-test.md` nach der Legende anlegen: Layout, Positionierung, Blick
+- [x] `docs/levels/field-test.md` nach der Legende anlegen: Layout, Positionierung, Blick
   Osten, Erläuterungen mit Feldarten, Kette, Texten und Passwort.
-- [ ] `docs/levels/legende.md`: Die Ziffern `1` bis `9` werden ausgewertet (Festlegung in
+- [x] `docs/levels/legende.md`: Die Ziffern `1` bis `9` werden ausgewertet (Festlegung in
   `StoryLevel.fields()` und `goalChain()`). Die Feldarten erklären, die Regel Ich-Form
   für Feldtexte und Du-Form für Startbildschirme ergänzen, `field-test.md` in die
   Quellen aufnehmen. Die Regel „Hat ein Level einen Tresor …“ durch die Zielkette
   ersetzen.
-- [ ] `docs/design.md`: neuer Abschnitt „Ereignisfelder“ unter „Storymodus“ mit Verweis
+- [x] `docs/design.md`: neuer Abschnitt „Ereignisfelder“ unter „Storymodus“ mit Verweis
   auf LF-048. Den Abschnitt „Tresor“ auf die Kette verweisen lassen. `field-test.md` in
   die Liste der Level-Dateien aufnehmen.
 
 **Automatisierte Verifikation**:
-- [ ] `ArenaTest`, `GoalsTest`, `RoundRulesTest`, `FieldRoundTest`, `StoryLevelTest`,
+- [x] `ArenaTest`, `GoalsTest`, `RoundRulesTest`, `FieldRoundTest`, `StoryLevelTest`,
   `StoryPasswordTest`, `PlayGameTest`, `LevelBriefingTest` sind grün.
-- [ ] `SafeRoundTest`, `StoryRoundTest` und `RandomRoundTest` sind unverändert grün.
-- [ ] `gradlew test`
-- [ ] `gradlew check -x test`
-- [ ] `gradlew build`
+- [x] `SafeRoundTest`, `StoryRoundTest` und `RandomRoundTest` sind unverändert grün.
+- [x] `gradlew test`
+- [x] `gradlew check -x test`
+- [x] `gradlew build`
 
 ### Phase 2: Hinweisfelder
 
@@ -348,7 +348,7 @@ Abhängigkeiten: Phase 1
 Hinweisfelder sprechen beim Betreten und wiederholen sich. Feld 2 kommt ins Testlevel.
 
 **Aufgaben**:
-- [ ] Test zuerst: `FieldRoundTest`
+- [x] Test zuerst: `FieldRoundTest`
   - Betreten des Hinweisfeldes → `fieldToSpeak()` sofort
   - nach `fieldSpoken(t)` und weiterem Stehen → erneut bei `t + 10 s`, nicht früher
   - Verlassen vor `fieldSpoken` → nach `fieldSpoken` keine Wiederholung
@@ -357,87 +357,87 @@ Hinweisfelder sprechen beim Betreten und wiederholen sich. Feld 2 kommt ins Test
   - Kettenfeld betreten, während das Hinweisfeld spricht → der Ping des nächsten Ziels
     startet erst nach `fieldSpoken` der letzten Ansage
   - Hinweisfeld betreten, während ein Kettenfeld spricht → ebenso
-- [ ] `HintField` anlegen, `RoundRules.hints` aus `StoryLevel.fields()` mit Art `HINT`.
-- [ ] `Round` umsetzen: Stand je Hinweisfeld (darauf stehend, Wiederholung fällig ab).
+- [x] `HintField` anlegen, `RoundRules.hints` aus `StoryLevel.fields()` mit Art `HINT`.
+- [x] `Round` umsetzen: Stand je Hinweisfeld (darauf stehend, Wiederholung fällig ab).
   Es gibt eine gemeinsame „Ansage läuft“-Markierung und eine getrennte Markierung
   „Ping startet nach der Ansage“.
-- [ ] Testlevel: unterste Zeile `P1200`, Feld 2 `HINT`, Texte in `SpokenFields`:
+- [x] Testlevel: unterste Zeile `P1200`, Feld 2 `HINT`, Texte in `SpokenFields`:
   - gruselig: „Hier zieht es eiskalt durch eine Ritze. Ich sollte nicht stehen
     bleiben.“
   - niedlich: „Hier duftet es nach Zuckerwatte. Ich sollte nicht stehen bleiben.“
-- [ ] Test zuerst: `PlayGameTest` – der Text des Hinweisfeldes wiederholt sich 10 s nach
+- [x] Test zuerst: `PlayGameTest` – der Text des Hinweisfeldes wiederholt sich 10 s nach
   dem Ende der Ansage.
-- [ ] `docs/levels/field-test.md` und `docs/design.md` um Feld 2 bzw. die
+- [x] `docs/levels/field-test.md` und `docs/design.md` um Feld 2 bzw. die
   Hinweisfeld-Regeln ergänzen.
 
 **Automatisierte Verifikation**:
-- [ ] `FieldRoundTest` und `PlayGameTest` sind grün.
-- [ ] `gradlew test`
-- [ ] `gradlew check -x test`
-- [ ] `gradlew build`
+- [x] `FieldRoundTest` und `PlayGameTest` sind grün.
+- [x] `gradlew test`
+- [x] `gradlew check -x test`
+- [x] `gradlew build`
 
 ### Phase 3: Letzten Hinweis in der Pause wiederholen
 
 Abhängigkeiten: Phase 1
 
 **Aufgaben**:
-- [ ] Test zuerst: `KeyboardControlsTest` – `H` in der Pause ergibt `REPEAT_HINT`, in
+- [x] Test zuerst: `KeyboardControlsTest` – `H` in der Pause ergibt `REPEAT_HINT`, in
   anderen Kontexten nichts.
-- [ ] `Key.H`, `KeyCodes` (`"KeyH"`), `KeyCommand.REPEAT_HINT`,
+- [x] `Key.H`, `KeyCodes` (`"KeyH"`), `KeyCommand.REPEAT_HINT`,
   `KeyboardControls.inPause`.
-- [ ] Test zuerst: `PlayGameTest` und `PcPlayGameTest`
+- [x] Test zuerst: `PlayGameTest` und `PcPlayGameTest`
   - Wischen nach unten bzw. `H` in der Pause sagt den letzten Feldtext
   - in der inzwischen umgestellten Stimmung kommt die andere Fassung
   - ohne Feldansage in dieser Runde kommt „Noch kein Hinweis.“
   - nach dem Neustart einer Runde gibt es wieder keinen Hinweis
-- [ ] `PlayGame`: `lastField` setzen beim Sprechen, leeren in `startRound`.
+- [x] `PlayGame`: `lastField` setzen beim Sprechen, leeren in `startRound`.
   `SWIPE_DOWN` in `PAUSED` und `REPEAT_HINT` führen zu `repeatLastHint()`.
-- [ ] Test zuerst: `SpokenPause` bzw. `KeyboardWordingTest` – in Story-Levels nennt die
+- [x] Test zuerst: `SpokenPause` bzw. `KeyboardWordingTest` – in Story-Levels nennt die
   Pausenbeschreibung „Wische nach unten für den letzten Hinweis“ bzw. „H wiederholt den
   letzten Hinweis“, in anderen Modi nicht.
-- [ ] `SpokenPause` und `PauseScreen.describe` ergänzen.
-- [ ] `docs/design.md`: Abschnitte „Pause/Bedienung“ und „Steuerung am PC/Tastenbelegung“
+- [x] `SpokenPause` und `PauseScreen.describe` ergänzen.
+- [x] `docs/design.md`: Abschnitte „Pause/Bedienung“ und „Steuerung am PC/Tastenbelegung“
   ergänzen.
 
 **Automatisierte Verifikation**:
-- [ ] `KeyboardControlsTest`, `KeyboardWordingTest`, `PlayGameTest`, `PcPlayGameTest`
+- [x] `KeyboardControlsTest`, `KeyboardWordingTest`, `PlayGameTest`, `PcPlayGameTest`
   sind grün.
-- [ ] `gradlew test`
-- [ ] `gradlew check -x test`
-- [ ] `gradlew build`
+- [x] `gradlew test`
+- [x] `gradlew check -x test`
+- [x] `gradlew build`
 
 ### Phase 4: Ziel auf der Karte und in der Umgebungsbeschreibung
 
 Abhängigkeiten: Phase 1
 
 **Aufgaben**:
-- [ ] `ExitReading` in `TargetReading` umbenennen.
-- [ ] Test zuerst: `ExploredMapTest`
+- [x] `ExitReading` in `TargetReading` umbenennen.
+- [x] Test zuerst: `ExploredMapTest`
   - das Bild enthält nur die erkundeten Kacheln des übergebenen Ziels
   - `surroundingsOf` liefert `goal` mit Richtung und Entfernung zur nächsten erkundeten
     Zielkachel, leer ohne erkundete Kachel
   - der Ausgang verhält sich wie bisher
-- [ ] `ExploredMap.picture` und `surroundingsOf` um die Zielkacheln erweitern,
+- [x] `ExploredMap.picture` und `surroundingsOf` um die Zielkacheln erweitern,
   `MapPicture.goal` und `Surroundings.goal` ergänzen.
-- [ ] Test zuerst: `FieldRoundTest` bzw. `SafeRoundTest` – `pingingGoalTiles()` liefert
+- [x] Test zuerst: `FieldRoundTest` bzw. `SafeRoundTest` – `pingingGoalTiles()` liefert
   die Kacheln des aktuellen pingenden Feldes oder des Tresors. Bei stillem Glied,
   Ausgang oder leerer Kette ist die Menge leer.
-- [ ] `Round.pingingGoalTiles()`. `PausedMap` trägt die Kacheln mit, `PlayGame.pausedMap`
+- [x] `Round.pingingGoalTiles()`. `PausedMap` trägt die Kacheln mit, `PlayGame.pausedMap`
   übergibt sie.
-- [ ] Test zuerst: `SpokenSurroundingsTest` – „Ziel vorne rechts, 4 Meter.“ steht vor der
+- [x] Test zuerst: `SpokenSurroundingsTest` – „Ziel vorne rechts, 4 Meter.“ steht vor der
   Ausgangsangabe, falls beide vorhanden sind.
-- [ ] `SpokenSurroundings.goalOf` ergänzen.
-- [ ] `MapCanvas`: Zielkacheln blinken wie der Ausgang (`--accent` bzw.
+- [x] `SpokenSurroundings.goalOf` ergänzen.
+- [x] `MapCanvas`: Zielkacheln blinken wie der Ausgang (`--accent` bzw.
   `--map-exit-blink`, bei reduzierter Bewegung dauerhaft Akzent).
-- [ ] `docs/design.md`: Karten- und Umgebungsabschnitt um das Ziel ergänzen, Hinweis,
+- [x] `docs/design.md`: Karten- und Umgebungsabschnitt um das Ziel ergänzen, Hinweis,
   dass der Tresor jetzt erscheint.
 
 **Automatisierte Verifikation**:
-- [ ] `ExploredMapTest`, `FieldRoundTest`, `SafeRoundTest`, `SpokenSurroundingsTest`
+- [x] `ExploredMapTest`, `FieldRoundTest`, `SafeRoundTest`, `SpokenSurroundingsTest`
   sind grün.
-- [ ] `gradlew test`
-- [ ] `gradlew check -x test`
-- [ ] `gradlew build`
+- [x] `gradlew test`
+- [x] `gradlew check -x test`
+- [x] `gradlew build`
 
 **Manuelle Verifikation** (nach Phase 4, auf dem Handy im Testlevel „Die Felder“):
 - [ ] Beim Start ist es still. Auf Feld 1 kommt der Text, und erst danach pingt Feld 3.
@@ -453,6 +453,20 @@ Abhängigkeiten: Phase 1
   Tresor jetzt auf der Karte erscheint.
 
 ## Notizen zur Umsetzung
+
+- Alle vier Phasen in einem Zug umgesetzt. Das Testlevel wurde deshalb gleich mit Feld 2
+  gezeichnet (`P1200`), die Zwischenstufe `P1000` entfiel.
+- Während jeder Feldansage ruht der Ping, auch während einer Hinweisfeld-Ansage. Danach
+  läuft der bisherige 3-s-Takt weiter, ein in der Ansage fälliger Ping kommt sofort nach
+  ihrem Ende. Nur ein Kettenfeld setzt den Ping neu auf das Ende der Ansage.
+- Wischen nach unten in der Pause sagt nun in allen Modi etwas („Noch kein Hinweis.“).
+  Der bisherige Test `swipes_in_the_pause_stay_silent` prüft deshalb nur noch links und
+  rechts.
+- Die Prüfungen der Felder stecken in `RoundRules.story(Arena, List<EventField>,
+  List<ChainLink>)`, damit sie sich mit kleinen gezeichneten Karten testen lassen.
+  Zusätzlich geprüft: Ein gezeichneter Tresor und `SAFE` in der Kette gehören zusammen.
+- `design.md` hat keinen eigenen Karten- oder Umgebungsabschnitt. Karte und Umgebung
+  stehen deshalb im neuen Abschnitt „Ereignisfelder“.
 
 ## Verweise
 

@@ -9,10 +9,10 @@ import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.CompassDirection;
 import lurkingfear.game.domain.DirectionStyle;
 import lurkingfear.game.domain.Distance;
-import lurkingfear.game.domain.ExitReading;
 import lurkingfear.game.domain.Place;
 import lurkingfear.game.domain.RoomSize;
 import lurkingfear.game.domain.Surroundings;
+import lurkingfear.game.domain.TargetReading;
 import lurkingfear.game.domain.WallReading;
 
 final class SpokenSurroundings {
@@ -27,7 +27,17 @@ final class SpokenSurroundings {
         new Announcement("Du schaust nach " + compassNameOf(surroundings.facing()) + ".")
             .then(wallsOf(surroundings.walls(), namer));
     spoken = placeOf(surroundings.place(), namer).map(spoken::then).orElse(spoken);
-    return surroundings.exit().map(exit -> exitOf(exit, namer)).map(spoken::then).orElse(spoken);
+    spoken =
+        surroundings
+            .goal()
+            .map(goal -> targetOf("Ziel", goal, namer))
+            .map(spoken::then)
+            .orElse(spoken);
+    return surroundings
+        .exit()
+        .map(exit -> targetOf("Ausgang", exit, namer))
+        .map(spoken::then)
+        .orElse(spoken);
   }
 
   private static String wallsOf(List<WallReading> walls, Namer namer) {
@@ -74,12 +84,13 @@ final class SpokenSurroundings {
     return "Raum " + size.widthMeters() + " mal " + size.depthMeters() + " Meter.";
   }
 
-  private static Announcement exitOf(ExitReading exit, Namer namer) {
+  private static Announcement targetOf(String name, TargetReading target, Namer namer) {
     return new Announcement(
-        "Ausgang "
-            + namer.sectorNameOf(exit.bearing())
+        name
+            + " "
+            + namer.sectorNameOf(target.bearing())
             + ", "
-            + Math.round(exit.distance().meters())
+            + Math.round(target.distance().meters())
             + " Meter.");
   }
 

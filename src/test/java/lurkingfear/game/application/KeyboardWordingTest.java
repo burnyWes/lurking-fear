@@ -143,4 +143,12 @@ class KeyboardWordingTest {
     assertThat(SpokenOptions.stateOf(OptionsItem.TURN_SPEED, GameSettings.defaults()))
         .isEqualTo("Drehtempo 90 Grad pro Sekunde, schnell 270.");
   }
+
+  @Test
+  void the_hint_repetition_names_its_key_or_its_gesture() {
+    assertThat(SpokenPause.howToRepeatTheHint(KEYS).text())
+        .isEqualTo("H wiederholt den letzten Hinweis.");
+    assertThat(SpokenPause.howToRepeatTheHint(ControlScheme.TOUCH).text())
+        .isEqualTo("Wische nach unten für den letzten Hinweis.");
+  }
 }

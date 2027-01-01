@@ -190,7 +190,7 @@ Plan LF-032 (`docs/agents/plans/2026-12-27-level-startbildschirme.md`).
 
 Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`), Level 2 ab Plan LF-031
 (`docs/agents/plans/2026-12-27-storymodus-level-2.md`). Jedes Level ist in `docs/levels/`
-gezeichnet (`tutorial.md`, `arcade.md`, `level-1.md`, `level-2.md`, `safe-test.md`), mit
+gezeichnet (`tutorial.md`, `arcade.md`, `level-1.md`, `level-2.md`, `safe-test.md`, `field-test.md`), mit
 Layout, Positionierung und gegebenenfalls Erläuterungen. Die Lesart steht einmal in
 `docs/levels/legende.md`.
 
@@ -239,7 +239,8 @@ Plan LF-045 (`docs/agents/plans/2026-12-30-tresor-im-testlevel.md`), gezeichnet 
 
 - Eine Tresorkachel (`T` in `Arena.drawn`) pingt mit dem Ausgangsklang alle drei
   Sekunden, solange der Tresor zu ist. Der Ausgang schweigt und beendet das Level erst,
-  wenn der Tresor offen ist (`Goals`).
+  wenn der Tresor offen ist. Der Tresor ist ein Glied der Zielkette (siehe
+  „Ereignisfelder“).
 - Wer die Tresorkachel betritt, hält die Runde an und landet am Tresor
   (`PlayGame`, Phase `IN_SAFE`). Laufen, Wandsummen, Raumklänge und Rundenzeit ruhen, die
   Musik ist gedämpft.
@@ -266,6 +267,40 @@ Plan LF-045 (`docs/agents/plans/2026-12-30-tresor-im-testlevel.md`), gezeichnet 
   drei Kerben, die sich mit jeder festgelegten Zahl füllen (`SafeView`, `SafeDial`).
 - Klänge selbst erzeugt mit `audio-sources/safe/build_safe_sounds.py`, gleich in beiden
   Stimmungen.
+
+### Ereignisfelder
+
+Plan LF-048 (`docs/agents/plans/2027-01-01-ereignisfelder.md`), erprobt im Testlevel „Die
+Felder“ (`docs/levels/field-test.md`, Passwort links, links, rechts, rechts).
+
+- Die Ziffern `1` bis `9` in einer Story-Karte sind Feldkacheln, alle Kacheln einer
+  Ziffer bilden ein Feld. Art und Zielkette legt `StoryLevel` fest (`fields()`,
+  `goalChain()`). Passen Karte und Festlegung nicht zusammen, lehnt `RoundRules.story`
+  das Level ab.
+- Zielkette (`Goals`): geordnete Liste aus Feldern, Tresor und Ausgang. Level 1 und 2
+  haben nur den Ausgang, das Tresor-Testlevel Tresor und Ausgang, Tutorial und Arcade
+  eine leere Kette. Es pingt nur das aktuelle Glied, und nur Tresor, Ausgang und pingende
+  Felder. Beginnt die Kette mit einem stillen Feld, ist es beim Start ruhig.
+- Kettenfelder sprechen einmal, wenn man eine ihrer Kacheln betritt, während sie an der
+  Reihe sind. Danach rückt die Kette weiter. Ein späteres Kettenfeld bleibt bis dahin
+  stumm.
+- Ein pingendes Feld pingt aus dem Mittel seiner Kachelmitten, gedämpft hinter Wänden.
+- Hinweisfelder gehören nicht zur Kette und pingen nie. Sie sprechen beim Betreten und
+  erneut 10 s nach dem Ende jeder Ansage, solange man darauf steht. Wer sie während der
+  Ansage verlässt, hört den Satz zu Ende, danach folgt nichts mehr.
+- Jede Feldansage unterbricht laufende Sprache. `Round` meldet nur die Feldnummer
+  (`fieldToSpeak`), `PlayGame` holt den Text aus `SpokenFields` in der aktuellen
+  Stimmung und meldet das Ende (`fieldSpoken`), sobald die Sprachausgabe verstummt ist.
+  Erst dann pingt das nächste Ziel, sofort und danach alle 3 s. Während einer Feldansage
+  ruht jeder Ping.
+- Letzter Hinweis: In der Pause wiederholt ein Wisch nach unten (PC: H) den Text des
+  zuletzt gesprochenen Feldes in der aktuellen Stimmung, sonst „Noch kein Hinweis.“ Jede
+  neue Runde beginnt ohne Hinweis.
+- Karte in der Pause: Das aktuelle pingende Ziel (pingendes Feld oder geschlossener
+  Tresor) blinkt wie der Ausgang, aber nur auf seinen erkundeten Kacheln. Stille Felder
+  und Hinweisfelder erscheinen nie. Der Tresor erscheint deshalb jetzt auf der Karte.
+- Umgebungsbeschreibung: Vor dem Ausgang nennt sie das aktuelle pingende Ziel, gemessen
+  bis zur nächsten erkundeten Kachel, etwa „Ziel vorne rechts, 4 Meter.“
 
 ### Mitgenommene Ausrüstung
 
@@ -1202,9 +1237,13 @@ Plan LF-009 (`docs/agents/plans/2026-12-23-pause-menue.md`), „Optionen“ seit
 ### Bedienung
 
 - Tippen oben und unten bestätigen. Ohne Auswahl: „Kein Menüpunkt ausgewählt. Dreh dich
-  zurück nach vorne.“ Wischen nach unten, links und rechts bewirkt nichts.
+  zurück nach vorne.“ Wischen nach links und rechts bewirkt nichts.
+- Wisch nach unten wiederholt den letzten Feldtext, ohne Feld „Noch kein Hinweis.“ (seit
+  LF-048, siehe „Ereignisfelder“).
 - Wisch nach oben: „Pause. Weiter. Dreh dich, um zu wählen, tippe zum Bestätigen.“ und
-  der Status der Runde wie im Arcade-Modus, auch im Tutorial ohne Gestenerklärung.
+  der Status der Runde wie im Arcade-Modus, auch im Tutorial ohne Gestenerklärung. In
+  Story-Levels folgt nach der Bedienung „Wische nach unten für den letzten Hinweis.“
+  (PC: „H wiederholt den letzten Hinweis.“).
 - Weiter: Bestätigungsklang, „Weiter.“ Die Runde läuft mit ihrem alten „vorne“ weiter,
   der Zombie kommt aus derselben Richtung.
 - Optionen: Bestätigungsklang, die Optionen öffnen mit neuem „vorne“ (siehe Abschnitt
@@ -1337,6 +1376,7 @@ Pfeile, Leertaste und die übrigen belegten Tasten scrollen die Seite nicht.
   - Pfeil hoch zoomt hinein, Pfeil runter heraus, 3,5 Kacheln je Sekunde zwischen 3 und 10
     Kacheln. Der Zoomklang erklingt bei jeder ganzen Kachel.
   - U sagt die Umgebung an.
+  - H wiederholt den letzten Feldtext (seit LF-048).
 - Verliert das Fenster den Fokus, gelten alle Tasten als losgelassen: Laufen, Drehen und
   Kartenbewegung stoppen.
 

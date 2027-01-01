@@ -50,6 +50,12 @@ final class SpokenPause {
     return withMap ? continuing.then(HOW_TO_EXPLORE_THE_MAP_BY_KEYS) : continuing;
   }
 
+  static Announcement howToRepeatTheHint(ControlScheme controls) {
+    return new Announcement(
+        controls.either(
+            "Wische nach unten für den letzten Hinweis.", "H wiederholt den letzten Hinweis."));
+  }
+
   static String nameOf(PauseMenuItem item) {
     return switch (item) {
       case CONTINUE -> "Weiter";

@@ -163,6 +163,25 @@ class LevelBriefingTest {
   }
 
   @Test
+  void the_field_test_tells_that_places_speak_and_shows_its_password() {
+    for (Mood mood : Mood.values()) {
+      LevelBriefing briefing =
+          LevelBriefing.of(
+              new PlayedLevel.Story(StoryLevel.FIELD_TEST, StoryArrival.LOADED),
+              mood,
+              ControlScheme.TOUCH);
+
+      assertThat(briefing.heading()).isEqualTo("Testlevel — Die Felder");
+      assertThat(briefing.paragraphs())
+          .containsExactly(
+              "In diesem Gang sprechen manche Stellen zu dir. Am Anfang pingt nichts. Lauf los,"
+                  + " du stößt von allein auf die erste. "
+                  + WALKING,
+              "Passwort: ← ← → →");
+    }
+  }
+
+  @Test
   void the_scary_arcade_tells_of_zombies_and_dogs() {
     LevelBriefing briefing =
         LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY, ControlScheme.TOUCH);
