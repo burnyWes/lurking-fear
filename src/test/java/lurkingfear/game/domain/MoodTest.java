@@ -92,6 +92,12 @@ class MoodTest {
   }
 
   @Test
+  void the_cute_mood_rustles_the_pouch_when_healing() {
+    assertThat(Mood.CUTE.voiceOf(Sound.PLAYER_HEALED)).contains(Sound.POUCH_RUSTLE_SHORT);
+    assertThat(Mood.SCARY.voiceOf(Sound.PLAYER_HEALED)).contains(Sound.PLAYER_HEALED);
+  }
+
+  @Test
   void the_sample_is_a_neigh_when_cute_and_a_moan_when_scary() {
     assertThat(Mood.CUTE.sample()).isEqualTo(Sound.UNICORN_NEIGH_1);
     assertThat(Mood.SCARY.sample()).isEqualTo(Sound.ZOMBIE_MOAN_1);

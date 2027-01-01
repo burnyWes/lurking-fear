@@ -220,6 +220,49 @@ class ExploredMapTest {
   }
 
   @Test
+  void the_surroundings_name_the_revealed_find_areas_nearest_first() {
+    ExploredMap map = new ExploredMap(Arena.drawn(List.of("0000000000")), Optional.empty());
+    map.reveal(new Tile(0, 0));
+    map.reveal(new Tile(5, 0));
+    Position player = new Position(0.5, 0.5);
+
+    Surroundings surroundings =
+        map.surroundingsOf(
+            player,
+            new Angle(90),
+            DirectionStyle.COMPASS,
+            Set.of(),
+            List.of(
+                Set.of(new Tile(0, 0), new Tile(1, 0)),
+                Set.of(new Tile(6, 0), new Tile(7, 0)),
+                Set.of(new Tile(4, 0)),
+                Set.of(new Tile(9, 0))));
+
+    assertThat(surroundings.standingInFindArea()).isTrue();
+    assertThat(surroundings.findAreas())
+        .containsExactly(
+            new TargetReading(player.bearingTo(new Position(4.5, 0.5)), new Distance(4)),
+            new TargetReading(player.bearingTo(new Position(6.5, 0.5)), new Distance(6)));
+  }
+
+  @Test
+  void the_surroundings_know_no_find_area_where_none_is_revealed() {
+    ExploredMap map = new ExploredMap(Arena.drawn(List.of("000000")), Optional.empty());
+    map.reveal(new Tile(0, 0));
+
+    Surroundings surroundings =
+        map.surroundingsOf(
+            new Position(0.5, 0.5),
+            new Angle(90),
+            DirectionStyle.COMPASS,
+            Set.of(),
+            List.of(Set.of(new Tile(4, 0))));
+
+    assertThat(surroundings.standingInFindArea()).isFalse();
+    assertThat(surroundings.findAreas()).isEmpty();
+  }
+
+  @Test
   void counts_only_find_areas_revealed_at_least_in_part() {
     ExploredMap map = new ExploredMap(Arena.drawn(List.of("000000")), Optional.empty());
     map.reveal(new Tile(0, 0));

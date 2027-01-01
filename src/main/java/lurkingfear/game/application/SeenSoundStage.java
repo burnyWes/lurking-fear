@@ -85,6 +85,7 @@ final class SeenSoundStage implements SoundStage {
     return switch (sound) {
       case HEARTBEAT -> Optional.of(Flash.HEARTBEAT);
       case PLAYER_HURT -> Optional.of(Flash.HIT);
+      case PLAYER_HEALED -> Optional.of(Flash.HEAL);
       case PLAYER_DEATH -> Optional.of(Flash.DEATH);
       case PISTOL_SHOT -> Optional.of(Flash.PISTOL_SHOT);
       case SHOTGUN_SHOT -> Optional.of(Flash.SHOTGUN_SHOT);

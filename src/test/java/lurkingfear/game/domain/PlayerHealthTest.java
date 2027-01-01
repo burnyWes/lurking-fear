@@ -45,6 +45,21 @@ class PlayerHealthTest {
   }
 
   @Test
+  void a_medikit_heals_to_full_health() {
+    PlayerHealth healed = new PlayerHealth(1).healed();
+
+    assertThat(healed).isEqualTo(PlayerHealth.full());
+    assertThat(healed.isFull()).isTrue();
+    assertThat(new PlayerHealth(2).isFull()).isFalse();
+  }
+
+  @Test
+  void the_dead_cannot_be_healed() {
+    assertThatThrownBy(() -> new PlayerHealth(0).healed())
+        .isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
   void rejects_negative_bites_left() {
     assertThatThrownBy(() -> new PlayerHealth(-1)).isInstanceOf(IllegalArgumentException.class);
   }

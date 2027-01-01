@@ -72,6 +72,7 @@ final class KeyboardControls {
       case SPACE -> Optional.of(KeyCommand.SHOOT);
       case R -> Optional.of(KeyCommand.RELOAD);
       case C -> Optional.of(KeyCommand.SWITCH_WEAPON);
+      case M -> Optional.of(KeyCommand.USE_MEDIKIT);
       case I -> Optional.of(KeyCommand.INFORM);
       case ESCAPE -> Optional.of(KeyCommand.PAUSE);
       default -> Optional.empty();

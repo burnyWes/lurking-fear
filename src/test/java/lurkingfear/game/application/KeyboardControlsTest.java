@@ -74,6 +74,9 @@ class KeyboardControlsTest {
     assertThat(command(Key.SPACE, KeyContext.ROUND)).contains(KeyCommand.SHOOT);
     assertThat(command(Key.R, KeyContext.ROUND)).contains(KeyCommand.RELOAD);
     assertThat(command(Key.C, KeyContext.ROUND)).contains(KeyCommand.SWITCH_WEAPON);
+    assertThat(command(Key.M, KeyContext.ROUND)).contains(KeyCommand.USE_MEDIKIT);
+    assertThat(command(Key.M, KeyContext.PAUSE)).isEmpty();
+    assertThat(command(Key.M, KeyContext.MAIN_MENU)).isEmpty();
     assertThat(command(Key.ESCAPE, KeyContext.ROUND)).contains(KeyCommand.PAUSE);
     assertThat(command(Key.ENTER, KeyContext.ROUND)).isEmpty();
   }

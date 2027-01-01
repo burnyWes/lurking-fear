@@ -76,10 +76,13 @@ drei Schritte nach Süden, einen nach Osten, dann durch die Tür.
   - gruselig: „Die Küchenzeile. Der Wasserhahn tropft leise.“
   - niedlich: „Die Küchenzeile. Der Wasserhahn tropft leise im Takt eines Kinderlieds.“
 - `e` = Küchenschrank, (7, 5), 1 Medikit (`Find(MEDIKIT, 1)`).
-  - gruselig: „Der Küchenschrank. Ganz hinten steht mein Verbandskasten.“, danach „Der
-    Küchenschrank. Nur noch Teller und Tassen.“
+  - gruselig: „Der Küchenschrank. Ganz hinten steht mein Verbandskasten. Mit einem Wisch
+    mit zwei Fingern nach oben benutze ich es.“, danach „Der Küchenschrank. Nur noch Teller
+    und Tassen.“
   - niedlich: „Der Küchenschrank. Ganz hinten steht mein Pflasterkästchen mit
-    Regenbogenpflastern.“, danach „Der Küchenschrank. Nur noch bunte Teller und Tassen.“
+    Regenbogenpflastern. Mit einem Wisch mit zwei Fingern nach oben benutze ich es.“, danach
+    „Der Küchenschrank. Nur noch bunte Teller und Tassen.“
+  - Am PC endet der Fund mit „Mit der Taste M benutze ich es.“
 
 -------------------
 

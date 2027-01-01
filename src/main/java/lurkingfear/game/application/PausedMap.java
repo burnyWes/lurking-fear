@@ -37,7 +37,7 @@ record PausedMap(
   }
 
   Surroundings surroundingsFor(DirectionStyle style) {
-    return map.surroundingsOf(player, facing, style, goal);
+    return map.surroundingsOf(player, facing, style, goal, findAreas.orElse(List.of()));
   }
 
   Optional<Integer> revealedFindAreas() {

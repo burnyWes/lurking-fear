@@ -37,11 +37,34 @@ final class SpokenSurroundings {
             .map(goal -> targetOf("Ziel", goal, namer))
             .map(spoken::then)
             .orElse(spoken);
-    return surroundings
-        .exit()
-        .map(exit -> targetOf("Ausgang", exit, namer))
-        .map(spoken::then)
-        .orElse(spoken);
+    spoken =
+        surroundings
+            .exit()
+            .map(exit -> targetOf("Ausgang", exit, namer))
+            .map(spoken::then)
+            .orElse(spoken);
+    if (surroundings.standingInFindArea()) {
+      spoken = spoken.then("Hier liegt noch etwas.");
+    }
+    return findAreasOf(surroundings.findAreas(), namer).map(spoken::then).orElse(spoken);
+  }
+
+  private static Optional<String> findAreasOf(List<TargetReading> areas, Namer namer) {
+    if (areas.isEmpty()) {
+      return Optional.empty();
+    }
+    if (areas.size() == 1) {
+      return Optional.of(targetOf("Fundbereich", areas.getFirst(), namer).text());
+    }
+    List<String> readings =
+        areas.stream()
+            .map(area ->
+                namer.sectorNameOf(area.bearing())
+                    + " "
+                    + Math.round(area.distance().meters())
+                    + " Meter")
+            .toList();
+    return Optional.of("Fundbereiche " + String.join(", ", readings) + ".");
   }
 
   private static List<String> obstructionsOf(List<WallReading> walls, Namer namer) {

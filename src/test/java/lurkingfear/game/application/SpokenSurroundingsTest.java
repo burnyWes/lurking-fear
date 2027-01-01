@@ -138,6 +138,57 @@ class SpokenSurroundingsTest {
   }
 
   @Test
+  void tells_that_something_lies_right_here() {
+    assertThat(
+            SpokenSurroundings.of(withFindAreas(true, List.of()), NORTH, DirectionStyle.RELATIVE)
+                .text())
+        .endsWith("Ausgang hinten, 7 Meter. Hier liegt noch etwas.");
+  }
+
+  @Test
+  void names_a_single_find_area_with_direction_and_distance() {
+    Surroundings surroundings =
+        withFindAreas(false, List.of(new TargetReading(new Angle(135), new Distance(12))));
+
+    assertThat(SpokenSurroundings.of(surroundings, NORTH, DirectionStyle.RELATIVE).text())
+        .endsWith("Ausgang hinten, 7 Meter. Fundbereich hinten rechts, 12 Meter.");
+  }
+
+  @Test
+  void names_several_find_areas_in_one_sentence_with_the_unit_once() {
+    Surroundings surroundings =
+        withFindAreas(
+            true,
+            List.of(
+                new TargetReading(new Angle(135), new Distance(12)),
+                new TargetReading(WEST, new Distance(20))));
+
+    assertThat(SpokenSurroundings.of(surroundings, NORTH, DirectionStyle.RELATIVE).text())
+        .endsWith("Hier liegt noch etwas. Fundbereiche hinten rechts 12 Meter, links 20 Meter.");
+    assertThat(SpokenSurroundings.of(surroundings, NORTH, DirectionStyle.COMPASS).text())
+        .endsWith("Fundbereiche Südosten 12 Meter, Westen 20 Meter.");
+  }
+
+  @Test
+  void without_find_areas_nothing_is_added() {
+    assertThat(
+            SpokenSurroundings.of(withFindAreas(false, List.of()), NORTH, DirectionStyle.RELATIVE)
+                .text())
+        .endsWith("Ausgang hinten, 7 Meter.");
+  }
+
+  private static Surroundings withFindAreas(boolean standingIn, List<TargetReading> areas) {
+    return new Surroundings(
+        CompassDirection.NORTH,
+        List.of(wall(NORTH, 1), wall(EAST, 1), wall(SOUTH, 1), wall(WEST, 1)),
+        new Place.Passage(List.of()),
+        Optional.of(new TargetReading(SOUTH, new Distance(7))),
+        Optional.empty(),
+        standingIn,
+        areas);
+  }
+
+  @Test
   void names_a_small_obstacle_in_its_own_sentence_after_the_walls() {
     Surroundings surroundings =
         new Surroundings(

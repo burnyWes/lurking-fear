@@ -25,6 +25,17 @@ public record PlayerHealth(int bitesLeft) {
     return new PlayerHealth(bitesLeft - 1);
   }
 
+  public PlayerHealth healed() {
+    if (isDead()) {
+      throw new IllegalStateException("the dead cannot be healed");
+    }
+    return full();
+  }
+
+  public boolean isFull() {
+    return bitesLeft == BITES_TO_DIE;
+  }
+
   public boolean isOnTheBrink() {
     return bitesLeft == 1;
   }

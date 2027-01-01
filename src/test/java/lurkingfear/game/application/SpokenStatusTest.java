@@ -96,6 +96,19 @@ class SpokenStatusTest {
   }
 
   @Test
+  void keeps_quiet_about_no_medikit() {
+    assertThat(
+            SpokenStatus.of(
+                    new PlayerStatus(
+                        new WeaponStatus(WeaponKind.PISTOL, 15, false, Optional.of(0)),
+                        new PlayerHealth(3),
+                        0),
+                    Mood.SCARY)
+                .text())
+        .isEqualTo("Pistole, 15 von 15 Schuss, 0 im Vorrat. 3 von 3 Leben.");
+  }
+
+  @Test
   void says_that_only_the_pistol_is_carried() {
     assertThat(SpokenStatus.onlyOneWeapon(Mood.SCARY).text())
         .isEqualTo("Ich habe nur die Pistole.");

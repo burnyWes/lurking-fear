@@ -13,6 +13,7 @@ public final class TouchSession {
   private Optional<PlacedFinger> first = Optional.empty();
   private Optional<PlacedFinger> second = Optional.empty();
   private Optional<ScreenArea> touchedMap = Optional.empty();
+  private Optional<TouchTrace> liftedPartner = Optional.empty();
   private boolean holding;
   private boolean withSeveralFingers;
 
@@ -33,6 +34,7 @@ public final class TouchSession {
       return List.of();
     }
     second = Optional.of(new PlacedFinger(finger, sample, sample));
+    liftedPartner = Optional.empty();
     withSeveralFingers = true;
     return endHold();
   }
@@ -64,22 +66,40 @@ public final class TouchSession {
     if (isFirst(finger)) {
       TouchTrace trace = new TouchTrace(first.orElseThrow().start(), sample);
       first = Optional.empty();
-      return withSeveralFingers ? List.of() : endSoloTouch(trace, screen);
+      return withSeveralFingers ? endPairedTouch(trace) : endSoloTouch(trace, screen);
     }
     if (isSecond(finger)) {
       TouchTrace trace = new TouchTrace(second.orElseThrow().start(), sample);
       second = Optional.empty();
       return recognizer.recognizesTap(trace)
           ? List.of(new TouchOutcome.Recognized(Gesture.TWO_FINGER_TAP))
-          : List.of();
+          : endPairedTouch(trace);
     }
     return List.of();
+  }
+
+  private List<TouchOutcome> endPairedTouch(TouchTrace trace) {
+    Optional<TouchTrace> partner = liftedPartner;
+    if (first.isPresent() || second.isPresent()) {
+      liftedPartner = Optional.of(trace);
+      return List.of();
+    }
+    liftedPartner = Optional.empty();
+    boolean bothSwipedUp = partner.filter(this::swipesUp).isPresent() && swipesUp(trace);
+    return bothSwipedUp
+        ? List.of(new TouchOutcome.Recognized(Gesture.TWO_FINGER_SWIPE_UP))
+        : List.of();
+  }
+
+  private boolean swipesUp(TouchTrace trace) {
+    return recognizer.recognizeSwipe(trace).equals(Optional.of(Gesture.SWIPE_UP));
   }
 
   public List<TouchOutcome> fingerCancelled(int finger) {
     if (!fingersDown.remove(finger)) {
       return List.of();
     }
+    liftedPartner = Optional.empty();
     if (isFirst(finger)) {
       first = Optional.empty();
       return endHold();

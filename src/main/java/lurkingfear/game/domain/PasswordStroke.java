@@ -24,7 +24,7 @@ public enum PasswordStroke {
       case SWIPE_DOWN -> Optional.of(DOWN);
       case SWIPE_LEFT -> Optional.of(LEFT);
       case SWIPE_RIGHT -> Optional.of(RIGHT);
-      case TAP_TOP, TAP_BOTTOM, TWO_FINGER_TAP -> Optional.empty();
+      case TAP_TOP, TAP_BOTTOM, TWO_FINGER_TAP, TWO_FINGER_SWIPE_UP -> Optional.empty();
     };
   }
 }

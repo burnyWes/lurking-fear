@@ -26,9 +26,11 @@ final class SpokenStatus {
             },
             () -> phrases.add(magazine(weapon) + "."));
     phrases.add(health(status.health()));
-    if (status.medikits() > 0) {
-      phrases.add(medikits(status.medikits()));
-    }
+    status
+        .medikits()
+        .filter(count -> count > 0)
+        .map(SpokenStatus::medikits)
+        .ifPresent(phrases::add);
     return new Announcement(phrases);
   }
 

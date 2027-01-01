@@ -36,8 +36,18 @@ class FindRoundTest {
 
     round.inspect(NORTH);
 
-    assertThat(round.status(START).medikits()).isEqualTo(1);
+    assertThat(round.status(START).medikits()).contains(1);
     assertThat(round.loadout(START).medikits()).isEqualTo(1);
+  }
+
+  @Test
+  void a_story_round_shows_even_no_medikit() {
+    assertThat(nookHolding(new Find(FindKind.MEDIKIT, 1)).status(START).medikits()).contains(0);
+  }
+
+  @Test
+  void a_round_with_an_unlimited_reserve_shows_no_medikits() {
+    assertThat(Round.arcade(START, new FixedRandomness(0)).status(START).medikits()).isEmpty();
   }
 
   @Test

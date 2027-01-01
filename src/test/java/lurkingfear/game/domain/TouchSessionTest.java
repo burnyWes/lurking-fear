@@ -97,6 +97,59 @@ class TouchSessionTest {
   }
 
   @Test
+  void two_fingers_swiping_up_make_a_two_finger_swipe_up() {
+    session.fingerDown(FIRST, at(600, 1000), SCREEN);
+    session.fingerDown(SECOND, at(620, 1020), SCREEN);
+    session.fingerMoved(FIRST, at(500, 1100), SCREEN);
+    session.fingerMoved(SECOND, at(520, 1120), SCREEN);
+
+    assertThat(session.fingerUp(FIRST, at(400, 1200), SCREEN)).isEmpty();
+    assertThat(session.fingerUp(SECOND, at(420, 1220), SCREEN))
+        .containsExactly(new TouchOutcome.Recognized(Gesture.TWO_FINGER_SWIPE_UP));
+  }
+
+  @Test
+  void the_two_finger_swipe_up_does_not_care_which_finger_lifts_first() {
+    session.fingerDown(FIRST, at(600, 1000), SCREEN);
+    session.fingerDown(SECOND, at(620, 1020), SCREEN);
+
+    assertThat(session.fingerUp(SECOND, at(420, 1220), SCREEN)).isEmpty();
+    assertThat(session.fingerUp(FIRST, at(400, 1240), SCREEN))
+        .containsExactly(new TouchOutcome.Recognized(Gesture.TWO_FINGER_SWIPE_UP));
+  }
+
+  @Test
+  void one_finger_swiping_up_beside_a_resting_one_makes_no_gesture() {
+    session.fingerDown(FIRST, at(600, 1000), SCREEN);
+    session.fingerDown(SECOND, at(620, 1020), SCREEN);
+
+    session.fingerUp(FIRST, at(400, 1200), SCREEN);
+    assertThat(session.fingerUp(SECOND, at(610, 1600), SCREEN)).isEmpty();
+  }
+
+  @Test
+  void a_finger_swiping_down_spoils_the_two_finger_swipe_up() {
+    session.fingerDown(FIRST, at(600, 1000), SCREEN);
+    session.fingerDown(SECOND, at(420, 1020), SCREEN);
+
+    session.fingerUp(FIRST, at(400, 1200), SCREEN);
+    assertThat(session.fingerUp(SECOND, at(620, 1220), SCREEN)).isEmpty();
+  }
+
+  @Test
+  void a_two_finger_swipe_up_leaves_no_trace_for_the_next_touch() {
+    session.fingerDown(FIRST, at(600, 1000), SCREEN);
+    session.fingerDown(SECOND, at(620, 1020), SCREEN);
+    session.fingerUp(FIRST, at(400, 1200), SCREEN);
+    session.fingerUp(SECOND, at(420, 1220), SCREEN);
+
+    session.fingerDown(FIRST, at(600, 2000), SCREEN);
+    session.fingerDown(SECOND, at(620, 2020), SCREEN);
+    session.fingerUp(FIRST, at(610, 2100), SCREEN);
+    assertThat(session.fingerUp(SECOND, at(420, 2220), SCREEN)).isEmpty();
+  }
+
+  @Test
   void a_third_finger_is_ignored() {
     session.fingerDown(FIRST, at(400, 1000), SCREEN);
     session.fingerDown(SECOND, at(500, 1050), SCREEN);

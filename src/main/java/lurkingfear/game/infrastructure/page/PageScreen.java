@@ -41,9 +41,13 @@ public final class PageScreen {
   static final String RESERVE_SEPARATOR = " / ";
   static final String LIVES_ID = "lives";
   static final String LIVES_LEFT_ID = "lives-left";
+  static final String MEDIKITS_ID = "medikits";
+  static final String MEDIKITS_LEFT_ID = "medikits-left";
+  static final String HUD_SEPARATOR_CLASS = "hud-separator";
   static final String HUD_CLASS = "hud";
   static final String WEAPON_CLASS = "weapon";
   static final String CROSS_CLASS = "cross";
+  static final String MEDIKIT_CLASS = "medikit";
   static final String EMPTY_CLASS = "empty";
   static final String RELOADING_CLASS = "reloading";
   static final String PISTOL_CLASS = "pistol";
@@ -92,6 +96,8 @@ public final class PageScreen {
   private final HTMLElement reserve;
   private final HTMLElement lives;
   private final HTMLElement livesLeft;
+  private final HTMLElement medikits;
+  private final HTMLElement medikitsLeft;
   private final HTMLElement mapFrame;
   private final HTMLElement recordFrame;
   private final MapCanvas map;
@@ -108,6 +114,8 @@ public final class PageScreen {
     this.reserve = document.getElementById(RESERVE_ID);
     this.lives = document.getElementById(LIVES_ID);
     this.livesLeft = document.getElementById(LIVES_LEFT_ID);
+    this.medikits = document.getElementById(MEDIKITS_ID);
+    this.medikitsLeft = document.getElementById(MEDIKITS_LEFT_ID);
     this.mapFrame = document.getElementById(MAP_FRAME_ID);
     this.recordFrame = document.getElementById(RECORD_FRAME_ID);
     this.map = new MapCanvas((HTMLCanvasElement) document.getElementById(MAP_ID));
@@ -210,12 +218,24 @@ public final class PageScreen {
     rounds.setTextContent(String.valueOf(shownWeapon.roundsInMagazine()));
     reserve.setTextContent(
         shownWeapon.reserve().map(count -> RESERVE_SEPARATOR + count).orElse(UNLIMITED_RESERVE));
+    reserve.setClassName(
+        classesOf(
+            HUD_SEPARATOR_CLASS, shownWeapon.reserve().equals(Optional.of(0)) ? EMPTY_CLASS : ""));
     rounds.setClassName(
         classesOf(
             shownWeapon.isEmpty() ? EMPTY_CLASS : "",
             shownWeapon.reloading() ? RELOADING_CLASS : ""));
     livesLeft.setTextContent(String.valueOf(status.health().bitesLeft()));
     livesLeft.setClassName(status.health().isDead() ? EMPTY_CLASS : "");
+    showMedikits(status.medikits());
+  }
+
+  private void showMedikits(Optional<Integer> carried) {
+    medikits.setHidden(carried.isEmpty());
+    carried.ifPresent(count -> {
+      medikitsLeft.setTextContent(String.valueOf(count));
+      medikitsLeft.setClassName(count == 0 ? EMPTY_CLASS : "");
+    });
   }
 
   private static String classesOf(String... classes) {

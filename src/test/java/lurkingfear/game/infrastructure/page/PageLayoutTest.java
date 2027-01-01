@@ -52,7 +52,24 @@ class PageLayoutTest {
             "id=\"" + PageScreen.ROUNDS_ID + "\"",
             "id=\"" + PageScreen.RESERVE_ID + "\"",
             "id=\"" + PageScreen.LIVES_ID + "\"",
-            "id=\"" + PageScreen.LIVES_LEFT_ID + "\"");
+            "id=\"" + PageScreen.LIVES_LEFT_ID + "\"",
+            "id=\"" + PageScreen.MEDIKITS_ID + "\" hidden",
+            "id=\"" + PageScreen.MEDIKITS_LEFT_ID + "\"");
+  }
+
+  @Test
+  void the_medikits_stand_beside_the_lives() throws IOException {
+    String page = Files.readString(PAGE);
+
+    assertThat(page.indexOf("id=\"" + PageScreen.MEDIKITS_ID + "\""))
+        .isGreaterThan(page.indexOf("id=\"" + PageScreen.LIVES_LEFT_ID + "\""));
+  }
+
+  @Test
+  void an_empty_reserve_is_drawn_in_the_accent_color() throws IOException {
+    assertThat(Files.readString(PAGE))
+        .contains("class=\"" + PageScreen.HUD_SEPARATOR_CLASS + "\"")
+        .contains(".hud ." + PageScreen.EMPTY_CLASS + " { color: var(--accent); }");
   }
 
   @Test
@@ -125,7 +142,22 @@ class PageLayoutTest {
             "id=\"" + PageEffects.TUBES_ID + "\"",
             "id=\"" + PageEffects.MUZZLE_ID + "\"",
             "id=\"" + PageEffects.PULSE_ID + "\"",
-            "id=\"" + PageEffects.VIGNETTE_ID + "\"");
+            "id=\"" + PageEffects.VIGNETTE_ID + "\"",
+            "id=\""
+                + PageEffects.HEAL_VIGNETTE_ID
+                + "\" class=\""
+                + PageEffects.EFFECT_CLASS
+                + "\"");
+  }
+
+  @Test
+  void the_heal_vignette_fades_into_the_heal_color() throws IOException {
+    assertThat(Files.readString(PAGE))
+        .contains(
+            "#"
+                + PageEffects.HEAL_VIGNETTE_ID
+                + " { background: radial-gradient(ellipse at center, transparent 45%,"
+                + " var(--heal) 100%); }");
   }
 
   @Test
@@ -284,6 +316,7 @@ class PageLayoutTest {
           PageScreen.HUD_CLASS,
           PageScreen.WEAPON_CLASS,
           PageScreen.CROSS_CLASS,
+          PageScreen.MEDIKIT_CLASS,
           PageScreen.EMPTY_CLASS,
           PageScreen.RELOADING_CLASS,
           PageScreen.PISTOL_CLASS,

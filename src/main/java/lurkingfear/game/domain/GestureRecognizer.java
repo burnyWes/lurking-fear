@@ -15,10 +15,11 @@ public final class GestureRecognizer {
       return Optional.of(
           screen.isInUpperHalf(trace.start()) ? Gesture.TAP_TOP : Gesture.TAP_BOTTOM);
     }
-    if (isSwipe(trace)) {
-      return swipeDirection(trace);
-    }
-    return Optional.empty();
+    return recognizeSwipe(trace);
+  }
+
+  public Optional<Gesture> recognizeSwipe(TouchTrace trace) {
+    return isSwipe(trace) ? swipeDirection(trace) : Optional.empty();
   }
 
   public boolean recognizesTap(TouchTrace trace) {

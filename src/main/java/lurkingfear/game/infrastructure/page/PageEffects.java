@@ -18,6 +18,7 @@ public final class PageEffects {
   static final String MUZZLE_ID = "muzzle";
   static final String PULSE_ID = "pulse";
   static final String VIGNETTE_ID = "vignette";
+  static final String HEAL_VIGNETTE_ID = "heal-vignette";
   static final String EFFECT_CLASS = "effect";
   static final String SHADE_CLASS = "shade";
   static final String WINDOW_CLASS = "window";
@@ -42,6 +43,7 @@ public final class PageEffects {
   private final HTMLElement muzzle;
   private final HTMLElement pulse;
   private final HTMLElement vignette;
+  private final HTMLElement healVignette;
 
   private PageEffects(
       HTMLElement shades,
@@ -49,13 +51,15 @@ public final class PageEffects {
       HTMLElement tubes,
       HTMLElement muzzle,
       HTMLElement pulse,
-      HTMLElement vignette) {
+      HTMLElement vignette,
+      HTMLElement healVignette) {
     this.shades = shades;
     this.windows = windows;
     this.tubes = tubes;
     this.muzzle = muzzle;
     this.pulse = pulse;
     this.vignette = vignette;
+    this.healVignette = healVignette;
   }
 
   public static PageEffects current() {
@@ -66,13 +70,15 @@ public final class PageEffects {
         document.getElementById(TUBES_ID),
         document.getElementById(MUZZLE_ID),
         document.getElementById(PULSE_ID),
-        document.getElementById(VIGNETTE_ID));
+        document.getElementById(VIGNETTE_ID),
+        document.getElementById(HEAL_VIGNETTE_ID));
   }
 
   public void flash(Flash flash) {
     switch (flash) {
       case HEARTBEAT -> beat(pulse);
       case HIT -> fadeOut(vignette);
+      case HEAL -> fadeOut(healVignette);
       case DEATH -> hold(vignette);
       case PISTOL_SHOT -> blaze(muzzle, EFFECT_CLASS + " " + PISTOL_CLASS, PISTOL_FLASH_MILLIS);
       case SHOTGUN_SHOT -> blaze(muzzle, EFFECT_CLASS + " " + SHOTGUN_CLASS, SHOTGUN_FLASH_MILLIS);
@@ -140,6 +146,7 @@ public final class PageEffects {
     reset(muzzle);
     reset(pulse);
     reset(vignette);
+    reset(healVignette);
   }
 
   @JSBody(

@@ -12,6 +12,7 @@ public enum Key {
   I,
   R,
   C,
+  M,
   U,
   H,
   W,

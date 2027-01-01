@@ -4104,6 +4104,13 @@ class PlayGameTest {
     game.onFingerUp(0, new TouchSample(150, 400, 160), SCREEN);
   }
 
+  private static void twoFingerSwipeUp(PlayGame game) {
+    game.onFingerDown(0, new TouchSample(150, 500, 0), SCREEN);
+    game.onFingerDown(1, new TouchSample(250, 500, 20), SCREEN);
+    game.onFingerUp(0, new TouchSample(150, 300, 200), SCREEN);
+    game.onFingerUp(1, new TouchSample(250, 300, 220), SCREEN);
+  }
+
   private static void releaseTopEdge(PlayGame game) {
     game.onFingerUp(0, TOP_EDGE_RELEASED, SCREEN);
   }
@@ -5534,6 +5541,46 @@ class PlayGameTest {
   }
 
   @Test
+  void a_medikit_from_the_kitchen_cupboard_heals_a_bite() {
+    startStory();
+    Position start = stage.listener();
+    walkTo(BEFORE_THE_KITCHEN_CUPBOARD);
+    heading.turnTo(FRONT);
+    walkFrames(1);
+    touch(game, swipeUp());
+    walkFrames(1);
+
+    twoFingerSwipeUp(game);
+    assertThat(speaker.lastSpoken()).isEqualTo("Ich bin unverletzt.");
+
+    walkTo(start);
+    walkOutOfTheApartment();
+    walkFacing(0, 6000);
+    playUntilHeard(Sound.PLAYER_HURT);
+    stage.takePlayed();
+    int flashesBefore = display.flashes().size();
+
+    twoFingerSwipeUp(game);
+
+    assertThat(stage.takePlayed()).contains(SoundCue.atListener(Sound.PLAYER_HEALED));
+    assertThat(display.flashes().stream().skip(flashesBefore)).containsExactly(Flash.HEAL);
+    RoundScreen healed = (RoundScreen) display.lastScreen();
+    assertThat(healed.status().health()).isEqualTo(PlayerHealth.full());
+    assertThat(healed.status().medikits()).contains(0);
+  }
+
+  @Test
+  void without_a_medikit_the_wounded_are_told_so() {
+    startArcade();
+    playUntilHeard(Sound.PLAYER_HURT);
+
+    twoFingerSwipeUp(game);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Ich habe kein Medikit.");
+    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 15, false, 2));
+  }
+
+  @Test
   void emptying_wardrobe_and_kitchen_cupboard_in_level_one_gives_thirty_rounds_and_a_medikit() {
     startStory();
     walkTo(BEFORE_THE_WARDROBE);
@@ -5545,7 +5592,9 @@ class PlayGameTest {
     walkFrames(1);
     touch(game, swipeUp());
     assertThat(speaker.lastSpoken())
-        .isEqualTo("Der Küchenschrank. Ganz hinten steht mein Verbandskasten.");
+        .isEqualTo(
+            "Der Küchenschrank. Ganz hinten steht mein Verbandskasten."
+                + " Mit einem Wisch mit zwei Fingern nach oben benutze ich es.");
 
     heading.turnTo(FRONT + 180);
     walkFrames(1);
@@ -5580,5 +5629,29 @@ class PlayGameTest {
     assertThat(shownMap().picture().findAreas()).isEmpty();
     touch(game, swipeUp());
     assertThat(speaker.lastSpoken()).endsWith("Hier liegt nichts mehr.");
+  }
+
+  @Test
+  void the_surroundings_tell_that_something_still_lies_in_the_apartment() {
+    startStory();
+    walkTo(BEFORE_THE_KITCHEN_CUPBOARD);
+    twoFingerTap(game);
+
+    twoFingerTap(game);
+    assertThat(speaker.lastSpoken()).endsWith("Hier liegt noch etwas.");
+
+    continueFromThePause();
+    walkTo(BEFORE_THE_WARDROBE);
+    heading.turnTo(FRONT + 90);
+    walkFrames(1);
+    touch(game, swipeUp());
+    walkTo(BEFORE_THE_KITCHEN_CUPBOARD);
+    heading.turnTo(FRONT);
+    walkFrames(1);
+    touch(game, swipeUp());
+    twoFingerTap(game);
+
+    twoFingerTap(game);
+    assertThat(speaker.lastSpoken()).doesNotContain("liegt noch etwas", "Fundbereich");
   }
 }

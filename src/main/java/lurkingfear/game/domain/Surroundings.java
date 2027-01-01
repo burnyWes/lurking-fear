@@ -9,7 +9,9 @@ public record Surroundings(
     List<WallReading> walls,
     Place place,
     Optional<TargetReading> exit,
-    Optional<TargetReading> goal) {
+    Optional<TargetReading> goal,
+    boolean standingInFindArea,
+    List<TargetReading> findAreas) {
 
   public Surroundings {
     Objects.requireNonNull(facing);
@@ -17,6 +19,16 @@ public record Surroundings(
     Objects.requireNonNull(place);
     Objects.requireNonNull(exit);
     Objects.requireNonNull(goal);
+    findAreas = List.copyOf(findAreas);
+  }
+
+  public Surroundings(
+      CompassDirection facing,
+      List<WallReading> walls,
+      Place place,
+      Optional<TargetReading> exit,
+      Optional<TargetReading> goal) {
+    this(facing, walls, place, exit, goal, false, List.of());
   }
 
   public Surroundings(

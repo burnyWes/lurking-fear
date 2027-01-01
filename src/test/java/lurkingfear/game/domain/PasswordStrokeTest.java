@@ -27,5 +27,6 @@ class PasswordStrokeTest {
     assertThat(PasswordStroke.ofGesture(Gesture.TAP_TOP)).isEmpty();
     assertThat(PasswordStroke.ofGesture(Gesture.TAP_BOTTOM)).isEmpty();
     assertThat(PasswordStroke.ofGesture(Gesture.TWO_FINGER_TAP)).isEmpty();
+    assertThat(PasswordStroke.ofGesture(Gesture.TWO_FINGER_SWIPE_UP)).isEmpty();
   }
 }

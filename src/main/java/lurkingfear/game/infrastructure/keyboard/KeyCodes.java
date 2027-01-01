@@ -21,6 +21,7 @@ final class KeyCodes {
           case "KeyI" -> Key.I;
           case "KeyR" -> Key.R;
           case "KeyC" -> Key.C;
+          case "KeyM" -> Key.M;
           case "KeyU" -> Key.U;
           case "KeyH" -> Key.H;
           case "KeyW" -> Key.W;

@@ -5,7 +5,7 @@ branch: main
 story: LF-053
 topic: "Medikit benutzen, Heilanzeige, leerer Vorrat rot und Fundbereiche in der Umgebungsansage"
 tags: [plan, story, health, medikit, hud, touch, keyboard, map, surroundings, docs]
-status: ready
+status: done
 ---
 
 # PLAN: LF-053 — Medikit, Heilanzeige und Fundbereiche
@@ -180,21 +180,21 @@ Keine Änderungen.
 Abhängigkeiten: keine
 
 **Aufgaben**:
-- [ ] `PlayerStatus`: `medikits` wird `Optional<Integer>`. `Round.status` liefert es nur
+- [x] `PlayerStatus`: `medikits` wird `Optional<Integer>`. `Round.status` liefert es nur
   bei begrenztem Vorrat. Tests (`RoundScreenTest`, `SpokenStatusTest`) anpassen,
   `SpokenStatus` nennt Medikits weiter nur bei mehr als 0.
-- [ ] `PageScreen.showRound`: `#reserve` bekommt `EMPTY_CLASS`, wenn der Vorrat 0 ist.
-- [ ] `index.html`: `#medikits` im Block `#lives` mit `.medikit`-Symbol (Kasten mit Kreuz
+- [x] `PageScreen.showRound`: `#reserve` bekommt `EMPTY_CLASS`, wenn der Vorrat 0 ist.
+- [x] `index.html`: `#medikits` im Block `#lives` mit `.medikit`-Symbol (Kasten mit Kreuz
   per CSS, Farbe `--ink`) und `#medikits-left`. `.hud-separator.empty` darf rot werden.
-- [ ] `PageScreen.showRound`: `#medikits` nur bei vorhandener Zahl zeigen, die Zahl bei 0
+- [x] `PageScreen.showRound`: `#medikits` nur bei vorhandener Zahl zeigen, die Zahl bei 0
   mit `EMPTY_CLASS`.
-- [ ] `docs/design.md`: HUD-Abschnitt um Medikits und roten Vorrat ergänzen.
-- [ ] `notes.txt`: „Vorrat im HUD rot zeichnen, wenn er leer ist.“ auf `x` setzen und nach
+- [x] `docs/design.md`: HUD-Abschnitt um Medikits und roten Vorrat ergänzen.
+- [x] `notes.txt`: „Vorrat im HUD rot zeichnen, wenn er leer ist.“ auf `x` setzen und nach
   DONE verschieben.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` läuft grün, darin `SpokenStatusTest` und `RoundScreenTest`.
-- [ ] `gradlew check -x test` läuft durch.
+- [x] `gradlew test` läuft grün, darin `SpokenStatusTest` und `RoundScreenTest`.
+- [x] `gradlew check -x test` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Neues Spiel: HUD zeigt „[Koffer] 0“ rot. Alle Schuss abgeben und nachladen: „0 / 0“
@@ -206,43 +206,43 @@ Abhängigkeiten: keine
 Abhängigkeiten: Phase 1
 
 **Aufgaben**:
-- [ ] `PlayerHealthTest`: `healed()` ergibt 3 von 3, `isFull()`.
-- [ ] `PlayerHealth.healed()` und `isFull()` anlegen.
-- [ ] `RoundTest` (oder neuer `MedikitRoundTest`): Bei 1 Leben und 1 Medikit ergibt
+- [x] `PlayerHealthTest`: `healed()` ergibt 3 von 3, `isFull()`.
+- [x] `PlayerHealth.healed()` und `isFull()` anlegen.
+- [x] `RoundTest` (oder neuer `MedikitRoundTest`): Bei 1 Leben und 1 Medikit ergibt
   `useMedikit` `HEALED`, 3 Leben, 0 Medikits, Klang `PLAYER_HEALED` am Hörer, danach kein
   Herzschlag mehr. Bei voller Gesundheit `UNHURT` ohne Verbrauch, ohne Medikit
   `NONE_CARRIED`. Nach dem Ende der Runde passiert nichts.
-- [ ] `MedikitUse` und `Round.useMedikit(Moment)` anlegen.
-- [ ] `Sound.PLAYER_HEALED`, `Mood` (niedlich wie die Aufsammelklänge), `SoundFiles` auf
+- [x] `MedikitUse` und `Round.useMedikit(Moment)` anlegen.
+- [x] `Sound.PLAYER_HEALED`, `Mood` (niedlich wie die Aufsammelklänge), `SoundFiles` auf
   `items/medikit.wav`, `Flash.HEAL`, `SeenSoundStage.flashOf`.
-- [ ] `index.html`: `--heal: #10a02a`, invertiert `#ef5fd5`, `#heal-vignette` als
+- [x] `index.html`: `--heal: #10a02a`, invertiert `#ef5fd5`, `#heal-vignette` als
   `.effect` mit Verlauf wie `#vignette`. `PageEffects.flash`: `HEAL` → `fadeOut`.
-- [ ] `TouchSessionTest`: Zwei Finger wischen nach oben → `TWO_FINGER_SWIPE_UP`, egal
+- [x] `TouchSessionTest`: Zwei Finger wischen nach oben → `TWO_FINGER_SWIPE_UP`, egal
   welcher zuerst abhebt. Nur einer wischt, oder einer nach unten → nichts. Zwei-Finger-Tipp
   bleibt unverändert.
-- [ ] `Gesture.TWO_FINGER_SWIPE_UP`, `TouchSession` merkt sich die Spur des zuerst
+- [x] `Gesture.TWO_FINGER_SWIPE_UP`, `TouchSession` merkt sich die Spur des zuerst
   abgehobenen Fingers und erkennt beim letzten die Geste. `PasswordStroke` und alle
   übrigen `switch` über `Gesture` ergänzen (außerhalb des Spiels ohne Wirkung).
-- [ ] `KeyboardControlsTest`: `M` im Spiel ergibt `USE_MEDIKIT`, sonst nichts.
-- [ ] `Key.M`, `KeyCodes`, `KeyCommand.USE_MEDIKIT`, `KeyboardControls.inRound`.
-- [ ] `SpokenMedikit`: Sätze für `UNHURT` (gruselig/niedlich) und `NONE_CARRIED`,
+- [x] `KeyboardControlsTest`: `M` im Spiel ergibt `USE_MEDIKIT`, sonst nichts.
+- [x] `Key.M`, `KeyCodes`, `KeyCommand.USE_MEDIKIT`, `KeyboardControls.inRound`.
+- [x] `SpokenMedikit`: Sätze für `UNHURT` (gruselig/niedlich) und `NONE_CARRIED`,
   Hinweis zur Geste in Ich-Form für den Fund je `ControlScheme`.
-- [ ] `PlayGame`: `respondInRound(TWO_FINGER_SWIPE_UP)` und `USE_MEDIKIT` über
+- [x] `PlayGame`: `respondInRound(TWO_FINGER_SWIPE_UP)` und `USE_MEDIKIT` über
   `whileRoundRuns` rufen `useMedikit()`: Klänge spielen, Sätze sprechen, HUD neu zeigen.
-- [ ] `PlayGameTest`: Level 1 nach einem Biss, Küchenschrank geleert, Geste heilt und HUD
+- [x] `PlayGameTest`: Level 1 nach einem Biss, Küchenschrank geleert, Geste heilt und HUD
   meldet 0 Medikits. Ohne Medikit kommt die Ansage.
-- [ ] `SpokenInspection`: Küchenschrank `e` hängt beim Fund den Hinweis an (gruselig und
+- [x] `SpokenInspection`: Küchenschrank `e` hängt beim Fund den Hinweis an (gruselig und
   niedlich). `SpokenInspectionTest` erweitern.
-- [ ] `docs/design.md`: Gesten, Tastenbelegung, Abschnitt Medikit. `docs/levels/level-1.md`:
+- [x] `docs/design.md`: Gesten, Tastenbelegung, Abschnitt Medikit. `docs/levels/level-1.md`:
   Text am Küchenschrank.
-- [ ] `notes.txt`: „Klären, wie Health benutzt und angezeigt wird.“ und „Klären, wie man
+- [x] `notes.txt`: „Klären, wie Health benutzt und angezeigt wird.“ und „Klären, wie man
   ein Medikit benutzt und wie man den Vorrat an Heilung sieht und hört (HUD).“ auf `x`
   setzen und nach DONE verschieben.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` läuft grün, darin `PlayerHealthTest`, `TouchSessionTest`,
+- [x] `gradlew test` läuft grün, darin `PlayerHealthTest`, `TouchSessionTest`,
   `KeyboardControlsTest`, `SpokenInspectionTest` und `PlayGameTest`.
-- [ ] `gradlew check -x test` läuft durch.
+- [x] `gradlew check -x test` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Neues Spiel auf dem Handy: Küchenschrank untersuchen, der Hinweis zur Geste kommt.
@@ -257,37 +257,46 @@ Abhängigkeiten: Phase 1
 Abhängigkeiten: keine
 
 **Aufgaben**:
-- [ ] `ExploredMapTest`: `surroundingsOf` mit roten Bereichen meldet „hier“, wenn der
+- [x] `ExploredMapTest`: `surroundingsOf` mit roten Bereichen meldet „hier“, wenn der
   Spieler auf einer Kachel eines Bereichs steht, und die übrigen erkundeten Bereiche mit
   Richtung und Entfernung zur nächsten Kachel, nach Entfernung sortiert. Unerkundete
   Bereiche fehlen.
-- [ ] `Surroundings` um `standingInFindArea` und `List<TargetReading> findAreas`
+- [x] `Surroundings` um `standingInFindArea` und `List<TargetReading> findAreas`
   erweitern, `ExploredMap.surroundingsOf` mit `List<Set<Tile>> findAreas`.
-- [ ] `PausedMap.surroundingsFor` reicht die roten Bereiche durch.
-- [ ] `SpokenSurroundingsTest`: „Hier liegt noch etwas.“, ein Bereich „Fundbereich hinten
+- [x] `PausedMap.surroundingsFor` reicht die roten Bereiche durch.
+- [x] `SpokenSurroundingsTest`: „Hier liegt noch etwas.“, ein Bereich „Fundbereich hinten
   rechts, 12 Meter.“, mehrere „Fundbereiche hinten rechts 12 Meter, links 20 Meter.“,
   keiner ändert nichts.
-- [ ] `SpokenSurroundings.of`: Sätze nach Ausgang anhängen, Einheit wie bei
+- [x] `SpokenSurroundings.of`: Sätze nach Ausgang anhängen, Einheit wie bei
   `readingsOf` nur einmal.
-- [ ] `PlayGameTest`: Level 1, Pause vor dem Leeren des Küchenschranks, Zwei-Finger-Tipp
+- [x] `PlayGameTest`: Level 1, Pause vor dem Leeren des Küchenschranks, Zwei-Finger-Tipp
   nennt „Hier liegt noch etwas.“
-- [ ] `docs/levels/legende.md` und `docs/design.md`: Ansage der roten Bereiche in der
+- [x] `docs/levels/legende.md` und `docs/design.md`: Ansage der roten Bereiche in der
   Umgebung.
-- [ ] `notes.txt`: „Die Karte sagt noch nicht, dass im Raum noch etwas liegt.“ und „Die
+- [x] `notes.txt`: „Die Karte sagt noch nicht, dass im Raum noch etwas liegt.“ und „Die
   Karte soll irgendwie sagen, dass es generell noch rote Areale gibt, und am besten auch
   irgendwie, wo.“ auf `x` setzen und nach DONE verschieben.
-- [ ] Plan auf `status: done` setzen, erledigte Notizen prüfen.
+- [x] Plan auf `status: done` setzen, erledigte Notizen prüfen.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` läuft grün, darin `ExploredMapTest`, `SpokenSurroundingsTest` und
+- [x] `gradlew test` läuft grün, darin `ExploredMapTest`, `SpokenSurroundingsTest` und
   `PlayGameTest`.
-- [ ] `gradlew check -x test` läuft durch.
+- [x] `gradlew check -x test` läuft durch.
 
 **Manuelle Verifikation**:
 - [ ] Neues Spiel: Im Apartment pausieren, Zwei-Finger-Tipp sagt „Hier liegt noch etwas.“
   Nach dem Leeren von Schrank und Küchenschrank fehlt der Satz.
 
 ## Notizen zur Umsetzung
+
+- `Round.useMedikit()` braucht keinen Zeitpunkt und wirft wie `shoot` und `reload` nach
+  dem Ende der Runde. `PlayGame` ruft es nur über `whileRoundRuns` bzw. bei laufender
+  Runde.
+- Ein Zwei-Finger-Tipp hat Vorrang: Hebt der zweite Finger als Tipp ab, bleibt es beim
+  Tipp, auch wenn der erste nach oben gewischt hat.
+- Mehrere Fundbereiche nennen „Meter“ hinter jeder Entfernung, wie in den
+  Akzeptanzkriterien („hinten rechts 12 Meter, links 20 Meter“), nicht nur einmal wie
+  bei den Wänden.
 
 ## Verweise
 

@@ -7,7 +7,8 @@ public enum Gesture {
   SWIPE_UP,
   TAP_TOP,
   TAP_BOTTOM,
-  TWO_FINGER_TAP;
+  TWO_FINGER_TAP,
+  TWO_FINGER_SWIPE_UP;
 
   public boolean isTap() {
     return this == TAP_TOP || this == TAP_BOTTOM;

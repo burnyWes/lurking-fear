@@ -12,6 +12,7 @@ class KeyCodesTest {
     assertThat(KeyCodes.keyOf("KeyW")).contains(Key.W);
     assertThat(KeyCodes.keyOf("KeyI")).contains(Key.I);
     assertThat(KeyCodes.keyOf("KeyH")).contains(Key.H);
+    assertThat(KeyCodes.keyOf("KeyM")).contains(Key.M);
   }
 
   @Test

@@ -33,6 +33,7 @@ final class SoundFiles {
       case DOG_DEATH -> "enemies/dog/death.wav";
       case DOG_FALL -> "enemies/dog/fall.wav";
       case PLAYER_HURT -> "player/hurt.wav";
+      case PLAYER_HEALED -> "items/medikit.wav";
       case PLAYER_DEATH -> "player/death.wav";
       case HEARTBEAT -> "player/heartbeat.wav";
       case PLAYER_STEP_1 -> "player/step-01.wav";

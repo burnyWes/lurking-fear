@@ -23,13 +23,13 @@ final class SpokenInspection {
   private static String spotIn(
       StoryLevel level, Inspection.Spot spot, Mood mood, ControlScheme controls) {
     return switch (level) {
-      case ONE -> levelOneSpot(spot, mood);
+      case ONE -> levelOneSpot(spot, mood, controls);
       case THREE -> levelThreeSpot(spot, mood, controls);
       case TWO, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> throw noSpot(level, spot);
     };
   }
 
-  private static String levelOneSpot(Inspection.Spot spot, Mood mood) {
+  private static String levelOneSpot(Inspection.Spot spot, Mood mood, ControlScheme controls) {
     return switch (spot.letter().symbol()) {
       case 'a' ->
           switch (mood) {
@@ -71,15 +71,21 @@ final class SpokenInspection {
             case SCARY ->
                 spot.emptiedBefore()
                     ? "Der Küchenschrank. Nur noch Teller und Tassen."
-                    : "Der Küchenschrank. Ganz hinten steht mein Verbandskasten.";
+                    : "Der Küchenschrank. Ganz hinten steht mein Verbandskasten."
+                        + useMedikitHint(controls);
             case CUTE ->
                 spot.emptiedBefore()
                     ? "Der Küchenschrank. Nur noch bunte Teller und Tassen."
                     : "Der Küchenschrank. Ganz hinten steht mein Pflasterkästchen mit"
-                        + " Regenbogenpflastern.";
+                        + " Regenbogenpflastern."
+                        + useMedikitHint(controls);
           };
       default -> throw noSpot(StoryLevel.ONE, spot);
     };
+  }
+
+  private static String useMedikitHint(ControlScheme controls) {
+    return " " + SpokenMedikit.howToUse(controls);
   }
 
   private static String switchWeaponHint(ControlScheme controls) {

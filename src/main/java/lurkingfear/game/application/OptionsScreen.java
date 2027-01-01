@@ -161,7 +161,7 @@ final class OptionsScreen {
       case TAP_TOP, TAP_BOTTOM -> switchSelected();
       case SWIPE_RIGHT -> raiseSelected();
       case SWIPE_LEFT -> lowerSelected();
-      case SWIPE_DOWN, SWIPE_UP, TWO_FINGER_TAP -> {}
+      case SWIPE_DOWN, SWIPE_UP, TWO_FINGER_TAP, TWO_FINGER_SWIPE_UP -> {}
     }
   }
 

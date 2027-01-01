@@ -127,7 +127,17 @@ public final class ExploredMap {
 
   public Surroundings surroundingsOf(
       Position player, Angle facing, DirectionStyle style, Set<Tile> goal) {
+    return surroundingsOf(player, facing, style, goal, List.of());
+  }
+
+  public Surroundings surroundingsOf(
+      Position player,
+      Angle facing,
+      DirectionStyle style,
+      Set<Tile> goal,
+      List<Set<Tile>> findAreas) {
     Tile standingOn = tileUnder(player);
+    List<Set<Tile>> revealedFindAreas = revealedOf(findAreas);
     return new Surroundings(
         CompassDirection.of(facing),
         wallDirectionsFor(facing, style).stream()
@@ -135,11 +145,26 @@ public final class ExploredMap {
             .toList(),
         placeAround(standingOn),
         revealedExit().map(exit -> readingFrom(player, exit)),
-        revealedOf(goal).stream()
-            .min(
-                Comparator.comparingDouble(
-                    tile -> player.distanceTo(arena.centerOf(tile)).meters()))
-            .map(nearest -> readingFrom(player, nearest)));
+        nearestReadingOf(player, revealedOf(goal)),
+        revealedFindAreas.stream().anyMatch(area -> area.contains(standingOn)),
+        revealedFindAreas.stream()
+            .filter(area -> !area.contains(standingOn))
+            .map(area -> nearestTileOf(player, area).orElseThrow())
+            .sorted(Comparator.comparingDouble(tile -> metersTo(player, tile)))
+            .map(nearest -> readingFrom(player, nearest))
+            .toList());
+  }
+
+  private Optional<TargetReading> nearestReadingOf(Position player, Set<Tile> tiles) {
+    return nearestTileOf(player, tiles).map(nearest -> readingFrom(player, nearest));
+  }
+
+  private Optional<Tile> nearestTileOf(Position player, Set<Tile> tiles) {
+    return tiles.stream().min(Comparator.comparingDouble(tile -> metersTo(player, tile)));
+  }
+
+  private double metersTo(Position player, Tile tile) {
+    return player.distanceTo(arena.centerOf(tile)).meters();
   }
 
   private Set<Tile> revealedOf(Set<Tile> tiles) {

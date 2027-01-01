@@ -63,6 +63,7 @@ Gemessen als Web-App in Safari auf dem iPhone, mit Kopfhörern, Seite unter
   umsetzen. Der Wechsel geschieht per Dreifachklick nach dem Start.
 - Mit LF-008 kommt Wischen nach oben als sechste Geste hinzu, mit denselben Schwellen
   wie Wischen nach unten (siehe „Informationen per Wisch nach oben“).
+- Mit LF-053 kommt der Wisch mit zwei Fingern nach oben hinzu (siehe „Medikit“).
 
 ### M6 – Rotor
 
@@ -306,7 +307,10 @@ Felder“ (`docs/levels/field-test.md`, Passwort links, links, rechts, rechts).
   Tresor) blinkt wie der Ausgang, aber nur auf seinen erkundeten Kacheln. Stille Felder
   und Hinweisfelder erscheinen nie. Der Tresor erscheint deshalb jetzt auf der Karte.
 - Umgebungsbeschreibung: Vor dem Ausgang nennt sie das aktuelle pingende Ziel, gemessen
-  bis zur nächsten erkundeten Kachel, etwa „Ziel vorne rechts, 4 Meter.“
+  bis zur nächsten erkundeten Kachel, etwa „Ziel vorne rechts, 4 Meter.“ Seit LF-053
+  folgen nach dem Ausgang die roten Fundbereiche: „Hier liegt noch etwas.“ und
+  „Fundbereich hinten rechts, 12 Meter.“ (siehe `docs/levels/legende.md`, „Rote Bereiche
+  auf der Karte“).
 - Trigger-Felder (Plan LF-050, `docs/agents/plans/2027-01-01-trigger-und-boss-hund.md`,
   erprobt im Testlevel „Der Hund“, `docs/levels/dog-test.md`, Passwort rechts, rechts,
   links, links): Feldart `TRIGGER`, höchstens eine je Level. Sie gehört nicht zur Kette,
@@ -1294,6 +1298,25 @@ Plan LF-017 (`docs/agents/plans/2026-12-23-highscore.md`).
   Menümusik läuft ohne Neustart weiter.
 - Zurücksetzen lässt sich der Rekord nicht.
 
+## Medikit
+
+Plan LF-053 (`docs/agents/plans/2027-01-02-medikit-und-fundbereiche.md`).
+
+- Ein Wisch mit zwei Fingern nach oben (PC: M) benutzt in der laufenden Runde ein
+  Medikit, ohne Pause. `TouchSession` merkt sich die Spur des zuerst abgehobenen Fingers
+  und erkennt `TWO_FINGER_SWIPE_UP`, wenn der zweite abhebt und beide ein Wisch nach oben
+  waren, egal in welcher Reihenfolge. Ein Zwei-Finger-Tipp bleibt ein Tipp.
+- Bei weniger als 3 Leben stellt ein Medikit sofort die volle Gesundheit her und wird
+  verbraucht. Es erklingt `items/medikit.wav` (`PLAYER_HEALED`, niedlich das kurze
+  Beutelrascheln), eine grüne Vignette (`#heal-vignette` in `--heal`) blendet wie die rote
+  beim Biss in 1 s aus, und der Herzschlag verstummt.
+- Bei voller Gesundheit wird nichts verbraucht: „Ich bin unverletzt.“ (niedlich: „Mir geht
+  es prima.“). Ohne Medikit: „Ich habe kein Medikit.“ In Tutorial, Arcade und Zufallsmodus
+  gibt es keine Medikits, dort kommt eine der beiden Ansagen.
+- Die Geste steht nicht in der Bedienungserklärung der Startbildschirme. Man lernt sie am
+  Küchenschrank in Level 1: „Mit einem Wisch mit zwei Fingern nach oben benutze ich es.“
+  (PC: „Mit der Taste M benutze ich es.“).
+
 ## Pause
 
 Plan LF-009 (`docs/agents/plans/2026-12-23-pause-menue.md`), „Optionen“ seit LF-019
@@ -1447,8 +1470,8 @@ Pfeile, Leertaste und die übrigen belegten Tasten scrollen die Seite nicht.
     mit Umschalt dreimal so schnell. Sind beide gedrückt, gilt der zuletzt gedrückte.
   - Pfeil hoch läuft vorwärts, Pfeil runter rückwärts, solange gedrückt. Nach der Pause
     beginnt das Laufen erst mit einem neuen Druck.
-  - Leertaste schießt einmal je Druck, R lädt nach, C wechselt die Waffe, I sagt den Status
-    an, Escape pausiert.
+  - Leertaste schießt einmal je Druck, R lädt nach, C wechselt die Waffe, M benutzt ein
+    Medikit (seit LF-053), I sagt den Status an, Escape pausiert.
 - Pause: Escape spielt weiter, mit derselben Blickrichtung wie vor der Pause.
   - Mit Karte verschieben W, A, S und D sie um eine Bildbreite je Sekunde, bis an ihren
     Rand.
@@ -1622,7 +1645,13 @@ Plan LF-026 (`docs/agents/plans/2026-12-27-hud.md`).
   freigestellt. `PageLayoutTest` prüft Signatur, Farbtyp und durchsichtige Ecken.
 - Das Kreuz zeichnet `.cross` mit zwei Verläufen in `--accent`, ohne Bild und ohne
   Schriftzeichen.
-- Bei 0 Schuss bzw. 0 Leben steht die Zahl in `--accent`. Während des Nachladens blinkt
+- Im Storymodus steht unten rechts neben den Leben `#medikits`: ein Verbandskasten
+  (`.medikit`, Kasten mit Kreuz aus CSS-Rahmen und zwei Verläufen in `--ink`) und die Zahl
+  der Medikits (seit LF-053). `PlayerStatus.medikits` ist nur gesetzt, wenn der Vorrat
+  begrenzt ist. In Tutorial, Arcade und Zufallsmodus bleibt `#medikits` verborgen.
+- Bei 0 Schuss, 0 Leben bzw. 0 Medikits steht die Zahl in `--accent`. Steht der begrenzte
+  Vorrat der gezogenen Waffe auf 0, wird auch „/ 0“ rot (`#reserve` mit `.empty`), das
+  unbegrenzte „/ ∞“ bleibt weiß. Während des Nachladens blinkt
   die Zahl langsam (`.reloading`), angezeigt bleibt der alte Stand, bis das Magazin voll
   ist.
 - Sichtbar ist das HUD, solange der letzte Bildschirm ein `RoundScreen` ist: von

@@ -101,6 +101,13 @@ Der Wisch nach oben in der Kartenansicht (PC: Taste `I`) ergänzt im Storymodus 
 Bereichen liegt noch etwas.“, „In einem Bereich liegt noch etwas.“ oder „Hier liegt
 nichts mehr.“ Es zählen nur rote, also erkundete Bereiche.
 
+Die Umgebungsansage in der Pause (Zwei-Finger-Tipp, PC: Taste `U`) nennt die roten
+Bereiche am Ende, nach Ziel und Ausgang (seit LF-053): „Hier liegt noch etwas.“, wenn man
+auf einer roten Kachel steht, danach die übrigen roten Bereiche nach Entfernung sortiert,
+gemessen bis zur nächsten roten Kachel: „Fundbereich hinten rechts, 12 Meter.“ bzw.
+„Fundbereiche hinten rechts 12 Meter, links 20 Meter.“ Die Richtungen folgen der
+Einstellung Kompass oder relativ. Ohne rote Bereiche bleibt die Ansage unverändert.
+
 -------------------
 
 ## Munition und Vorrat

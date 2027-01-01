@@ -363,8 +363,24 @@ public final class Round {
     return List.of(SoundCue.atListener(drawn.get().switchSound()));
   }
 
+  public MedikitUse useMedikit() {
+    requireRunning();
+    if (health.isFull()) {
+      return MedikitUse.UNHURT;
+    }
+    if (medikits == 0) {
+      return MedikitUse.NONE_CARRIED;
+    }
+    medikits--;
+    health = health.healed();
+    nextHeartbeat = Optional.empty();
+    return MedikitUse.HEALED;
+  }
+
   public PlayerStatus status(Moment now) {
-    return new PlayerStatus(arsenal.status(now), health, medikits);
+    WeaponStatus weapon = arsenal.status(now);
+    Optional<Integer> countedMedikits = weapon.reserve().map(limitedReserve -> medikits);
+    return new PlayerStatus(weapon, health, countedMedikits);
   }
 
   public Loadout loadout(Moment now) {

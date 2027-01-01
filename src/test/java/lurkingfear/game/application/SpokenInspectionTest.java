@@ -90,6 +90,26 @@ class SpokenInspectionTest {
                 + " Mit der Taste C wechsle ich die Waffe.");
   }
 
+  @Test
+  void the_kitchen_cupboard_in_level_one_tells_how_to_use_the_medikit() {
+    Inspection.Spot found =
+        new Inspection.Spot(
+            FindSpotLetter.of('e'), false, Optional.of(new Find(FindKind.MEDIKIT, 1)));
+
+    assertThat(spoken(StoryLevel.ONE, found, Mood.SCARY))
+        .isEqualTo(
+            "Der Küchenschrank. Ganz hinten steht mein Verbandskasten."
+                + " Mit einem Wisch mit zwei Fingern nach oben benutze ich es.");
+    assertThat(spoken(StoryLevel.ONE, found, Mood.CUTE))
+        .isEqualTo(
+            "Der Küchenschrank. Ganz hinten steht mein Pflasterkästchen mit"
+                + " Regenbogenpflastern. Mit einem Wisch mit zwei Fingern nach oben benutze ich"
+                + " es.");
+    assertThat(
+            SpokenInspection.of(StoryLevel.ONE, found, Mood.SCARY, ControlScheme.KEYBOARD).text())
+        .endsWith(" Mit der Taste M benutze ich es.");
+  }
+
   private static String spoken(StoryLevel level, Inspection inspection, Mood mood) {
     return SpokenInspection.of(level, inspection, mood, ControlScheme.TOUCH).text();
   }

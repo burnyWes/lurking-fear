@@ -331,6 +331,15 @@ class PcPlayGameTest {
   }
 
   @Test
+  void m_uses_a_medikit() {
+    startTutorial();
+
+    press(Key.M);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Ich bin unverletzt.");
+  }
+
+  @Test
   void i_tells_the_status_and_the_keys_in_the_tutorial() {
     startTutorial();
 

@@ -29,6 +29,7 @@ import lurkingfear.game.domain.Loadout;
 import lurkingfear.game.domain.MainMenuItem;
 import lurkingfear.game.domain.MapShift;
 import lurkingfear.game.domain.MazeGenerator;
+import lurkingfear.game.domain.MedikitUse;
 import lurkingfear.game.domain.MenuChange;
 import lurkingfear.game.domain.MenuEdges;
 import lurkingfear.game.domain.Milliseconds;
@@ -318,6 +319,7 @@ public final class PlayGame {
       case SHOOT -> whileRoundRuns(this::shoot);
       case RELOAD -> whileRoundRuns(this::reload);
       case SWITCH_WEAPON -> whileRoundRuns(this::switchWeapon);
+      case USE_MEDIKIT -> whileRoundRuns(this::useMedikit);
       case PAUSE -> pauseInPhase();
       case DESCRIBE_SURROUNDINGS -> describeSurroundings();
       case REPEAT_HINT -> repeatLastHint();
@@ -860,6 +862,7 @@ public final class PlayGame {
       case SWIPE_RIGHT -> reload();
       case SWIPE_LEFT -> switchWeapon();
       case TWO_FINGER_TAP -> pause();
+      case TWO_FINGER_SWIPE_UP -> useMedikit();
       case SWIPE_UP, TAP_TOP, TAP_BOTTOM -> {}
     }
   }
@@ -880,6 +883,13 @@ public final class PlayGame {
       return;
     }
     play(round.switchWeapon(roundNow()));
+    showRoundIfChanged();
+  }
+
+  private void useMedikit() {
+    MedikitUse use = round.useMedikit();
+    play(use.cues());
+    SpokenMedikit.of(use, options.mood()).ifPresent(speaker::say);
     showRoundIfChanged();
   }
 
@@ -929,7 +939,7 @@ public final class PlayGame {
     switch (gesture) {
       case SWIPE_DOWN -> leaveSafe();
       case TWO_FINGER_TAP -> pauseAtTheSafe();
-      case SWIPE_UP, SWIPE_LEFT, SWIPE_RIGHT, TAP_TOP, TAP_BOTTOM -> {}
+      case SWIPE_UP, SWIPE_LEFT, SWIPE_RIGHT, TAP_TOP, TAP_BOTTOM, TWO_FINGER_SWIPE_UP -> {}
     }
   }
 
