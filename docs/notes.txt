@@ -218,6 +218,8 @@ x Klären, wie Health benutzt und angezeigt wird.
 x Klären, wie man ein Medikit benutzt und wie man den Vorrat an Heilung sieht und hört (HUD).
 x Die Karte sagt noch nicht, dass im Raum noch etwas liegt.
 x Die Karte soll irgendwie sagen, dass es generell noch rote Areale gibt, und am besten auch irgendwie, wo.
+x Level 1, Gang im Süden: U auf der Karte sagt "Fehler. tile is outside the arena". Ursache (LF-053): Die Umgebungsansage
+  misst bis zur nächsten Kachel eines roten Bereichs, das kann ein Hindernis sein, und Arena.centerOf kennt nur Boden.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------

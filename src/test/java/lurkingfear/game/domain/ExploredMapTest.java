@@ -246,6 +246,26 @@ class ExploredMapTest {
   }
 
   @Test
+  void the_surroundings_measure_find_areas_to_their_nearest_floor_not_to_an_obstacle() {
+    ExploredMap map = new ExploredMap(Arena.drawn(List.of("0s000")), Optional.empty());
+    map.reveal(new Tile(0, 0));
+    map.reveal(new Tile(3, 0));
+    Position player = new Position(0.5, 0.5);
+
+    Surroundings surroundings =
+        map.surroundingsOf(
+            player,
+            new Angle(90),
+            DirectionStyle.COMPASS,
+            Set.of(),
+            List.of(Set.of(new Tile(1, 0), new Tile(2, 0)), Set.of(new Tile(1, 0))));
+
+    assertThat(surroundings.findAreas())
+        .containsExactly(
+            new TargetReading(player.bearingTo(new Position(2.5, 0.5)), new Distance(2)));
+  }
+
+  @Test
   void the_surroundings_know_no_find_area_where_none_is_revealed() {
     ExploredMap map = new ExploredMap(Arena.drawn(List.of("000000")), Optional.empty());
     map.reveal(new Tile(0, 0));

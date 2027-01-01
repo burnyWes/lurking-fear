@@ -149,7 +149,8 @@ public final class ExploredMap {
         revealedFindAreas.stream().anyMatch(area -> area.contains(standingOn)),
         revealedFindAreas.stream()
             .filter(area -> !area.contains(standingOn))
-            .map(area -> nearestTileOf(player, area).orElseThrow())
+            .map(area -> nearestTileOf(player, revealedOf(area)))
+            .flatMap(Optional::stream)
             .sorted(Comparator.comparingDouble(tile -> metersTo(player, tile)))
             .map(nearest -> readingFrom(player, nearest))
             .toList());
