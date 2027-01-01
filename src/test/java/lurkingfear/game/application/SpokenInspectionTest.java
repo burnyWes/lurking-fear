@@ -64,16 +64,33 @@ class SpokenInspectionTest {
     Inspection.Spot emptied = new Inspection.Spot(FindSpotLetter.of('a'), true, Optional.empty());
 
     assertThat(spoken(StoryLevel.THREE, found, Mood.SCARY))
-        .isEqualTo("Der Schreibtisch des Hausmeisters. Darunter klemmt eine Schrotflinte.");
+        .isEqualTo(
+            "Der Schreibtisch des Hausmeisters. Darunter klemmt eine Schrotflinte."
+                + " Mit einem Wisch nach links wechsle ich die Waffe.");
     assertThat(spoken(StoryLevel.THREE, emptied, Mood.SCARY))
         .isEqualTo("Der Schreibtisch des Hausmeisters. Die Halterung darunter ist leer.");
     assertThat(spoken(StoryLevel.THREE, found, Mood.CUTE))
-        .isEqualTo("Der Schreibtisch des Hausmeisters. Darunter klemmt eine Glitzerkanone.");
+        .isEqualTo(
+            "Der Schreibtisch des Hausmeisters. Darunter klemmt eine Glitzerkanone."
+                + " Mit einem Wisch nach links wechsle ich die Waffe.");
     assertThat(spoken(StoryLevel.THREE, emptied, Mood.CUTE))
         .isEqualTo("Der Schreibtisch des Hausmeisters. Nur noch Glitzerstaub.");
   }
 
+  @Test
+  void the_shotgun_at_the_desk_is_switched_to_with_c_on_the_keyboard() {
+    Inspection.Spot found =
+        new Inspection.Spot(
+            FindSpotLetter.of('a'), false, Optional.of(new Find(FindKind.SHOTGUN, 1)));
+
+    assertThat(
+            SpokenInspection.of(StoryLevel.THREE, found, Mood.SCARY, ControlScheme.KEYBOARD).text())
+        .isEqualTo(
+            "Der Schreibtisch des Hausmeisters. Darunter klemmt eine Schrotflinte."
+                + " Mit der Taste C wechsle ich die Waffe.");
+  }
+
   private static String spoken(StoryLevel level, Inspection inspection, Mood mood) {
-    return SpokenInspection.of(level, inspection, mood).text();
+    return SpokenInspection.of(level, inspection, mood, ControlScheme.TOUCH).text();
   }
 }

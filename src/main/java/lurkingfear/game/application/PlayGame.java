@@ -1072,7 +1072,7 @@ public final class PlayGame {
       speaker.say(describeRound());
       return;
     }
-    speaker.say(SpokenInspection.of(story.get(), inspection.get(), options.mood()));
+    speaker.say(SpokenInspection.of(story.get(), inspection.get(), options.mood(), controls));
     cuesAfterSpeech = inspection.get().pickupCues();
   }
 

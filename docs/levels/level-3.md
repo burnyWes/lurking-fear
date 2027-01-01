@@ -63,9 +63,11 @@ Blick beim Start: Süden
 
 - `a` = Schreibtisch des Hausmeisters neben dem Tresor, (4, 7) und (4, 6). Darin liegt die
   Schrotflinte mit vollem Magazin (`Find(SHOTGUN, 1)`).
-  - gruselig: „Der Schreibtisch des Hausmeisters. Darunter klemmt eine Schrotflinte.“,
+  - gruselig: „Der Schreibtisch des Hausmeisters. Darunter klemmt eine Schrotflinte. Mit einem Wisch
+    nach links wechsle ich die Waffe.“ (am PC: „Mit der Taste C wechsle ich die Waffe.“),
     danach „Der Schreibtisch des Hausmeisters. Die Halterung darunter ist leer.“
-  - niedlich: „Der Schreibtisch des Hausmeisters. Darunter klemmt eine Glitzerkanone.“,
+  - niedlich: „Der Schreibtisch des Hausmeisters. Darunter klemmt eine Glitzerkanone. Mit einem Wisch
+    nach links wechsle ich die Waffe.“ (am PC: „Mit der Taste C wechsle ich die Waffe.“),
     danach „Der Schreibtisch des Hausmeisters. Nur noch Glitzerstaub.“
 
 -------------------

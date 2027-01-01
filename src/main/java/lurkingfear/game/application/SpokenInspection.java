@@ -10,19 +10,21 @@ final class SpokenInspection {
 
   private SpokenInspection() {}
 
-  static Announcement of(StoryLevel level, Inspection inspection, Mood mood) {
+  static Announcement of(
+      StoryLevel level, Inspection inspection, Mood mood, ControlScheme controls) {
     return new Announcement(
         switch (inspection) {
           case Inspection.Window window -> windowIn(level, mood);
           case Inspection.Plain plain -> obstacleIn(level, plain.barrier(), mood);
-          case Inspection.Spot spot -> spotIn(level, spot, mood);
+          case Inspection.Spot spot -> spotIn(level, spot, mood, controls);
         });
   }
 
-  private static String spotIn(StoryLevel level, Inspection.Spot spot, Mood mood) {
+  private static String spotIn(
+      StoryLevel level, Inspection.Spot spot, Mood mood, ControlScheme controls) {
     return switch (level) {
       case ONE -> levelOneSpot(spot, mood);
-      case THREE -> levelThreeSpot(spot, mood);
+      case THREE -> levelThreeSpot(spot, mood, controls);
       case TWO, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> throw noSpot(level, spot);
     };
   }
@@ -80,18 +82,26 @@ final class SpokenInspection {
     };
   }
 
-  private static String levelThreeSpot(Inspection.Spot spot, Mood mood) {
+  private static String switchWeaponHint(ControlScheme controls) {
+    return controls.either(
+        " Mit einem Wisch nach links wechsle ich die Waffe.",
+        " Mit der Taste C wechsle ich die Waffe.");
+  }
+
+  private static String levelThreeSpot(Inspection.Spot spot, Mood mood, ControlScheme controls) {
     return switch (spot.letter().symbol()) {
       case 'a' ->
           switch (mood) {
             case SCARY ->
                 spot.emptiedBefore()
                     ? "Der Schreibtisch des Hausmeisters. Die Halterung darunter ist leer."
-                    : "Der Schreibtisch des Hausmeisters. Darunter klemmt eine Schrotflinte.";
+                    : "Der Schreibtisch des Hausmeisters. Darunter klemmt eine Schrotflinte."
+                        + switchWeaponHint(controls);
             case CUTE ->
                 spot.emptiedBefore()
                     ? "Der Schreibtisch des Hausmeisters. Nur noch Glitzerstaub."
-                    : "Der Schreibtisch des Hausmeisters. Darunter klemmt eine Glitzerkanone.";
+                    : "Der Schreibtisch des Hausmeisters. Darunter klemmt eine Glitzerkanone."
+                        + switchWeaponHint(controls);
           };
       default -> throw noSpot(StoryLevel.THREE, spot);
     };

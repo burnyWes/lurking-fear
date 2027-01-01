@@ -212,6 +212,7 @@ x Wenn die Waffe leer ist und keine Ersatzmunition mehr da ist, auch das Waffen-
 x Items durch Swipe nach oben an Hindernissen einsammeln.
 x Räume auf der Karte rot markieren, wenn dort noch Items liegen; klären, wie.
 x Wie die rote Markierung der Räume auf der Karte akustisch anzeigen?
+x Den Text beim Aufsammeln der Schrotflinte testen: Er soll auch erklären, wie man sie wechselt.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -279,3 +280,6 @@ m Hindernisse (s, m) auch im Zufallsmodus, als eigener Plan nach den Hindernisse
 - Besseren Aufsammelklang für Pistolenkugeln suchen (items/pistol-rounds.wav ist vorerst eine Kopie von reload-02.wav).
 - Besseren Aufsammelklang für Schrotpatronen suchen (items/shotgun-shells.wav ist vorerst eine Kopie von reload-02.wav).
 - Klären, wie man ein Medikit benutzt und wie man den Vorrat an Heilung sieht und hört (HUD).
+- Vorrat im HUD rot zeichnen, wenn er leer ist.
+- Die Karte sagt noch nicht, dass im Raum noch etwas liegt.
+- Die Karte soll irgendwie sagen, dass es generell noch rote Areale gibt, und am besten auch irgendwie, wo.
