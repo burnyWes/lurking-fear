@@ -95,7 +95,8 @@ public enum StoryLevel {
 
   public List<EventField> fields() {
     return switch (this) {
-      case ONE, TWO, SAFE_TEST, OBSTACLE_TEST -> List.of();
+      case ONE -> List.of(EventField.of(1, FieldKind.HINT));
+      case TWO, SAFE_TEST, OBSTACLE_TEST -> List.of();
       case FIELD_TEST ->
           List.of(
               EventField.of(1, FieldKind.SILENT),

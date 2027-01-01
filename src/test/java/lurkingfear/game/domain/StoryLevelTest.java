@@ -211,6 +211,13 @@ class StoryLevelTest {
   }
 
   @Test
+  void level_one_speaks_a_hint_at_the_door_and_leaves_the_lift_pinging_from_the_start() {
+    assertThat(StoryLevel.ONE.fields()).containsExactly(EventField.of(1, FieldKind.HINT));
+    assertThat(StoryLevel.ONE.goalChain()).containsExactly(ChainLink.EXIT);
+    assertThat(Arena.storyLevelOne().fieldTiles(FieldNumber.of(1))).containsExactly(new Tile(8, 4));
+  }
+
+  @Test
   void level_three_declares_its_fields_and_chain() {
     assertThat(StoryLevel.THREE.fields())
         .containsExactly(

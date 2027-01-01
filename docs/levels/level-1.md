@@ -42,4 +42,12 @@ Blick beim Start: Süden
 
 ## Erläuterungen
 
-1 = „Gut, jetzt raus hier und am Ende des Ganges rechts zum Fahrstuhl.“
+Zielkette: Ausgang. Der Fahrstuhl pingt vom Start an.
+
+- 1 = Hinweisfeld an der Wohnungstür, wo der Gang nach Süden beginnt.
+  - gruselig: „Ich muss hier raus. Geradeaus, bis der Gang endet, dann rechts den langen
+    Flur hinunter bis zum Fahrstuhl. Aber vorhin stand etwas vor meiner Tür und hat
+    geatmet. Wenn es mir in den Weg kommt, muss ich mich wehren. Ich schaffe das.“
+  - niedlich: „Ich muss hier raus. Geradeaus, bis der Gang endet, dann rechts den langen
+    Flur hinunter bis zum Fahrstuhl. Aber vorhin stand etwas vor meiner Tür und hat
+    geschnaubt. Wenn es mich verknuddeln will, muss ich mich wehren. Ich schaffe das.“
