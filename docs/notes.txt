@@ -194,40 +194,40 @@ TODO
 
 - Es soll ein Spiel auf iSO werden. Ich habe keinen Apple-Dev-Account und auch keinen Mac. Wir können nicht in Swift
 programmieren. Zu Klären ist also, ob mein Vorhaben überhaupt möglich ist.
-  - Grundidee:
-    - Ein Spiel mit minimalistischer/ keiner grafischen Oberfläche
-    - Ein Spiel für Blinde
-    - Proof of Concept: Man steht im Raum und wird aus unterschiedlichen Richtungen von Zombies und anderen Monstern
+  x Grundidee:
+    x Ein Spiel mit minimalistischer/ keiner grafischen Oberfläche
+    x Ein Spiel für Blinde
+    x Proof of Concept: Man steht im Raum und wird aus unterschiedlichen Richtungen von Zombies und anderen Monstern
     angegriffen. Mit swipen kann man schießen und nachladen. Später vielleicht auch laufen. Möglichst alles muss
     akustisch verständlich sein. Haptisch wäre auch super, aber soweit ich weiß nicht möglich, da nicht nativ.
-    - Da das Spiel für Blinde ist, überlegen, ob Steuerung mit VoiceOver sinnvoll oder lieber VoiceOver ausschalten,
+    x Da das Spiel für Blinde ist, überlegen, ob Steuerung mit VoiceOver sinnvoll oder lieber VoiceOver ausschalten,
     wenn Spiel gestartet ist.
 
-  - Steuerung:
-    - Tab in Menüs: Action
-    - Swipe Down: Shoot
-    - Swipe Righr: Reload
-    - Swipe Left: Change Gun
-    - Press Top: Walk
-    - Press Bottom: Menu
-  - Main Menu:
-    - Select durch drehen, erstmal mit 45° testen
-    - Von links nach rechts: Tutorial, Story, Arcade, Options
+  x Steuerung:
+    x Tab in Menüs: Action
+    x Swipe Down: Shoot
+    x Swipe Righr: Reload
+    x Swipe Left: Change Gun
+    x Press Top: Walk
+    x Press Bottom: Menu
+  x Main Menu:
+    x Select durch drehen, erstmal mit 45° testen
+    x Von links nach rechts: Tutorial, Story, Arcade, Options
 
   - Gegner:
-    -Dog
-      - schneller, als ein Zombie
-      - kommt erst gerade auf einen zu aber läuft dann random nach links oder rechts, beliebige grad weit, bevor er dann
-       angreift. Manchmal wechselt er auch nochmal die richtung, bsp: läuft erst 90° nach links, dann 135° nach rechts,
+    x Dog
+      x schneller, als ein Zombie
+      x kommt erst gerade auf einen zu aber läuft dann random nach links oder rechts, beliebige grad weit, bevor er dann
+      angreift. Manchmal wechselt er auch nochmal die richtung, bsp: läuft erst 90° nach links, dann 135° nach rechts,
        dann angriff.
     - Runner / Jumper
       - schneller als Zombies, springen übern einen hinweg und lenden irgendwo hinter einem, dann greifen sie an.
-  - Walls:
-    - Wenn Bewegung des Spielers dazukommt, dann sollte man akustisch sehr genau wahrnehmen können, wo sich Wände
+  x Walls:
+    x Wenn Bewegung des Spielers dazukommt, dann sollte man akustisch sehr genau wahrnehmen können, wo sich Wände
     befinden.
-    - ein stetiger ambienter Sound von der Wand
-    - wird lauter, wenn man näher kommt und kommt natürlich aus der Richtung der Wand.
-  - Bewegung des Spielers (später): flüssig, nicht springend von Kachel zu Kachel. Positionen sind deshalb
+    x ein stetiger ambienter Sound von der Wand
+    x wird lauter, wenn man näher kommt und kommt natürlich aus der Richtung der Wand.
+  x Bewegung des Spielers (später): flüssig, nicht springend von Kachel zu Kachel. Positionen sind deshalb
   nicht an Kachelmitten gebunden.
 - Android (LF-011): Richtungshören (M1) und Zielgenauigkeit (M4) auf einem echten Android-Gerät prüfen.
 - Raumklänge im niedlichen Modus eventuell anpassen.
@@ -239,7 +239,7 @@ m Musik für Startscreens ändern.
   Fenster mehr gibt.
 - Tresorrätsel.
 - Untermenüs in den Optionen, wenn der Kreis voll ist.
-- Level 5: Straße.
+- Level 5: Straße. Gewitteridee aufgreifen, helle blitze, regen, schwierige akustik
 - Action-/Triggerzonen, die Sprache abspielen und/oder das Ziel versetzen. Rätselzonen, die einen Rätselscreen öffnen,
   in dem ein Rätsel zu lösen ist.
 - Sirene / Alarmanlage im 5. Level mit Autos auf den Straßen, 3 Zombies direkt zu Beginn und einer hinter einem Auto

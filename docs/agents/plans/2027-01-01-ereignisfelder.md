@@ -5,7 +5,7 @@ branch: main
 story: LF-048
 topic: "Ereignisfelder: Zielkette mit sprechenden Feldern und wiederholende Hinweisfelder"
 tags: [plan, story, round, goals, arena, speech, pause, map, keyboard, docs]
-status: ready
+status: done
 ---
 
 # PLAN: LF-048 — Ereignisfelder
@@ -440,16 +440,16 @@ Abhängigkeiten: Phase 1
 - [x] `gradlew build`
 
 **Manuelle Verifikation** (nach Phase 4, auf dem Handy im Testlevel „Die Felder“):
-- [ ] Beim Start ist es still. Auf Feld 1 kommt der Text, und erst danach pingt Feld 3.
-- [ ] Auf Feld 2 wiederholt sich der Hinweis mit spürbarer Pause. Beim Verlassen während
+- [x] Beim Start ist es still. Auf Feld 1 kommt der Text, und erst danach pingt Feld 3.
+- [x] Auf Feld 2 wiederholt sich der Hinweis mit spürbarer Pause. Beim Verlassen während
   der Ansage läuft der Satz zu Ende, danach ist Ruhe.
-- [ ] Der Ping von Feld 3 kommt klar aus der Richtung der beiden Kacheln. Nach Feld 3
+- [x] Der Ping von Feld 3 kommt klar aus der Richtung der beiden Kacheln. Nach Feld 3
   pingt der Fahrstuhl.
-- [ ] In der Pause wiederholt Wischen nach unten den letzten Hinweis. Die Karte zeigt
+- [x] In der Pause wiederholt Wischen nach unten den letzten Hinweis. Die Karte zeigt
   Feld 3 blinkend, sobald es erkundet ist, und die Umgebungsbeschreibung nennt es als
   „Ziel“.
-- [ ] Im niedlichen Modus kommen die niedlichen Fassungen.
-- [ ] Level 1, Level 2 und das Tresor-Testlevel spielen sich wie vorher, nur dass der
+- [x] Im niedlichen Modus kommen die niedlichen Fassungen.
+- [x] Level 1, Level 2 und das Tresor-Testlevel spielen sich wie vorher, nur dass der
   Tresor jetzt auf der Karte erscheint.
 
 ## Notizen zur Umsetzung
