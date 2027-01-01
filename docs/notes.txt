@@ -268,3 +268,4 @@ m Hindernisse (s, m) auch im Zufallsmodus, als eigener Plan nach den Hindernisse
 - Kellerlevel mit Küche und langem Tresen mit Zombies dahinter.
 - Die grafischen Fenster nach oben hin größer machen.
 - Auch am Fenster etwas sagen, wenn nach oben geswipt wird, z. B. "Ein Fenster, es regnet stark."
+- Level 2 braucht noch Hindernisse und Fundstücke (Fundorte-Karte wie in Level 1, siehe LF-052).
