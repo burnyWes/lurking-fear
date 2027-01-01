@@ -86,10 +86,11 @@ public final class PageEffects {
     for (int index = 0; index < shadePool.size(); index++) {
       if (index < shown.size()) {
         WallShade shade = shown.get(index);
-        place(
+        placeShade(
             shadePool.get(index),
             (shade.centerShare() - shade.widthShare() / 2) * PERCENT,
             shade.widthShare() * PERCENT,
+            (1 - shade.heightShare()) * PERCENT,
             shade.opacity());
       } else {
         hide(shadePool.get(index));
@@ -163,6 +164,22 @@ public final class PageEffects {
           """)
   private static native void place(
       HTMLElement shade, double leftPercent, double widthPercent, double opacity);
+
+  @JSBody(
+      params = {"shade", "leftPercent", "widthPercent", "topPercent", "opacity"},
+      script =
+          """
+          shade.style.left = leftPercent + '%';
+          shade.style.width = widthPercent + '%';
+          shade.style.top = topPercent + '%';
+          shade.style.opacity = String(opacity);
+          """)
+  private static native void placeShade(
+      HTMLElement shade,
+      double leftPercent,
+      double widthPercent,
+      double topPercent,
+      double opacity);
 
   @JSBody(
       params = {"layer", "tubeClass", "leftPercent", "widthPercent", "opacity", "peakMillis"},

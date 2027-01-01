@@ -252,3 +252,4 @@ m Musik für Startscreens ändern.
 - Storykachel (Hinweisfeld) in Level 1 einbauen und dort testen.
 m Hindernisschemen im Spiel zusätzlich zur Höhe farblich unterscheiden (z. B. Türkis für m, Grün für s).
 m Hindernisse (s, m) auch im Zufallsmodus, als eigener Plan nach den Hindernissen im Storymodus.
+- Regen an den Fenstern etwas lauter.

@@ -68,11 +68,36 @@ class WallShadeTest {
         .isCloseTo(0.5, within(1e-9));
   }
 
+  @Test
+  void a_wall_reaches_the_full_height_a_medium_obstacle_two_thirds_and_a_small_one_a_third() {
+    assertThat(shadeOf(wallAt(0), Loudness.FULL, NORTH).orElseThrow().heightShare()).isEqualTo(1.0);
+    assertThat(heightShareOf(Barrier.MEDIUM)).isCloseTo(2.0 / 3, within(1e-9));
+    assertThat(heightShareOf(Barrier.SMALL)).isCloseTo(1.0 / 3, within(1e-9));
+  }
+
+  @Test
+  void an_obstacle_keeps_the_place_width_and_opacity_of_a_wall() {
+    WallShade wall = shadeOf(wallAt(45), new Loudness(0.3), NORTH).orElseThrow();
+    WallShade crate =
+        WallShade.of(new WallHum(wallAt(45), new Loudness(0.3), Barrier.SMALL), ORIGIN, NORTH)
+            .orElseThrow();
+
+    assertThat(crate.centerShare()).isEqualTo(wall.centerShare());
+    assertThat(crate.widthShare()).isEqualTo(wall.widthShare());
+    assertThat(crate.opacity()).isEqualTo(wall.opacity());
+  }
+
+  private static double heightShareOf(Barrier barrier) {
+    return WallShade.of(new WallHum(wallAt(0), Loudness.FULL, barrier), ORIGIN, NORTH)
+        .orElseThrow()
+        .heightShare();
+  }
+
   private static Position wallAt(double bearingDegrees) {
     return ORIGIN.ahead(new Angle(bearingDegrees), new Distance(0.5));
   }
 
   private static Optional<WallShade> shadeOf(Position wall, Loudness loudness, Heading heading) {
-    return WallShade.of(new WallHum(wall, loudness), ORIGIN, heading);
+    return WallShade.of(new WallHum(wall, loudness, Barrier.WALL), ORIGIN, heading);
   }
 }

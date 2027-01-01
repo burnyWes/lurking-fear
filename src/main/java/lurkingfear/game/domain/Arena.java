@@ -18,6 +18,7 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 public final class Arena {
 
@@ -96,8 +97,11 @@ public final class Arena {
   private static final List<String> STORY_SAFE_TEST = List.of("T000E", "0   0", "P   0");
   private static final List<String> STORY_FIELD_TEST =
       List.of("E0033", "    0", "    0", "    0", "P1200");
+  private static final List<String> STORY_OBSTACLE_TEST =
+      List.of("E000000", "00Z0Z00", "00s0m00", "0000000", "000P000");
 
   private final Set<Tile> floor;
+  private final Map<Tile, Barrier> obstacles;
   private final Map<TileMark, List<Tile>> marks;
   private final Map<FieldNumber, Set<Tile>> fields;
   private final int columns;
@@ -107,6 +111,7 @@ public final class Arena {
 
   private Arena(
       Set<Tile> floor,
+      Map<Tile, Barrier> obstacles,
       Map<TileMark, List<Tile>> marks,
       Map<FieldNumber, Set<Tile>> fields,
       List<Fixture> fixtures) {
@@ -114,13 +119,14 @@ public final class Arena {
       throw new IllegalArgumentException("an arena needs at least one tile");
     }
     this.floor = Set.copyOf(floor);
+    this.obstacles = Map.copyOf(obstacles);
     this.marks = new EnumMap<>(TileMark.class);
     marks.forEach((mark, tiles) -> this.marks.put(mark, List.copyOf(tiles)));
     this.fields = new TreeMap<>(Comparator.comparingInt(FieldNumber::value));
     fields.forEach((number, tiles) ->
         this.fields.put(number, Collections.unmodifiableSet(new LinkedHashSet<>(tiles))));
-    this.columns = floor.stream().mapToInt(Tile::column).max().orElseThrow() + 1;
-    this.rows = floor.stream().mapToInt(Tile::row).max().orElseThrow() + 1;
+    this.columns = floorAndObstacles().mapToInt(Tile::column).max().orElseThrow() + 1;
+    this.rows = floorAndObstacles().mapToInt(Tile::row).max().orElseThrow() + 1;
     this.wallFaces = collectWallFaces();
     fixtures.forEach(this::requireFitting);
     this.fixtures = List.copyOf(fixtures);
@@ -136,11 +142,12 @@ public final class Arena {
         floor.add(new Tile(column, row));
       }
     }
-    return new Arena(floor, Map.of(), Map.of(), List.of());
+    return new Arena(floor, Map.of(), Map.of(), Map.of(), List.of());
   }
 
   public static Arena drawn(List<String> rowsFromTop) {
     Set<Tile> floor = new HashSet<>();
+    Map<Tile, Barrier> obstacles = new HashMap<>();
     Map<TileMark, List<Tile>> marks = new EnumMap<>(TileMark.class);
     Map<FieldNumber, Set<Tile>> fields = new HashMap<>();
     int rowCount = rowsFromTop.size();
@@ -153,6 +160,11 @@ public final class Arena {
           continue;
         }
         Tile tile = new Tile(column, row);
+        Optional<Barrier> obstacle = Barrier.drawnAs(symbol);
+        if (obstacle.isPresent()) {
+          obstacles.put(tile, obstacle.get());
+          continue;
+        }
         floor.add(tile);
         Optional<FieldNumber> field = FieldNumber.drawnAs(symbol);
         if (field.isPresent()) {
@@ -169,11 +181,11 @@ public final class Arena {
         }
       }
     }
-    return new Arena(floor, marks, fields, List.of());
+    return new Arena(floor, obstacles, marks, fields, List.of());
   }
 
   public static Arena withFloor(Set<Tile> floor) {
-    return new Arena(floor, Map.of(), Map.of(), List.of());
+    return new Arena(floor, Map.of(), Map.of(), Map.of(), List.of());
   }
 
   public static Arena tutorial() {
@@ -200,8 +212,12 @@ public final class Arena {
     return drawn(STORY_FIELD_TEST);
   }
 
+  public static Arena storyObstacleTest() {
+    return drawn(STORY_OBSTACLE_TEST);
+  }
+
   public Arena withFixtures(List<Fixture> added) {
-    return new Arena(floor, marks, fields, added);
+    return new Arena(floor, obstacles, marks, fields, added);
   }
 
   public Set<FieldNumber> drawnFields() {
@@ -222,6 +238,14 @@ public final class Arena {
 
   public Set<Tile> floorTiles() {
     return floor;
+  }
+
+  public Map<Tile, Barrier> obstacles() {
+    return obstacles;
+  }
+
+  public Optional<Barrier> barrierAt(Tile tile) {
+    return barrierAt(tile.column(), tile.row());
   }
 
   int wallFaceCount() {
@@ -302,27 +326,32 @@ public final class Arena {
   }
 
   public Position edgeSpotFacing(Position from, Angle direction) {
-    Position wallHit = wallHitFrom(from, direction);
-    return wallHit.towards(from, EDGE_CLEARANCE);
+    Position walkingHit = traceRay(from, direction, Ray.WALKING, Arena::ignoreTile).hit();
+    return walkingHit.towards(from, EDGE_CLEARANCE);
   }
 
   public Position wallHitFrom(Position origin, Angle aim) {
-    return traceRay(origin, aim, Arena::ignoreTile);
+    return traceRay(origin, aim, Ray.SIGHT, Arena::ignoreTile).hit();
+  }
+
+  public Obstruction obstructionFrom(Position origin, Angle direction) {
+    RayEnd end = traceRay(origin, direction, Ray.WALKING, Arena::ignoreTile);
+    return new Obstruction(end.barrier(), origin.distanceTo(end.hit()));
   }
 
   public List<Tile> tilesCrossed(Position origin, Angle aim) {
     List<Tile> crossed = new ArrayList<>();
     crossed.add(tileUnder(origin));
-    traceRay(origin, aim, crossed::add);
+    traceRay(origin, aim, Ray.WALKING, crossed::add);
     return List.copyOf(crossed);
   }
 
   public Set<Tile> roomTiles() {
     Set<Tile> roomTiles = new HashSet<>();
-    for (Tile corner : floor) {
-      if (isFloor(corner.column() + 1, corner.row())
-          && isFloor(corner.column(), corner.row() + 1)
-          && isFloor(corner.column() + 1, corner.row() + 1)) {
+    for (Tile corner : floorAndObstacles().toList()) {
+      if (isRoomArea(corner.column() + 1, corner.row())
+          && isRoomArea(corner.column(), corner.row() + 1)
+          && isRoomArea(corner.column() + 1, corner.row() + 1)) {
         roomTiles.add(corner);
         roomTiles.add(new Tile(corner.column() + 1, corner.row()));
         roomTiles.add(new Tile(corner.column(), corner.row() + 1));
@@ -342,7 +371,7 @@ public final class Arena {
     room.add(tile);
     frontier.add(tile);
     while (!frontier.isEmpty()) {
-      for (Tile neighbor : floorNeighborsOf(frontier.remove())) {
+      for (Tile neighbor : neighborsOf(frontier.remove(), this::isRoomArea)) {
         if (roomTiles.contains(neighbor) && room.add(neighbor)) {
           frontier.add(neighbor);
         }
@@ -353,7 +382,7 @@ public final class Arena {
 
   private static void ignoreTile(Tile crossed) {}
 
-  private Position traceRay(Position origin, Angle aim, Consumer<Tile> crossed) {
+  private RayEnd traceRay(Position origin, Angle aim, Ray ray, Consumer<Tile> crossed) {
     int column = lineOf(origin.rightMeters());
     int row = lineOf(origin.aheadMeters());
     if (!isFloor(column, row)) {
@@ -378,9 +407,13 @@ public final class Arena {
         row += rowStep;
         toNextRow += perRow;
       }
-      if (!isFloor(column, row)) {
-        return new Position(
-            origin.rightMeters() + travelled * rightward, origin.aheadMeters() + travelled * ahead);
+      Optional<Barrier> barrier = barrierAt(column, row);
+      if (barrier.filter(ray::stopsAt).isPresent()) {
+        Position hit =
+            new Position(
+                origin.rightMeters() + travelled * rightward,
+                origin.aheadMeters() + travelled * ahead);
+        return new RayEnd(hit, barrier.get(), column, row);
       }
       crossed.accept(new Tile(column, row));
     }
@@ -394,12 +427,31 @@ public final class Arena {
     if (apart == 0) {
       return true;
     }
-    Position wallHit = wallHitFrom(from, from.bearingTo(to));
-    return from.distanceTo(wallHit).meters() >= apart - MEASURING_TOLERANCE_METERS;
+    RayEnd end = traceRay(from, from.bearingTo(to), Ray.SIGHT, Arena::ignoreTile);
+    return from.distanceTo(end.hit()).meters() >= apart - MEASURING_TOLERANCE_METERS
+        || endsInsideObstacleAt(end, to);
+  }
+
+  private boolean endsInsideObstacleAt(RayEnd end, Position spot) {
+    return end.barrier() != Barrier.WALL
+        && end.column() == lineOf(spot.rightMeters())
+        && end.row() == lineOf(spot.aheadMeters());
+  }
+
+  public boolean canWalkStraight(Position from, Position to) {
+    if (!isFloorAt(from)) {
+      return false;
+    }
+    double apart = from.distanceTo(to).meters();
+    if (apart == 0) {
+      return true;
+    }
+    Position walkingHit = traceRay(from, from.bearingTo(to), Ray.WALKING, Arena::ignoreTile).hit();
+    return from.distanceTo(walkingHit).meters() >= apart - MEASURING_TOLERANCE_METERS;
   }
 
   public Position nextWaypoint(Position from, Position to) {
-    if (canSee(from, to) || !isFloorAt(from) || !isFloorAt(to)) {
+    if (canWalkStraight(from, to) || !isFloorAt(from) || !isFloorAt(to)) {
       return to;
     }
     List<Tile> path = shortestPath(tileUnder(from), tileUnder(to));
@@ -412,7 +464,7 @@ public final class Arena {
     }
     waypoints.add(to);
     for (int index = waypoints.size() - 1; index >= 0; index--) {
-      if (canSee(from, waypoints.get(index))) {
+      if (canWalkStraight(from, waypoints.get(index))) {
         return waypoints.get(index);
       }
     }
@@ -446,7 +498,7 @@ public final class Arena {
       Position nearest = face.nearestPointTo(listener);
       Loudness loudness = humLoudnessAt(listener.distanceTo(nearest));
       if (!loudness.isSilent() && canSee(listener, face.justBefore(nearest))) {
-        hums.add(new WallHum(nearest, loudness));
+        hums.add(new WallHum(nearest, loudness, face.barrier()));
       }
     }
     return hums;
@@ -488,10 +540,15 @@ public final class Arena {
   }
 
   private void requireFitting(Fixture fixture) {
-    boolean fits =
-        fixture.kind() == FixtureKind.WINDOW
-            ? liesOnWallEdge(fixture.spot())
-            : isFloorAt(fixture.spot());
+    Position spot = fixture.spot();
+    boolean fits;
+    if (fixture.kind() == FixtureKind.WINDOW) {
+      fits = liesOnWallEdge(spot);
+    } else if (fixture.kind().hangsFromCeiling()) {
+      fits = isRoomArea(lineOf(spot.rightMeters()), lineOf(spot.aheadMeters()));
+    } else {
+      fits = isFloorAt(spot);
+    }
     if (!fits) {
       throw new IllegalArgumentException("the fixture does not fit the arena: " + fixture);
     }
@@ -505,8 +562,13 @@ public final class Arena {
     }
     int column = onColumnLine ? (int) Math.rint(spot.rightMeters()) : lineOf(spot.rightMeters());
     int row = onRowLine ? (int) Math.rint(spot.aheadMeters()) : lineOf(spot.aheadMeters());
-    boolean before = onColumnLine ? isFloor(column - 1, row) : isFloor(column, row - 1);
-    return before != isFloor(column, row);
+    int beforeColumn = onColumnLine ? column - 1 : column;
+    int beforeRow = onColumnLine ? row : row - 1;
+    boolean floorBefore = isFloor(beforeColumn, beforeRow);
+    boolean floorBehind = isFloor(column, row);
+    Optional<Barrier> beyondTheFloor =
+        floorBefore ? barrierAt(column, row) : barrierAt(beforeColumn, beforeRow);
+    return floorBefore != floorBehind && beyondTheFloor.equals(Optional.of(Barrier.WALL));
   }
 
   private static boolean isWhole(double meters) {
@@ -623,11 +685,15 @@ public final class Arena {
   }
 
   private List<Tile> floorNeighborsOf(Tile tile) {
+    return neighborsOf(tile, this::isFloor);
+  }
+
+  private List<Tile> neighborsOf(Tile tile, TileTest belongs) {
     List<Tile> neighbors = new ArrayList<>();
     for (WallFace.Side side : WallFace.Side.values()) {
       int column = tile.column() + side.rightward();
       int row = tile.row() + side.ahead();
-      if (isFloor(column, row)) {
+      if (belongs.holdsAt(column, row)) {
         neighbors.add(new Tile(column, row));
       }
     }
@@ -640,9 +706,11 @@ public final class Arena {
         .sorted(Comparator.comparingInt(Tile::row).thenComparingInt(Tile::column))
         .forEach(tile -> {
           for (WallFace.Side towardsWall : WallFace.Side.values()) {
-            if (!isFloor(
-                tile.column() + towardsWall.rightward(), tile.row() + towardsWall.ahead())) {
-              FaceLine line = FaceLine.of(tile, towardsWall);
+            Optional<Barrier> barrier =
+                barrierAt(
+                    tile.column() + towardsWall.rightward(), tile.row() + towardsWall.ahead());
+            if (barrier.isPresent()) {
+              FaceLine line = FaceLine.of(tile, towardsWall, barrier.get());
               edgesByLine
                   .computeIfAbsent(line, unused -> new ArrayList<>())
                   .add(line.startOf(tile));
@@ -660,6 +728,26 @@ public final class Arena {
 
   private boolean isFloor(int column, int row) {
     return column >= 0 && row >= 0 && floor.contains(new Tile(column, row));
+  }
+
+  private boolean isRoomArea(int column, int row) {
+    return column >= 0
+        && row >= 0
+        && (floor.contains(new Tile(column, row)) || obstacles.containsKey(new Tile(column, row)));
+  }
+
+  private Optional<Barrier> barrierAt(int column, int row) {
+    if (isFloor(column, row)) {
+      return Optional.empty();
+    }
+    if (column < 0 || row < 0) {
+      return Optional.of(Barrier.WALL);
+    }
+    return Optional.of(obstacles.getOrDefault(new Tile(column, row), Barrier.WALL));
+  }
+
+  private Stream<Tile> floorAndObstacles() {
+    return Stream.concat(floor.stream(), obstacles.keySet().stream());
   }
 
   private static Tile tileUnder(Position position) {
@@ -684,6 +772,7 @@ public final class Arena {
   public boolean equals(Object other) {
     return other instanceof Arena arena
         && floor.equals(arena.floor)
+        && obstacles.equals(arena.obstacles)
         && marks.equals(arena.marks)
         && fields.equals(arena.fields)
         && fixtures.equals(arena.fixtures);
@@ -691,7 +780,7 @@ public final class Arena {
 
   @Override
   public int hashCode() {
-    return Objects.hash(floor, marks, fields, fixtures);
+    return Objects.hash(floor, obstacles, marks, fields, fixtures);
   }
 
   @Override
@@ -704,14 +793,31 @@ public final class Arena {
     NORTH_SOUTH
   }
 
-  private record FaceLine(WallFace.Side floorSide, boolean runsEastWest, int offset) {
+  private enum Ray {
+    SIGHT,
+    WALKING;
 
-    static FaceLine of(Tile tile, WallFace.Side towardsWall) {
+    boolean stopsAt(Barrier barrier) {
+      return this == WALKING || barrier.blocksSight();
+    }
+  }
+
+  @FunctionalInterface
+  private interface TileTest {
+    boolean holdsAt(int column, int row);
+  }
+
+  private record RayEnd(Position hit, Barrier barrier, int column, int row) {}
+
+  private record FaceLine(
+      WallFace.Side floorSide, boolean runsEastWest, int offset, Barrier barrier) {
+
+    static FaceLine of(Tile tile, WallFace.Side towardsWall, Barrier barrier) {
       return switch (towardsWall) {
-        case NORTH -> new FaceLine(WallFace.Side.SOUTH, true, tile.row() + 1);
-        case SOUTH -> new FaceLine(WallFace.Side.NORTH, true, tile.row());
-        case EAST -> new FaceLine(WallFace.Side.WEST, false, tile.column() + 1);
-        case WEST -> new FaceLine(WallFace.Side.EAST, false, tile.column());
+        case NORTH -> new FaceLine(WallFace.Side.SOUTH, true, tile.row() + 1, barrier);
+        case SOUTH -> new FaceLine(WallFace.Side.NORTH, true, tile.row(), barrier);
+        case EAST -> new FaceLine(WallFace.Side.WEST, false, tile.column() + 1, barrier);
+        case WEST -> new FaceLine(WallFace.Side.EAST, false, tile.column(), barrier);
       };
     }
 
@@ -737,8 +843,9 @@ public final class Arena {
 
     private WallFace faceBetween(int start, int end) {
       return runsEastWest
-          ? new WallFace(new Position(start, offset), new Position(end, offset), floorSide)
-          : new WallFace(new Position(offset, start), new Position(offset, end), floorSide);
+          ? new WallFace(new Position(start, offset), new Position(end, offset), floorSide, barrier)
+          : new WallFace(
+              new Position(offset, start), new Position(offset, end), floorSide, barrier);
     }
   }
 }

@@ -6,9 +6,11 @@ import java.util.List;
 import java.util.Optional;
 import lurkingfear.game.domain.Angle;
 import lurkingfear.game.domain.Announcement;
+import lurkingfear.game.domain.Barrier;
 import lurkingfear.game.domain.CompassDirection;
 import lurkingfear.game.domain.DirectionStyle;
 import lurkingfear.game.domain.Distance;
+import lurkingfear.game.domain.Obstruction;
 import lurkingfear.game.domain.Place;
 import lurkingfear.game.domain.RoomSize;
 import lurkingfear.game.domain.Surroundings;
@@ -24,8 +26,10 @@ final class SpokenSurroundings {
   static Announcement of(Surroundings surroundings, Angle facing, DirectionStyle style) {
     Namer namer = new Namer(facing, style);
     Announcement spoken =
-        new Announcement("Du schaust nach " + compassNameOf(surroundings.facing()) + ".")
-            .then(wallsOf(surroundings.walls(), namer));
+        new Announcement("Du schaust nach " + compassNameOf(surroundings.facing()) + ".");
+    for (String sentence : obstructionsOf(surroundings.walls(), namer)) {
+      spoken = spoken.then(sentence);
+    }
     spoken = placeOf(surroundings.place(), namer).map(spoken::then).orElse(spoken);
     spoken =
         surroundings
@@ -40,7 +44,48 @@ final class SpokenSurroundings {
         .orElse(spoken);
   }
 
-  private static String wallsOf(List<WallReading> walls, Namer namer) {
+  private static List<String> obstructionsOf(List<WallReading> walls, Namer namer) {
+    List<String> sentences = new ArrayList<>();
+    List<WallReading> wallsAndUnknown =
+        walls.stream().filter(wall -> blockedBy(wall, Barrier.WALL)).toList();
+    if (!wallsAndUnknown.isEmpty()) {
+      sentences.add("Wand " + readingsOf(wallsAndUnknown, namer) + ".");
+    }
+    for (Barrier obstacle : List.of(Barrier.SMALL, Barrier.MEDIUM)) {
+      List<WallReading> blocked =
+          walls.stream()
+              .filter(wall ->
+                  wall.obstruction().map(Obstruction::barrier).equals(Optional.of(obstacle)))
+              .toList();
+      if (blocked.size() == 1) {
+        WallReading only = blocked.getFirst();
+        sentences.add(
+            obstacleNameOf(obstacle)
+                + " "
+                + namer.sectorNameOf(only.direction())
+                + ", "
+                + meters(only.obstruction().orElseThrow().distance())
+                + " Meter.");
+      } else if (!blocked.isEmpty()) {
+        sentences.add(obstacleNameOf(obstacle) + " " + readingsOf(blocked, namer) + ".");
+      }
+    }
+    return sentences;
+  }
+
+  private static boolean blockedBy(WallReading wall, Barrier barrier) {
+    return wall.obstruction().map(Obstruction::barrier).orElse(barrier) == barrier;
+  }
+
+  private static String obstacleNameOf(Barrier obstacle) {
+    return switch (obstacle) {
+      case SMALL -> "Niedriges Hindernis";
+      case MEDIUM -> "Hohes Hindernis";
+      case WALL -> "Wand";
+    };
+  }
+
+  private static String readingsOf(List<WallReading> walls, Namer namer) {
     List<String> readings = new ArrayList<>();
     boolean unitSaid = false;
     for (WallReading wall : walls) {
@@ -53,7 +98,7 @@ final class SpokenSurroundings {
         unitSaid = true;
       }
     }
-    return "Wand " + String.join(", ", readings) + ".";
+    return String.join(", ", readings);
   }
 
   private static Optional<Announcement> placeOf(Place place, Namer namer) {

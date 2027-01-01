@@ -3,7 +3,9 @@ package lurkingfear.game.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class StoryPasswordTest {
@@ -48,5 +50,16 @@ class StoryPasswordTest {
         .isEqualTo(
             StoryPassword.of(
                 PasswordStroke.DOWN, PasswordStroke.UP, PasswordStroke.DOWN, PasswordStroke.UP));
+  }
+
+  @Test
+  void every_level_password_is_unique() {
+    List<StoryPassword> passwords =
+        Arrays.stream(StoryLevel.values())
+            .map(StoryLevel::password)
+            .flatMap(Optional::stream)
+            .toList();
+
+    assertThat(passwords).doesNotHaveDuplicates();
   }
 }

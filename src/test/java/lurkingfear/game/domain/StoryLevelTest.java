@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -126,5 +127,41 @@ class StoryLevelTest {
   @Test
   void every_level_can_be_set_up() {
     assertThat(StoryLevel.values()).allSatisfy(level -> RoundRules.story(level));
+  }
+
+  @Test
+  void the_obstacle_test_starts_facing_north_leads_nowhere_and_chains_only_the_exit() {
+    assertThat(StoryLevel.OBSTACLE_TEST.title()).isEqualTo("Testlevel");
+    assertThat(StoryLevel.OBSTACLE_TEST.arena()).isEqualTo(Arena.storyObstacleTest());
+    assertThat(StoryLevel.OBSTACLE_TEST.startFacing()).isEqualTo(CompassDirection.NORTH);
+    assertThat(StoryLevel.OBSTACLE_TEST.next()).isEmpty();
+    assertThat(Arrays.stream(StoryLevel.values()).map(StoryLevel::next))
+        .doesNotContain(Optional.of(StoryLevel.OBSTACLE_TEST));
+    assertThat(StoryLevel.OBSTACLE_TEST.fields()).isEmpty();
+    assertThat(StoryLevel.OBSTACLE_TEST.goalChain()).containsExactly(ChainLink.EXIT);
+  }
+
+  @Test
+  void the_password_up_up_down_down_unlocks_the_obstacle_test() {
+    assertThat(
+            StoryLevel.unlockedBy(
+                StoryPassword.of(
+                    PasswordStroke.UP,
+                    PasswordStroke.UP,
+                    PasswordStroke.DOWN,
+                    PasswordStroke.DOWN)))
+        .contains(StoryLevel.OBSTACLE_TEST);
+  }
+
+  @Test
+  void the_obstacle_test_holds_a_crate_and_a_shelf_with_a_zombie_behind_each() {
+    Arena arena = Arena.storyObstacleTest();
+
+    assertThat(arena.obstacles())
+        .containsOnly(
+            Map.entry(new Tile(2, 2), Barrier.SMALL), Map.entry(new Tile(4, 2), Barrier.MEDIUM));
+    assertThat(arena.tilesMarked(TileMark.ZOMBIE)).containsExactly(new Tile(2, 3), new Tile(4, 3));
+    assertThat(arena.tileMarked(TileMark.PLAYER)).isEqualTo(new Tile(3, 0));
+    assertThat(arena.tileMarked(TileMark.EXIT)).isEqualTo(new Tile(0, 4));
   }
 }

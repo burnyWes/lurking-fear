@@ -14,7 +14,7 @@ final class SpokenFields {
   static Announcement of(StoryLevel level, FieldNumber field, Mood mood) {
     return switch (level) {
       case FIELD_TEST -> new Announcement(fieldTest(field.value(), mood));
-      case ONE, TWO, SAFE_TEST ->
+      case ONE, TWO, SAFE_TEST, OBSTACLE_TEST ->
           throw new IllegalArgumentException(level + " has no field " + field.value());
     };
   }

@@ -8,7 +8,8 @@ public enum StoryLevel {
   ONE("Level 1"),
   TWO("Level 2"),
   SAFE_TEST("Testlevel"),
-  FIELD_TEST("Testlevel");
+  FIELD_TEST("Testlevel"),
+  OBSTACLE_TEST("Testlevel");
 
   private final String title;
 
@@ -26,13 +27,14 @@ public enum StoryLevel {
       case TWO -> Arena.storyLevelTwo();
       case SAFE_TEST -> Arena.storySafeTest();
       case FIELD_TEST -> Arena.storyFieldTest();
+      case OBSTACLE_TEST -> Arena.storyObstacleTest();
     };
   }
 
   public CompassDirection startFacing() {
     return switch (this) {
       case ONE, TWO -> CompassDirection.SOUTH;
-      case SAFE_TEST -> CompassDirection.NORTH;
+      case SAFE_TEST, OBSTACLE_TEST -> CompassDirection.NORTH;
       case FIELD_TEST -> CompassDirection.EAST;
     };
   }
@@ -40,7 +42,7 @@ public enum StoryLevel {
   public Optional<StoryLevel> next() {
     return switch (this) {
       case ONE -> Optional.of(TWO);
-      case TWO, SAFE_TEST, FIELD_TEST -> Optional.empty();
+      case TWO, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST -> Optional.empty();
     };
   }
 
@@ -65,12 +67,16 @@ public enum StoryLevel {
                   PasswordStroke.LEFT,
                   PasswordStroke.RIGHT,
                   PasswordStroke.RIGHT));
+      case OBSTACLE_TEST ->
+          Optional.of(
+              StoryPassword.of(
+                  PasswordStroke.UP, PasswordStroke.UP, PasswordStroke.DOWN, PasswordStroke.DOWN));
     };
   }
 
   public List<EventField> fields() {
     return switch (this) {
-      case ONE, TWO, SAFE_TEST -> List.of();
+      case ONE, TWO, SAFE_TEST, OBSTACLE_TEST -> List.of();
       case FIELD_TEST ->
           List.of(
               EventField.of(1, FieldKind.SILENT),
@@ -81,7 +87,7 @@ public enum StoryLevel {
 
   public List<ChainLink> goalChain() {
     return switch (this) {
-      case ONE, TWO -> List.of(ChainLink.EXIT);
+      case ONE, TWO, OBSTACLE_TEST -> List.of(ChainLink.EXIT);
       case SAFE_TEST -> List.of(ChainLink.SAFE, ChainLink.EXIT);
       case FIELD_TEST -> List.of(ChainLink.field(1), ChainLink.field(3), ChainLink.EXIT);
     };

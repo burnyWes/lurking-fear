@@ -1,6 +1,6 @@
 package lurkingfear.game.domain;
 
-public record WallFace(Position start, Position end, Side floorSide) {
+public record WallFace(Position start, Position end, Side floorSide, Barrier barrier) {
 
   private static final double JUST_BEFORE_THE_FACE_METERS = 0.001;
 

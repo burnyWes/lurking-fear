@@ -123,7 +123,7 @@ public final class Dog implements Enemy {
       }
       wakeUp(now);
     }
-    if (phase.runsBySight() && !arena.canSee(position, prey)) {
+    if (phase.runsBySight() && !arena.canWalkStraight(position, prey)) {
       phase = DogPhase.TRACKING;
     }
     switch (phase) {
@@ -272,7 +272,7 @@ public final class Dog implements Enemy {
   }
 
   private void track(Position prey, Arena arena, Distance step) {
-    if (arena.canSee(position, prey)) {
+    if (arena.canWalkStraight(position, prey)) {
       orbit = Orbit.random(randomness);
       if (orbit.radius().isShorterThan(position.distanceTo(prey))) {
         phase = DogPhase.REACHING_ORBIT;
@@ -351,8 +351,8 @@ public final class Dog implements Enemy {
 
   private double freeFlightTo(Position target, Arena arena) {
     double wanted = position.distanceTo(target).meters();
-    Position wallHit = arena.wallHitFrom(position, position.bearingTo(target));
-    double free = position.distanceTo(wallHit).meters() - WALL_CLEARANCE.meters();
+    Distance toObstruction = arena.obstructionFrom(position, position.bearingTo(target)).distance();
+    double free = toObstruction.meters() - WALL_CLEARANCE.meters();
     return Math.max(0, Math.min(wanted, free));
   }
 
@@ -511,7 +511,7 @@ public final class Dog implements Enemy {
 
   private void recover(Position prey, Arena arena, Moment now) {
     if (now.hasReached(dazedUntil)) {
-      phase = arena.canSee(position, prey) ? phaseAfterDaze : DogPhase.TRACKING;
+      phase = arena.canWalkStraight(position, prey) ? phaseAfterDaze : DogPhase.TRACKING;
     }
   }
 

@@ -37,17 +37,18 @@ class PagePaletteTest {
 
     assertThat(normal)
         .isEqualTo(
-            Map.of(
-                "--surface", "000000",
-                "--ink", "ffffff",
-                "--accent", "a0102a",
-                "--button-frame", "ff2040",
-                "--map-floor", "102aa0",
-                "--map-wall", "ffffff",
-                "--map-player", "80ff80",
-                "--map-exit-blink", "ffffff",
-                "--wall-shade", "050d30",
-                "--window-glow", "2e3a52"));
+            Map.ofEntries(
+                Map.entry("--surface", "000000"),
+                Map.entry("--ink", "ffffff"),
+                Map.entry("--accent", "a0102a"),
+                Map.entry("--button-frame", "ff2040"),
+                Map.entry("--map-floor", "102aa0"),
+                Map.entry("--map-obstacle", "081550"),
+                Map.entry("--map-wall", "ffffff"),
+                Map.entry("--map-player", "80ff80"),
+                Map.entry("--map-exit-blink", "ffffff"),
+                Map.entry("--wall-shade", "050d30"),
+                Map.entry("--window-glow", "2e3a52")));
   }
 
   @Test

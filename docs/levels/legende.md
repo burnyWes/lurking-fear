@@ -34,17 +34,21 @@ zum Beispiel eine Neonröhre über einem Zombie.
 ## Zeichen im Layout
 
 - `0` — Boden
+- `s` — kleines Hindernis, etwa eine Kiste
+- `m` — mittleres Hindernis, etwa ein Regal
 - `F` — Fenster. Es steht auf der Wandstelle neben der Kachel, deren Wand es trägt: links
   oder rechts davon in derselben Zeile, über der obersten oder unter der untersten Zeile
   in einer eigenen Zeile. Das Fenster liegt in der Mitte dieser Wandkante.
-- `N` — Neonröhre über der Kachelmitte
-- `W` — Wasser: eine Tropfstelle in der Kachelmitte
+- `N` — Neonröhre über der Kachelmitte, auch über einem Hindernis
+- `W` — Wasser: eine Tropfstelle in der Kachelmitte, nur auf Boden
 
 -------------------
 
 ## Zeichen in der Positionierung
 
 - `0` — Boden
+- `s`, `m` — Hindernisse wie im Layout. Sie stehen in beiden Karten, damit man beim
+  Platzieren der Gegner sieht, wo sie stehen.
 - `P` — Spieler (Start in der Kachelmitte)
 - `Z` — Zombie
 - `E` — Ausgang (Fahrstuhl)
@@ -67,6 +71,21 @@ zum Beispiel eine Neonröhre über einem Zombie.
 
 Feldtexte stehen in der Ich-Form (innerer Monolog), Startbildschirme in der Du-Form
 (Erzähler). Jeder Feldtext hat eine gruselige und eine niedliche Fassung.
+
+-------------------
+
+## Hindernisse
+
+Ein Hindernis belegt eine ganze Kachel und ist kein Boden.
+
+- Laufen: Spieler, Zombies und Hunde laufen weder auf noch durch ein Hindernis, auch nicht
+  beim Schubsen, beim Rückstoß oder beim Sprung des Hundes. Die Wegfindung führt außen
+  herum. Wer dagegen läuft, hört den Anstoß wie an einer Wand.
+- Kleines Hindernis `s`: Man sieht und schießt darüber hinweg, es dämpft keine Klänge,
+  und Fenster sowie Licht dahinter bleiben sichtbar. Gegner dahinter wachen auf.
+- Mittleres Hindernis `m`: Bei Sicht, Schüssen, Dämpfung und Licht wirkt es wie eine Wand.
+- Eine Neonröhre darf über einem Hindernis hängen. Eine Tropfstelle auf einem Hindernis
+  und ein Fenster zwischen Boden und Hindernis lehnt das Spiel ab.
 
 -------------------
 
@@ -97,6 +116,7 @@ ist. Wer nach dem Start geradeaus läuft, läuft in diese Richtung.
 | `level-2.md`   | `Arena.storyLevelTwo()`                        |
 | `safe-test.md` | `Arena.storySafeTest()`                        |
 | `field-test.md`| `Arena.storyFieldTest()`                       |
+| `obstacle-test.md` | `Arena.storyObstacleTest()`                |
 | `zufall.md`    | `MazeGenerator.generate`                       |
 
 Die Startrichtung eines Story-Levels steht in `StoryLevel.startFacing()`. Alle anderen

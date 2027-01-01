@@ -190,7 +190,7 @@ Plan LF-032 (`docs/agents/plans/2026-12-27-level-startbildschirme.md`).
 
 Plan LF-028 (`docs/agents/plans/2026-12-27-storymodus-level-1.md`), Level 2 ab Plan LF-031
 (`docs/agents/plans/2026-12-27-storymodus-level-2.md`). Jedes Level ist in `docs/levels/`
-gezeichnet (`tutorial.md`, `arcade.md`, `level-1.md`, `level-2.md`, `safe-test.md`, `field-test.md`), mit
+gezeichnet (`tutorial.md`, `arcade.md`, `level-1.md`, `level-2.md`, `safe-test.md`, `field-test.md`, `obstacle-test.md`), mit
 Layout, Positionierung und gegebenenfalls Erläuterungen. Die Lesart steht einmal in
 `docs/levels/legende.md`.
 
@@ -301,6 +301,43 @@ Felder“ (`docs/levels/field-test.md`, Passwort links, links, rechts, rechts).
   und Hinweisfelder erscheinen nie. Der Tresor erscheint deshalb jetzt auf der Karte.
 - Umgebungsbeschreibung: Vor dem Ausgang nennt sie das aktuelle pingende Ziel, gemessen
   bis zur nächsten erkundeten Kachel, etwa „Ziel vorne rechts, 4 Meter.“
+
+### Hindernisse
+
+Plan LF-049 (`docs/agents/plans/2027-01-01-hindernisse.md`), erprobt im Testlevel „Die
+Hindernisse“ (`docs/levels/obstacle-test.md`, Passwort hoch, hoch, runter, runter).
+
+- `s` in einer Story-Karte ist ein kleines, `m` ein mittleres Hindernis
+  (`Barrier.SMALL`, `Barrier.MEDIUM`). Jede Kachel, die weder Boden noch Hindernis ist,
+  ist Wand (`Barrier.WALL`).
+- Laufen, Schubsen, Rückstoß und Hundesprung sperren alles außer Boden. Die Wegfindung
+  führt um Hindernisse herum und kürzt nur über den Laufstrahl ab
+  (`Arena.canWalkStraight`), auch wenn der Gegner sein Opfer über eine Kiste hinweg sieht.
+- Sicht, Schüsse, Dämpfung und Licht laufen über den Sichtstrahl: Er fliegt über `s`
+  hinweg und endet an `m` und an Wänden. Ein Ziel in einer Hinderniskachel, etwa eine
+  Röhre über einem Regal, ist sichtbar, wenn der Strahl erst an dieser Kachel endet.
+- Die Dämpfung bleibt ein Ja oder Nein, eine halbe Dämpfung hinter `m` gibt es nicht.
+- Summen: Jede Wandfläche trägt ihre Sperre (`WallFace.barrier`, `WallHum.barrier`), eine
+  Fläche ist nie halb Wand und halb Hindernis. Hindernisse summen wie Wände, nur höher
+  gestimmt (`WebAudioSoundStage`, `HumPitch`): Wand 70 Hz und Rauschen um 1,8 kHz, `m`
+  105 Hz und 2,7 kHz, `s` 140 Hz und 3,6 kHz. Wechselt eine Stimme die Sperre, gleiten
+  beide Frequenzen wie die Lautstärke.
+- Schemen: Sie wachsen vom unteren Bildschirmrand nach oben, bei einer Wand über die volle
+  Höhe, bei `m` bis zwei Drittel, bei `s` bis ein Drittel (`WallShade.heightShare`,
+  `PageEffects` setzt `top`).
+- Karte: Hindernisse werden wie Boden aufgedeckt, sobald man daneben steht, aber getrennt
+  geführt (`ExploredMap.obstacles`, `MapPicture.obstacles`). Der Erkundungsanteil zählt
+  nur Boden. Ein Hindernis erscheint als gefülltes Quadrat in `--map-obstacle` (`#081550`,
+  invertiert das Komplement `#f7eaaf`) mit einem Bodenrand von 15 % der Kachel, `s` und
+  `m` gleich. Zwischen Boden und Hindernis gibt es keine Wandlinie, zwischen Hindernis und
+  Wand schon.
+- Umgebungsbeschreibung: Je Richtung zählt das Nächste, was den Weg versperrt
+  (`Arena.obstructionFrom`, `WallReading.obstruction`). Zuerst kommt der Wandsatz mit den
+  Wänden und unbekannten Richtungen, dann je Hindernisart ein eigener Satz, etwa „Wand
+  rechts 4,5 Meter, hinten 1,5, links 2,5. Niedriges Hindernis vorne, 0,5 Meter.“ `m`
+  heißt „Hohes Hindernis“. Sind alle Richtungen Hindernisse, entfällt der Wandsatz.
+- Räume: Hindernisse teilen einen Raum nicht, die Raumgröße zählt ihre Kacheln mit.
+- Hindernisse im Zufallsmodus folgen in einem eigenen Plan.
 
 ### Mitgenommene Ausrüstung
 

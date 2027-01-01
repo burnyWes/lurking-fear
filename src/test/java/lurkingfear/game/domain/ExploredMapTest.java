@@ -133,4 +133,73 @@ class ExploredMapTest {
     assertThat(map.picture(new Position(0.5, 0.5), new Angle(90), MapView.standard()).goal())
         .isEmpty();
   }
+
+  private static final Arena ROOM_WITH_A_CRATE = Arena.drawn(List.of("000", "0s0", "000"));
+
+  @Test
+  void standing_next_to_an_obstacle_reveals_it_apart_from_the_floor() {
+    ExploredMap map = new ExploredMap(ROOM_WITH_A_CRATE, Optional.empty());
+
+    map.reveal(new Tile(1, 0));
+
+    assertThat(map.obstacles()).containsExactly(new Tile(1, 1));
+    assertThat(map.revealedFloor()).doesNotContain(new Tile(1, 1));
+  }
+
+  @Test
+  void the_exploration_counts_only_the_floor() {
+    ExploredMap map = new ExploredMap(ROOM_WITH_A_CRATE, Optional.empty());
+
+    map.reveal(new Tile(1, 0));
+    map.reveal(new Tile(1, 2));
+
+    assertThat(map.exploration()).isEqualTo(new Share(1.0));
+  }
+
+  @Test
+  void no_wall_line_runs_between_floor_and_obstacle_but_one_between_obstacle_and_wall() {
+    ExploredMap map = new ExploredMap(Arena.drawn(List.of("0s")), Optional.empty());
+
+    map.reveal(new Tile(0, 0));
+
+    assertThat(map.wallLines())
+        .doesNotContain(line(1, 0, 1, 1))
+        .contains(line(2, 0, 2, 1), line(1, 1, 2, 1), line(1, 0, 2, 0));
+  }
+
+  @Test
+  void the_picture_holds_the_revealed_obstacles() {
+    ExploredMap map = new ExploredMap(ROOM_WITH_A_CRATE, Optional.empty());
+    map.reveal(new Tile(1, 0));
+
+    MapPicture picture = map.picture(new Position(1.5, 0.5), new Angle(0), MapView.standard());
+
+    assertThat(picture.obstacles()).containsExactly(new Tile(1, 1));
+  }
+
+  @Test
+  void the_wall_reading_names_the_nearest_barrier_in_the_way_with_its_kind() {
+    ExploredMap map = new ExploredMap(Arena.storyObstacleTest(), Optional.empty());
+    map.reveal(new Tile(2, 1));
+
+    List<WallReading> walls =
+        map.surroundingsOf(new Position(2.5, 1.5), new Angle(0), DirectionStyle.COMPASS).walls();
+
+    assertThat(walls.get(0).obstruction())
+        .contains(new Obstruction(Barrier.SMALL, new Distance(0.5)));
+    assertThat(walls.get(2).obstruction())
+        .contains(new Obstruction(Barrier.WALL, new Distance(1.5)));
+  }
+
+  @Test
+  void a_room_with_an_obstacle_is_one_room_of_full_size_once_all_is_revealed() {
+    ExploredMap map = new ExploredMap(ROOM_WITH_A_CRATE, Optional.empty());
+    map.reveal(new Tile(1, 0));
+    map.reveal(new Tile(1, 2));
+
+    Place place =
+        map.surroundingsOf(new Position(1.5, 0.5), new Angle(0), DirectionStyle.COMPASS).place();
+
+    assertThat(place).isEqualTo(new Place.Room(Optional.of(new RoomSize(3, 3)), List.of()));
+  }
 }

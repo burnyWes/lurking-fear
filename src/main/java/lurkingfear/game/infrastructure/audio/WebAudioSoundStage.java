@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import lurkingfear.game.domain.AmbientSound;
+import lurkingfear.game.domain.Barrier;
 import lurkingfear.game.domain.Emitter;
 import lurkingfear.game.domain.Fixture;
 import lurkingfear.game.domain.Heading;
@@ -53,8 +54,9 @@ public final class WebAudioSoundStage implements SoundStage {
   private static final double GLASS_OVERTONE_FADE_SECONDS = 0.15;
   private static final float HARD_LEFT = -1;
   private static final float HARD_RIGHT = 1;
-  private static final float HUM_HERTZ = 70;
-  private static final float HUM_NOISE_AROUND_HERTZ = 1800;
+  private static final HumPitch WALL_HUM_PITCH = new HumPitch(70, 1800);
+  private static final HumPitch MEDIUM_OBSTACLE_HUM_PITCH = new HumPitch(105, 2700);
+  private static final HumPitch SMALL_OBSTACLE_HUM_PITCH = new HumPitch(140, 3600);
   private static final float HUM_NOISE_BANDWIDTH_Q = 1.2f;
   private static final float HUM_TONE_SHARE = 0.25f;
   private static final float HUM_NOISE_SHARE = 1.2f;
@@ -264,9 +266,26 @@ public final class WebAudioSoundStage implements SoundStage {
         WallHum hum = hums.get(index);
         place(voice.panner(), hum.source());
         loudness = (float) hum.loudness().fraction() * SoundMix.wallHum();
+        tuneTo(voice, humPitchOf(hum.barrier()), now);
       }
       voice.volume().getGain().setTargetAtTime(loudness, now, HUM_GLIDE_SECONDS);
     }
+  }
+
+  private static HumPitch humPitchOf(Barrier barrier) {
+    return switch (barrier) {
+      case WALL -> WALL_HUM_PITCH;
+      case MEDIUM -> MEDIUM_OBSTACLE_HUM_PITCH;
+      case SMALL -> SMALL_OBSTACLE_HUM_PITCH;
+    };
+  }
+
+  private static void tuneTo(HumVoice voice, HumPitch pitch, double now) {
+    voice.tone().getFrequency().setTargetAtTime(pitch.toneHertz(), now, HUM_GLIDE_SECONDS);
+    voice
+        .bandPass()
+        .getFrequency()
+        .setTargetAtTime(pitch.noiseAroundHertz(), now, HUM_GLIDE_SECONDS);
   }
 
   private HumVoice newHumVoice() {
@@ -281,7 +300,7 @@ public final class WebAudioSoundStage implements SoundStage {
     volume.connect(panner);
     OscillatorNode tone = audio.createOscillator();
     tone.setType("sine");
-    tone.getFrequency().setValue(HUM_HERTZ);
+    tone.getFrequency().setValue(WALL_HUM_PITCH.toneHertz());
     GainNode toneShare = audio.createGain();
     toneShare.getGain().setValue(HUM_TONE_SHARE);
     tone.connect(toneShare);
@@ -291,7 +310,7 @@ public final class WebAudioSoundStage implements SoundStage {
     rustle.setLoop(true);
     BiquadFilterNode bandPass = audio.createBiquadFilter();
     bandPass.setType("bandpass");
-    bandPass.getFrequency().setValue(HUM_NOISE_AROUND_HERTZ);
+    bandPass.getFrequency().setValue(WALL_HUM_PITCH.noiseAroundHertz());
     bandPass.getQ().setValue(HUM_NOISE_BANDWIDTH_Q);
     GainNode noiseShare = audio.createGain();
     noiseShare.getGain().setValue(HUM_NOISE_SHARE);
@@ -300,7 +319,7 @@ public final class WebAudioSoundStage implements SoundStage {
     noiseShare.connect(volume);
     tone.start();
     rustle.start();
-    return new HumVoice(panner, volume);
+    return new HumVoice(panner, volume, tone, bandPass);
   }
 
   private AudioBuffer noise() {
@@ -313,7 +332,10 @@ public final class WebAudioSoundStage implements SoundStage {
     return noise;
   }
 
-  private record HumVoice(PannerNode panner, GainNode volume) {}
+  private record HumVoice(
+      PannerNode panner, GainNode volume, OscillatorNode tone, BiquadFilterNode bandPass) {}
+
+  private record HumPitch(float toneHertz, float noiseAroundHertz) {}
 
   @Override
   public void ambience(List<AmbientSound> sounds) {

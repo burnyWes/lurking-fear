@@ -182,6 +182,26 @@ class LevelBriefingTest {
   }
 
   @Test
+  void the_obstacle_test_tells_of_the_crate_and_the_shelf_and_shows_its_password() {
+    for (Mood mood : Mood.values()) {
+      LevelBriefing briefing =
+          LevelBriefing.of(
+              new PlayedLevel.Story(StoryLevel.OBSTACLE_TEST, StoryArrival.LOADED),
+              mood,
+              ControlScheme.TOUCH);
+
+      assertThat(briefing.heading()).isEqualTo("Testlevel — Die Hindernisse");
+      assertThat(briefing.paragraphs())
+          .containsExactly(
+              "In diesem Raum stehen eine Kiste und ein Regal. Über die Kiste kannst du"
+                  + " hinwegschießen, das Regal hält Kugeln auf wie eine Wand. Hinter beiden"
+                  + " lauert ein Zombie. Der Fahrstuhl ist hinten links. "
+                  + WALKING,
+              "Passwort: ↑ ↑ ↓ ↓");
+    }
+  }
+
+  @Test
   void the_scary_arcade_tells_of_zombies_and_dogs() {
     LevelBriefing briefing =
         LevelBriefing.of(new PlayedLevel.Arcade(), Mood.SCARY, ControlScheme.TOUCH);

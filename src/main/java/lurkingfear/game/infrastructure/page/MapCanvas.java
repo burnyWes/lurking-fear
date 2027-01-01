@@ -14,6 +14,7 @@ final class MapCanvas {
 
   private static final int BLINK_MILLIS = 500;
   private static final double WALL_SHARE_OF_TILE = 0.06;
+  private static final double OBSTACLE_MARGIN_SHARE_OF_TILE = 0.15;
   private static final double THINNEST_WALL_PIXELS = 2;
   private static final double OUTLINE_SHARE_OF_TILE = 0.03;
   private static final double THINNEST_OUTLINE_PIXELS = 1;
@@ -70,6 +71,7 @@ final class MapCanvas {
     context.setFillStyle(colorOf("--surface"));
     context.fillRect(0, 0, width, height);
     drawFloor(context, picture, projection);
+    drawObstacles(context, picture, projection);
     drawExit(context, picture, projection);
     drawGoal(context, picture, projection);
     drawWalls(context, picture, projection);
@@ -80,6 +82,23 @@ final class MapCanvas {
       CanvasRenderingContext2D context, MapPicture picture, Projection projection) {
     context.setFillStyle(colorOf("--map-floor"));
     picture.floor().forEach(tile -> fillTile(context, tile, projection));
+  }
+
+  private static void drawObstacles(
+      CanvasRenderingContext2D context, MapPicture picture, Projection projection) {
+    context.setFillStyle(colorOf("--map-floor"));
+    picture.obstacles().forEach(tile -> fillTile(context, tile, projection));
+    context.setFillStyle(colorOf("--map-obstacle"));
+    double margin = OBSTACLE_MARGIN_SHARE_OF_TILE * projection.pixelsPerTile();
+    picture
+        .obstacles()
+        .forEach(tile -> {
+          double left = Math.floor(projection.x(tile.column()) + margin);
+          double right = Math.floor(projection.x(tile.column() + 1) - margin);
+          double top = Math.floor(projection.y(tile.row() + 1) + margin);
+          double bottom = Math.floor(projection.y(tile.row()) - margin);
+          context.fillRect(left, top, right - left, bottom - top);
+        });
   }
 
   private void drawExit(

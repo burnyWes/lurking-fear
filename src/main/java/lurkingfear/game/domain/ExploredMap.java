@@ -20,6 +20,7 @@ public final class ExploredMap {
   private final Arena arena;
   private final Optional<Tile> exit;
   private final Set<Tile> revealed = new HashSet<>();
+  private final Set<Tile> revealedObstacles = new HashSet<>();
 
   public ExploredMap(Arena arena, Optional<Tile> exit) {
     this.arena = arena;
@@ -27,16 +28,16 @@ public final class ExploredMap {
   }
 
   public void reveal(Tile standingOn) {
-    revealIfFloor(standingOn.column(), standingOn.row());
+    revealIfFloorOrObstacle(standingOn.column(), standingOn.row());
     for (int[] step : STRAIGHT_STEPS) {
-      revealIfFloor(standingOn.column() + step[0], standingOn.row() + step[1]);
+      revealIfFloorOrObstacle(standingOn.column() + step[0], standingOn.row() + step[1]);
     }
     for (int[] step : DIAGONAL_STEPS) {
       boolean seenPastACorner =
           isFloor(standingOn.column() + step[0], standingOn.row())
               || isFloor(standingOn.column(), standingOn.row() + step[1]);
       if (seenPastACorner) {
-        revealIfFloor(standingOn.column() + step[0], standingOn.row() + step[1]);
+        revealIfFloorOrObstacle(standingOn.column() + step[0], standingOn.row() + step[1]);
       }
     }
   }
@@ -45,27 +46,31 @@ public final class ExploredMap {
     return Set.copyOf(revealed);
   }
 
+  public Set<Tile> obstacles() {
+    return Set.copyOf(revealedObstacles);
+  }
+
   public Share exploration() {
     return Share.of(revealed.size(), arena.floorTiles().size());
   }
 
   public List<WallLine> wallLines() {
     List<WallLine> lines = new ArrayList<>();
-    revealed.stream()
+    revealedFloorAndObstacles().stream()
         .sorted(Comparator.comparingInt(Tile::row).thenComparingInt(Tile::column))
         .forEach(tile -> {
           int left = tile.column();
           int bottom = tile.row();
-          if (!isFloor(left, bottom + 1)) {
+          if (isWall(left, bottom + 1)) {
             lines.add(line(left, bottom + 1, left + 1, bottom + 1));
           }
-          if (!isFloor(left + 1, bottom)) {
+          if (isWall(left + 1, bottom)) {
             lines.add(line(left + 1, bottom, left + 1, bottom + 1));
           }
-          if (!isFloor(left, bottom - 1)) {
+          if (isWall(left, bottom - 1)) {
             lines.add(line(left, bottom, left + 1, bottom));
           }
-          if (!isFloor(left - 1, bottom)) {
+          if (isWall(left - 1, bottom)) {
             lines.add(line(left, bottom, left, bottom + 1));
           }
         });
@@ -77,7 +82,7 @@ public final class ExploredMap {
   }
 
   public TileBounds bounds() {
-    return TileBounds.around(revealed);
+    return TileBounds.around(revealedFloorAndObstacles());
   }
 
   public MapPicture picture(Position player, Angle facing, MapView view) {
@@ -86,7 +91,14 @@ public final class ExploredMap {
 
   public MapPicture picture(Position player, Angle facing, MapView view, Set<Tile> goal) {
     return new MapPicture(
-        revealedFloor(), wallLines(), revealedExit(), revealedOf(goal), player, facing, view);
+        revealedFloor(),
+        obstacles(),
+        wallLines(),
+        revealedExit(),
+        revealedOf(goal),
+        player,
+        facing,
+        view);
   }
 
   public Surroundings surroundingsOf(Position player, Angle facing, DirectionStyle style) {
@@ -132,10 +144,11 @@ public final class ExploredMap {
     if (!allRevealed) {
       return new WallReading(direction, Optional.empty());
     }
-    double meters = player.distanceTo(arena.wallHitFrom(player, direction)).meters();
+    Obstruction obstruction = arena.obstructionFrom(player, direction);
+    double meters = obstruction.distance().meters();
     double halfMeters = Math.round(meters * HALF_METERS_PER_METER) / HALF_METERS_PER_METER;
-    return new WallReading(
-        direction, Optional.of(new Distance(Math.max(CLOSEST_WALL_METERS, halfMeters))));
+    Distance spoken = new Distance(Math.max(CLOSEST_WALL_METERS, halfMeters));
+    return new WallReading(direction, Optional.of(new Obstruction(obstruction.barrier(), spoken)));
   }
 
   private Place placeAround(Tile standingOn) {
@@ -146,7 +159,7 @@ public final class ExploredMap {
   }
 
   private Optional<RoomSize> sizeOfRevealed(Set<Tile> room) {
-    if (!revealed.containsAll(room)) {
+    if (!revealedFloorAndObstacles().containsAll(room)) {
       return Optional.empty();
     }
     TileBounds bounds = TileBounds.around(room);
@@ -158,13 +171,14 @@ public final class ExploredMap {
 
   private List<Angle> passagesOutOf(Set<Tile> room) {
     List<Angle> passages = new ArrayList<>();
+    Set<Tile> known = revealedFloorAndObstacles();
     for (int side = 0; side < STRAIGHT_STEPS.length; side++) {
       int[] step = STRAIGHT_STEPS[side];
       boolean leadsOut =
           room.stream()
               .map(tile -> neighborOf(tile, step))
               .flatMap(Optional::stream)
-              .anyMatch(next -> revealed.contains(next) && !room.contains(next));
+              .anyMatch(next -> known.contains(next) && !room.contains(next));
       if (leadsOut) {
         passages.add(MAIN_DIRECTIONS.get(side));
       }
@@ -200,14 +214,33 @@ public final class ExploredMap {
         (int) Math.floor(position.rightMeters()), (int) Math.floor(position.aheadMeters()));
   }
 
-  private void revealIfFloor(int column, int row) {
-    if (isFloor(column, row)) {
-      revealed.add(new Tile(column, row));
+  private void revealIfFloorOrObstacle(int column, int row) {
+    if (column < 0 || row < 0) {
+      return;
     }
+    Tile tile = new Tile(column, row);
+    Optional<Barrier> barrier = arena.barrierAt(tile);
+    if (barrier.isEmpty()) {
+      revealed.add(tile);
+    } else if (barrier.get() != Barrier.WALL) {
+      revealedObstacles.add(tile);
+    }
+  }
+
+  private Set<Tile> revealedFloorAndObstacles() {
+    Set<Tile> tiles = new HashSet<>(revealed);
+    tiles.addAll(revealedObstacles);
+    return tiles;
   }
 
   private boolean isFloor(int column, int row) {
     return column >= 0 && row >= 0 && arena.contains(new Tile(column, row));
+  }
+
+  private boolean isWall(int column, int row) {
+    return column < 0
+        || row < 0
+        || arena.barrierAt(new Tile(column, row)).equals(Optional.of(Barrier.WALL));
   }
 
   private static WallLine line(int fromColumn, int fromRow, int toColumn, int toRow) {

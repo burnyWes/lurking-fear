@@ -2,12 +2,14 @@ package lurkingfear.game.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -734,5 +736,147 @@ class ArenaTest {
   void arenas_with_different_fields_differ() {
     assertThat(Arena.drawn(List.of("010"))).isNotEqualTo(Arena.drawn(List.of("020")));
     assertThat(Arena.drawn(List.of("010"))).isEqualTo(Arena.drawn(List.of("010")));
+  }
+
+  private static Arena roomAroundA(char obstacle) {
+    return Arena.drawn(List.of("000", "0" + obstacle + "0", "000"));
+  }
+
+  @Test
+  void obstacles_are_no_floor_but_tell_their_barrier() {
+    Arena small = roomAroundA('s');
+    Arena medium = roomAroundA('m');
+
+    assertThat(small.contains(new Tile(1, 1))).isFalse();
+    assertThat(small.barrierAt(new Tile(1, 1))).contains(Barrier.SMALL);
+    assertThat(medium.barrierAt(new Tile(1, 1))).contains(Barrier.MEDIUM);
+    assertThat(small.barrierAt(new Tile(0, 0))).isEmpty();
+    assertThat(small.barrierAt(new Tile(5, 5))).contains(Barrier.WALL);
+    assertThat(small.obstacles()).containsExactlyEntriesOf(Map.of(new Tile(1, 1), Barrier.SMALL));
+  }
+
+  @Test
+  void walking_and_shoving_stop_before_both_kinds_of_obstacles() {
+    for (Arena arena : List.of(roomAroundA('s'), roomAroundA('m'))) {
+      Stride walked = arena.walk(new Position(1.5, 0.5), new Angle(0), new Distance(1));
+      Stride shoved = arena.shoved(new Position(1.5, 0.2), new Position(1.5, 0.5), new Distance(1));
+
+      assertThat(walked.reached().aheadMeters()).isCloseTo(0.9, within(1e-9));
+      assertThat(walked.blocked()).isTrue();
+      assertThat(shoved.reached().aheadMeters()).isCloseTo(0.7, within(1e-9));
+    }
+  }
+
+  @Test
+  void the_sight_and_shots_pass_a_small_obstacle_but_end_at_a_medium_one() {
+    Position south = new Position(1.5, 0.5);
+    Position north = new Position(1.5, 2.5);
+
+    assertThat(roomAroundA('s').canSee(south, north)).isTrue();
+    assertThat(roomAroundA('m').canSee(south, north)).isFalse();
+    assertThat(roomAroundA('s').wallHitFrom(south, new Angle(0))).isEqualTo(new Position(1.5, 3));
+    assertThat(roomAroundA('m').wallHitFrom(south, new Angle(0))).isEqualTo(new Position(1.5, 1));
+  }
+
+  @Test
+  void nobody_walks_straight_through_any_obstacle() {
+    Position south = new Position(1.5, 0.5);
+    Position north = new Position(1.5, 2.5);
+
+    assertThat(roomAroundA('s').canWalkStraight(south, north)).isFalse();
+    assertThat(roomAroundA('m').canWalkStraight(south, north)).isFalse();
+    assertThat(roomAroundA('s').canWalkStraight(new Position(0.5, 0.5), new Position(0.5, 2.5)))
+        .isTrue();
+  }
+
+  @Test
+  void the_next_waypoint_leads_around_a_small_obstacle_even_with_the_goal_in_sight() {
+    Arena arena = roomAroundA('s');
+    Position south = new Position(1.5, 0.5);
+    Position north = new Position(1.5, 2.5);
+
+    Position waypoint = arena.nextWaypoint(south, north);
+
+    assertThat(waypoint).isNotEqualTo(north);
+    assertThat(arena.canWalkStraight(south, waypoint)).isTrue();
+    assertThat(
+            arena.barrierAt(new Tile((int) waypoint.rightMeters(), (int) waypoint.aheadMeters())))
+        .isEmpty();
+  }
+
+  @Test
+  void a_spot_inside_a_medium_obstacle_is_in_sight_when_the_sight_ends_at_its_tile() {
+    Arena twoShelves = Arena.drawn(List.of("0m0", "0m0", "000"));
+    Position south = new Position(1.5, 0.5);
+
+    assertThat(twoShelves.canSee(south, new Position(1.5, 1.5))).isTrue();
+    assertThat(twoShelves.canSee(south, new Position(1.5, 2.5))).isFalse();
+  }
+
+  @Test
+  void obstacles_hum_with_their_barrier_and_a_face_never_mixes_barriers() {
+    Arena arena = Arena.drawn(List.of("0sm ", "0000"));
+
+    List<WallHum> northHums =
+        arena.wallHumsAround(new Position(2.5, 0.8)).stream()
+            .filter(hum -> hum.source().aheadMeters() == 1)
+            .toList();
+
+    assertThat(northHums)
+        .extracting(WallHum::source, WallHum::barrier)
+        .containsExactlyInAnyOrder(
+            tuple(new Position(2, 1), Barrier.SMALL),
+            tuple(new Position(2.5, 1), Barrier.MEDIUM),
+            tuple(new Position(3, 1), Barrier.WALL));
+  }
+
+  @Test
+  void the_room_around_a_tile_includes_its_obstacles() {
+    Arena arena = roomAroundA('m');
+
+    assertThat(arena.roomTiles()).contains(new Tile(1, 1));
+    assertThat(arena.roomAround(new Tile(0, 0)))
+        .hasValueSatisfying(room -> assertThat(room).hasSize(9).contains(new Tile(1, 1)));
+  }
+
+  @Test
+  void a_neon_tube_may_hang_above_an_obstacle() {
+    assertThat(roomAroundA('s').withFixtures(List.of(Fixture.neonTube(new Tile(1, 1)))).fixtures())
+        .hasSize(1);
+    assertThat(roomAroundA('m').withFixtures(List.of(Fixture.neonTube(new Tile(1, 1)))).fixtures())
+        .hasSize(1);
+  }
+
+  @Test
+  void drips_on_obstacles_and_windows_between_floor_and_obstacle_are_rejected() {
+    Arena arena = roomAroundA('s');
+
+    assertThatThrownBy(() -> arena.withFixtures(List.of(Fixture.drip(new Tile(1, 1)))))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(
+            () -> arena.withFixtures(List.of(Fixture.window(new Tile(1, 0), WallFace.Side.NORTH))))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void the_obstruction_ahead_tells_the_nearest_barrier_in_the_way_and_its_distance() {
+    Arena arena = roomAroundA('s');
+
+    assertThat(arena.obstructionFrom(new Position(1.5, 0.5), new Angle(0)))
+        .isEqualTo(new Obstruction(Barrier.SMALL, new Distance(0.5)));
+    assertThat(arena.obstructionFrom(new Position(0.5, 0.5), new Angle(0)))
+        .isEqualTo(new Obstruction(Barrier.WALL, new Distance(2.5)));
+  }
+
+  @Test
+  void a_ray_crosses_no_tile_beyond_an_obstacle() {
+    assertThat(roomAroundA('s').tilesCrossed(new Position(1.5, 0.5), new Angle(0)))
+        .containsExactly(new Tile(1, 0));
+  }
+
+  @Test
+  void arenas_with_different_obstacles_differ() {
+    assertThat(Arena.drawn(List.of("0s0"))).isNotEqualTo(Arena.drawn(List.of("0m0")));
+    assertThat(Arena.drawn(List.of("0s0"))).isEqualTo(Arena.drawn(List.of("0s0")));
   }
 }

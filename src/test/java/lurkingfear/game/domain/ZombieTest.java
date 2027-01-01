@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -658,5 +659,41 @@ class ZombieTest {
     while (!target.isDown()) {
       target.take(ShotOutcome.HIT, SHOTGUN_DAMAGE, when, randomness);
     }
+  }
+
+  @Test
+  void a_zombie_behind_a_small_obstacle_wakes_up_walks_around_it_and_bites() {
+    Arena crate = Arena.drawn(List.of("000", "0s0", "000"));
+    Position prey = new Position(1.5, 0.5);
+    Zombie walker =
+        Zombie.appear(new Position(1.5, 2.5), ZombieKind.arcade(), APPEARED, randomness);
+
+    Optional<Bite> bite = Optional.empty();
+    long millis = 0;
+    while (bite.isEmpty() && millis < 20_000) {
+      millis += 100;
+      bite = walker.hunt(prey, crate, after(millis));
+      Position spot = walker.position();
+      assertThat(
+              crate.contains(
+                  new Tile(
+                      (int) Math.floor(spot.rightMeters()), (int) Math.floor(spot.aheadMeters()))))
+          .as("on the floor at " + spot)
+          .isTrue();
+    }
+
+    assertThat(bite).isPresent();
+  }
+
+  @Test
+  void a_zombie_behind_a_medium_obstacle_sleeps_on() {
+    Arena shelf = Arena.drawn(List.of("000", "0m0", "000"));
+    Position behindTheShelf = new Position(1.5, 2.5);
+    Zombie sleeper = Zombie.appear(behindTheShelf, ZombieKind.arcade(), APPEARED, randomness);
+
+    sleeper.hunt(new Position(1.5, 0.5), shelf, APPEARED);
+    sleeper.hunt(new Position(1.5, 0.5), shelf, after(5000));
+
+    assertThat(sleeper.position()).isEqualTo(behindTheShelf);
   }
 }

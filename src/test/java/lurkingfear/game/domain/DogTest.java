@@ -814,4 +814,68 @@ class DogTest {
       dog.take(ShotOutcome.HIT, ONE_LIFE_POINT, START, new FixedRandomness(0));
     }
   }
+
+  @Test
+  void a_dog_seeing_the_player_over_a_small_obstacle_tracks_a_way_around_it() {
+    Arena crate = Arena.drawn(List.of("00000", "00s00", "00000"));
+    Position player = new Position(2.5, 0.5);
+    Dog tracker = Dog.appear(new Position(2.5, 2.5), DogKind.arcade(), START, randomness);
+
+    tracker.hunt(player, crate, START);
+
+    assertThat(tracker.phase()).isEqualTo(DogPhase.TRACKING);
+    Moment at = START;
+    for (int frame = 0; frame < 300; frame++) {
+      at = at.plus(FRAME);
+      tracker.hunt(player, crate, at);
+      assertKeepsClearOfObstacles(crate, tracker.position());
+    }
+  }
+
+  @Test
+  void never_enters_an_obstacle_even_when_leaping() {
+    Arena storeroom =
+        Arena.drawn(
+            List.of(
+                "0000000000",
+                "00s0000m00",
+                "0000000000",
+                "0000ss0000",
+                "0000000000",
+                "00m000000s",
+                "0000000000",
+                "000s000000",
+                "0000000m00",
+                "0000000000"));
+    List<Position> playerSpots =
+        List.of(
+            new Position(0.5, 0.5),
+            new Position(9.5, 0.5),
+            new Position(4.5, 5.5),
+            new Position(0.5, 9.5),
+            new Position(5.5, 7.5));
+    SeededRandomness seeded = new SeededRandomness(43);
+    Dog roamer = Dog.appear(new Position(9.5, 9.5), DogKind.arcade(), START, seeded);
+    Moment at = START;
+    Set<DogPhase> phasesSeen = new HashSet<>();
+    for (int frame = 0; frame < 30_000; frame++) {
+      at = at.plus(FRAME);
+      Position player = playerSpots.get(frame / 400 % playerSpots.size());
+      roamer.hunt(player, storeroom, at);
+      roamer.soundsDue(at, seeded);
+      phasesSeen.add(roamer.phase());
+      assertKeepsClearOfObstacles(storeroom, roamer.position());
+    }
+    assertThat(phasesSeen).contains(DogPhase.LEAPING, DogPhase.LEAPING_PAST);
+  }
+
+  private static void assertKeepsClearOfObstacles(Arena arena, Position spot) {
+    assertThat(arena.canWalkStraight(spot, spot)).as("on the floor at " + spot).isTrue();
+    for (double degrees = -90; degrees <= 180; degrees += 90) {
+      Obstruction obstruction = arena.obstructionFrom(spot, new Angle(degrees));
+      assertThat(obstruction.distance().meters())
+          .as("clear of the " + obstruction.barrier() + " at " + spot)
+          .isGreaterThanOrEqualTo(0.2 - 1e-6);
+    }
+  }
 }

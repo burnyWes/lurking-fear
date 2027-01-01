@@ -7,6 +7,7 @@ import java.util.Set;
 
 public record MapPicture(
     Set<Tile> floor,
+    Set<Tile> obstacles,
     List<WallLine> walls,
     Optional<Tile> exit,
     Set<Tile> goal,
@@ -16,6 +17,7 @@ public record MapPicture(
 
   public MapPicture {
     floor = Set.copyOf(floor);
+    obstacles = Set.copyOf(obstacles);
     walls = List.copyOf(walls);
     Objects.requireNonNull(exit);
     goal = Set.copyOf(goal);

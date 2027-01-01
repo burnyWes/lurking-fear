@@ -5,7 +5,7 @@ branch: main
 story: LF-049
 topic: "Hindernisse: kleine (s) und mittlere (m) Hindernisse im Level, im Klang, im Bild und auf der Karte"
 tags: [plan, story, arena, round, enemies, audio, display, map, surroundings, docs]
-status: ready
+status: in-progress
 ---
 
 # PLAN: LF-049 — Hindernisse
@@ -285,10 +285,10 @@ weder auf der Karte noch in der Umgebungsbeschreibung. An Kanten zu Hindernissen
 die Karte bis Phase 3 Wandlinien.
 
 **Aufgaben**:
-- [ ] Test zuerst: `BarrierTest`: `drawnAs` für `s` und `m`, sonst leer. `blocksSight`
+- [x] Test zuerst: `BarrierTest`: `drawnAs` für `s` und `m`, sonst leer. `blocksSight`
   gilt für `WALL` und `MEDIUM`, nicht für `SMALL`.
-- [ ] `Barrier` anlegen.
-- [ ] Test zuerst: `ArenaTest` mit kleinen gezeichneten Karten:
+- [x] `Barrier` anlegen.
+- [x] Test zuerst: `ArenaTest` mit kleinen gezeichneten Karten:
   - `s` und `m` sind keine Bodenkacheln, `barrierAt` liefert die Art, außerhalb `WALL`.
   - `walk` und `shoved` halten vor beiden Arten.
   - `canSee` sieht über `s`, nicht über `m`. `wallHitFrom` fliegt über `s` und endet an
@@ -303,24 +303,24 @@ die Karte bis Phase 3 Wandlinien.
   - Eine Röhre auf `s` oder `m` ist erlaubt. Eine Tropfstelle auf einem Hindernis und
     ein Fenster zwischen Boden und Hindernis werden abgelehnt.
   - Bestehende Arenen ohne Hindernisse verhalten sich unverändert.
-- [ ] `Arena` umsetzen. `traceRay` bekommt die Passierbarkeit als Parameter und liefert
+- [x] `Arena` umsetzen. `traceRay` bekommt die Passierbarkeit als Parameter und liefert
   Trefferpunkt und Sperre. Dazu kommen `canSee` mit Sonderregel, `canWalkStraight`,
   `obstructionFrom` und `nextWaypoint` über `canWalkStraight`. `WallFace.barrier` und
   `WallHum.barrier` kommen dazu, `FaceLine` gruppiert nach Sperre.
-- [ ] Test zuerst: `ZombieTest` bzw. `DogTest`:
+- [x] Test zuerst: `ZombieTest` bzw. `DogTest`:
   - Ein Zombie hinter `s` wacht auf und läuft außen herum, statt an der Kiste zu hängen.
   - Ein Zombie hinter `m` schläft.
   - Ein Hund, der sein Opfer über `s` sieht, sucht einen Weg herum. Sein Sprung endet
     vor einem Hindernis.
-- [ ] `Dog` auf `canWalkStraight` und den Laufstrahl umstellen.
-- [ ] Test zuerst: `ObstacleRoundTest` mit dem Testlevel oder einer kleinen Karte:
+- [x] `Dog` auf `canWalkStraight` und den Laufstrahl umstellen.
+- [x] Test zuerst: `ObstacleRoundTest` mit dem Testlevel oder einer kleinen Karte:
   - Ein Schuss über `s` trifft den Zombie dahinter.
   - Ein Schuss auf `m` schlägt in `m` ein und trifft nicht.
   - Das Stöhnen hinter `m` ist gedämpft (`behindWall`), hinter `s` nicht.
   - Gegen `s` zu laufen ergibt `WALL_BUMP`.
   - Ein Fenster hinter `s` bleibt sichtbar, hinter `m` nicht.
-- [ ] Prüfen, dass `Round` ohne weitere Änderungen besteht. Nur falls nötig, nachziehen.
-- [ ] `StoryLevel.OBSTACLE_TEST`:
+- [x] Prüfen, dass `Round` ohne weitere Änderungen besteht. Nur falls nötig, nachziehen.
+- [x] `StoryLevel.OBSTACLE_TEST`:
   - Titel „Testlevel“, Blick nach Norden, Passwort `UP, UP, DOWN, DOWN`, kein
     Folgelevel, keine Felder, Kette `[EXIT]`
   - `Arena.storyObstacleTest()` mit
@@ -329,65 +329,65 @@ die Karte bis Phase 3 Wandlinien.
     ```
   - `StoryLevelTest`, `StoryPasswordTest` und `RoundRulesTest` ergänzen, etwa „Passwort
     entsperrt das Hindernis-Testlevel“ und „Passwörter sind eindeutig“.
-- [ ] Test zuerst: `LevelBriefingTest`. Der Startbildschirm heißt „Testlevel — Die
+- [x] Test zuerst: `LevelBriefingTest`. Der Startbildschirm heißt „Testlevel — Die
   Hindernisse“ und steht in der Du-Form: „In diesem Raum stehen eine Kiste und ein Regal.
   Über die Kiste kannst du hinwegschießen, das Regal hält Kugeln auf wie eine Wand. Hinter
   beiden lauert ein Zombie. Der Fahrstuhl ist hinten links.“ Danach folgen die
   Laufanleitung und das Passwort.
-- [ ] `LevelBriefing` ergänzen. Der Text ist für beide Stimmungen gleich, wie bei den
+- [x] `LevelBriefing` ergänzen. Der Text ist für beide Stimmungen gleich, wie bei den
   anderen Testleveln.
-- [ ] `docs/levels/obstacle-test.md` nach der Legende anlegen: Layout, Positionierung,
+- [x] `docs/levels/obstacle-test.md` nach der Legende anlegen: Layout, Positionierung,
   Blick Norden, Erläuterungen mit Passwort und dem, was sich prüfen lässt.
-- [ ] `docs/levels/legende.md`:
+- [x] `docs/levels/legende.md`:
   - `s` und `m` unter „Zeichen im Layout“ und „Zeichen in der Positionierung“
   - neuer Abschnitt „Hindernisse“ mit den Regeln für Laufen, Sicht, Schüsse und
     Dämpfung
   - Röhre über Hindernis erlaubt, Tropfstelle nicht
   - `obstacle-test.md` in die Quellen aufnehmen
-- [ ] `docs/design.md`: neuer Abschnitt „Hindernisse“ unter „Storymodus“ mit Verweis auf
+- [x] `docs/design.md`: neuer Abschnitt „Hindernisse“ unter „Storymodus“ mit Verweis auf
   LF-049. `obstacle-test.md` in die Liste der Level-Dateien aufnehmen.
 
 **Automatisierte Verifikation**:
-- [ ] `BarrierTest`, `ArenaTest`, `ZombieTest`, `DogTest`, `ObstacleRoundTest`,
+- [x] `BarrierTest`, `ArenaTest`, `ZombieTest`, `DogTest`, `ObstacleRoundTest`,
   `StoryLevelTest`, `StoryPasswordTest`, `RoundRulesTest` und `LevelBriefingTest` sind
   grün.
-- [ ] `StoryRoundTest`, `SafeRoundTest`, `FieldRoundTest` und `RandomRoundTest` sind
+- [x] `StoryRoundTest`, `SafeRoundTest`, `FieldRoundTest` und `RandomRoundTest` sind
   unverändert grün.
-- [ ] `gradlew test`
-- [ ] `gradlew check -x test`
-- [ ] `gradlew build`
+- [x] `gradlew test`
+- [x] `gradlew check -x test`
+- [x] `gradlew build`
 
 ### Phase 2: Summen und Schemen nach Höhe
 
 Abhängigkeiten: Phase 1
 
 **Aufgaben**:
-- [ ] Test zuerst: `WallShadeTest`: `heightShare` ist 1 für `WALL`, 2/3 für `MEDIUM` und
+- [x] Test zuerst: `WallShadeTest`: `heightShare` ist 1 für `WALL`, 2/3 für `MEDIUM` und
   1/3 für `SMALL`. Lage, Breite und Deckkraft bleiben wie bisher.
-- [ ] `WallShade.heightShare` aus `WallHum.barrier` ableiten.
-- [ ] `PageEffects.shade`: `top` auf `(1 − heightShare) · 100 %` setzen. Das bestehende
+- [x] `WallShade.heightShare` aus `WallHum.barrier` ableiten.
+- [x] `PageEffects.shade`: `top` auf `(1 − heightShare) · 100 %` setzen. Das bestehende
   `bottom: 0` aus `.shade` bleibt.
-- [ ] `WebAudioSoundStage`:
+- [x] `WebAudioSoundStage`:
   - `HumVoice` hält `tone` und `bandPass`.
   - `HumPitch` je `Barrier` (Ton- und Rauschfrequenz) steht als Konstanten an einer
     Stelle: Wand 70 Hz und 1800 Hz, `MEDIUM` 105 Hz und 2700 Hz, `SMALL` 140 Hz und
     3600 Hz.
   - `hum` setzt die Frequenzen je Stimme mit `setTargetAtTime` und
     `HUM_GLIDE_SECONDS`.
-- [ ] `docs/design.md`, Abschnitt „Hindernisse“: Tonhöhen und Schemenhöhen ergänzen.
+- [x] `docs/design.md`, Abschnitt „Hindernisse“: Tonhöhen und Schemenhöhen ergänzen.
 
 **Automatisierte Verifikation**:
-- [ ] `WallShadeTest` ist grün.
-- [ ] `gradlew test`
-- [ ] `gradlew check -x test`
-- [ ] `gradlew build`
+- [x] `WallShadeTest` ist grün.
+- [x] `gradlew test`
+- [x] `gradlew check -x test`
+- [x] `gradlew build`
 
 ### Phase 3: Karte und Umgebungsbeschreibung
 
 Abhängigkeiten: Phase 1
 
 **Aufgaben**:
-- [ ] Test zuerst: `ExploredMapTest`:
+- [x] Test zuerst: `ExploredMapTest`:
   - Neben einem Hindernis zu stehen deckt es auf. `obstacles()` liefert es.
   - `exploration()` zählt nur Boden.
   - `wallLines` enthält keine Kante zwischen Boden und Hindernis, aber die Kante
@@ -396,9 +396,9 @@ Abhängigkeiten: Phase 1
     Testlevel etwa `SMALL` und 0,5 m.
   - Ein Raum mit Hindernis gilt als ein Raum mit voller Größe, sobald Boden und
     Hindernisse aufgedeckt sind.
-- [ ] `Obstruction` anlegen, `WallReading` umstellen, `ExploredMap` umsetzen.
+- [x] `Obstruction` anlegen, `WallReading` umstellen, `ExploredMap` umsetzen.
   `MapPicture.obstacles` ergänzen, `ExploredMap.picture` füllt es.
-- [ ] Test zuerst: `SpokenSurroundingsTest`:
+- [x] Test zuerst: `SpokenSurroundingsTest`:
   - nur Wände: wie bisher
   - Wände und ein `s`: „Wand rechts 4,5 Meter, hinten 1,5, links 2,5. Niedriges
     Hindernis vorne, 0,5 Meter.“
@@ -406,20 +406,20 @@ Abhängigkeiten: Phase 1
   - zwei Richtungen mit `s`: „Niedriges Hindernis vorne 1 Meter, links 2.“
   - alle vier Richtungen Hindernisse: kein Wandsatz
   - unbekannte Richtungen bleiben im Wandsatz.
-- [ ] `SpokenSurroundings.wallsOf` auf Wandsatz und Hindernissätze umbauen.
-- [ ] `index.html`: `--map-obstacle: #081550` im normalen und `#f7eaaf` im invertierten
+- [x] `SpokenSurroundings.wallsOf` auf Wandsatz und Hindernissätze umbauen.
+- [x] `index.html`: `--map-obstacle: #081550` im normalen und `#f7eaaf` im invertierten
   Schema.
-- [ ] `MapCanvas.drawObstacles`: Jedes Hindernis wird als Quadrat mit einem Rand von
+- [x] `MapCanvas.drawObstacles`: Jedes Hindernis wird als Quadrat mit einem Rand von
   etwa 15 % der Kachel gefüllt, gezeichnet nach dem Boden und vor Ziel, Ausgang und
   Wänden.
-- [ ] `docs/design.md`, Abschnitt „Hindernisse“: Karte und Umgebungsbeschreibung
+- [x] `docs/design.md`, Abschnitt „Hindernisse“: Karte und Umgebungsbeschreibung
   ergänzen.
 
 **Automatisierte Verifikation**:
-- [ ] `ExploredMapTest` und `SpokenSurroundingsTest` sind grün.
-- [ ] `gradlew test`
-- [ ] `gradlew check -x test`
-- [ ] `gradlew build`
+- [x] `ExploredMapTest` und `SpokenSurroundingsTest` sind grün.
+- [x] `gradlew test`
+- [x] `gradlew check -x test`
+- [x] `gradlew build`
 
 **Manuelle Verifikation** (nach Phase 3, auf dem Handy im Testlevel „Die Hindernisse“):
 - [ ] Kiste, Regal und Außenwand klingen unterscheidbar. Die Kiste summt am höchsten.

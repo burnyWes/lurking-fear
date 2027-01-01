@@ -218,6 +218,16 @@ class RoundRulesTest {
   }
 
   @Test
+  void the_obstacle_test_chains_only_the_exit_and_places_two_zombies() {
+    RoundRules rules = RoundRules.story(StoryLevel.OBSTACLE_TEST);
+
+    assertThat(rules.goals()).containsExactly(new Goal.Exit(new Tile(0, 4)));
+    assertThat(rules.hints()).isEmpty();
+    assertThat(rules.player()).isEqualTo(new Position(3.5, 0.5));
+    assertThat(rules.mostEnemiesInAll()).contains(2);
+  }
+
+  @Test
   void random_levels_chain_only_the_exit_and_tutorial_and_arcade_nothing() {
     GeneratedLevel level =
         new GeneratedLevel(
