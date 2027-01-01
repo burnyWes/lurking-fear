@@ -131,6 +131,36 @@ class TriggerRoundTest {
   }
 
   @Test
+  void every_well_aimed_shot_at_the_boss_is_a_body_hit_and_it_falls_after_its_eighth() {
+    Round armed = armedFromTheStart();
+    walk(armed, EAST, START, new Moment(700));
+    Moment now = new Moment(700);
+    List<SoundCue> heard = new ArrayList<>();
+    while (armed.emitterPositions().isEmpty()) {
+      now = now.plus(FRAME);
+      armed.advance(now, EAST);
+    }
+
+    Milliseconds tick = new Milliseconds(10);
+    Moment giveUp = now.plus(new Milliseconds(30_000));
+    while (!armed.emitterPositions().isEmpty() && giveUp.hasReached(now) && !armed.isOver()) {
+      Angle atTheBoss = aimAtTheOnlyEnemyOf(armed);
+      List<SoundCue> shot = armed.shoot(atTheBoss, now);
+      if (sounds(shot, armed.drawnWeapon().emptySound()) > 0) {
+        armed.reload(now);
+      }
+      heard.addAll(shot);
+      now = now.plus(tick);
+      heard.addAll(armed.advance(now, aimAtOrStraight(armed, atTheBoss)));
+    }
+
+    assertThat(armed.emitterPositions()).isEmpty();
+    assertThat(sounds(heard, Sound.HEADSHOT)).isZero();
+    assertThat(sounds(heard, Sound.BODY_IMPACT)).isEqualTo(8);
+    assertThat(sounds(heard, Sound.DOG_DEATH)).isEqualTo(1);
+  }
+
+  @Test
   void levels_without_a_trigger_never_shatter_a_window() {
     Round levelOne = Round.story(StoryLevel.ONE, START, new FixedRandomness(0));
 
@@ -196,5 +226,18 @@ class TriggerRoundTest {
 
   private static List<SoundCue> shatters(List<SoundCue> heard) {
     return heard.stream().filter(cue -> cue.sound() == Sound.WINDOW_SHATTER).toList();
+  }
+
+  private static Angle aimAtTheOnlyEnemyOf(Round round) {
+    Position target = round.emitterPositions().values().iterator().next();
+    return round.playerPosition().bearingTo(target);
+  }
+
+  private static Angle aimAtOrStraight(Round round, Angle fallback) {
+    return round.emitterPositions().isEmpty() ? fallback : aimAtTheOnlyEnemyOf(round);
+  }
+
+  private static long sounds(List<SoundCue> heard, Sound sound) {
+    return heard.stream().filter(cue -> cue.sound() == sound).count();
   }
 }

@@ -303,27 +303,27 @@ Abhängigkeiten: Phase 1
 Der hereinbrechende Hund wird zum Boss: 8 bis 10 Treffer, kein Kopfschuss.
 
 **Aufgaben**:
-- [ ] Test zuerst: `DogTest` – ein Hund der Art `boss()` zeigt aus jedem Blickwinkel
+- [x] Test zuerst: `DogTest` – ein Hund der Art `boss()` zeigt aus jedem Blickwinkel
   keinen Kopf, ein Arcade-Hund weiterhin von der Seite. `boss()` hat 8 bis 10
   Lebenspunkte bei Tempo 2.
-- [ ] `DogKind.headExposed`, `DogKind.boss()`, `Dog.silhouetteSeenFrom` beachtet
+- [x] `DogKind.headExposed`, `DogKind.boss()`, `Dog.silhouetteSeenFrom` beachtet
   `headExposed`. Alle bisherigen Erzeuger von `DogKind` bekommen `true`.
-- [ ] Test zuerst: `TriggerRoundTest` – ein genauer Schuss auf den Boss ergibt einen
+- [x] Test zuerst: `TriggerRoundTest` – ein genauer Schuss auf den Boss ergibt einen
   Körpertreffer (`BODY_IMPACT`) und zählt nicht als Kopfschuss. Der Boss fällt erst nach
   so vielen Treffern, wie er Lebenspunkte hat.
-- [ ] `RoundRules.boss` (Standard `DogKind.boss()`), `Round` lässt beim Auftritt die
+- [x] `RoundRules.boss` (Standard `DogKind.boss()`), `Round` lässt beim Auftritt die
   Boss-Art erscheinen.
-- [ ] `docs/design.md`: beim Hund den Boss beschreiben (Stärke, kein Kopfschuss, wach
+- [x] `docs/design.md`: beim Hund den Boss beschreiben (Stärke, kein Kopfschuss, wach
   beim Erscheinen).
-- [ ] `docs/notes.txt`: „Idee: Hund-Boss, ausgelöst durch Trigger nach dem Tresor.“ auf
+- [x] `docs/notes.txt`: „Idee: Hund-Boss, ausgelöst durch Trigger nach dem Tresor.“ auf
   `x` setzen und nach DONE verschieben. Die Einträge zu Ereignisfeldern bzw.
   Action-/Triggerzonen bleiben offen, weil Rätselfelder und Level 3 fehlen.
 
 **Automatisierte Verifikation**:
-- [ ] `DogTest` und `TriggerRoundTest` sind grün.
-- [ ] `gradlew test`
-- [ ] `gradlew check -x test`
-- [ ] `gradlew build`
+- [x] `DogTest` und `TriggerRoundTest` sind grün.
+- [x] `gradlew test`
+- [x] `gradlew check -x test`
+- [x] `gradlew build`
 
 **Manuelle Verifikation** (auf dem Handy im Testlevel „Der Hund“):
 - [ ] Der Boss hält spürbar mehr aus als ein Arcade-Hund, und auch gut gezielte Schüsse
@@ -342,6 +342,10 @@ Der hereinbrechende Hund wird zum Boss: 8 bis 10 Treffer, kein Kopfschuss.
   aus #2687 „Cluster Chimes #1“ (27,0 s bis 29,5 s). Originale, Herkunft und
   `build_window_sounds.sh` liegen in `audio-sources/ambience/` (nicht versioniert, wie
   alle Originale), die Herkunft steht zusätzlich in `docs/design.md`.
+
+- Phase 2: `RoundRules` bekam `boss` als letzte Komponente, die bisherigen Erzeuger
+  setzen `DogKind.boss()` über einen Zusatzkonstruktor ohne Trigger und Boss.
+- Manuelle Verifikation beider Phasen steht noch aus (Handy, Testlevel „Der Hund“).
 
 ## Verweise
 

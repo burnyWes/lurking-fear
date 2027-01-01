@@ -37,6 +37,7 @@ public final class Dog implements Enemy {
   private static final double STRAIGHT_AWAY_TOLERANCE_DEGREES = 30;
 
   private final Speed pace;
+  private final boolean headExposed;
   private final Randomness randomness;
   private Position position;
   private Angle heading = new Angle(0);
@@ -61,6 +62,7 @@ public final class Dog implements Enemy {
 
   private Dog(Position spot, DogKind kind, Moment appeared, Randomness randomness) {
     this.pace = kind.pace();
+    this.headExposed = kind.headExposed();
     this.randomness = randomness;
     this.position = spot;
     this.leapTarget = spot;
@@ -199,7 +201,7 @@ public final class Dog implements Enemy {
     double halfWidth =
         BODY_HALF_LENGTH_METERS * Math.abs(sine) + BODY_HALF_WIDTH_METERS * Math.abs(cosine);
     LateralSpan body = new LateralSpan(-halfWidth, halfWidth);
-    if (turnedAgainstSight.magnitude() < HEAD_HIDDEN_BELOW_DEGREES) {
+    if (!headExposed || turnedAgainstSight.magnitude() < HEAD_HIDDEN_BELOW_DEGREES) {
       return new Silhouette(body, Optional.empty());
     }
     LateralSpan head = LateralSpan.around(HEAD_AHEAD_OF_CENTER_METERS * sine, HEAD_WIDTH_METERS);

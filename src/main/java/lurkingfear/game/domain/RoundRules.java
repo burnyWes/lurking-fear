@@ -23,7 +23,8 @@ public record RoundRules(
     List<EnemyPlacement> placements,
     List<Goal> goals,
     List<HintField> hints,
-    Optional<TriggerField> trigger) {
+    Optional<TriggerField> trigger,
+    DogKind boss) {
 
   private static final int TUTORIAL_MOST_ZOMBIES = 1;
   private static final Milliseconds TUTORIAL_SPAWN_PAUSE = new Milliseconds(5000);
@@ -37,6 +38,7 @@ public record RoundRules(
     goals = List.copyOf(goals);
     hints = List.copyOf(hints);
     Objects.requireNonNull(trigger);
+    Objects.requireNonNull(boss);
     if (killsToClear.filter(kills -> kills < 1).isPresent()) {
       throw new IllegalArgumentException("clearing a round needs at least one kill");
     }
@@ -81,7 +83,8 @@ public record RoundRules(
         placements,
         goals,
         hints,
-        Optional.empty());
+        Optional.empty(),
+        DogKind.boss());
   }
 
   public RoundRules(
@@ -377,7 +380,8 @@ public record RoundRules(
         placements,
         goals,
         hints,
-        trigger);
+        trigger,
+        DogKind.boss());
   }
 
   public boolean allowsAnotherEnemyAfter(int enemiesSpawned) {

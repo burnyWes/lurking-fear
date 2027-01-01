@@ -1,6 +1,7 @@
 package lurkingfear.game.domain;
 
-public record DogKind(Speed pace, int fewestHits, int mostHits) implements EnemyBlueprint {
+public record DogKind(Speed pace, int fewestHits, int mostHits, boolean headExposed)
+    implements EnemyBlueprint {
 
   public DogKind {
     if (pace.isStationary()) {
@@ -15,7 +16,11 @@ public record DogKind(Speed pace, int fewestHits, int mostHits) implements Enemy
   }
 
   public static DogKind arcade() {
-    return new DogKind(new Speed(2), 3, 5);
+    return new DogKind(new Speed(2), 3, 5, true);
+  }
+
+  public static DogKind boss() {
+    return new DogKind(new Speed(2), 8, 10, false);
   }
 
   @Override

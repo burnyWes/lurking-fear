@@ -418,7 +418,7 @@ public final class Round {
     }
     bossDueAt = Optional.empty();
     Position entrance = rules.trigger().orElseThrow().entrance();
-    enter(Dog.appearAwake(entrance, rules.dogs(), now, randomness));
+    enter(Dog.appearAwake(entrance, rules.boss(), now, randomness));
     return List.of(
         muffledUnlessInSight(SoundCue.at(Sound.DOG_FALL, entrance)),
         muffledUnlessInSight(SoundCue.at(Sound.DOG_BARK, entrance)));

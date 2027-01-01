@@ -18,7 +18,6 @@ TODO-List
 - Ereignisfelder: Story-Feld (Text alle 10 s, solange man darauf steht), Zielkette (ein Ping für alle Ziele, Ausgang
   als letztes Glied), Trigger (Klang an einem Ort, Gegner erscheint, Text; einmalig), Rätsel-Feld. Ein Feld ist eine
   Fläche aus Kacheln mit Kennung. Letzter Hinweis per Wisch nach unten in der Pause.
-- Idee: Hund-Boss, ausgelöst durch Trigger nach dem Tresor.
 - Idee: Karte verändert sich per Trigger (Tür fällt zu, Einsturz, Barrikade bricht), für Fluchtlevel.
 - Idee: Zungenschnalzen (Echoortung), weckt Zombies in der Nähe. Offen: Nutzen neben der Karte, akustische Umsetzung.
 - Idee: Suchen nach Klang: Munition, Verband, Schlüssel liegen hörbar im Level.
@@ -30,6 +29,7 @@ TODO-List
 - Idee: Fehlversuch am Tresor macht Lärm und lockt Zombies an.
 DONE
 ----------------------------------------------------------------------------------------------------------------------------------
+x Idee: Hund-Boss, ausgelöst durch Trigger nach dem Tresor.
 x Level 1 um 180° drehen, damit es besser ins Layout des Hauses passt.
 x Tresor-Rätsel: eigener Screen, Spiel steht still, Rotor-Geste mit zwei Fingern, 40 Zahlen à 6°, drei zufällige
   Zahlen, die richtige rastet hörbar ein, Umkehr der Drehrichtung legt fest (Rückfall: Tippen), Fehlversuch setzt

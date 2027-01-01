@@ -723,12 +723,36 @@ class DogTest {
 
   @Test
   void rejects_a_dog_that_stands_still_or_cannot_be_hit() {
-    assertThatThrownBy(() -> new DogKind(new Speed(0), 3, 5))
+    assertThatThrownBy(() -> new DogKind(new Speed(0), 3, 5, true))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new DogKind(new Speed(2), 0, 5))
+    assertThatThrownBy(() -> new DogKind(new Speed(2), 0, 5, true))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new DogKind(new Speed(2), 3, 2))
+    assertThatThrownBy(() -> new DogKind(new Speed(2), 3, 2, true))
         .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void the_boss_shows_no_head_from_any_side_while_an_arcade_dog_does_from_the_side() {
+    Dog boss = Dog.appear(PLAYER, DogKind.boss(), START, randomness);
+    Dog arcade = Dog.appear(PLAYER, DogKind.arcade(), START, randomness);
+
+    for (int degrees = 0; degrees < 360; degrees += 15) {
+      Position viewer = PLAYER.ahead(new Angle(degrees), new Distance(5));
+      assertThat(boss.silhouetteSeenFrom(viewer).head()).as("%d°", degrees).isEmpty();
+    }
+    assertThat(arcade.silhouetteSeenFrom(PLAYER.ahead(new Angle(-90), new Distance(5))).head())
+        .isPresent();
+  }
+
+  @Test
+  void the_boss_runs_like_an_arcade_dog_and_takes_eight_to_ten_hits() {
+    DogKind boss = DogKind.boss();
+
+    assertThat(boss.pace()).isEqualTo(new Speed(2));
+    assertThat(boss.lifePoints(new FixedRandomness(0))).isEqualTo(8);
+    assertThat(boss.lifePoints(new FixedRandomness(0.999))).isEqualTo(10);
+    assertThat(boss.headExposed()).isFalse();
+    assertThat(DogKind.arcade().headExposed()).isTrue();
   }
 
   private void huntUntil(Predicate<Dog> reached) {

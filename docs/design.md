@@ -775,6 +775,14 @@ Plan LF-023 (`docs/agents/plans/2026-12-25-zombiehund.md`).
 - Rückstoß im Sprung: Pistole 3 m, Schrotflinte 5 m. Sonst wie beim Zombie (Pistole 0 m,
   Schrotflinte 1,5 m).
 - Je Frame kommt der Hund höchstens bis zum Ende seiner aktuellen Phase.
+- Boss-Hund (Plan LF-050, `docs/agents/plans/2027-01-01-trigger-und-boss-hund.md`): Er
+  bricht über ein Trigger-Feld herein (siehe „Ereignisfelder“) und erscheint wach, sofort
+  auf der Fährte (`Dog.appearAwake`, Phase `TRACKING`), auch ohne Sichtlinie. Art
+  `DogKind.boss()`, in Story-Leveln `RoundRules.boss`: gleiches Tempo wie der
+  Arcade-Hund (2 m/s), 8 bis 10 Treffer. Seine Silhouette zeigt nie einen Kopf
+  (`DogKind.headExposed` falsch), ein Krit ist also unmöglich: Jeder Treffer klingt als
+  Körpertreffer und zählt nicht als Kopfschuss. In der Statistik zählt er als Hund, im
+  niedlichen Modus ist er ein Welpe wie jeder andere.
 - Wirft ein Treffer ihn zurück, erklingt 0,3 s später an der Landestelle der Fall-Klang
   des Zombies (`Enemy.landingSound`, `enemies/zombie/fall.wav`). Zombies haben keinen.
 
