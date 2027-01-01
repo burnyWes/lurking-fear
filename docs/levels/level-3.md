@@ -46,7 +46,42 @@ Blick beim Start: Süden
 
 ## Erläuterungen
 
-1 = „Geschafft, ich bin im Erdgeschoss. Jetzt schleunigst zum Haupteingang und raus hier.“ - Dann piept 2. 
-2 = "Mist, der Haupteingang ist barrikatiert. Hier komme ich nicht raus. Im Keller gibt es noch eine Hintertür aber um in den Keller zu gelangen, benötige ich den Kellerschlüssel. Der sollte im Pförtnerbüro zu finden sein." - T fängt an zu piepen 
-3 = Trigger für Fenserklirren und Erscheinen des Hunde-Boss. der Trigger wird erst aktiv, nachdem der Tresor offen ist. 
+Zielkette: Feld 1 → Feld 2 → Tresor → Ausgang. Beim Start pingt nichts.
 
+- 1 = stilles Kettenfeld, Sackgasse direkt südlich des Starts.
+  - gruselig: „Geschafft, ich bin im Erdgeschoss. Jetzt schleunigst zum Haupteingang und
+    raus hier.“
+  - niedlich: „Geschafft, ich bin im Erdgeschoss. Jetzt schnell zum Haupteingang und raus
+    hier, bevor mich jemand verknuddelt.“
+  - Nach dem Ende der Ansage pingt Feld 2.
+- 2 = pingendes Kettenfeld am Haupteingang unter der Barrikade, pingt aus der Mitte
+  seiner beiden Kacheln.
+  - gruselig: „Mist, der Haupteingang ist verbarrikadiert. Hier komme ich nicht raus. Im
+    Keller gibt es noch eine Hintertür, aber dafür brauche ich den Kellerschlüssel. Der
+    sollte im Pförtnerbüro zu finden sein.“
+  - niedlich: „Mist, der Haupteingang ist mit Kuscheltieren zugestapelt. Hier komme ich
+    nicht raus. Im Keller gibt es noch eine Hintertür, aber dafür brauche ich den
+    Kellerschlüssel. Der sollte im Pförtnerbüro zu finden sein.“
+  - Danach pingt der Tresor `T` im Pförtnerbüro. Geöffnet sagt er „Darin liegt ein
+    Schlüssel.“, dann pingt der Ausgang.
+- 3 = Trigger-Feld quer durch die Halle (`EventField.trigger(3, ChainLink.SAFE)`). Es wird
+  erst scharf, wenn der Tresor offen ist. Dann klirrt das Südfenster an `H`, und 0,8 s
+  später bricht der Boss-Hund herein.
+- `E` ist hier die Tür zum Keller. Level 3 ist vorerst das letzte Level, der
+  Ergebnisbildschirm führt zurück ins Hauptmenü.
+
+Passwort: oben, rechts, unten, links.
+
+Startbildschirm „Level 3 — Das Erdgeschoss“:
+
+- gruselig: „Der zweite Fahrstuhl trägt dich ohne Zwischenfall nach unten. Mit einem Ruck
+  hält er, die Türen gleiten auf: Erdgeschoss. Es riecht nach verschüttetem Bier und
+  kaltem Rauch. Gestern Abend war unten in der Eingangshalle eine Party, du hast die Musik
+  bis in den 13. Stock gehört. Jetzt ist es still, bis auf ein Stöhnen, das von überall zu
+  kommen scheint. Die Gäste sind noch da.“
+- niedlich: „Der zweite Fahrstuhl trägt dich ohne Zwischenfall nach unten. Mit einem Ruck
+  hält er, die Türen gleiten auf: Erdgeschoss. Es duftet nach Zuckerwatte und Luftballons.
+  Gestern Abend war unten in der Eingangshalle eine Party, du hast die Musik bis in den
+  13. Stock gehört. Jetzt ist es still, bis auf ein zufriedenes Schnauben, das von überall
+  zu kommen scheint. Die Gäste sind noch da.“
+- danach in beiden Stimmungen: „Noch pingt nichts. Geh los, und du findest deinen Weg.“

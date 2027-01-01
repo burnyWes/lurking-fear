@@ -22,6 +22,8 @@ final class LevelBriefing {
   private static final String CARRIED_OVER =
       "Waffen und Gesundheit hast du aus Level 1 mitgenommen.";
   private static final String SECOND_LIFT = "Auch der zweite Fahrstuhl pingt alle drei Sekunden.";
+  private static final List<String> NOTHING_PINGS_YET =
+      List.of("Noch pingt nichts.", "Geh los, und du findest deinen Weg.");
 
   private final List<String> title;
   private final List<List<String>> sentencesByParagraph;
@@ -119,6 +121,7 @@ final class LevelBriefing {
         switch (storyLevel) {
           case ONE -> List.of(levelOne(mood), howToReachTheLift(controls));
           case TWO -> List.of(levelTwo(mood), carriedOver(story.arrival()));
+          case THREE -> List.of(levelThree(mood), NOTHING_PINGS_YET);
           case SAFE_TEST -> List.of(howToFindTheSafe(controls));
           case FIELD_TEST -> List.of(howToFindTheFields(controls));
           case OBSTACLE_TEST -> List.of(howToPassTheObstacles(controls));
@@ -135,6 +138,7 @@ final class LevelBriefing {
     return switch (storyLevel) {
       case ONE -> "Der 13. Stock";
       case TWO -> "Der 11. Stock";
+      case THREE -> "Das Erdgeschoss";
       case SAFE_TEST -> "Der Tresor";
       case FIELD_TEST -> "Die Felder";
       case OBSTACLE_TEST -> "Die Hindernisse";
@@ -255,6 +259,30 @@ final class LevelBriefing {
                   + " gibt es einen zweiten Fahrstuhl.",
               "Aus der Dunkelheit kommt ein zufriedenes Schnauben.",
               "Du bist nicht allein.");
+    };
+  }
+
+  private static List<String> levelThree(Mood mood) {
+    return switch (mood) {
+      case SCARY ->
+          List.of(
+              "Der zweite Fahrstuhl trägt dich ohne Zwischenfall nach unten.",
+              "Mit einem Ruck hält er, die Türen gleiten auf: Erdgeschoss.",
+              "Es riecht nach verschüttetem Bier und kaltem Rauch.",
+              "Gestern Abend war unten in der Eingangshalle eine Party, du hast die Musik bis in"
+                  + " den 13. Stock gehört.",
+              "Jetzt ist es still, bis auf ein Stöhnen, das von überall zu kommen scheint.",
+              "Die Gäste sind noch da.");
+      case CUTE ->
+          List.of(
+              "Der zweite Fahrstuhl trägt dich ohne Zwischenfall nach unten.",
+              "Mit einem Ruck hält er, die Türen gleiten auf: Erdgeschoss.",
+              "Es duftet nach Zuckerwatte und Luftballons.",
+              "Gestern Abend war unten in der Eingangshalle eine Party, du hast die Musik bis in"
+                  + " den 13. Stock gehört.",
+              "Jetzt ist es still, bis auf ein zufriedenes Schnauben, das von überall zu kommen"
+                  + " scheint.",
+              "Die Gäste sind noch da.");
     };
   }
 

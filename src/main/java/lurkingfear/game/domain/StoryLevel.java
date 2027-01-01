@@ -7,6 +7,7 @@ import java.util.Optional;
 public enum StoryLevel {
   ONE("Level 1"),
   TWO("Level 2"),
+  THREE("Level 3"),
   SAFE_TEST("Testlevel"),
   FIELD_TEST("Testlevel"),
   OBSTACLE_TEST("Testlevel"),
@@ -26,6 +27,7 @@ public enum StoryLevel {
     return switch (this) {
       case ONE -> Arena.storyLevelOne();
       case TWO -> Arena.storyLevelTwo();
+      case THREE -> Arena.storyLevelThree();
       case SAFE_TEST -> Arena.storySafeTest();
       case FIELD_TEST -> Arena.storyFieldTest();
       case OBSTACLE_TEST -> Arena.storyObstacleTest();
@@ -35,7 +37,7 @@ public enum StoryLevel {
 
   public CompassDirection startFacing() {
     return switch (this) {
-      case ONE, TWO -> CompassDirection.SOUTH;
+      case ONE, TWO, THREE -> CompassDirection.SOUTH;
       case SAFE_TEST, OBSTACLE_TEST, DOG_TEST -> CompassDirection.NORTH;
       case FIELD_TEST -> CompassDirection.EAST;
     };
@@ -44,7 +46,7 @@ public enum StoryLevel {
   public Optional<StoryLevel> next() {
     return switch (this) {
       case ONE -> Optional.of(TWO);
-      case TWO, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> Optional.empty();
+      case TWO, THREE, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> Optional.empty();
     };
   }
 
@@ -58,6 +60,13 @@ public enum StoryLevel {
                   PasswordStroke.UP,
                   PasswordStroke.RIGHT,
                   PasswordStroke.RIGHT));
+      case THREE ->
+          Optional.of(
+              StoryPassword.of(
+                  PasswordStroke.UP,
+                  PasswordStroke.RIGHT,
+                  PasswordStroke.DOWN,
+                  PasswordStroke.LEFT));
       case SAFE_TEST ->
           Optional.of(
               StoryPassword.of(
@@ -91,6 +100,11 @@ public enum StoryLevel {
               EventField.of(1, FieldKind.SILENT),
               EventField.of(2, FieldKind.HINT),
               EventField.of(3, FieldKind.PINGING));
+      case THREE ->
+          List.of(
+              EventField.of(1, FieldKind.SILENT),
+              EventField.of(2, FieldKind.PINGING),
+              EventField.trigger(3, ChainLink.SAFE));
       case DOG_TEST -> List.of(EventField.trigger(3, ChainLink.SAFE));
     };
   }
@@ -99,6 +113,7 @@ public enum StoryLevel {
     return switch (this) {
       case ONE, TWO, OBSTACLE_TEST -> List.of(ChainLink.EXIT);
       case SAFE_TEST, DOG_TEST -> List.of(ChainLink.SAFE, ChainLink.EXIT);
+      case THREE -> List.of(ChainLink.field(1), ChainLink.field(2), ChainLink.SAFE, ChainLink.EXIT);
       case FIELD_TEST -> List.of(ChainLink.field(1), ChainLink.field(3), ChainLink.EXIT);
     };
   }

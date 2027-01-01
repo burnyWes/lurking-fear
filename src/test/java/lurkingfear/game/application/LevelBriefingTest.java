@@ -29,6 +29,9 @@ class LevelBriefingTest {
       "Waffen und Gesundheit hast du aus Level 1 mitgenommen. Auch der zweite Fahrstuhl pingt"
           + " alle drei Sekunden.";
   private static final String LEVEL_TWO_PASSWORD = "Passwort: ← ↑ → →";
+  private static final String LEVEL_THREE_HINT =
+      "Noch pingt nichts. Geh los, und du findest deinen Weg.";
+  private static final String LEVEL_THREE_PASSWORD = "Passwort: ↑ → ↓ ←";
 
   @Test
   void the_scary_tutorial_shows_the_corridor_with_a_zombie() {
@@ -145,6 +148,47 @@ class LevelBriefingTest {
                 + " Du bist nicht allein.",
             CARRIED_OVER,
             LEVEL_TWO_PASSWORD);
+  }
+
+  @Test
+  void the_scary_level_three_tells_of_last_nights_party() {
+    LevelBriefing briefing =
+        LevelBriefing.of(
+            new PlayedLevel.Story(StoryLevel.THREE, StoryArrival.LOADED),
+            Mood.SCARY,
+            ControlScheme.TOUCH);
+
+    assertThat(briefing.heading()).isEqualTo("Level 3 — Das Erdgeschoss");
+    assertThat(briefing.paragraphs())
+        .containsExactly(
+            "Der zweite Fahrstuhl trägt dich ohne Zwischenfall nach unten. Mit einem Ruck hält"
+                + " er, die Türen gleiten auf: Erdgeschoss. Es riecht nach verschüttetem Bier"
+                + " und kaltem Rauch. Gestern Abend war unten in der Eingangshalle eine Party,"
+                + " du hast die Musik bis in den 13. Stock gehört. Jetzt ist es still, bis auf"
+                + " ein Stöhnen, das von überall zu kommen scheint. Die Gäste sind noch da.",
+            LEVEL_THREE_HINT,
+            LEVEL_THREE_PASSWORD);
+  }
+
+  @Test
+  void the_cute_level_three_tells_of_last_nights_party() {
+    LevelBriefing briefing =
+        LevelBriefing.of(
+            new PlayedLevel.Story(StoryLevel.THREE, StoryArrival.LOADED),
+            Mood.CUTE,
+            ControlScheme.TOUCH);
+
+    assertThat(briefing.heading()).isEqualTo("Level 3 — Das Erdgeschoss");
+    assertThat(briefing.paragraphs())
+        .containsExactly(
+            "Der zweite Fahrstuhl trägt dich ohne Zwischenfall nach unten. Mit einem Ruck hält"
+                + " er, die Türen gleiten auf: Erdgeschoss. Es duftet nach Zuckerwatte und"
+                + " Luftballons. Gestern Abend war unten in der Eingangshalle eine Party, du"
+                + " hast die Musik bis in den 13. Stock gehört. Jetzt ist es still, bis auf ein"
+                + " zufriedenes Schnauben, das von überall zu kommen scheint. Die Gäste sind"
+                + " noch da.",
+            LEVEL_THREE_HINT,
+            LEVEL_THREE_PASSWORD);
   }
 
   @Test

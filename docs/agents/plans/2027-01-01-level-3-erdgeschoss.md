@@ -41,7 +41,7 @@ Ereignisfeld-Planung (LF-049, LF-050).
   Vorher passiert dort nichts.
 - Am Ausgang endet das Level mit „Level 3 geschafft“. Es gibt kein Folgelevel, der
   Ergebnisbildschirm führt zurück ins Hauptmenü.
-- 16 Zombies, die schlafen, bis sie den Spieler sehen. 26 Fenster, 38 Neonröhren, keine
+- 16 Zombies, die schlafen, bis sie den Spieler sehen. 25 Fenster, 38 Neonröhren, keine
   Tropfstellen.
 - Alle Texte gibt es in einer gruseligen und einer niedlichen Fassung, Feldtexte in der
   Ich-Form, Startbildschirm in der Du-Form.
@@ -213,24 +213,24 @@ Level 3 ist vollständig spielbar und per Passwort erreichbar, aber noch nicht a
 angehängt. Die Tests kommen zuerst.
 
 **Aufgaben**:
-- [ ] `StoryLevelTest`: neue fehlschlagende Tests
+- [x] `StoryLevelTest`: neue fehlschlagende Tests
   - `level_three_starts_facing_south_and_leads_nowhere`
   - `the_password_up_right_down_left_unlocks_level_three`
   - `level_three_declares_its_fields_and_chain`: Felder 1 `SILENT`, 2 `PINGING`,
     3 `trigger(3, ChainLink.SAFE)`, Kette `field(1)`, `field(2)`, `SAFE`, `EXIT`.
-  - `level_three_has_twenty_six_windows_thirty_eight_neon_tubes_and_no_drip`
+  - `level_three_has_twenty_five_windows_thirty_eight_neon_tubes_and_no_drip`
   - `level_three_holds_sixteen_zombies` (`tilesMarked(TileMark.ZOMBIE)` o. ä.)
   - `level_three_breaks_the_dog_in_through_the_south_window_of_its_entrance`: nach dem
     Muster des Hunde-Testlevels (`StoryLevelTest.java:193`).
   - `every_level_can_be_set_up` deckt `THREE` mit ab.
   - `every_level_after_the_first_has_its_own_password` deckt `THREE` mit ab.
-- [ ] `StoryRoundTest` oder `TriggerRoundTest`: ein Durchlauf von Level 3 nach dem
+- [x] `StoryRoundTest` oder `TriggerRoundTest`: ein Durchlauf von Level 3 nach dem
   Muster der vorhandenen Ketten- und Triggertests.
   - Beim Start pingt nichts.
   - Nach Feld 1 pingt Feld 2.
   - Nach dem Tresor löst Feld 3 aus.
   - Auf dem Hinweg vor dem Tresor löst Feld 3 nicht aus.
-- [ ] `Arena`: `STORY_LEVEL_THREE` anlegen (aus der Positionierung erzeugt und gegen die
+- [x] `Arena`: `STORY_LEVEL_THREE` anlegen (aus der Positionierung erzeugt und gegen die
   Karte geprüft):
   ```java
   "        0Z0mmmm000000Z00000",
@@ -246,17 +246,17 @@ angehängt. Die Tests kommen zuerst.
   "0000Z0mm0000000000   000000",
   "0sss000000000H0000   0000Z0"
   ```
-- [ ] `Arena`: `STORY_LEVEL_THREE_FIXTURES` mit 26 Fenstern und 38 Neonröhren anlegen
+- [x] `Arena`: `STORY_LEVEL_THREE_FIXTURES` mit 25 Fenstern und 38 Neonröhren anlegen
   - Nord an Zeile 11: Spalten 9, 10, 12, 13, 15, 16, 19, 22, 25
   - Süd an Zeile 0: Spalten 1, 4, 7, 10, 12, 13, 15, 22, 25
-  - West an Spalte 0: Zeilen 1, 4, 7, 10
+  - West an Spalte 0: Zeilen 1, 4, 7 (die Karte zeigt an Zeile 10 kein Fenster)
   - Ost an Spalte 26: Zeilen 1, 4, 7, 10
   - Neonröhren: (1,2), (1,3), (1,5), (1,6), (1,8), (1,9), (2,1), (3,1), (5,0), (5,3),
     (5,6), (7,5), (10,5), (11,4), (11,6), (12,3), (12,7), (12,10), (13,3), (13,7),
     (13,10), (14,4), (14,6), (15,5), (18,10), (20,4), (20,10), (21,1), (21,10), (23,1),
     (23,10), (24,1), (24,10), (25,2), (25,3), (25,5), (25,6), (25,9)
-- [ ] `Arena.storyLevelThree()`: `drawn(STORY_LEVEL_THREE).withFixtures(STORY_LEVEL_THREE_FIXTURES)`
-- [ ] `StoryLevel`: Wert `THREE("Level 3")` nach `TWO` einfügen, dazu in jedem `switch`:
+- [x] `Arena.storyLevelThree()`: `drawn(STORY_LEVEL_THREE).withFixtures(STORY_LEVEL_THREE_FIXTURES)`
+- [x] `StoryLevel`: Wert `THREE("Level 3")` nach `TWO` einfügen, dazu in jedem `switch`:
   - `arena()`: `Arena.storyLevelThree()`
   - `startFacing()`: `SOUTH`
   - `next()`: leer
@@ -264,7 +264,7 @@ angehängt. Die Tests kommen zuerst.
   - `fields()`: `EventField.of(1, SILENT)`, `EventField.of(2, PINGING)`,
     `EventField.trigger(3, ChainLink.SAFE)`
   - `goalChain()`: `field(1), field(2), SAFE, EXIT`
-- [ ] `SpokenFields`: Fall `THREE` mit Texten (Test in der Art vorhandener Feldtext-Tests)
+- [x] `SpokenFields`: Fall `THREE` mit Texten (Test in der Art vorhandener Feldtext-Tests)
   - Feld 1, gruselig: „Geschafft, ich bin im Erdgeschoss. Jetzt schleunigst zum
     Haupteingang und raus hier.“
   - Feld 1, niedlich: „Geschafft, ich bin im Erdgeschoss. Jetzt schnell zum
@@ -275,10 +275,10 @@ angehängt. Die Tests kommen zuerst.
   - Feld 2, niedlich: „Mist, der Haupteingang ist mit Kuscheltieren zugestapelt. Hier
     komme ich nicht raus. Im Keller gibt es noch eine Hintertür, aber dafür brauche ich
     den Kellerschlüssel. Der sollte im Pförtnerbüro zu finden sein.“
-- [ ] `LevelBriefingTest`: neue fehlschlagende Tests für die Überschrift
+- [x] `LevelBriefingTest`: neue fehlschlagende Tests für die Überschrift
   „Level 3 — Das Erdgeschoss“, beide Stimmungen, den Hinweis und das Passwort
   „Passwort: ↑ → ↓ ←“, jeweils geladen (`StoryArrival.LOADED`).
-- [ ] `LevelBriefing`: Untertitel „Das Erdgeschoss“ und der Startbildschirm für `THREE`
+- [x] `LevelBriefing`: Untertitel „Das Erdgeschoss“ und der Startbildschirm für `THREE`
   - Absatz 1, gruselig: „Der zweite Fahrstuhl trägt dich ohne Zwischenfall nach unten.
     Mit einem Ruck hält er, die Türen gleiten auf: Erdgeschoss. Es riecht nach
     verschüttetem Bier und kaltem Rauch. Gestern Abend war unten in der Eingangshalle
@@ -292,22 +292,22 @@ angehängt. Die Tests kommen zuerst.
     da.“
   - Absatz 2 für beide Stimmungen: „Noch pingt nichts. Geh los, und du findest deinen
     Weg.“ Den Satz zum Mitnehmen aus Level 2 ergänzt Phase 3.
-- [ ] Alle übrigen `switch`-Ausdrücke über `StoryLevel` im Code um `THREE` ergänzen, die
+- [x] Alle übrigen `switch`-Ausdrücke über `StoryLevel` im Code um `THREE` ergänzen, die
   der Compiler meldet, etwa in `SpokenFields` und `LevelBriefing`.
-- [ ] `docs/levels/level-3.md`, Erläuterungen: endgültige Texte in beiden Stimmungen,
+- [x] `docs/levels/level-3.md`, Erläuterungen: endgültige Texte in beiden Stimmungen,
   Zielkette, Trigger (`EventField.trigger(3, ChainLink.SAFE)`), Passwort, Startbildschirm,
   `E` als Kellertür und der Hinweis, dass Level 3 vorerst das letzte Level ist.
-- [ ] `docs/levels/legende.md`: Zeile `level-3.md` → `Arena.storyLevelThree()` in der
+- [x] `docs/levels/legende.md`: Zeile `level-3.md` → `Arena.storyLevelThree()` in der
   Quellentabelle ergänzen. `E` wird zu „Ausgang (Fahrstuhl oder Tür)“.
 
 **Automatisierte Verifikation**:
-- [ ] Die neuen Tests in `StoryLevelTest`, `LevelBriefingTest`, im Rundentest und der
+- [x] Die neuen Tests in `StoryLevelTest`, `LevelBriefingTest`, im Rundentest und der
   Feldtext-Test laufen grün.
-- [ ] `every_level_can_be_set_up` läuft mit `THREE` grün. Damit baut die Karte samt
+- [x] `every_level_can_be_set_up` läuft mit `THREE` grün. Damit baut die Karte samt
   aller Fenster hinter Hindernissen.
-- [ ] `gradlew test` läuft grün.
-- [ ] `gradlew check -x test` läuft grün.
-- [ ] `gradlew build` läuft durch (TeaVM-Ausgabe).
+- [x] `gradlew test` läuft grün.
+- [x] `gradlew check -x test` läuft grün.
+- [x] `gradlew build` läuft durch (TeaVM-Ausgabe).
 
 **Manuelle Verifikation**:
 - [ ] Im Browser „Spiel laden“ mit oben, rechts, unten, links öffnen. Der
@@ -361,6 +361,18 @@ Level 3 schließt an Level 2 an. Die Tests kommen zuerst.
 - [ ] Munition und Gesundheit aus Level 2 sind in Level 3 tatsächlich vorhanden.
 
 ## Notizen zur Umsetzung
+
+- Fenster: Das Layout in `level-3.md` zeigt an der Westwand nur die Zeilen 1, 4 und 7.
+  Auf Rückfrage gilt die Karte, Level 3 hat also 25 Fenster statt 26.
+- Sicht auf Fenster: `justBeforeTheWindow` landet bei einem Fenster hinter `m` in der
+  Regalkachel, und `canSee` meldet einen Punkt in einem Hindernis als sichtbar, sobald
+  der Blick an dessen Kachel endet. `windowsInSightOf` schließt deshalb ausdrücklich
+  Fenster aus, deren Raumseite die Sicht versperrt.
+- Rundentest: `LevelThreeRoundTest` prüft den Start ohne Ping, Feld 1 beim ersten
+  Schritt nach Süden, den Ping von Feld 2 und die Verdrahtung des Triggers (scharf nach
+  dem Tresor, Südfenster an `H`). Einen vollständigen Lauf durch die Halle mit 16
+  Zombies gibt es nicht; das Verhalten vor und nach dem Tresor deckt `TriggerRoundTest`
+  allgemein ab.
 
 ## Verweise
 

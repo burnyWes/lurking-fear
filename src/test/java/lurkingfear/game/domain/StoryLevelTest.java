@@ -190,6 +190,64 @@ class StoryLevelTest {
   }
 
   @Test
+  void level_three_starts_facing_south_and_leads_nowhere() {
+    assertThat(StoryLevel.THREE.title()).isEqualTo("Level 3");
+    assertThat(StoryLevel.THREE.arena()).isEqualTo(Arena.storyLevelThree());
+    assertThat(StoryLevel.THREE.startFacing()).isEqualTo(CompassDirection.SOUTH);
+    assertThat(StoryLevel.THREE.next()).isEmpty();
+  }
+
+  @Test
+  void the_password_up_right_down_left_unlocks_level_three() {
+    assertThat(
+            StoryLevel.unlockedBy(
+                StoryPassword.of(
+                    PasswordStroke.UP,
+                    PasswordStroke.RIGHT,
+                    PasswordStroke.DOWN,
+                    PasswordStroke.LEFT)))
+        .contains(StoryLevel.THREE);
+  }
+
+  @Test
+  void level_three_declares_its_fields_and_chain() {
+    assertThat(StoryLevel.THREE.fields())
+        .containsExactly(
+            EventField.of(1, FieldKind.SILENT),
+            EventField.of(2, FieldKind.PINGING),
+            EventField.trigger(3, ChainLink.SAFE));
+    assertThat(StoryLevel.THREE.goalChain())
+        .containsExactly(ChainLink.field(1), ChainLink.field(2), ChainLink.SAFE, ChainLink.EXIT);
+  }
+
+  @Test
+  void level_three_has_twenty_five_windows_thirty_eight_neon_tubes_and_no_drip() {
+    List<Fixture> fixtures = Arena.storyLevelThree().fixtures();
+
+    assertThat(fixtures).filteredOn(fixture -> fixture.kind() == FixtureKind.WINDOW).hasSize(25);
+    assertThat(fixtures).filteredOn(fixture -> fixture.kind() == FixtureKind.NEON_TUBE).hasSize(38);
+    assertThat(fixtures).noneMatch(fixture -> fixture.kind() == FixtureKind.DRIP);
+  }
+
+  @Test
+  void level_three_holds_sixteen_zombies() {
+    assertThat(Arena.storyLevelThree().tilesMarked(TileMark.ZOMBIE)).hasSize(16);
+  }
+
+  @Test
+  void level_three_breaks_the_dog_in_through_the_south_window_of_its_entrance() {
+    Arena arena = Arena.storyLevelThree();
+
+    assertThat(arena.tileMarked(TileMark.DOG_ENTRANCE)).isEqualTo(new Tile(13, 0));
+    assertThat(arena.windowAt(new Tile(13, 0)))
+        .contains(Fixture.window(new Tile(13, 0), WallFace.Side.SOUTH));
+    assertThat(arena.fieldTiles(FieldNumber.of(3))).hasSize(10);
+    assertThat(arena.tileMarked(TileMark.PLAYER)).isEqualTo(new Tile(20, 7));
+    assertThat(arena.tileMarked(TileMark.SAFE)).isEqualTo(new Tile(5, 7));
+    assertThat(arena.tileMarked(TileMark.EXIT)).isEqualTo(new Tile(0, 10));
+  }
+
+  @Test
   void the_dog_test_breaks_the_dog_in_through_the_south_window_of_its_entrance() {
     Arena arena = Arena.storyDogTest();
 

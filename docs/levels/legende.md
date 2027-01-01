@@ -51,7 +51,7 @@ zum Beispiel eine Neonröhre über einem Zombie.
   Platzieren der Gegner sieht, wo sie stehen.
 - `P` — Spieler (Start in der Kachelmitte)
 - `Z` — Zombie
-- `E` — Ausgang (Fahrstuhl)
+- `E` — Ausgang (Fahrstuhl oder Tür)
 - `T` — Tresor
 - `H` — Einstieg des Boss-Hundes, Boden. Höchstens einmal je Level, nur zusammen mit einem
   Trigger-Feld. An einer Kante dieser Kachel muss im Layout ein Fenster hängen: Dort
@@ -123,6 +123,7 @@ ist. Wer nach dem Start geradeaus läuft, läuft in diese Richtung.
 | `arcade.md`    | `Arena.arcade()`, `RoundRules.arcade()`        |
 | `level-1.md`   | `Arena.storyLevelOne()`                        |
 | `level-2.md`   | `Arena.storyLevelTwo()`                        |
+| `level-3.md`   | `Arena.storyLevelThree()`                      |
 | `safe-test.md` | `Arena.storySafeTest()`                        |
 | `field-test.md`| `Arena.storyFieldTest()`                       |
 | `obstacle-test.md` | `Arena.storyObstacleTest()`                |

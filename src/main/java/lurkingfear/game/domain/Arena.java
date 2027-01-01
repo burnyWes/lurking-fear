@@ -95,6 +95,85 @@ public final class Arena {
           Fixture.drip(new Tile(11, 6)),
           Fixture.drip(new Tile(2, 4)),
           Fixture.drip(new Tile(2, 1)));
+  private static final List<String> STORY_LEVEL_THREE =
+      List.of(
+          "        0Z0mmmm000000Z00000",
+          "E       00002200000000Z0000",
+          "00      000000Z000       00",
+          "m0      00 0000 00       s0",
+          "m0  sT0 0000000Z00  P    mZ",
+          "m0  sZ0 0000000000  1    00",
+          "00  00000Z00000000  0    0m",
+          "Z0      3333333333  00   Z0",
+          "m0  Z0  000Z000000   0   00",
+          "00   0  00 000Z 00   0   0Z",
+          "0000Z0mm0000000000   000000",
+          "0sss000000000H0000   0000Z0");
+  private static final List<Fixture> STORY_LEVEL_THREE_FIXTURES =
+      List.of(
+          Fixture.window(new Tile(9, 11), WallFace.Side.NORTH),
+          Fixture.window(new Tile(10, 11), WallFace.Side.NORTH),
+          Fixture.window(new Tile(12, 11), WallFace.Side.NORTH),
+          Fixture.window(new Tile(13, 11), WallFace.Side.NORTH),
+          Fixture.window(new Tile(15, 11), WallFace.Side.NORTH),
+          Fixture.window(new Tile(16, 11), WallFace.Side.NORTH),
+          Fixture.window(new Tile(19, 11), WallFace.Side.NORTH),
+          Fixture.window(new Tile(22, 11), WallFace.Side.NORTH),
+          Fixture.window(new Tile(25, 11), WallFace.Side.NORTH),
+          Fixture.window(new Tile(1, 0), WallFace.Side.SOUTH),
+          Fixture.window(new Tile(4, 0), WallFace.Side.SOUTH),
+          Fixture.window(new Tile(7, 0), WallFace.Side.SOUTH),
+          Fixture.window(new Tile(10, 0), WallFace.Side.SOUTH),
+          Fixture.window(new Tile(12, 0), WallFace.Side.SOUTH),
+          Fixture.window(new Tile(13, 0), WallFace.Side.SOUTH),
+          Fixture.window(new Tile(15, 0), WallFace.Side.SOUTH),
+          Fixture.window(new Tile(22, 0), WallFace.Side.SOUTH),
+          Fixture.window(new Tile(25, 0), WallFace.Side.SOUTH),
+          Fixture.window(new Tile(0, 1), WallFace.Side.WEST),
+          Fixture.window(new Tile(0, 4), WallFace.Side.WEST),
+          Fixture.window(new Tile(0, 7), WallFace.Side.WEST),
+          Fixture.window(new Tile(26, 1), WallFace.Side.EAST),
+          Fixture.window(new Tile(26, 4), WallFace.Side.EAST),
+          Fixture.window(new Tile(26, 7), WallFace.Side.EAST),
+          Fixture.window(new Tile(26, 10), WallFace.Side.EAST),
+          Fixture.neonTube(new Tile(1, 2)),
+          Fixture.neonTube(new Tile(1, 3)),
+          Fixture.neonTube(new Tile(1, 5)),
+          Fixture.neonTube(new Tile(1, 6)),
+          Fixture.neonTube(new Tile(1, 8)),
+          Fixture.neonTube(new Tile(1, 9)),
+          Fixture.neonTube(new Tile(2, 1)),
+          Fixture.neonTube(new Tile(3, 1)),
+          Fixture.neonTube(new Tile(5, 0)),
+          Fixture.neonTube(new Tile(5, 3)),
+          Fixture.neonTube(new Tile(5, 6)),
+          Fixture.neonTube(new Tile(7, 5)),
+          Fixture.neonTube(new Tile(10, 5)),
+          Fixture.neonTube(new Tile(11, 4)),
+          Fixture.neonTube(new Tile(11, 6)),
+          Fixture.neonTube(new Tile(12, 3)),
+          Fixture.neonTube(new Tile(12, 7)),
+          Fixture.neonTube(new Tile(12, 10)),
+          Fixture.neonTube(new Tile(13, 3)),
+          Fixture.neonTube(new Tile(13, 7)),
+          Fixture.neonTube(new Tile(13, 10)),
+          Fixture.neonTube(new Tile(14, 4)),
+          Fixture.neonTube(new Tile(14, 6)),
+          Fixture.neonTube(new Tile(15, 5)),
+          Fixture.neonTube(new Tile(18, 10)),
+          Fixture.neonTube(new Tile(20, 4)),
+          Fixture.neonTube(new Tile(20, 10)),
+          Fixture.neonTube(new Tile(21, 1)),
+          Fixture.neonTube(new Tile(21, 10)),
+          Fixture.neonTube(new Tile(23, 1)),
+          Fixture.neonTube(new Tile(23, 10)),
+          Fixture.neonTube(new Tile(24, 1)),
+          Fixture.neonTube(new Tile(24, 10)),
+          Fixture.neonTube(new Tile(25, 2)),
+          Fixture.neonTube(new Tile(25, 3)),
+          Fixture.neonTube(new Tile(25, 5)),
+          Fixture.neonTube(new Tile(25, 6)),
+          Fixture.neonTube(new Tile(25, 9)));
   private static final List<String> STORY_SAFE_TEST = List.of("T000E", "0   0", "P   0");
   private static final List<String> STORY_FIELD_TEST =
       List.of("E0033", "    0", "    0", "    0", "P1200");
@@ -207,6 +286,10 @@ public final class Arena {
 
   public static Arena storyLevelTwo() {
     return drawn(STORY_LEVEL_TWO).withFixtures(STORY_LEVEL_TWO_FIXTURES);
+  }
+
+  public static Arena storyLevelThree() {
+    return drawn(STORY_LEVEL_THREE).withFixtures(STORY_LEVEL_THREE_FIXTURES);
   }
 
   public static Arena storySafeTest() {
