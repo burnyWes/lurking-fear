@@ -253,3 +253,16 @@ m Musik für Startscreens ändern.
 m Hindernisschemen im Spiel zusätzlich zur Höhe farblich unterscheiden (z. B. Türkis für m, Grün für s).
 m Hindernisse (s, m) auch im Zufallsmodus, als eigener Plan nach den Hindernissen im Storymodus.
 - Regen an den Fenstern etwas lauter.
+- Items durch Swipe nach oben an Hindernissen einsammeln.
+- Klären, wie Health benutzt und angezeigt wird.
+- Wenn die Waffe leer ist und keine Ersatzmunition mehr da ist, auch das Waffen-Icon rot zeichnen.
+- Räume auf der Karte rot markieren, wenn dort noch Items liegen; klären, wie.
+- Wie die rote Markierung der Räume auf der Karte akustisch anzeigen?
+- Farben in anderen Levels ändern?, z. B. graue Wände im Keller, grauer Himmel auf der Straße.
+- Straßenlevel mit Horde am Ende, sodass man ins nächste Gebäude rennen muss.
+- Actionsequenzen mit anderer Musik untermalen.
+- Beim Laufen gegen Hindernisse sagen, was es ist: "Ein Tisch", "Ein Schrank" etc.
+- Kellerlevel mit Küche und langem Tresen mit Zombies dahinter.
+- Erkundung pro Level in % im Endscreen des Levels anzeigen.
+- Die grafischen Fenster nach oben hin größer machen.
+- Auch am Fenster etwas sagen, wenn nach oben geswipt wird, z. B. "Ein Fenster, es regnet stark."
