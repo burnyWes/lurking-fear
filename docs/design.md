@@ -327,8 +327,8 @@ Hindernisse“ (`docs/levels/obstacle-test.md`, Passwort hoch, hoch, runter, run
   `PageEffects` setzt `top`).
 - Karte: Hindernisse werden wie Boden aufgedeckt, sobald man daneben steht, aber getrennt
   geführt (`ExploredMap.obstacles`, `MapPicture.obstacles`). Der Erkundungsanteil zählt
-  nur Boden. Ein Hindernis erscheint als gefülltes Quadrat in `--map-obstacle` (`#081550`,
-  invertiert das Komplement `#f7eaaf`) mit einem Bodenrand von 15 % der Kachel, `s` und
+  nur Boden. Ein Hindernis erscheint als gefülltes Quadrat in `--map-obstacle` (`#040b2c`,
+  invertiert das Komplement `#fbf4d3`) mit einem Bodenrand von 15 % der Kachel, `s` und
   `m` gleich. Zwischen Boden und Hindernis gibt es keine Wandlinie, zwischen Hindernis und
   Wand schon.
 - Umgebungsbeschreibung: Je Richtung zählt das Nächste, was den Weg versperrt

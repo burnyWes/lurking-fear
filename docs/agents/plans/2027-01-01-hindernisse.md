@@ -5,7 +5,7 @@ branch: main
 story: LF-049
 topic: "Hindernisse: kleine (s) und mittlere (m) Hindernisse im Level, im Klang, im Bild und auf der Karte"
 tags: [plan, story, arena, round, enemies, audio, display, map, surroundings, docs]
-status: in-progress
+status: done
 ---
 
 # PLAN: LF-049 — Hindernisse
@@ -422,20 +422,25 @@ Abhängigkeiten: Phase 1
 - [x] `gradlew build`
 
 **Manuelle Verifikation** (nach Phase 3, auf dem Handy im Testlevel „Die Hindernisse“):
-- [ ] Kiste, Regal und Außenwand klingen unterscheidbar. Die Kiste summt am höchsten.
+- [x] Kiste, Regal und Außenwand klingen unterscheidbar. Die Kiste summt am höchsten.
   Die Frequenzen gegebenenfalls nachstimmen.
-- [ ] Die Schemen von Kiste und Regal sind niedriger als die der Wand, die Kiste am
+- [x] Die Schemen von Kiste und Regal sind niedriger als die der Wand, die Kiste am
   niedrigsten.
-- [ ] Der Zombie hinter der Kiste wacht sofort auf, läuft außen herum und lässt sich über
+- [x] Der Zombie hinter der Kiste wacht sofort auf, läuft außen herum und lässt sich über
   die Kiste hinweg erschießen.
-- [ ] Der Zombie hinter dem Regal schläft, sein Stöhnen klingt gedämpft, und ein Schuss
+- [x] Der Zombie hinter dem Regal schläft, sein Stöhnen klingt gedämpft, und ein Schuss
   auf das Regal schlägt dort ein.
-- [ ] Auf der Karte erscheinen beide Hindernisse als dunkelblaue Quadrate ohne
+- [x] Auf der Karte erscheinen beide Hindernisse als dunkelblaue Quadrate ohne
   Wandlinien, auch invertiert.
-- [ ] Die Umgebungsbeschreibung nennt „Niedriges Hindernis“ bzw. „Hohes Hindernis“.
-- [ ] Level 1, Level 2 und die übrigen Testlevel spielen sich wie vorher.
+- [x] Die Umgebungsbeschreibung nennt „Niedriges Hindernis“ bzw. „Hohes Hindernis“.
+- [x] Level 1, Level 2 und die übrigen Testlevel spielen sich wie vorher.
 
 ## Notizen zur Umsetzung
+
+- `--map-obstacle` nach der Prüfung auf dem Handy dunkler gestellt: normal `#040b2c`,
+  invertiert `#fbf4d3`.
+- `Arena.edgeSpotFacing` nutzt den Laufstrahl, damit ein Spawn-Punkt nie in einem
+  Hindernis landet.
 
 ## Verweise
 

@@ -43,7 +43,7 @@ class PagePaletteTest {
                 Map.entry("--accent", "a0102a"),
                 Map.entry("--button-frame", "ff2040"),
                 Map.entry("--map-floor", "102aa0"),
-                Map.entry("--map-obstacle", "081550"),
+                Map.entry("--map-obstacle", "040b2c"),
                 Map.entry("--map-wall", "ffffff"),
                 Map.entry("--map-player", "80ff80"),
                 Map.entry("--map-exit-blink", "ffffff"),
