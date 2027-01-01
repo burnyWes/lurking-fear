@@ -44,6 +44,7 @@ class PagePaletteTest {
                 Map.entry("--button-frame", "ff2040"),
                 Map.entry("--map-floor", "102aa0"),
                 Map.entry("--map-obstacle", "040b2c"),
+                Map.entry("--map-find", "6e0c1c"),
                 Map.entry("--map-wall", "ffffff"),
                 Map.entry("--map-player", "80ff80"),
                 Map.entry("--map-exit-blink", "ffffff"),

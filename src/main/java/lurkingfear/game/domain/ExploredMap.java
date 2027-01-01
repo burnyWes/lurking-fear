@@ -90,15 +90,35 @@ public final class ExploredMap {
   }
 
   public MapPicture picture(Position player, Angle facing, MapView view, Set<Tile> goal) {
+    return picture(player, facing, view, goal, List.of());
+  }
+
+  public MapPicture picture(
+      Position player, Angle facing, MapView view, Set<Tile> goal, List<Set<Tile>> findAreas) {
+    Set<Tile> shownFindAreas = new HashSet<>();
+    revealedOf(findAreas).forEach(shownFindAreas::addAll);
     return new MapPicture(
         revealedFloor(),
         obstacles(),
         wallLines(),
         revealedExit(),
         revealedOf(goal),
+        shownFindAreas,
         player,
         facing,
         view);
+  }
+
+  public List<Set<Tile>> revealedOf(List<Set<Tile>> areas) {
+    Set<Tile> known = revealedFloorAndObstacles();
+    return areas.stream()
+        .map(area -> {
+          Set<Tile> seen = new HashSet<>(area);
+          seen.retainAll(known);
+          return Set.copyOf(seen);
+        })
+        .filter(seen -> !seen.isEmpty())
+        .toList();
   }
 
   public Surroundings surroundingsOf(Position player, Angle facing, DirectionStyle style) {

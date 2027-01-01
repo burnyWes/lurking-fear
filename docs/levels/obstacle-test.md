@@ -9,7 +9,7 @@
   0 0 0 0 0 0 0
   0 0 s 0 m 0 0
   0 0 0 0 0 0 0
-  0 0 0 0 0 0 0
+  0 0 0 0 0 0 0 F
 ```
 
 -------------------
@@ -42,3 +42,5 @@ keinem anderen Level. Die Zielkette ist nur der Ausgang, es gibt keine Ereignisf
 - Prüfen lassen sich außerdem: das höher gestimmte Summen (die Kiste am höchsten), die
   niedrigeren Schemen, der Anstoß beim Laufen gegen ein Hindernis, die Karte und die
   Umgebungsbeschreibung („Niedriges Hindernis“, „Hohes Hindernis“).
+- Das Fenster an der Ostwand neben (6, 0) dient zum Prüfen des Untersuchens: Vor Kiste,
+  Regal und Fenster sagt der Wisch nach oben die Standardtexte von Level 2.

@@ -109,6 +109,10 @@ final class SoundFiles {
       case DRIP_2 -> "ambience/drip-02.wav";
       case DRIP_3 -> "ambience/drip-03.wav";
       case DRIP_4 -> "ambience/drip-04.wav";
+      case PICKUP_PISTOL_ROUNDS -> "items/pistol-rounds.wav";
+      case PICKUP_SHOTGUN_SHELLS -> "items/shotgun-shells.wav";
+      case PICKUP_MEDIKIT -> "items/medikit.wav";
+      case PICKUP_SHOTGUN -> "weapons/shotgun/switch.wav";
     };
   }
 

@@ -43,3 +43,14 @@
 ```
 
 Blick beim Start: Süden
+
+-------------------
+
+## Erläuterungen
+
+Untersuchen (Standardtexte, auch für alle Testlevel):
+
+- `s`: gruselig „Eine Kiste.“, niedlich „Eine Kiste voller Luftballons.“
+- `m`: gruselig „Ein Regal voller Kartons.“, niedlich „Ein Regal voller Kuscheltierkartons.“
+- Fenster: gruselig „Ein Fenster. Es regnet stark.“, niedlich „Ein Fenster. Es regnet
+  stark, aber irgendwo leuchtet ein Regenbogen.“

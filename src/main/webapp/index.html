@@ -19,6 +19,7 @@
       --button-frame: #ff2040;
       --map-floor: #102aa0;
       --map-obstacle: #040b2c;
+      --map-find: #6e0c1c;
       --map-wall: #ffffff;
       --map-player: #80ff80;
       --map-exit-blink: #ffffff;
@@ -32,6 +33,7 @@
       --button-frame: #00dfbf;
       --map-floor: #efd55f;
       --map-obstacle: #fbf4d3;
+      --map-find: #91f3e3;
       --map-wall: #000000;
       --map-player: #7f007f;
       --map-exit-blink: #000000;
@@ -113,6 +115,7 @@
     @keyframes reloading { from { opacity: 1; } to { opacity: 0.25; } }
     .weapon { height: 1em; background: var(--ink); mask: center / contain no-repeat; -webkit-mask: center / contain no-repeat; }
     .weapon.pistol { aspect-ratio: 1; mask-image: url('images/beretta.png'); -webkit-mask-image: url('images/beretta.png'); }
+    .weapon.empty { background: var(--accent); }
     .weapon.shotgun { aspect-ratio: 19 / 7; mask-image: url('images/shotgun.png'); -webkit-mask-image: url('images/shotgun.png'); }
     #surface * { pointer-events: none; }
     #surface > .effect { position: absolute; inset: 0; grid-area: auto; pointer-events: none; opacity: 0; }
@@ -162,7 +165,7 @@
     <div id="record-frame" hidden></div>
     <div id="ammo" class="hud" hidden>
       <span id="weapon" class="weapon"></span>
-      <span id="rounds"></span><span class="hud-separator"> / ∞</span>
+      <span id="rounds"></span><span id="reserve" class="hud-separator"> / ∞</span>
     </div>
     <div id="content"></div>
     <div id="footer">

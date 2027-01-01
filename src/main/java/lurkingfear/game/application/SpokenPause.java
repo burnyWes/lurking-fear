@@ -50,6 +50,15 @@ final class SpokenPause {
     return withMap ? continuing.then(HOW_TO_EXPLORE_THE_MAP_BY_KEYS) : continuing;
   }
 
+  static Announcement findAreas(int count) {
+    return new Announcement(
+        switch (count) {
+          case 0 -> "Hier liegt nichts mehr.";
+          case 1 -> "In einem Bereich liegt noch etwas.";
+          default -> "In " + count + " Bereichen liegt noch etwas.";
+        });
+  }
+
   static Announcement howToRepeatTheHint(ControlScheme controls) {
     return new Announcement(
         controls.either(

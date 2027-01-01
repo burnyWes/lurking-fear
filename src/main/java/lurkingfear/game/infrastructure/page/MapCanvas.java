@@ -71,6 +71,7 @@ final class MapCanvas {
     context.setFillStyle(colorOf("--surface"));
     context.fillRect(0, 0, width, height);
     drawFloor(context, picture, projection);
+    drawFindAreas(context, picture, projection);
     drawObstacles(context, picture, projection);
     drawExit(context, picture, projection);
     drawGoal(context, picture, projection);
@@ -82,12 +83,17 @@ final class MapCanvas {
       CanvasRenderingContext2D context, MapPicture picture, Projection projection) {
     context.setFillStyle(colorOf("--map-floor"));
     picture.floor().forEach(tile -> fillTile(context, tile, projection));
+    picture.obstacles().forEach(tile -> fillTile(context, tile, projection));
+  }
+
+  private static void drawFindAreas(
+      CanvasRenderingContext2D context, MapPicture picture, Projection projection) {
+    context.setFillStyle(colorOf("--map-find"));
+    picture.findAreas().forEach(tile -> fillTile(context, tile, projection));
   }
 
   private static void drawObstacles(
       CanvasRenderingContext2D context, MapPicture picture, Projection projection) {
-    context.setFillStyle(colorOf("--map-floor"));
-    picture.obstacles().forEach(tile -> fillTile(context, tile, projection));
     context.setFillStyle(colorOf("--map-obstacle"));
     double margin = OBSTACLE_MARGIN_SHARE_OF_TILE * projection.pixelsPerTile();
     picture

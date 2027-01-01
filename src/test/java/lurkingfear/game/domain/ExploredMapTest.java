@@ -202,4 +202,30 @@ class ExploredMapTest {
 
     assertThat(place).isEqualTo(new Place.Room(Optional.of(new RoomSize(3, 3)), List.of()));
   }
+
+  @Test
+  void the_picture_shows_only_the_revealed_tiles_of_the_find_areas() {
+    ExploredMap map = new ExploredMap(Arena.drawn(List.of("000000")), Optional.empty());
+    map.reveal(new Tile(0, 0));
+
+    MapPicture picture =
+        map.picture(
+            new Position(0.5, 0.5),
+            new Angle(90),
+            MapView.standard(),
+            Set.of(),
+            List.of(Set.of(new Tile(1, 0), new Tile(2, 0)), Set.of(new Tile(4, 0))));
+
+    assertThat(picture.findAreas()).containsExactly(new Tile(1, 0));
+  }
+
+  @Test
+  void counts_only_find_areas_revealed_at_least_in_part() {
+    ExploredMap map = new ExploredMap(Arena.drawn(List.of("000000")), Optional.empty());
+    map.reveal(new Tile(0, 0));
+
+    assertThat(
+            map.revealedOf(List.of(Set.of(new Tile(1, 0), new Tile(2, 0)), Set.of(new Tile(4, 0)))))
+        .containsExactly(Set.of(new Tile(1, 0)));
+  }
 }

@@ -44,9 +44,43 @@ Blick beim Start: Süden
 
 -------------------
 
+## Fundorte
+
+```
+                  0 0 0 m m m m 0 0 0 0 0 0 0 0 0 0 0 0
+  0               0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+  0 0             0 0 0 0 0 0 0 0 0 0               0 0
+  m 0             0 0   0 0 0 0   0 0               s 0
+  m 0     a 0 0   0 0 0 0 0 0 0 0 0 0     0         m 0
+  m 0     a 0 0   0 0 0 0 0 0 0 0 0 0     0         0 0
+  0 0     0 0 0 0 0 0 0 0 0 0 0 0 0 0     0         0 m
+  0 0             0 0 0 0 0 0 0 0 0 0     0 0       0 0
+  m 0     0 0     0 0 0 0 0 0 0 0 0 0       0       0 0
+  0 0       0     0 0   0 0 0 0   0 0       0       0 0
+  0 0 0 0 0 0 m m 0 0 0 0 0 0 0 0 0 0       0 0 0 0 0 0
+  0 s s s 0 0 0 0 0 0 0 0 0 0 0 0 0 0       0 0 0 0 0 0
+```
+
+- `a` = Schreibtisch des Hausmeisters neben dem Tresor, (4, 7) und (4, 6). Darin liegt die
+  Schrotflinte mit vollem Magazin (`Find(SHOTGUN, 1)`).
+  - gruselig: „Der Schreibtisch des Hausmeisters. Darunter klemmt eine Schrotflinte.“,
+    danach „Der Schreibtisch des Hausmeisters. Die Halterung darunter ist leer.“
+  - niedlich: „Der Schreibtisch des Hausmeisters. Darunter klemmt eine Glitzerkanone.“,
+    danach „Der Schreibtisch des Hausmeisters. Nur noch Glitzerstaub.“
+
+-------------------
+
 ## Erläuterungen
 
 Zielkette: Feld 1 → Feld 2 → Tresor → Ausgang. Beim Start pingt nichts.
+
+Untersuchen (Standardtexte):
+
+- `s`: gruselig „Ein Stehtisch voller leerer Gläser.“, niedlich „Ein Stehtisch voller
+  leerer Kakaotassen.“
+- `m`: gruselig „Eine Theke.“, niedlich „Eine Theke mit Zuckerstreuseln.“
+- Fenster: gruselig „Ein großes Fenster. Draußen tobt der Regen.“, niedlich „Ein großes
+  Fenster. Draußen tanzt der Regen.“
 
 - 1 = stilles Kettenfeld, Sackgasse direkt südlich des Starts.
   - gruselig: „Geschafft, ich bin im Erdgeschoss. Jetzt schleunigst zum Haupteingang und

@@ -31,15 +31,18 @@ public final class Arena {
   private static final double HUM_SILENT_FROM_METERS = 1;
   private static final double MEASURING_TOLERANCE_METERS = 1e-9;
   private static final double JUST_BEFORE_THE_WINDOW_METERS = 0.001;
+  private static final double INSPECTION_REACH_METERS = 0.5;
+  private static final double INSPECTION_HALF_FAN_DEGREES = 30;
+  private static final double INSPECTION_STEP_DEGREES = 5;
   private static final char DRAWN_FLOOR = '0';
   private static final char DRAWN_WALL = ' ';
   private static final List<String> STORY_LEVEL_ONE =
       List.of(
-          "     00P0",
+          "     s0Ps",
+          "     s00s",
+          "     m000",
           "     0000",
-          "     0000",
-          "     0000",
-          "     0000",
+          "     ssm0",
           "        1",
           "        0",
           "        0",
@@ -179,6 +182,8 @@ public final class Arena {
       List.of("E0033", "    0", "    0", "    0", "P1200");
   private static final List<String> STORY_OBSTACLE_TEST =
       List.of("E000000", "00Z0Z00", "00s0m00", "0000000", "000P000");
+  private static final List<Fixture> STORY_OBSTACLE_TEST_FIXTURES =
+      List.of(Fixture.window(new Tile(6, 0), WallFace.Side.EAST));
   private static final List<String> STORY_DOG_TEST =
       List.of("T0000", "0   0", "33333", "0   0", "P0H0E");
   private static final List<Fixture> STORY_DOG_TEST_FIXTURES =
@@ -301,7 +306,7 @@ public final class Arena {
   }
 
   public static Arena storyObstacleTest() {
-    return drawn(STORY_OBSTACLE_TEST);
+    return drawn(STORY_OBSTACLE_TEST).withFixtures(STORY_OBSTACLE_TEST_FIXTURES);
   }
 
   public static Arena storyDogTest() {
@@ -436,6 +441,43 @@ public final class Arena {
   public Obstruction obstructionFrom(Position origin, Angle direction) {
     RayEnd end = traceRay(origin, direction, Ray.WALKING, Arena::ignoreTile);
     return new Obstruction(end.barrier(), origin.distanceTo(end.hit()));
+  }
+
+  public Optional<Inspected> inspectableAhead(Position from, Angle facing) {
+    Optional<Inspected> nearestToTheFacing = Optional.empty();
+    double smallestOffset = Double.POSITIVE_INFINITY;
+    for (double offset = -INSPECTION_HALF_FAN_DEGREES;
+        offset <= INSPECTION_HALF_FAN_DEGREES;
+        offset += INSPECTION_STEP_DEGREES) {
+      Optional<Inspected> struck = inspectedAlong(from, facing.plus(new Angle(offset)));
+      if (struck.isPresent() && Math.abs(offset) < smallestOffset) {
+        nearestToTheFacing = struck;
+        smallestOffset = Math.abs(offset);
+      }
+    }
+    return nearestToTheFacing;
+  }
+
+  private Optional<Inspected> inspectedAlong(Position from, Angle direction) {
+    RayEnd end = traceRay(from, direction, Ray.WALKING, Arena::ignoreTile);
+    if (from.distanceTo(end.hit()).meters()
+        > INSPECTION_REACH_METERS + MEASURING_TOLERANCE_METERS) {
+      return Optional.empty();
+    }
+    if (end.barrier() != Barrier.WALL) {
+      return Optional.of(new Inspected.Obstacle(new Tile(end.column(), end.row()), end.barrier()));
+    }
+    return fixtures.stream()
+        .filter(fixture -> fixture.kind() == FixtureKind.WINDOW)
+        .filter(window -> liesOnTheWindow(end.hit(), window))
+        .<Inspected>map(Inspected.Window::new)
+        .findFirst();
+  }
+
+  private static boolean liesOnTheWindow(Position hit, Fixture window) {
+    List<Position> edges = window.windowEdges();
+    return hit.distanceToSegment(edges.getFirst(), edges.getLast()).meters()
+        < MEASURING_TOLERANCE_METERS;
   }
 
   public List<Tile> tilesCrossed(Position origin, Angle aim) {

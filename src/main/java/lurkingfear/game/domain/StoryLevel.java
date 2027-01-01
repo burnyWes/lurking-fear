@@ -13,6 +13,34 @@ public enum StoryLevel {
   OBSTACLE_TEST("Testlevel"),
   DOG_TEST("Testlevel");
 
+  private static final int PASSWORD_START_PISTOL_ROUNDS = 30;
+  private static final List<String> LEVEL_ONE_FIND_SPOTS =
+      List.of(
+          "     a00b",
+          "     a00b",
+          "     c000",
+          "     0000",
+          "     dde0",
+          "        0",
+          "        0",
+          "        0",
+          "0       0",
+          "000000000");
+  private static final List<String> LEVEL_THREE_FIND_SPOTS =
+      List.of(
+          "        000mmmm000000000000",
+          "0       0000000000000000000",
+          "00      0000000000       00",
+          "m0      00 0000 00       s0",
+          "m0  a00 0000000000  0    m0",
+          "m0  a00 0000000000  0    00",
+          "00  00000000000000  0    0m",
+          "00      0000000000  00   00",
+          "m0  00  0000000000   0   00",
+          "00   0  00 0000 00   0   00",
+          "000000mm0000000000   000000",
+          "0sss00000000000000   000000");
+
   private final String title;
 
   StoryLevel(String title) {
@@ -117,6 +145,37 @@ public enum StoryLevel {
       case SAFE_TEST, DOG_TEST -> List.of(ChainLink.SAFE, ChainLink.EXIT);
       case THREE -> List.of(ChainLink.field(1), ChainLink.field(2), ChainLink.SAFE, ChainLink.EXIT);
       case FIELD_TEST -> List.of(ChainLink.field(1), ChainLink.field(3), ChainLink.EXIT);
+    };
+  }
+
+  public List<String> findDrawing() {
+    return switch (this) {
+      case ONE -> LEVEL_ONE_FIND_SPOTS;
+      case THREE -> LEVEL_THREE_FIND_SPOTS;
+      case TWO, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> List.of();
+    };
+  }
+
+  public List<FindSpot> findSpots() {
+    return switch (this) {
+      case ONE ->
+          List.of(
+              FindSpot.empty('a'),
+              FindSpot.empty('b'),
+              FindSpot.holding('c', new Find(FindKind.PISTOL_ROUNDS, 30)),
+              FindSpot.empty('d'),
+              FindSpot.holding('e', new Find(FindKind.MEDIKIT, 1)));
+      case THREE -> List.of(FindSpot.holding('a', new Find(FindKind.SHOTGUN, 1)));
+      case TWO, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> List.of();
+    };
+  }
+
+  public Loadout startLoadout() {
+    return switch (this) {
+      case ONE -> Loadout.storyStart();
+      case TWO, THREE ->
+          Loadout.withAPistolOnly(Reserve.limited(PASSWORD_START_PISTOL_ROUNDS, 0), 1);
+      case SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> Loadout.fresh();
     };
   }
 

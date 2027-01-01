@@ -50,6 +50,7 @@ import lurkingfear.game.domain.SoundCue;
 import lurkingfear.game.domain.SpeechRate;
 import lurkingfear.game.domain.SplashScreen;
 import lurkingfear.game.domain.StoryLevel;
+import lurkingfear.game.domain.Tile;
 import lurkingfear.game.domain.TitleScreen;
 import lurkingfear.game.domain.TouchSample;
 import lurkingfear.game.domain.TouchTrace;
@@ -3940,6 +3941,14 @@ class PlayGameTest {
         new PlayerStatus(new WeaponStatus(kind, rounds, reloading), new PlayerHealth(lives)));
   }
 
+  private static RoundScreen storyScreen(int rounds, int reserve, int lives, int medikits) {
+    return new RoundScreen(
+        new PlayerStatus(
+            new WeaponStatus(WeaponKind.PISTOL, rounds, false, Optional.of(reserve)),
+            new PlayerHealth(lives),
+            medikits));
+  }
+
   private static MenuScreen menuWith(String heading, Button button) {
     return new MenuScreen(heading, Optional.of(button));
   }
@@ -4186,8 +4195,8 @@ class PlayGameTest {
   @Test
   void retry_of_level_one_faces_south_again() {
     startStory();
-    walkFacing(-90, 1000);
-    walkFacing(0, 9000);
+    walkOutOfTheApartment();
+    walkFacing(0, 6000);
     biteToDeath();
     clock.advance(5000);
     game.onFrame();
@@ -4374,12 +4383,12 @@ class PlayGameTest {
   void the_wall_behind_the_start_casts_its_shade_once_faced() {
     startStory();
     walkFrames(1);
-    assertThat(display.shades()).isEmpty();
+    int shadesFacingTheRoom = display.shades().size();
 
     heading.turnTo(FRONT + 180);
     walkFrames(1);
 
-    assertThat(display.shades()).isNotEmpty();
+    assertThat(display.shades()).hasSizeGreaterThan(shadesFacingTheRoom);
   }
 
   @Test
@@ -4417,8 +4426,8 @@ class PlayGameTest {
   void a_neon_tube_behind_a_wall_does_not_flash() {
     Position tubeInSightThroughTheDoor = new Position(7.5, 8.5);
     startStory();
-    walkFacing(-90, 1000);
-    walkFacing(0, 6500);
+    walkOutOfTheApartment();
+    walkFacing(0, 2000);
     heading.turnTo(FRONT + 180);
     stage.takePlayed();
     int flashedBefore = display.flickers().size();
@@ -4509,8 +4518,8 @@ class PlayGameTest {
   @Test
   void the_room_ambience_falls_silent_at_the_end_of_the_level() {
     startStory();
-    walkFacing(-90, 1000);
-    walkFacing(0, 9000);
+    walkOutOfTheApartment();
+    walkFacing(0, 6000);
     shootUntilHeard(90, Sound.ZOMBIE_DEATH, Sound.UNICORN_SNORT);
     walkFacing(90, 9000);
     walkFacing(180, 1000);
@@ -4537,14 +4546,15 @@ class PlayGameTest {
 
     touch(game, swipeUp());
 
-    assertThat(speaker.lastSpoken()).isEqualTo("Pistole, 15 von 15 Schuss. 3 von 3 Leben.");
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Pistole, 15 von 15 Schuss, 0 im Vorrat. 3 von 3 Leben.");
   }
 
   @Test
   void reaching_the_exit_hums_on_the_result_and_saves_no_highscore() {
     startStory();
-    walkFacing(-90, 1000);
-    walkFacing(0, 9000);
+    walkOutOfTheApartment();
+    walkFacing(0, 6000);
     shootUntilHeard(90, Sound.ZOMBIE_DEATH, Sound.UNICORN_SNORT);
     walkFacing(90, 9000);
     walkFacing(180, 1000);
@@ -4647,7 +4657,7 @@ class PlayGameTest {
 
     touch(game, tap());
 
-    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 6, false, 1));
+    assertThat(display.lastScreen()).isEqualTo(storyScreen(6, 0, 1, 0));
     assertThat(stage.listener()).isEqualTo(LEVEL_TWO_START);
     assertThat(music.lastCall()).isEqualTo("play ARCADE");
     assertThat(speaker.spoken()).hasSize(spokenBefore);
@@ -4775,7 +4785,7 @@ class PlayGameTest {
 
     touch(game, tap());
 
-    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 15, false, 3));
+    assertThat(display.lastScreen()).isEqualTo(storyScreen(15, 30, 3, 1));
     assertThat(stage.listener()).isEqualTo(LEVEL_TWO_START);
   }
 
@@ -4830,7 +4840,7 @@ class PlayGameTest {
 
     touch(game, tap());
 
-    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 15, false, 3));
+    assertThat(display.lastScreen()).isEqualTo(storyScreen(15, 30, 3, 1));
     assertThat(stage.listener()).isEqualTo(LEVEL_TWO_START);
   }
 
@@ -4893,10 +4903,11 @@ class PlayGameTest {
     startLevelTwo();
 
     assertThat(speaker.lastSpoken()).isEqualTo(LEVEL_TWO_STARTED);
-    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 6, false, 1));
+    assertThat(display.lastScreen()).isEqualTo(storyScreen(6, 0, 1, 0));
     assertThat(stage.takePlayed()).extracting(SoundCue::sound).contains(Sound.HEARTBEAT);
     touch(game, swipeUp());
-    assertThat(speaker.lastSpoken()).endsWith("Pistole, 6 von 15 Schuss. 1 von 3 Leben.");
+    assertThat(speaker.lastSpoken())
+        .endsWith("Pistole, 6 von 15 Schuss, 0 im Vorrat. 1 von 3 Leben.");
   }
 
   @Test
@@ -4914,16 +4925,16 @@ class PlayGameTest {
     touch(game, tap());
 
     assertThat(speaker.lastSpoken()).isEqualTo(STORY_STARTED);
-    assertThat(display.lastScreen()).isEqualTo(roundScreen(WeaponKind.PISTOL, 15, false, 3));
+    assertThat(display.lastScreen()).isEqualTo(storyScreen(15, 0, 3, 0));
   }
 
   private void finishLevelOneWithSixRoundsAndOneBiteLeft() {
-    walkFacing(-90, 1000);
-    walkFacing(0, 9000);
+    walkOutOfTheApartment();
+    walkFacing(0, 6000);
     playUntilHeard(Sound.PLAYER_HURT);
     playUntilHeard(Sound.PLAYER_HURT);
     shootUntilHeard(90, Sound.ZOMBIE_DEATH, Sound.UNICORN_SNORT);
-    while (!display.lastScreen().equals(roundScreen(WeaponKind.PISTOL, 6, false, 1))) {
+    while (!display.lastScreen().equals(storyScreen(6, 0, 1, 0))) {
       touch(game, swipeDown());
       walkFrames(1);
     }
@@ -4970,11 +4981,16 @@ class PlayGameTest {
   }
 
   private void finishLevelOne() {
-    walkFacing(-90, 1000);
-    walkFacing(0, 9000);
+    walkOutOfTheApartment();
+    walkFacing(0, 6000);
     shootUntilHeard(90, Sound.ZOMBIE_DEATH, Sound.UNICORN_SNORT);
     walkFacing(90, 9000);
     walkFacing(180, 1000);
+  }
+
+  private void walkOutOfTheApartment() {
+    walkFacing(0, 3000);
+    walkFacing(-90, 1000);
   }
 
   private void startStory() {
@@ -5407,5 +5423,162 @@ class PlayGameTest {
         .filter(cue -> cue.sound() == Sound.EXIT_PING)
         .map(SoundCue::source)
         .toList();
+  }
+
+  @Test
+  void swiping_up_before_an_obstacle_speaks_about_it_and_amid_the_room_tells_the_status() {
+    startObstacleTest();
+
+    walkTo(new Position(2.5, 1.65));
+    heading.turnTo(FRONT);
+    game.onFrame();
+    touch(game, swipeUp());
+    assertThat(speaker.lastSpoken()).isEqualTo("Eine Kiste.");
+
+    walkTo(new Position(2.5, 0.8));
+    heading.turnTo(FRONT);
+    game.onFrame();
+    touch(game, swipeUp());
+    assertThat(speaker.lastSpoken()).startsWith("Pistole,");
+  }
+
+  @Test
+  void swiping_up_before_a_window_speaks_about_the_rain() {
+    startObstacleTest();
+
+    walkTo(new Position(6.65, 0.5));
+    heading.turnTo(FRONT + 90);
+    game.onFrame();
+    touch(game, swipeUp());
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Ein Fenster. Es regnet stark.");
+  }
+
+  private void startObstacleTest() {
+    openPasswordEntry();
+    touch(game, swipeUp());
+    touch(game, swipeUp());
+    touch(game, swipeDown());
+    touch(game, swipeDown());
+    heading.turnTo(FRONT);
+    touch(game, tap());
+    stage.takePlayed();
+  }
+
+  @Test
+  void a_new_story_carries_only_the_pistol() {
+    startStory();
+    stage.takePlayed();
+
+    touch(game, swipeLeft());
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Ich habe nur die Pistole.");
+    assertThat(stage.takePlayed()).extracting(SoundCue::sound).doesNotContain(Sound.SHOTGUN_SWITCH);
+    assertThat(display.lastScreen()).isEqualTo(storyScreen(15, 0, 3, 0));
+  }
+
+  @Test
+  void reloading_with_an_empty_reserve_only_clicks() {
+    startStory();
+    heading.turnTo(FRONT + 90);
+    for (int shot = 0; shot < 15; shot++) {
+      touch(game, swipeDown());
+    }
+    stage.takePlayed();
+
+    touch(game, swipeRight());
+
+    assertThat(stage.takePlayed()).containsExactly(SoundCue.atListener(Sound.PISTOL_EMPTY));
+    assertThat(display.lastScreen()).isEqualTo(storyScreen(0, 0, 3, 0));
+    touch(game, swipeUp());
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Pistole, 0 von 15 Schuss, 0 im Vorrat. 3 von 3 Leben.");
+  }
+
+  private static final Position BEFORE_THE_WARDROBE = new Position(6.4, 7.5);
+  private static final Position BEFORE_THE_KITCHEN_CUPBOARD = new Position(7.5, 6.4);
+
+  @Test
+  void the_wardrobe_in_level_one_holds_pistol_rounds_heard_once_the_text_is_spoken() {
+    startStory();
+    walkTo(BEFORE_THE_WARDROBE);
+    heading.turnTo(FRONT + 90);
+    walkFrames(1);
+    stage.takePlayed();
+
+    touch(game, swipeUp());
+    speaker.speaking(true);
+    walkFrames(1);
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo(
+            "Mein Schrank. Im obersten Fach liegt die Schachtel mit 30 Pistolenkugeln, die ich"
+                + " für Notfälle aufbewahrt habe.");
+    assertThat(stage.takePlayed())
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.PICKUP_PISTOL_ROUNDS);
+
+    speaker.speaking(false);
+    walkFrames(1);
+
+    assertThat(stage.takePlayed()).contains(SoundCue.atListener(Sound.PICKUP_PISTOL_ROUNDS));
+    assertThat(display.lastScreen()).isEqualTo(storyScreen(15, 30, 3, 0));
+
+    touch(game, swipeUp());
+    walkFrames(1);
+
+    assertThat(speaker.lastSpoken()).isEqualTo("Mein Schrank. Nur noch Kleidung.");
+    assertThat(stage.takePlayed())
+        .extracting(SoundCue::sound)
+        .doesNotContain(Sound.PICKUP_PISTOL_ROUNDS);
+  }
+
+  @Test
+  void emptying_wardrobe_and_kitchen_cupboard_in_level_one_gives_thirty_rounds_and_a_medikit() {
+    startStory();
+    walkTo(BEFORE_THE_WARDROBE);
+    heading.turnTo(FRONT + 90);
+    walkFrames(1);
+    touch(game, swipeUp());
+    walkTo(BEFORE_THE_KITCHEN_CUPBOARD);
+    heading.turnTo(FRONT);
+    walkFrames(1);
+    touch(game, swipeUp());
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Der Küchenschrank. Ganz hinten steht mein Verbandskasten.");
+
+    heading.turnTo(FRONT + 180);
+    walkFrames(1);
+    touch(game, swipeUp());
+
+    assertThat(speaker.lastSpoken())
+        .isEqualTo("Pistole, 15 von 15 Schuss, 30 im Vorrat. 3 von 3 Leben. 1 Medikit.");
+  }
+
+  @Test
+  void the_map_marks_the_apartment_red_until_all_its_finds_are_picked_up() {
+    startStory();
+    twoFingerTap(game);
+
+    assertThat(shownMap().picture().findAreas())
+        .contains(new Tile(7, 8), new Tile(8, 8))
+        .doesNotContain(new Tile(5, 7));
+    touch(game, swipeUp());
+    assertThat(speaker.lastSpoken()).endsWith("In einem Bereich liegt noch etwas.");
+
+    continueFromThePause();
+    walkTo(BEFORE_THE_WARDROBE);
+    heading.turnTo(FRONT + 90);
+    walkFrames(1);
+    touch(game, swipeUp());
+    walkTo(BEFORE_THE_KITCHEN_CUPBOARD);
+    heading.turnTo(FRONT);
+    walkFrames(1);
+    touch(game, swipeUp());
+    twoFingerTap(game);
+
+    assertThat(shownMap().picture().findAreas()).isEmpty();
+    touch(game, swipeUp());
+    assertThat(speaker.lastSpoken()).endsWith("Hier liegt nichts mehr.");
   }
 }

@@ -50,8 +50,15 @@ class PageLayoutTest {
             "id=\"" + PageScreen.AMMO_ID + "\"",
             "id=\"" + PageScreen.WEAPON_ID + "\"",
             "id=\"" + PageScreen.ROUNDS_ID + "\"",
+            "id=\"" + PageScreen.RESERVE_ID + "\"",
             "id=\"" + PageScreen.LIVES_ID + "\"",
             "id=\"" + PageScreen.LIVES_LEFT_ID + "\"");
+  }
+
+  @Test
+  void an_exhausted_weapon_is_drawn_in_the_accent_color() throws IOException {
+    assertThat(Files.readString(PAGE))
+        .contains(".weapon." + PageScreen.EMPTY_CLASS + " { background: var(--accent); }");
   }
 
   @Test

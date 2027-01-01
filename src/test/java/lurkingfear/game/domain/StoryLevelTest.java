@@ -265,4 +265,24 @@ class StoryLevelTest {
     assertThat(arena.tilesMarked(TileMark.ZOMBIE)).isEmpty();
     assertThat(arena.fieldTiles(FieldNumber.of(3))).hasSize(5);
   }
+
+  @Test
+  void a_new_game_starts_with_the_pistol_alone() {
+    assertThat(StoryLevel.ONE.startLoadout()).isEqualTo(Loadout.storyStart());
+  }
+
+  @Test
+  void a_loaded_game_starts_with_a_pistol_thirty_rounds_in_reserve_and_one_medikit() {
+    Loadout loaded =
+        new Loadout(
+            WeaponKind.PISTOL, 15, 0, PlayerHealth.full(), Reserve.limited(30, 0), false, 1);
+
+    assertThat(StoryLevel.TWO.startLoadout()).isEqualTo(loaded);
+    assertThat(StoryLevel.THREE.startLoadout()).isEqualTo(loaded);
+  }
+
+  @Test
+  void the_test_levels_start_with_everything() {
+    assertThat(StoryLevel.OBSTACLE_TEST.startLoadout()).isEqualTo(Loadout.fresh());
+  }
 }

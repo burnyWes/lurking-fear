@@ -2,6 +2,7 @@ package lurkingfear.game.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Optional;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.PlayerHealth;
 import lurkingfear.game.domain.PlayerStatus;
@@ -60,5 +61,45 @@ class SpokenStatusTest {
                     Mood.CUTE)
                 .text())
         .startsWith("Glitzerkanone, lädt nach.");
+  }
+
+  @Test
+  void the_story_names_the_reserve_after_the_magazine() {
+    assertThat(
+            SpokenStatus.of(
+                    new PlayerStatus(
+                        new WeaponStatus(WeaponKind.PISTOL, 7, false, Optional.of(23)),
+                        new PlayerHealth(3)),
+                    Mood.SCARY)
+                .phrases())
+        .containsExactly("Pistole,", "7 von 15 Schuss,", "23 im Vorrat.", "3 von 3 Leben.");
+  }
+
+  @Test
+  void counts_the_medikits_carried() {
+    assertThat(
+            SpokenStatus.of(
+                    new PlayerStatus(
+                        new WeaponStatus(WeaponKind.PISTOL, 15, false, Optional.of(30)),
+                        new PlayerHealth(3),
+                        1),
+                    Mood.SCARY)
+                .text())
+        .isEqualTo("Pistole, 15 von 15 Schuss, 30 im Vorrat. 3 von 3 Leben. 1 Medikit.");
+    assertThat(
+            SpokenStatus.of(
+                    new PlayerStatus(
+                        new WeaponStatus(WeaponKind.PISTOL, 15, false), new PlayerHealth(3), 2),
+                    Mood.SCARY)
+                .text())
+        .endsWith("2 Medikits.");
+  }
+
+  @Test
+  void says_that_only_the_pistol_is_carried() {
+    assertThat(SpokenStatus.onlyOneWeapon(Mood.SCARY).text())
+        .isEqualTo("Ich habe nur die Pistole.");
+    assertThat(SpokenStatus.onlyOneWeapon(Mood.CUTE).text())
+        .isEqualTo("Ich habe nur den Zauberstab.");
   }
 }

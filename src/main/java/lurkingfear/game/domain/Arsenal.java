@@ -7,13 +7,17 @@ public final class Arsenal {
   private static final Milliseconds SWITCH_DURATION = new Milliseconds(500);
 
   private final Firearm pistol;
-  private final Firearm shotgun;
+  private Firearm shotgun;
+  private boolean carriesShotgun;
+  private Reserve reserve;
   private Firearm drawn;
   private Optional<Moment> switchDone = Optional.empty();
 
   public Arsenal(Loadout loadout) {
     pistol = new Firearm(WeaponKind.PISTOL, loadout.pistolRounds());
     shotgun = new Firearm(WeaponKind.SHOTGUN, loadout.shotgunRounds());
+    carriesShotgun = loadout.carriesShotgun();
+    reserve = loadout.reserve();
     drawn =
         switch (loadout.drawn()) {
           case PISTOL -> pistol;
@@ -25,20 +29,50 @@ public final class Arsenal {
     return drawn.kind();
   }
 
+  public boolean hasSecondWeapon() {
+    return carriesShotgun;
+  }
+
   public WeaponStatus status(Moment now) {
-    return new WeaponStatus(drawn.kind(), drawn.roundsInMagazine(now), drawn.isReloading(now));
+    Optional<Integer> shownReserve =
+        reserve.with(drawn.kind(), drawn.roundsBeingLoaded(now)).shownFor(drawn.kind());
+    return new WeaponStatus(
+        drawn.kind(), drawn.roundsInMagazine(now), drawn.isReloading(now), shownReserve);
   }
 
-  public Loadout loadout(Moment now, PlayerHealth health) {
+  public Loadout loadout(Moment now, PlayerHealth health, int medikits) {
     return new Loadout(
-        drawn.kind(), pistol.roundsOnceReloaded(now), shotgun.roundsOnceReloaded(now), health);
+        drawn.kind(),
+        pistol.roundsOnceReloaded(now),
+        shotgun.roundsOnceReloaded(now),
+        health,
+        reserve,
+        carriesShotgun,
+        medikits);
   }
 
-  public WeaponKind switchWeapon(Moment now) {
+  public Optional<WeaponKind> switchWeapon(Moment now) {
+    if (!carriesShotgun) {
+      return Optional.empty();
+    }
+    reserve = reserve.with(drawn.kind(), drawn.roundsBeingLoaded(now));
     drawn.abortReload(now);
     drawn = drawn == pistol ? shotgun : pistol;
     switchDone = Optional.of(now.plus(SWITCH_DURATION));
-    return drawn.kind();
+    return Optional.of(drawn.kind());
+  }
+
+  public void stock(WeaponKind weapon, int rounds) {
+    reserve = reserve.with(weapon, rounds);
+  }
+
+  public void armShotgun() {
+    if (carriesShotgun) {
+      stock(WeaponKind.SHOTGUN, WeaponKind.SHOTGUN.magazineCapacity());
+      return;
+    }
+    carriesShotgun = true;
+    shotgun = new Firearm(WeaponKind.SHOTGUN);
   }
 
   public TriggerPull pullTrigger(Moment now) {
@@ -52,7 +86,11 @@ public final class Arsenal {
     if (isSwitching(now)) {
       return ReloadAttempt.NOT_READY;
     }
-    return drawn.reload(now);
+    ReloadAttempt attempt = drawn.reload(now, reserve);
+    if (attempt == ReloadAttempt.STARTED) {
+      reserve = reserve.without(drawn.kind(), drawn.roundsBeingLoaded(now));
+    }
+    return attempt;
   }
 
   private boolean isSwitching(Moment now) {

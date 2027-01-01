@@ -28,7 +28,7 @@ class StoryRoundTest {
   private static final Position NEXT_TO_THE_ZOMBIE = new Position(1.5, 0.5);
   private static final Angle TOWARDS_THE_ZOMBIE = START_SPOT.bearingTo(ZOMBIE_SPOT);
 
-  private final Round story = Round.story(StoryLevel.ONE, START, new FixedRandomness(0));
+  private final Round story = BareLevelOne.round(START, new FixedRandomness(0));
   private final Round inTheRoom = Round.under(placedAt(ROOM_MIDDLE), START, new FixedRandomness(0));
 
   @Test
@@ -132,7 +132,7 @@ class StoryRoundTest {
 
   @Test
   void the_steps_vary_at_random() {
-    Round walker = Round.story(StoryLevel.ONE, START, new FixedRandomness(0.9));
+    Round walker = BareLevelOne.round(START, new FixedRandomness(0.9));
     walker.startWalking(START, WalkDirection.FORWARD);
 
     assertThat(sounds(walker.advance(START, NORTH))).contains(Sound.PLAYER_STEP_3);
@@ -249,7 +249,7 @@ class StoryRoundTest {
 
     assertThat(story.wallHums())
         .isNotEmpty()
-        .isEqualTo(Arena.storyLevelOne().wallHumsAround(story.playerPosition()));
+        .isEqualTo(BareLevelOne.ARENA.wallHumsAround(story.playerPosition()));
   }
 
   @Test
@@ -304,7 +304,7 @@ class StoryRoundTest {
 
     List<AmbientSound> ambience = story.ambience();
 
-    assertThat(ambience).isEqualTo(Arena.storyLevelOne().ambienceAround(inTheCorridor));
+    assertThat(ambience).isEqualTo(BareLevelOne.ARENA.ambienceAround(inTheCorridor));
     assertThat(ambience)
         .extracting(AmbientSound::fixture)
         .contains(
@@ -349,7 +349,7 @@ class StoryRoundTest {
 
   @Test
   void the_flicker_pause_and_sound_are_drawn_at_random() {
-    Round late = Round.story(StoryLevel.ONE, START, new FixedRandomness(0.999));
+    Round late = BareLevelOne.round(START, new FixedRandomness(0.999));
     Fixture tube = Fixture.neonTube(new Tile(6, 8));
 
     assertThat(sounds(advanceInSteps(late, START, new Moment(11_900), NORTH)))
@@ -635,11 +635,14 @@ class StoryRoundTest {
   }
 
   private static RoundRules placedAt(Position player) {
-    return placedAt(StoryLevel.ONE, player);
+    return placedAt(BareLevelOne.rules(), player);
   }
 
   private static RoundRules placedAt(StoryLevel level, Position player) {
-    RoundRules story = RoundRules.story(level);
+    return placedAt(RoundRules.story(level), player);
+  }
+
+  private static RoundRules placedAt(RoundRules story, Position player) {
     return new RoundRules(
         story.arena(),
         player,

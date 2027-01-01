@@ -22,6 +22,7 @@ import lurkingfear.game.domain.HeadingSource;
 import lurkingfear.game.domain.HeldKeys;
 import lurkingfear.game.domain.Highscore;
 import lurkingfear.game.domain.HighscoreStore;
+import lurkingfear.game.domain.Inspection;
 import lurkingfear.game.domain.Key;
 import lurkingfear.game.domain.KeyboardHeading;
 import lurkingfear.game.domain.Loadout;
@@ -151,6 +152,7 @@ public final class PlayGame {
   private Angle pausedFacing = new Angle(0);
   private PauseOrigin pauseOrigin = PauseOrigin.ROUND;
   private Optional<FieldNumber> lastField = Optional.empty();
+  private List<SoundCue> cuesAfterSpeech = List.of();
 
   public PlayGame(
       Speaker speaker,
@@ -782,7 +784,9 @@ public final class PlayGame {
       case LOAD -> openPasswordEntry();
       case NEW_GAME -> {
         stage.play(SoundCue.atListener(Sound.MENU_OPEN));
-        openBriefing(new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME), Loadout.fresh());
+        openBriefing(
+            new PlayedLevel.Story(StoryLevel.ONE, StoryArrival.NEW_GAME),
+            StoryLevel.ONE.startLoadout());
       }
     }
   }
@@ -812,7 +816,8 @@ public final class PlayGame {
         .ifPresentOrElse(
             unlocked -> {
               stage.play(SoundCue.atListener(Sound.MENU_OPEN));
-              openBriefing(new PlayedLevel.Story(unlocked, StoryArrival.LOADED), Loadout.fresh());
+              openBriefing(
+                  new PlayedLevel.Story(unlocked, StoryArrival.LOADED), unlocked.startLoadout());
             },
             passwordScreen::reject);
   }
@@ -870,6 +875,10 @@ public final class PlayGame {
   }
 
   private void switchWeapon() {
+    if (!round.hasSecondWeapon()) {
+      speaker.say(SpokenStatus.onlyOneWeapon(options.mood()));
+      return;
+    }
     play(round.switchWeapon(roundNow()));
     showRoundIfChanged();
   }
@@ -977,7 +986,8 @@ public final class PlayGame {
                 round.exploredMap(),
                 round.playerPosition(),
                 pausedFacing,
-                round.pingingGoalTiles()))
+                round.pingingGoalTiles(),
+                playedStoryLevel().map(story -> round.remainingFindAreas())))
         : Optional.empty();
   }
 
@@ -1036,7 +1046,7 @@ public final class PlayGame {
       case IN_RESULT -> resultMenu.describe();
       case IN_ROUND -> {
         if (!round.isOver()) {
-          speaker.say(describeRound());
+          inspectOrTellTheStatus();
         }
       }
       case SUSPENDED, SAFE_OPENED -> {}
@@ -1052,6 +1062,25 @@ public final class PlayGame {
             .map(
                 item -> new Announcement(nameOf(item) + ".").then(SpokenMenu.howToChoose(controls)))
             .orElse(new Announcement(SpokenMenu.NOTHING_SELECTED)));
+  }
+
+  private void inspectOrTellTheStatus() {
+    Optional<StoryLevel> story = playedStoryLevel();
+    Optional<Inspection> inspection =
+        story.flatMap(unused -> round.inspect(currentHeading().direction()));
+    if (inspection.isEmpty()) {
+      speaker.say(describeRound());
+      return;
+    }
+    speaker.say(SpokenInspection.of(story.get(), inspection.get(), options.mood()));
+    cuesAfterSpeech = inspection.get().pickupCues();
+  }
+
+  private void playCuesWaitingForSpeech() {
+    if (!cuesAfterSpeech.isEmpty() && !speaker.isSpeaking()) {
+      play(cuesAfterSpeech);
+      cuesAfterSpeech = List.of();
+    }
   }
 
   private Announcement describeRound() {
@@ -1168,6 +1197,7 @@ public final class PlayGame {
     nextStoryLevel = Optional.empty();
     carriedLoadout = Loadout.fresh();
     lastField = Optional.empty();
+    cuesAfterSpeech = List.of();
     roundTime = RoundTime.startingAt(clock.now());
     restartFrameTiming();
     round = chosen.startAt(roundNow(), randomness, loadout);
@@ -1188,6 +1218,7 @@ public final class PlayGame {
     List<SoundCue> cues = round.advance(roundNow(), currentHeading().direction());
     stage.placeListener(round.playerPosition());
     play(cues);
+    playCuesWaitingForSpeech();
     round.fieldToSpeak().ifPresent(this::speakField);
     round.emitterPositions().forEach(stage::follow);
     stage.hum(round.wallHums());

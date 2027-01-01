@@ -144,7 +144,13 @@ final class PauseScreen {
                     .map(item ->
                         new Announcement(SpokenPause.nameOf(item) + ".").then(howToChoose()))
                     .orElse(new Announcement(SpokenMenu.NOTHING_SELECTED)))
-            .then(roundStatus));
+            .then(withFindAreas(roundStatus)));
+  }
+
+  private Announcement withFindAreas(Announcement roundStatus) {
+    return map.flatMap(PausedMap::revealedFindAreas)
+        .map(count -> roundStatus.then(SpokenPause.findAreas(count)))
+        .orElse(roundStatus);
   }
 
   private Announcement howToChoose() {

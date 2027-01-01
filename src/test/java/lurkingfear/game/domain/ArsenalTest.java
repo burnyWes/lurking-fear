@@ -2,6 +2,7 @@ package lurkingfear.game.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class ArsenalTest {
@@ -17,9 +18,9 @@ class ArsenalTest {
 
   @Test
   void switches_between_pistol_and_shotgun() {
-    assertThat(arsenal.switchWeapon(NOW)).isEqualTo(WeaponKind.SHOTGUN);
+    assertThat(arsenal.switchWeapon(NOW)).contains(WeaponKind.SHOTGUN);
     assertThat(arsenal.drawn()).isEqualTo(WeaponKind.SHOTGUN);
-    assertThat(arsenal.switchWeapon(after(1000))).isEqualTo(WeaponKind.PISTOL);
+    assertThat(arsenal.switchWeapon(after(1000))).contains(WeaponKind.PISTOL);
     assertThat(arsenal.drawn()).isEqualTo(WeaponKind.PISTOL);
   }
 
@@ -117,7 +118,7 @@ class ArsenalTest {
     fire(3, NOW);
     arsenal.switchWeapon(NOW);
 
-    assertThat(arsenal.loadout(after(500), new PlayerHealth(1)))
+    assertThat(arsenal.loadout(after(500), new PlayerHealth(1), 0))
         .isEqualTo(new Loadout(WeaponKind.SHOTGUN, 12, 6, new PlayerHealth(1)));
   }
 
@@ -126,8 +127,62 @@ class ArsenalTest {
     fire(3, NOW);
     arsenal.reload(NOW);
 
-    assertThat(arsenal.loadout(after(100), PlayerHealth.full()))
+    assertThat(arsenal.loadout(after(100), PlayerHealth.full(), 0))
         .isEqualTo(new Loadout(WeaponKind.PISTOL, 15, 6, PlayerHealth.full()));
+  }
+
+  @Test
+  void a_story_start_carries_only_the_pistol() {
+    Arsenal story = new Arsenal(Loadout.storyStart());
+
+    assertThat(story.hasSecondWeapon()).isFalse();
+    assertThat(story.switchWeapon(NOW)).isEmpty();
+    assertThat(story.drawn()).isEqualTo(WeaponKind.PISTOL);
+  }
+
+  @Test
+  void reloading_takes_the_rounds_from_the_reserve_once_done() {
+    Arsenal story = new Arsenal(storyLoadoutWithReserve(30));
+    fireFrom(story, 10);
+
+    story.reload(NOW);
+
+    assertThat(story.status(after(100)))
+        .isEqualTo(new WeaponStatus(WeaponKind.PISTOL, 5, true, Optional.of(30)));
+    assertThat(story.status(after(3100)))
+        .isEqualTo(new WeaponStatus(WeaponKind.PISTOL, 15, false, Optional.of(20)));
+  }
+
+  @Test
+  void an_empty_reserve_only_clicks() {
+    Arsenal story = new Arsenal(Loadout.storyStart());
+    fireFrom(story, 15);
+
+    assertThat(story.reload(NOW)).isEqualTo(ReloadAttempt.NO_RESERVE);
+    assertThat(story.status(NOW).isExhausted()).isTrue();
+  }
+
+  @Test
+  void hands_back_the_reserve_as_if_a_running_reload_were_done() {
+    Arsenal story = new Arsenal(storyLoadoutWithReserve(30));
+    fireFrom(story, 10);
+    story.reload(NOW);
+
+    assertThat(story.loadout(after(100), PlayerHealth.full(), 1))
+        .isEqualTo(
+            new Loadout(
+                WeaponKind.PISTOL, 15, 0, PlayerHealth.full(), Reserve.limited(20, 0), false, 1));
+  }
+
+  private static Loadout storyLoadoutWithReserve(int pistolRounds) {
+    return new Loadout(
+        WeaponKind.PISTOL, 15, 0, PlayerHealth.full(), Reserve.limited(pistolRounds, 0), false, 0);
+  }
+
+  private static void fireFrom(Arsenal armed, int rounds) {
+    for (int round = 0; round < rounds; round++) {
+      assertThat(armed.pullTrigger(NOW)).isEqualTo(TriggerPull.FIRED);
+    }
   }
 
   private void fire(int rounds, Moment when) {

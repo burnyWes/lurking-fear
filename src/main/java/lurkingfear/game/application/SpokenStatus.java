@@ -1,5 +1,7 @@
 package lurkingfear.game.application;
 
+import java.util.ArrayList;
+import java.util.List;
 import lurkingfear.game.domain.Announcement;
 import lurkingfear.game.domain.Mood;
 import lurkingfear.game.domain.PlayerHealth;
@@ -13,8 +15,32 @@ final class SpokenStatus {
 
   static Announcement of(PlayerStatus status, Mood mood) {
     WeaponStatus weapon = status.weapon();
-    return Announcement.of(
-        nameOf(weapon.kind(), mood) + ",", magazine(weapon) + ".", health(status.health()));
+    List<String> phrases = new ArrayList<>();
+    phrases.add(nameOf(weapon.kind(), mood) + ",");
+    weapon
+        .reserve()
+        .ifPresentOrElse(
+            reserve -> {
+              phrases.add(magazine(weapon) + ",");
+              phrases.add(reserve + " im Vorrat.");
+            },
+            () -> phrases.add(magazine(weapon) + "."));
+    phrases.add(health(status.health()));
+    if (status.medikits() > 0) {
+      phrases.add(medikits(status.medikits()));
+    }
+    return new Announcement(phrases);
+  }
+
+  static Announcement onlyOneWeapon(Mood mood) {
+    return new Announcement("Ich habe nur " + withArticle(WeaponKind.PISTOL, mood) + ".");
+  }
+
+  private static String withArticle(WeaponKind weapon, Mood mood) {
+    return switch (mood) {
+      case SCARY -> "die " + nameOf(weapon, mood);
+      case CUTE -> "den " + nameOf(weapon, mood);
+    };
   }
 
   private static String nameOf(WeaponKind weapon, Mood mood) {
@@ -40,5 +66,9 @@ final class SpokenStatus {
 
   private static String health(PlayerHealth health) {
     return health.bitesLeft() + " von " + health.maximum() + " Leben.";
+  }
+
+  private static String medikits(int count) {
+    return count == 1 ? "1 Medikit." : count + " Medikits.";
   }
 }

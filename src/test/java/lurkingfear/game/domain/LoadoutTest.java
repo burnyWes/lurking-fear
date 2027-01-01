@@ -39,4 +39,37 @@ class LoadoutTest {
     assertThatThrownBy(() -> new Loadout(WeaponKind.PISTOL, 15, 6, new PlayerHealth(0)))
         .isInstanceOf(IllegalArgumentException.class);
   }
+
+  @Test
+  void a_fresh_loadout_carries_both_weapons_an_unlimited_reserve_and_no_medikit() {
+    Loadout fresh = Loadout.fresh();
+
+    assertThat(fresh.reserve()).isEqualTo(Reserve.unlimited());
+    assertThat(fresh.carriesShotgun()).isTrue();
+    assertThat(fresh.medikits()).isZero();
+  }
+
+  @Test
+  void a_new_story_starts_with_a_full_pistol_and_nothing_else() {
+    assertThat(Loadout.storyStart())
+        .isEqualTo(
+            new Loadout(
+                WeaponKind.PISTOL, 15, 0, PlayerHealth.full(), Reserve.limited(0, 0), false, 0));
+  }
+
+  @Test
+  void the_shotgun_is_drawn_only_when_carried() {
+    assertThatThrownBy(() ->
+            new Loadout(
+                WeaponKind.SHOTGUN, 15, 6, PlayerHealth.full(), Reserve.limited(0, 0), false, 0))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void rejects_negative_medikits() {
+    assertThatThrownBy(() ->
+            new Loadout(
+                WeaponKind.PISTOL, 15, 6, PlayerHealth.full(), Reserve.unlimited(), true, -1))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
 }

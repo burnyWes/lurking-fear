@@ -11,7 +11,9 @@ Bindestrichen davor:
 2. `## Layout` — Boden, Wände und Raumelemente (Klangquellen)
 3. `## Positionierung` — Spielgeschehen: Start, Gegner, Ausgang, Tresor, Ereignisfelder.
    Darunter die Zeile „Blick beim Start“.
-4. `## Erläuterungen` — nur, wenn es etwas zu erklären gibt
+4. `## Fundorte` — Boden, Hindernisse und Fundorte, nur wenn das Level Fundorte hat.
+   Darunter je Fundort seine Fundstücke und Texte.
+5. `## Erläuterungen` — nur, wenn es etwas zu erklären gibt
 
 Es sind zwei Karten, weil eine Kachel Spielgeschehen und Klangquelle zugleich tragen kann,
 zum Beispiel eine Neonröhre über einem Zombie.
@@ -63,6 +65,56 @@ zum Beispiel eine Neonröhre über einem Zombie.
 
 -------------------
 
+## Zeichen in den Fundorten
+
+- `0` — Boden
+- `s`, `m` — Hindernisse ohne eigenen Text, wie im Layout
+- `a` bis `z` außer `s` und `m` — Fundort auf einem Hindernis. Alle Kacheln mit demselben
+  Buchstaben bilden einen Fundort, etwa einen Schreibtisch aus zwei Kacheln. Im Spiel legt
+  `StoryLevel.findSpots()` fest, was dort liegt, und `StoryLevel.findDrawing()` enthält die
+  Karte. Ein Buchstabe nur auf einem Hindernis, und jeder Buchstabe braucht eine
+  Festlegung und umgekehrt, sonst startet das Level nicht.
+
+Fundstückarten (`FindKind`):
+
+- `PISTOL_ROUNDS` — Pistolenkugeln für den Vorrat, Klang `items/pistol-rounds.wav`
+- `SHOTGUN_SHELLS` — Schrotpatronen für den Vorrat, Klang `items/shotgun-shells.wav`
+- `MEDIKIT` — Medikit, wird vorerst nur gezählt, Klang `items/medikit.wav`
+- `SHOTGUN` — die Schrotflinte mit vollem Magazin, Klang `weapons/shotgun/switch.wav`
+
+Ein Fundort mit Fundstück sagt beim ersten Untersuchen seinen Text, dann erklingt der
+Aufsammelklang, und das Fundstück ist im Vorrat. Danach sagt er seinen Text „danach“. Ein
+Fundort ohne Fundstück hat nur einen Text. Im niedlichen Modus klingt jedes Aufsammeln wie
+`cute/weapons/pouch-short.wav`.
+
+-------------------
+
+## Rote Bereiche auf der Karte
+
+Auf der Karte in der Pause ist rot, wo noch ein Fundstück liegt: der ganze Raum um den
+Fundort (nach `Arena.roomAround`, samt seinen Hindernissen) oder, im Gang, der Fundort
+und die Bodenkacheln in höchstens zwei Schritten Entfernung, nie durch eine Wand hindurch.
+Rot wird nur, was schon erkundet ist, und es verschwindet nach dem Aufsammeln. Fundorte
+ohne Fundstück färben nichts.
+
+Der Wisch nach oben in der Kartenansicht (PC: Taste `I`) ergänzt im Storymodus „In 2
+Bereichen liegt noch etwas.“, „In einem Bereich liegt noch etwas.“ oder „Hier liegt
+nichts mehr.“ Es zählen nur rote, also erkundete Bereiche.
+
+-------------------
+
+## Munition und Vorrat
+
+- Im Storymodus ist Munition begrenzt. Nachladen füllt das Magazin aus dem Vorrat, so weit
+  er reicht; die Patronen im alten Magazin bleiben erhalten. Bei leerem Vorrat klickt es
+  nur. Tutorial, Arcade und Zufallsmodus bleiben unbegrenzt und haben beide Waffen.
+- Neues Spiel: nur die Pistole mit vollem Magazin, kein Vorrat, keine Schrotflinte, kein
+  Medikit. Per Passwort beginnen Level 2 und 3 mit voller Pistole, 30 Pistolenkugeln im
+  Vorrat und 1 Medikit, ohne Schrotflinte.
+- Vorrat, Waffen und Medikits werden ins nächste Level mitgenommen.
+
+-------------------
+
 ## Feldarten
 
 - Stilles Kettenfeld: spricht einmal, wenn es an der Reihe ist und man es betritt, und
@@ -95,6 +147,20 @@ Ein Hindernis belegt eine ganze Kachel und ist kein Boden.
   und ein Fenster zwischen Boden und Hindernis lehnt das Spiel ab.
 - Ein Fenster an einer Außenwand darf auch hinter einem Hindernis hängen. Hinter `m` ist
   es gedämpft und unsichtbar, über `s` hinweg frei.
+
+-------------------
+
+## Untersuchen
+
+Im Storymodus untersucht der Wisch nach oben (PC: Taste `I`) das Hindernis oder Fenster,
+vor dem man steht: höchstens 0,5 m bis zu seiner Kante und höchstens 30° links oder rechts
+der Blickrichtung. Liegen mehrere davor, antwortet das, das der Blickrichtung am nächsten
+liegt. Wände werden nie untersucht. Liegt nichts davor, sagt der Wisch wie bisher den
+Rundenstatus an.
+
+Jedes Level hat einen Standardtext für `s`, einen für `m` und einen für Fenster, jeweils
+gruselig und niedlich in der Ich-Form. Sie stehen unter „Erläuterungen“. Die Testlevel
+sprechen die Texte von Level 2.
 
 -------------------
 

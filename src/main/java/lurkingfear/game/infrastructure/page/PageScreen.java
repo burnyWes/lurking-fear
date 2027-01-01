@@ -36,6 +36,9 @@ public final class PageScreen {
   static final String AMMO_ID = "ammo";
   static final String WEAPON_ID = "weapon";
   static final String ROUNDS_ID = "rounds";
+  static final String RESERVE_ID = "reserve";
+  static final String UNLIMITED_RESERVE = " / ∞";
+  static final String RESERVE_SEPARATOR = " / ";
   static final String LIVES_ID = "lives";
   static final String LIVES_LEFT_ID = "lives-left";
   static final String HUD_CLASS = "hud";
@@ -86,6 +89,7 @@ public final class PageScreen {
   private final HTMLElement ammo;
   private final HTMLElement weapon;
   private final HTMLElement rounds;
+  private final HTMLElement reserve;
   private final HTMLElement lives;
   private final HTMLElement livesLeft;
   private final HTMLElement mapFrame;
@@ -101,6 +105,7 @@ public final class PageScreen {
     this.ammo = document.getElementById(AMMO_ID);
     this.weapon = document.getElementById(WEAPON_ID);
     this.rounds = document.getElementById(ROUNDS_ID);
+    this.reserve = document.getElementById(RESERVE_ID);
     this.lives = document.getElementById(LIVES_ID);
     this.livesLeft = document.getElementById(LIVES_LEFT_ID);
     this.mapFrame = document.getElementById(MAP_FRAME_ID);
@@ -197,8 +202,14 @@ public final class PageScreen {
       lives.setHidden(false);
     }
     WeaponStatus shownWeapon = status.weapon();
-    weapon.setClassName(WEAPON_CLASS + " " + weaponClassOf(shownWeapon.kind()));
+    weapon.setClassName(
+        classesOf(
+            WEAPON_CLASS,
+            weaponClassOf(shownWeapon.kind()),
+            shownWeapon.isExhausted() ? EMPTY_CLASS : ""));
     rounds.setTextContent(String.valueOf(shownWeapon.roundsInMagazine()));
+    reserve.setTextContent(
+        shownWeapon.reserve().map(count -> RESERVE_SEPARATOR + count).orElse(UNLIMITED_RESERVE));
     rounds.setClassName(
         classesOf(
             shownWeapon.isEmpty() ? EMPTY_CLASS : "",

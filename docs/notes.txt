@@ -25,6 +25,13 @@ TODO-List
 - Idee: Eigener Ping je Zielart (Wegpunkt, Rätsel, Ausgang).
 - Idee: Fehlversuch am Tresor macht Lärm und lockt Zombies an.
 - Besseren Fensterklirr-Sound für den Boss-Hund suchen (WINDOW_SHATTER), der jetzige ist nur vorläufig.
+- Vor einem Verkauf: Herkunft und Lizenz aller Sounds und der Musik klären und in CREDITS.txt eintragen. Nur Lizenzen,
+  die kommerzielle Nutzung erlauben.
+- Englische Fassung: Texte, Startbildschirme, Ansagen und Sprachausgabe.
+- Beta mit blinden Spielern (z. B. über AppleVis oder TestFlight).
+- Mehr Story-Level, Ziel etwa 3–4 Stunden Spielzeit.
+- Idee: Erzähltexte von echten Sprechern statt Sprachsynthese.
+- Store-Fassung: Web-App für iOS in eine Hülle packen (z. B. Capacitor), Steam erst später prüfen.
 DONE
 ----------------------------------------------------------------------------------------------------------------------------------
 x Ereignisfelder: Story-Feld (Text alle 10 s, solange man darauf steht), Zielkette (ein Ping für alle Ziele, Ausgang
@@ -200,6 +207,11 @@ x Wegfindung für den Hund durchdenken: Bisher ist sie nur für Zombies gelöst 
 x Kleine und große Hindernisse: Kleine Hindernisse können überschossen werden, Gegner können darüber schauen,
   sonst wie Wände. Große Hindernisse genau wie Wände, aber nicht ganz so hoch.
   - Karte: s = small, m = medium
+x Auch am Fenster etwas sagen, wenn nach oben geswipt wird, z. B. "Ein Fenster, es regnet stark."
+x Wenn die Waffe leer ist und keine Ersatzmunition mehr da ist, auch das Waffen-Icon rot zeichnen.
+x Items durch Swipe nach oben an Hindernissen einsammeln.
+x Räume auf der Karte rot markieren, wenn dort noch Items liegen; klären, wie.
+x Wie die rote Markierung der Räume auf der Karte akustisch anzeigen?
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -256,16 +268,14 @@ m Musik für Startscreens ändern.
 - Storykachel (Hinweisfeld) in Level 1 einbauen und dort testen.
 m Hindernisschemen im Spiel zusätzlich zur Höhe farblich unterscheiden (z. B. Türkis für m, Grün für s).
 m Hindernisse (s, m) auch im Zufallsmodus, als eigener Plan nach den Hindernissen im Storymodus.
-- Items durch Swipe nach oben an Hindernissen einsammeln.
 - Klären, wie Health benutzt und angezeigt wird.
-- Wenn die Waffe leer ist und keine Ersatzmunition mehr da ist, auch das Waffen-Icon rot zeichnen.
-- Räume auf der Karte rot markieren, wenn dort noch Items liegen; klären, wie.
-- Wie die rote Markierung der Räume auf der Karte akustisch anzeigen?
 - Farben in anderen Levels ändern?, z. B. graue Wände im Keller, grauer Himmel auf der Straße.
 - Straßenlevel mit Horde am Ende, sodass man ins nächste Gebäude rennen muss.
 - Actionsequenzen mit anderer Musik untermalen.
 - Beim Laufen gegen Hindernisse sagen, was es ist: "Ein Tisch", "Ein Schrank" etc.
 - Kellerlevel mit Küche und langem Tresen mit Zombies dahinter.
 - Die grafischen Fenster nach oben hin größer machen.
-- Auch am Fenster etwas sagen, wenn nach oben geswipt wird, z. B. "Ein Fenster, es regnet stark."
 - Level 2 braucht noch Hindernisse und Fundstücke (Fundorte-Karte wie in Level 1, siehe LF-052).
+- Besseren Aufsammelklang für Pistolenkugeln suchen (items/pistol-rounds.wav ist vorerst eine Kopie von reload-02.wav).
+- Besseren Aufsammelklang für Schrotpatronen suchen (items/shotgun-shells.wav ist vorerst eine Kopie von reload-02.wav).
+- Klären, wie man ein Medikit benutzt und wie man den Vorrat an Heilung sieht und hört (HUD).

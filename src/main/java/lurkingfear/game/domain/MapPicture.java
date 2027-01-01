@@ -11,6 +11,7 @@ public record MapPicture(
     List<WallLine> walls,
     Optional<Tile> exit,
     Set<Tile> goal,
+    Set<Tile> findAreas,
     Position player,
     Angle facing,
     MapView view) {
@@ -21,6 +22,7 @@ public record MapPicture(
     walls = List.copyOf(walls);
     Objects.requireNonNull(exit);
     goal = Set.copyOf(goal);
+    findAreas = Set.copyOf(findAreas);
     Objects.requireNonNull(player);
     Objects.requireNonNull(facing);
     Objects.requireNonNull(view);

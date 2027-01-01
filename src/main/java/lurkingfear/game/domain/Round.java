@@ -2,6 +2,7 @@ package lurkingfear.game.domain;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,6 +36,7 @@ public final class Round {
   private Optional<Moment> nextHeartbeat = Optional.empty();
   private Optional<Moment> protectedFromBitesUntil = Optional.empty();
   private PlayerHealth health;
+  private int medikits;
   private Optional<Moment> finished = Optional.empty();
   private RoundEnding ending = RoundEnding.CLEARED;
   private boolean aimNeedsSettling = true;
@@ -61,6 +63,7 @@ public final class Round {
   private Optional<Moment> bossDueAt = Optional.empty();
   private final Map<Fixture, Moment> nextFixtureSounds = new LinkedHashMap<>();
   private final ExploredMap explored;
+  private final Set<FindSpotLetter> emptiedSpots = new HashSet<>();
 
   private Round(RoundRules rules, Moment started, Randomness randomness, Loadout loadout) {
     this.rules = rules;
@@ -68,6 +71,7 @@ public final class Round {
     this.started = started;
     this.arsenal = new Arsenal(loadout);
     this.health = loadout.health();
+    this.medikits = loadout.medikits();
     if (health.isOnTheBrink()) {
       nextHeartbeat = Optional.of(started);
     }
@@ -157,6 +161,54 @@ public final class Round {
       return List.of();
     }
     return rules.arena().ambienceAround(player);
+  }
+
+  public Optional<Inspection> inspect(Angle facing) {
+    if (!allowsWalking()) {
+      return Optional.empty();
+    }
+    return rules.arena().inspectableAhead(player, facing).map(this::inspectionOf);
+  }
+
+  private Inspection inspectionOf(Inspected inspected) {
+    return switch (inspected) {
+      case Inspected.Obstacle obstacle ->
+          rules
+              .finds()
+              .letterAt(obstacle.tile())
+              .map(this::searchSpot)
+              .orElseGet(() -> new Inspection.Plain(obstacle.barrier()));
+      case Inspected.Window window -> new Inspection.Window();
+    };
+  }
+
+  private Inspection searchSpot(FindSpotLetter letter) {
+    Optional<Find> find = rules.finds().findOf(letter);
+    if (find.isEmpty()) {
+      return new Inspection.Spot(letter, false, Optional.empty());
+    }
+    if (!emptiedSpots.add(letter)) {
+      return new Inspection.Spot(letter, true, Optional.empty());
+    }
+    receive(find.get());
+    return new Inspection.Spot(letter, false, find);
+  }
+
+  private void receive(Find find) {
+    switch (find.kind()) {
+      case PISTOL_ROUNDS -> arsenal.stock(WeaponKind.PISTOL, find.amount());
+      case SHOTGUN_SHELLS -> arsenal.stock(WeaponKind.SHOTGUN, find.amount());
+      case MEDIKIT -> medikits += find.amount();
+      case SHOTGUN -> arsenal.armShotgun();
+    }
+  }
+
+  public List<Set<Tile>> remainingFindAreas() {
+    return rules.finds().holdingFinds().stream()
+        .filter(letter -> !emptiedSpots.contains(letter))
+        .map(letter -> FindArea.around(rules.arena(), rules.finds().tilesOf(letter)))
+        .distinct()
+        .toList();
   }
 
   public Position playerPosition() {
@@ -291,24 +343,32 @@ public final class Round {
     return switch (arsenal.reload(now)) {
       case STARTED -> startReloading(weapon, now);
       case MAGAZINE_ALREADY_FULL -> List.of(SoundCue.atListener(weapon.magazineInSound()));
+      case NO_RESERVE -> List.of(SoundCue.atListener(weapon.emptySound()));
       case ALREADY_RELOADING, NOT_READY -> List.of();
     };
+  }
+
+  public boolean hasSecondWeapon() {
+    return arsenal.hasSecondWeapon();
   }
 
   public List<SoundCue> switchWeapon(Moment now) {
     requireRunning();
     WeaponKind holstered = arsenal.drawn();
+    Optional<WeaponKind> drawn = arsenal.switchWeapon(now);
+    if (drawn.isEmpty()) {
+      return List.of();
+    }
     scheduled.removeIf(cue -> cue.cue().sound() == holstered.magazineInSound());
-    WeaponKind drawn = arsenal.switchWeapon(now);
-    return List.of(SoundCue.atListener(drawn.switchSound()));
+    return List.of(SoundCue.atListener(drawn.get().switchSound()));
   }
 
   public PlayerStatus status(Moment now) {
-    return new PlayerStatus(arsenal.status(now), health);
+    return new PlayerStatus(arsenal.status(now), health, medikits);
   }
 
   public Loadout loadout(Moment now) {
-    return arsenal.loadout(now, health);
+    return arsenal.loadout(now, health, medikits);
   }
 
   public WeaponKind drawnWeapon() {

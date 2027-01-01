@@ -100,7 +100,11 @@ public enum Sound {
   DRIP_1,
   DRIP_2,
   DRIP_3,
-  DRIP_4;
+  DRIP_4,
+  PICKUP_PISTOL_ROUNDS,
+  PICKUP_SHOTGUN_SHELLS,
+  PICKUP_MEDIKIT,
+  PICKUP_SHOTGUN;
 
   public static final List<Sound> ZOMBIE_MOANS =
       List.of(ZOMBIE_MOAN_1, ZOMBIE_MOAN_2, ZOMBIE_MOAN_3, ZOMBIE_MOAN_4);

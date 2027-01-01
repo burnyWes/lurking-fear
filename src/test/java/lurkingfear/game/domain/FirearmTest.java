@@ -177,6 +177,45 @@ class FirearmTest {
     assertThat(pistol.roundsInMagazine(after(1))).isEqualTo(12);
   }
 
+  @Test
+  void reloading_from_a_reserve_keeps_the_rounds_left_in_the_old_magazine() {
+    emptyMagazine(pistol, 10);
+
+    assertThat(pistol.reload(NOW, Reserve.limited(30, 0))).isEqualTo(ReloadAttempt.STARTED);
+
+    assertThat(pistol.roundsBeingLoaded(after(1))).isEqualTo(10);
+    assertThat(pistol.roundsInMagazine(after(3100))).isEqualTo(15);
+  }
+
+  @Test
+  void a_small_reserve_fills_the_magazine_only_partly() {
+    emptyMagazine(pistol, 10);
+
+    pistol.reload(NOW, Reserve.limited(3, 0));
+
+    assertThat(pistol.roundsOnceReloaded(after(1))).isEqualTo(8);
+    assertThat(pistol.roundsInMagazine(after(3100))).isEqualTo(8);
+  }
+
+  @Test
+  void an_empty_reserve_does_not_reload() {
+    emptyMagazine(pistol, 15);
+
+    assertThat(pistol.reload(NOW, Reserve.limited(0, 30))).isEqualTo(ReloadAttempt.NO_RESERVE);
+    assertThat(pistol.isReloading(after(1))).isFalse();
+  }
+
+  @Test
+  void an_aborted_reload_loads_nothing() {
+    emptyMagazine(pistol, 10);
+    pistol.reload(NOW, Reserve.limited(30, 0));
+
+    pistol.abortReload(after(1000));
+
+    assertThat(pistol.roundsBeingLoaded(after(1000))).isZero();
+    assertThat(pistol.roundsInMagazine(after(3100))).isEqualTo(5);
+  }
+
   private static void emptyMagazine(Firearm firearm, int rounds) {
     for (int round = 0; round < rounds; round++) {
       firearm.pullTrigger(NOW);

@@ -63,6 +63,8 @@ public enum Mood {
       case MENU_EDGE_LEFT -> Sound.MENU_EDGE_GLASS_LEFT;
       case MENU_EDGE_RIGHT -> Sound.MENU_EDGE_GLASS_RIGHT;
       case WINDOW_SHATTER -> Sound.WIND_CHIME;
+      case PICKUP_PISTOL_ROUNDS, PICKUP_SHOTGUN_SHELLS, PICKUP_MEDIKIT, PICKUP_SHOTGUN ->
+          Sound.POUCH_RUSTLE_SHORT;
       default -> sound;
     };
   }
