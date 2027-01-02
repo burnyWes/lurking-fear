@@ -224,6 +224,7 @@ x Storykachel (Hinweisfeld) in Level 1 einbauen und dort testen.
 n Beim Laufen gegen Hindernisse sagen, was es ist: "Ein Tisch", "Ein Schrank" etc.
 x Die grafischen Fenster nach oben hin größer machen.
 x Storykachel startet neu, wenn man sie erneut betritt, obwohl ihr Text noch läuft.
+x Level 2 braucht noch Hindernisse und Fundstücke (Fundorte-Karte wie in Level 1, siehe LF-052).
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -283,7 +284,7 @@ m Hindernisse (s, m) auch im Zufallsmodus, als eigener Plan nach den Hindernisse
 - Straßenlevel mit Horde am Ende, sodass man ins nächste Gebäude rennen muss.
 - Actionsequenzen mit anderer Musik untermalen.
 - Kellerlevel mit Küche und langem Tresen mit Zombies dahinter.
-- Level 2 braucht noch Hindernisse und Fundstücke (Fundorte-Karte wie in Level 1, siehe LF-052).
 - Besseren Aufsammelklang für Pistolenkugeln suchen (items/pistol-rounds.wav ist vorerst eine Kopie von reload-02.wav).
 - Besseren Aufsammelklang für Schrotpatronen suchen (items/shotgun-shells.wav ist vorerst eine Kopie von reload-02.wav).
 - Tutorial ausarbeiten.
+- Zerbrochenes Fenster in Level 3 textlich und akustisch anpassen.

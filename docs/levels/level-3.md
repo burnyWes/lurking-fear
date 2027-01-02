@@ -10,7 +10,7 @@
   0               0 0 0 0 N N 0 0 0 0 N 0 N N 0 N N 0 0 F
   0 N             0 0 0 0 0 0 0 0 0 0               N 0
   m N             0 0   0 0 0 0   0 0               s 0 
-F m 0     s 0 0   0 0 0 0 N N 0 0 0 0     0         m 0 F
+F m 0     s 0 m   0 0 0 0 N N 0 0 0 0     0         m 0 F
   m N     s N 0   0 0 0 N 0 0 N 0 0 0     0         N 0
   0 N     0 0 0 N 0 0 N 0 0 0 0 N 0 0     0         N m
 F 0 0             0 0 0 N 0 0 N 0 0 0     N 0       0 0 F
@@ -30,7 +30,7 @@ F 0 0 N N 0 0 m m 0 0 0 0 0 0 0 0 0 0       N 0 N N 0 0 F
   E               0 0 0 0 2 2 0 0 0 0 0 0 0 0 Z 0 0 0 0
   0 0             0 0 0 0 0 0 Z 0 0 0               0 0
   m 0             0 0   0 0 0 0   0 0               s 0 
-  m 0     s T 0   0 0 0 0 0 0 0 Z 0 0     P         m Z
+  m 0     s T m   0 0 0 0 0 0 0 Z 0 0     P         m Z
   m 0     s Z 0   0 0 0 0 0 0 0 0 0 0     1         0 0
   0 0     0 0 0 0 0 Z 0 0 0 0 0 0 0 0     0         0 m
   Z 0             3 3 3 3 3 3 3 3 3 3     0 0       Z 0 
@@ -47,11 +47,11 @@ Blick beim Start: Süden
 ## Fundorte
 
 ```
-                  0 0 0 m m m m 0 0 0 0 0 0 0 0 0 0 0 0
+                  0 0 0 c c c c 0 0 0 0 0 0 0 0 0 0 0 0
   0               0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
   0 0             0 0 0 0 0 0 0 0 0 0               0 0
-  m 0             0 0   0 0 0 0   0 0               s 0
-  m 0     a 0 0   0 0 0 0 0 0 0 0 0 0     0         m 0
+  e 0             0 0   0 0 0 0   0 0               b 0
+  m 0     a 0 d   0 0 0 0 0 0 0 0 0 0     0         m 0
   m 0     a 0 0   0 0 0 0 0 0 0 0 0 0     0         0 0
   0 0     0 0 0 0 0 0 0 0 0 0 0 0 0 0     0         0 m
   0 0             0 0 0 0 0 0 0 0 0 0     0 0       0 0
@@ -61,7 +61,7 @@ Blick beim Start: Süden
   0 s s s 0 0 0 0 0 0 0 0 0 0 0 0 0 0       0 0 0 0 0 0
 ```
 
-- `a` = Schreibtisch des Hausmeisters neben dem Tresor, (4, 7) und (4, 6). Darin liegt die
+- `a` = Schreibtisch des Hausmeisters neben dem Tresor (`s`), (4, 7) und (4, 6). Darin liegt die
   Schrotflinte mit vollem Magazin (`Find(SHOTGUN, 1)`).
   - gruselig: „Der Schreibtisch des Hausmeisters. Darunter klemmt eine Schrotflinte. Mit einem Wisch
     nach links wechsle ich die Waffe.“ (am PC: „Mit der Taste C wechsle ich die Waffe.“),
@@ -69,6 +69,29 @@ Blick beim Start: Süden
   - niedlich: „Der Schreibtisch des Hausmeisters. Darunter klemmt eine Glitzerkanone. Mit einem Wisch
     nach links wechsle ich die Waffe.“ (am PC: „Mit der Taste C wechsle ich die Waffe.“),
     danach „Der Schreibtisch des Hausmeisters. Nur noch Glitzerstaub.“
+- `b` = Kaffeetisch (`s`), (25, 8), 6 Schrotpatronen (`Find(SHOTGUN_SHELLS, 6)`).
+  - gruselig: „Ein Kaffeetisch. Zwischen leeren Gläsern liegen 6 Schrotpatronen.“, danach
+    „Ein Kaffeetisch. Nur noch leere Gläser.“
+  - niedlich: „Ein Kaffeetisch. Zwischen leeren Kakaotassen liegen 6 Glitzerpatronen.“, danach
+    „Ein Kaffeetisch. Nur noch leere Kakaotassen.“
+- `c` = Barrikade vor dem Haupteingang (`m`), (11, 11) bis (14, 11), ohne Fundstück.
+  - gruselig: „Der Haupteingang. Davor türmt sich Gerümpel: Stühle, Tische, ein umgekippter
+    Getränkeautomat. Hier komme ich nicht durch.“
+  - niedlich: „Der Haupteingang. Davor türmen sich Kuscheltiere, Sitzsäcke und ein umgekippter
+    Bonbonautomat. Hier komme ich nicht durch.“
+- `d` = gut sortierter Aktenschrank im Pförtnerbüro (`m`), (6, 7), 1 Medikit
+  (`Find(MEDIKIT, 1)`).
+  - gruselig: „Ein gut sortierter Aktenschrank. Im Fach Erste Hilfe steht ein
+    Verbandskasten.“, danach „Ein gut sortierter Aktenschrank. Nur noch ordentlich
+    beschriftete Ordner.“
+  - niedlich: „Ein gut sortierter Aktenschrank. Im Fach Erste Hilfe steht ein Pflasterkästchen
+    mit Regenbogenpflastern.“, danach „Ein gut sortierter Aktenschrank. Nur noch Ordner mit
+    Glitzerrücken.“
+- `e` = Theke (`m`), (0, 8), 30 Pistolenkugeln (`Find(PISTOL_ROUNDS, 30)`).
+  - gruselig: „Die Theke. Dahinter liegt eine Schachtel mit 30 Pistolenkugeln, die der
+    Wachdienst vergessen hat.“, danach „Die Theke. Dahinter nur noch Scherben.“
+  - niedlich: „Die Theke. Dahinter liegt eine Dose mit 30 Zauberfunken.“, danach „Die Theke.
+    Dahinter nur noch Zuckerstreusel.“
 
 -------------------
 

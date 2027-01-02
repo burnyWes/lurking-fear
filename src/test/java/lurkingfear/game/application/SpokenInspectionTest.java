@@ -110,7 +110,139 @@ class SpokenInspectionTest {
         .endsWith(" Mit der Taste M benutze ich es.");
   }
 
+  @Test
+  void the_rolling_cabinet_in_level_two_holds_rounds() {
+    Inspection.Spot found = spotHolding('a', new Find(FindKind.PISTOL_ROUNDS, 30));
+    Inspection.Spot emptied = emptiedSpot('a');
+
+    assertThat(spoken(StoryLevel.TWO, found, Mood.SCARY))
+        .isEqualTo(
+            "Ein Rollcontainer. In der obersten Schublade liegt eine Schachtel mit 30 Pistolenkugeln.");
+    assertThat(spoken(StoryLevel.TWO, emptied, Mood.SCARY))
+        .isEqualTo("Ein Rollcontainer. Die Schubladen sind leer.");
+    assertThat(spoken(StoryLevel.TWO, found, Mood.CUTE))
+        .isEqualTo(
+            "Ein Rollcontainer. In der obersten Schublade liegt eine Dose mit 30 Zauberfunken.");
+    assertThat(spoken(StoryLevel.TWO, emptied, Mood.CUTE))
+        .isEqualTo("Ein Rollcontainer. Nur noch Radiergummis mit Erdbeerduft.");
+  }
+
+  @Test
+  void the_dusty_filing_cabinet_in_level_two_holds_rounds() {
+    Inspection.Spot found = spotHolding('b', new Find(FindKind.PISTOL_ROUNDS, 30));
+    Inspection.Spot emptied = emptiedSpot('b');
+
+    assertThat(spoken(StoryLevel.TWO, found, Mood.SCARY))
+        .isEqualTo(
+            "Ein verstaubter Aktenschrank. Zwischen den Ordnern steckt eine Schachtel mit 30 Pistolenkugeln.");
+    assertThat(spoken(StoryLevel.TWO, emptied, Mood.SCARY))
+        .isEqualTo("Ein verstaubter Aktenschrank. Nur noch vergilbte Ordner.");
+    assertThat(spoken(StoryLevel.TWO, found, Mood.CUTE))
+        .isEqualTo(
+            "Ein verstaubter Aktenschrank. Zwischen den Ordnern steckt eine Dose mit 30 Zauberfunken.");
+    assertThat(spoken(StoryLevel.TWO, emptied, Mood.CUTE))
+        .isEqualTo("Ein verstaubter Aktenschrank. Nur noch Ordner mit Einhornaufklebern.");
+  }
+
+  @Test
+  void the_table_in_level_two_holds_a_medikit_without_telling_how_to_use_it() {
+    Inspection.Spot found = spotHolding('c', new Find(FindKind.MEDIKIT, 1));
+    Inspection.Spot emptied = emptiedSpot('c');
+
+    assertThat(spoken(StoryLevel.TWO, found, Mood.SCARY))
+        .isEqualTo("Ein Tisch. Darauf steht ein Verbandskasten.");
+    assertThat(spoken(StoryLevel.TWO, emptied, Mood.SCARY)).isEqualTo("Ein Tisch. Nur noch Staub.");
+    assertThat(spoken(StoryLevel.TWO, found, Mood.CUTE))
+        .isEqualTo("Ein Tisch. Darauf steht ein Pflasterkästchen mit Regenbogenpflastern.");
+    assertThat(spoken(StoryLevel.TWO, emptied, Mood.CUTE))
+        .isEqualTo("Ein Tisch. Nur noch ein paar Glitzerkrümel.");
+  }
+
+  @Test
+  void the_dusty_filing_cabinets_in_level_two_hold_only_papers() {
+    Inspection.Spot spot = spotWithoutFind('d');
+
+    assertThat(spoken(StoryLevel.TWO, spot, Mood.SCARY))
+        .isEqualTo(
+            "Verstaubte Aktenschränke. Die Schubladen stehen offen, überall liegen Papiere herum.");
+    assertThat(spoken(StoryLevel.TWO, spot, Mood.CUTE))
+        .isEqualTo(
+            "Verstaubte Aktenschränke. Die Schubladen stehen offen, überall liegen bunte Malblätter herum.");
+  }
+
+  @Test
+  void the_coffee_table_in_level_three_holds_shells() {
+    Inspection.Spot found = spotHolding('b', new Find(FindKind.SHOTGUN_SHELLS, 6));
+    Inspection.Spot emptied = emptiedSpot('b');
+
+    assertThat(spoken(StoryLevel.THREE, found, Mood.SCARY))
+        .isEqualTo("Ein Kaffeetisch. Zwischen leeren Gläsern liegen 6 Schrotpatronen.");
+    assertThat(spoken(StoryLevel.THREE, emptied, Mood.SCARY))
+        .isEqualTo("Ein Kaffeetisch. Nur noch leere Gläser.");
+    assertThat(spoken(StoryLevel.THREE, found, Mood.CUTE))
+        .isEqualTo("Ein Kaffeetisch. Zwischen leeren Kakaotassen liegen 6 Glitzerpatronen.");
+    assertThat(spoken(StoryLevel.THREE, emptied, Mood.CUTE))
+        .isEqualTo("Ein Kaffeetisch. Nur noch leere Kakaotassen.");
+  }
+
+  @Test
+  void the_barricade_in_level_three_blocks_the_main_entrance() {
+    Inspection.Spot spot = spotWithoutFind('c');
+
+    assertThat(spoken(StoryLevel.THREE, spot, Mood.SCARY))
+        .isEqualTo(
+            "Der Haupteingang. Davor türmt sich Gerümpel: Stühle, Tische, ein umgekippter Getränkeautomat. Hier komme ich nicht durch.");
+    assertThat(spoken(StoryLevel.THREE, spot, Mood.CUTE))
+        .isEqualTo(
+            "Der Haupteingang. Davor türmen sich Kuscheltiere, Sitzsäcke und ein umgekippter Bonbonautomat. Hier komme ich nicht durch.");
+  }
+
+  @Test
+  void the_filing_cabinet_in_level_three_holds_a_medikit_without_telling_how_to_use_it() {
+    Inspection.Spot found = spotHolding('d', new Find(FindKind.MEDIKIT, 1));
+    Inspection.Spot emptied = emptiedSpot('d');
+
+    assertThat(spoken(StoryLevel.THREE, found, Mood.SCARY))
+        .isEqualTo(
+            "Ein gut sortierter Aktenschrank. Im Fach Erste Hilfe steht ein Verbandskasten.");
+    assertThat(spoken(StoryLevel.THREE, emptied, Mood.SCARY))
+        .isEqualTo("Ein gut sortierter Aktenschrank. Nur noch ordentlich beschriftete Ordner.");
+    assertThat(spoken(StoryLevel.THREE, found, Mood.CUTE))
+        .isEqualTo(
+            "Ein gut sortierter Aktenschrank. Im Fach Erste Hilfe steht ein Pflasterkästchen mit Regenbogenpflastern.");
+    assertThat(spoken(StoryLevel.THREE, emptied, Mood.CUTE))
+        .isEqualTo("Ein gut sortierter Aktenschrank. Nur noch Ordner mit Glitzerrücken.");
+  }
+
+  @Test
+  void the_counter_in_level_three_holds_rounds() {
+    Inspection.Spot found = spotHolding('e', new Find(FindKind.PISTOL_ROUNDS, 30));
+    Inspection.Spot emptied = emptiedSpot('e');
+
+    assertThat(spoken(StoryLevel.THREE, found, Mood.SCARY))
+        .isEqualTo(
+            "Die Theke. Dahinter liegt eine Schachtel mit 30 Pistolenkugeln, die der Wachdienst vergessen hat.");
+    assertThat(spoken(StoryLevel.THREE, emptied, Mood.SCARY))
+        .isEqualTo("Die Theke. Dahinter nur noch Scherben.");
+    assertThat(spoken(StoryLevel.THREE, found, Mood.CUTE))
+        .isEqualTo("Die Theke. Dahinter liegt eine Dose mit 30 Zauberfunken.");
+    assertThat(spoken(StoryLevel.THREE, emptied, Mood.CUTE))
+        .isEqualTo("Die Theke. Dahinter nur noch Zuckerstreusel.");
+  }
+
   private static String spoken(StoryLevel level, Inspection inspection, Mood mood) {
     return SpokenInspection.of(level, inspection, mood, ControlScheme.TOUCH).text();
+  }
+
+  private static Inspection.Spot spotHolding(char letter, Find find) {
+    return new Inspection.Spot(FindSpotLetter.of(letter), false, Optional.of(find));
+  }
+
+  private static Inspection.Spot emptiedSpot(char letter) {
+    return new Inspection.Spot(FindSpotLetter.of(letter), true, Optional.empty());
+  }
+
+  private static Inspection.Spot spotWithoutFind(char letter) {
+    return new Inspection.Spot(FindSpotLetter.of(letter), false, Optional.empty());
   }
 }

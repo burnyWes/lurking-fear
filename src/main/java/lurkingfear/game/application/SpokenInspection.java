@@ -24,8 +24,9 @@ final class SpokenInspection {
       StoryLevel level, Inspection.Spot spot, Mood mood, ControlScheme controls) {
     return switch (level) {
       case ONE -> levelOneSpot(spot, mood, controls);
+      case TWO -> levelTwoSpot(spot, mood);
       case THREE -> levelThreeSpot(spot, mood, controls);
-      case TWO, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> throw noSpot(level, spot);
+      case SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> throw noSpot(level, spot);
     };
   }
 
@@ -84,6 +85,68 @@ final class SpokenInspection {
     };
   }
 
+  private static String levelTwoSpot(Inspection.Spot spot, Mood mood) {
+    return switch (spot.letter().symbol()) {
+      case 'a' ->
+          switch (mood) {
+            case SCARY ->
+                foundOrEmptied(
+                    spot,
+                    "Ein Rollcontainer. In der obersten Schublade liegt eine Schachtel mit 30"
+                        + " Pistolenkugeln.",
+                    "Ein Rollcontainer. Die Schubladen sind leer.");
+            case CUTE ->
+                foundOrEmptied(
+                    spot,
+                    "Ein Rollcontainer. In der obersten Schublade liegt eine Dose mit 30"
+                        + " Zauberfunken.",
+                    "Ein Rollcontainer. Nur noch Radiergummis mit Erdbeerduft.");
+          };
+      case 'b' ->
+          switch (mood) {
+            case SCARY ->
+                foundOrEmptied(
+                    spot,
+                    "Ein verstaubter Aktenschrank. Zwischen den Ordnern steckt eine Schachtel mit"
+                        + " 30 Pistolenkugeln.",
+                    "Ein verstaubter Aktenschrank. Nur noch vergilbte Ordner.");
+            case CUTE ->
+                foundOrEmptied(
+                    spot,
+                    "Ein verstaubter Aktenschrank. Zwischen den Ordnern steckt eine Dose mit 30"
+                        + " Zauberfunken.",
+                    "Ein verstaubter Aktenschrank. Nur noch Ordner mit Einhornaufklebern.");
+          };
+      case 'c' ->
+          switch (mood) {
+            case SCARY ->
+                foundOrEmptied(
+                    spot,
+                    "Ein Tisch. Darauf steht ein Verbandskasten.",
+                    "Ein Tisch. Nur noch Staub.");
+            case CUTE ->
+                foundOrEmptied(
+                    spot,
+                    "Ein Tisch. Darauf steht ein Pflasterkästchen mit Regenbogenpflastern.",
+                    "Ein Tisch. Nur noch ein paar Glitzerkrümel.");
+          };
+      case 'd' ->
+          switch (mood) {
+            case SCARY ->
+                "Verstaubte Aktenschränke. Die Schubladen stehen offen, überall liegen Papiere"
+                    + " herum.";
+            case CUTE ->
+                "Verstaubte Aktenschränke. Die Schubladen stehen offen, überall liegen bunte"
+                    + " Malblätter herum.";
+          };
+      default -> throw noSpot(StoryLevel.TWO, spot);
+    };
+  }
+
+  private static String foundOrEmptied(Inspection.Spot spot, String found, String emptied) {
+    return spot.emptiedBefore() ? emptied : found;
+  }
+
   private static String useMedikitHint(ControlScheme controls) {
     return " " + SpokenMedikit.howToUse(controls);
   }
@@ -108,6 +171,57 @@ final class SpokenInspection {
                     ? "Der Schreibtisch des Hausmeisters. Nur noch Glitzerstaub."
                     : "Der Schreibtisch des Hausmeisters. Darunter klemmt eine Glitzerkanone."
                         + switchWeaponHint(controls);
+          };
+      case 'b' ->
+          switch (mood) {
+            case SCARY ->
+                foundOrEmptied(
+                    spot,
+                    "Ein Kaffeetisch. Zwischen leeren Gläsern liegen 6 Schrotpatronen.",
+                    "Ein Kaffeetisch. Nur noch leere Gläser.");
+            case CUTE ->
+                foundOrEmptied(
+                    spot,
+                    "Ein Kaffeetisch. Zwischen leeren Kakaotassen liegen 6 Glitzerpatronen.",
+                    "Ein Kaffeetisch. Nur noch leere Kakaotassen.");
+          };
+      case 'c' ->
+          switch (mood) {
+            case SCARY ->
+                "Der Haupteingang. Davor türmt sich Gerümpel: Stühle, Tische, ein umgekippter"
+                    + " Getränkeautomat. Hier komme ich nicht durch.";
+            case CUTE ->
+                "Der Haupteingang. Davor türmen sich Kuscheltiere, Sitzsäcke und ein umgekippter"
+                    + " Bonbonautomat. Hier komme ich nicht durch.";
+          };
+      case 'd' ->
+          switch (mood) {
+            case SCARY ->
+                foundOrEmptied(
+                    spot,
+                    "Ein gut sortierter Aktenschrank. Im Fach Erste Hilfe steht ein"
+                        + " Verbandskasten.",
+                    "Ein gut sortierter Aktenschrank. Nur noch ordentlich beschriftete Ordner.");
+            case CUTE ->
+                foundOrEmptied(
+                    spot,
+                    "Ein gut sortierter Aktenschrank. Im Fach Erste Hilfe steht ein"
+                        + " Pflasterkästchen mit Regenbogenpflastern.",
+                    "Ein gut sortierter Aktenschrank. Nur noch Ordner mit Glitzerrücken.");
+          };
+      case 'e' ->
+          switch (mood) {
+            case SCARY ->
+                foundOrEmptied(
+                    spot,
+                    "Die Theke. Dahinter liegt eine Schachtel mit 30 Pistolenkugeln, die der"
+                        + " Wachdienst vergessen hat.",
+                    "Die Theke. Dahinter nur noch Scherben.");
+            case CUTE ->
+                foundOrEmptied(
+                    spot,
+                    "Die Theke. Dahinter liegt eine Dose mit 30 Zauberfunken.",
+                    "Die Theke. Dahinter nur noch Zuckerstreusel.");
           };
       default -> throw noSpot(StoryLevel.THREE, spot);
     };

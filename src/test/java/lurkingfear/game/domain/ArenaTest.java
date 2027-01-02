@@ -268,7 +268,7 @@ class ArenaTest {
           "         0",
           " P       0",
           "000      0",
-          "0000000000");
+          " 000000000");
 
   private static Set<Tile> floorDrawnIn(List<String> rowsFromTop) {
     Set<Tile> floor = new HashSet<>();

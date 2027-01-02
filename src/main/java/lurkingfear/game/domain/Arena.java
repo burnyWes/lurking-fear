@@ -71,13 +71,13 @@ public final class Arena {
           "        000Z",
           "        0000",
           "        0000",
-          "        0  0",
-          "        0  0",
-          "  Z000000000",
+          "        0mm0",
+          "        0mm0",
+          " sZ000000000",
           "         0",
           " P       0",
           "000      0",
-          "0000000000");
+          "s000000000");
   private static final List<Fixture> STORY_LEVEL_TWO_FIXTURES =
       List.of(
           Fixture.window(new Tile(6, 12), WallFace.Side.NORTH),
@@ -104,7 +104,7 @@ public final class Arena {
           "E       00002200000000Z0000",
           "00      000000Z000       00",
           "m0      00 0000 00       s0",
-          "m0  sT0 0000000Z00  P    mZ",
+          "m0  sTm 0000000Z00  P    mZ",
           "m0  sZ0 0000000000  1    00",
           "00  00000Z00000000  0    0m",
           "Z0      3333333333  00   Z0",

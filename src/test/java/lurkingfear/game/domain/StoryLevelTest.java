@@ -167,6 +167,23 @@ class StoryLevelTest {
   }
 
   @Test
+  void level_two_holds_two_tables_and_filing_cabinets_in_the_shaft() {
+    assertThat(Arena.storyLevelTwo().obstacles())
+        .containsOnly(
+            Map.entry(new Tile(0, 0), Barrier.SMALL),
+            Map.entry(new Tile(1, 4), Barrier.SMALL),
+            Map.entry(new Tile(9, 6), Barrier.MEDIUM),
+            Map.entry(new Tile(10, 6), Barrier.MEDIUM),
+            Map.entry(new Tile(9, 5), Barrier.MEDIUM),
+            Map.entry(new Tile(10, 5), Barrier.MEDIUM));
+  }
+
+  @Test
+  void level_three_holds_a_filing_cabinet_next_to_the_safe() {
+    assertThat(Arena.storyLevelThree().obstacles()).containsEntry(new Tile(6, 7), Barrier.MEDIUM);
+  }
+
+  @Test
   void the_dog_test_starts_facing_north_leads_nowhere_and_waits_for_the_safe() {
     assertThat(StoryLevel.DOG_TEST.title()).isEqualTo("Testlevel");
     assertThat(StoryLevel.DOG_TEST.arena()).isEqualTo(Arena.storyDogTest());

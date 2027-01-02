@@ -64,6 +64,17 @@ class FindRoundTest {
   }
 
   @Test
+  void shells_found_before_the_shotgun_are_kept_in_its_reserve() {
+    Round round = nookHolding(new Find(FindKind.SHOTGUN_SHELLS, 6));
+
+    round.inspect(NORTH);
+
+    Loadout carried = round.loadout(START);
+    assertThat(carried.carriesShotgun()).isFalse();
+    assertThat(carried.reserve().shotgunShells()).isEqualTo(6);
+  }
+
+  @Test
   void a_spot_without_a_find_never_counts_as_emptied() {
     Round round = nook(FindSpot.empty('a'));
 

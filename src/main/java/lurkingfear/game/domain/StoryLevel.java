@@ -26,13 +26,28 @@ public enum StoryLevel {
           "        0",
           "0       0",
           "000000000");
+  private static final List<String> LEVEL_TWO_FIND_SPOTS =
+      List.of(
+          "   0000000",
+          "   0  0  0",
+          "         0",
+          "        0000",
+          "        0000",
+          "        0000",
+          "        0db0",
+          "        0dd0",
+          " c0000000000",
+          "         0",
+          " 0       0",
+          "000      0",
+          "a000000000");
   private static final List<String> LEVEL_THREE_FIND_SPOTS =
       List.of(
-          "        000mmmm000000000000",
+          "        000cccc000000000000",
           "0       0000000000000000000",
           "00      0000000000       00",
-          "m0      00 0000 00       s0",
-          "m0  a00 0000000000  0    m0",
+          "e0      00 0000 00       b0",
+          "m0  a0d 0000000000  0    m0",
           "m0  a00 0000000000  0    00",
           "00  00000000000000  0    0m",
           "00      0000000000  00   00",
@@ -151,8 +166,9 @@ public enum StoryLevel {
   public List<String> findDrawing() {
     return switch (this) {
       case ONE -> LEVEL_ONE_FIND_SPOTS;
+      case TWO -> LEVEL_TWO_FIND_SPOTS;
       case THREE -> LEVEL_THREE_FIND_SPOTS;
-      case TWO, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> List.of();
+      case SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> List.of();
     };
   }
 
@@ -165,8 +181,20 @@ public enum StoryLevel {
               FindSpot.holding('c', new Find(FindKind.PISTOL_ROUNDS, 30)),
               FindSpot.empty('d'),
               FindSpot.holding('e', new Find(FindKind.MEDIKIT, 1)));
-      case THREE -> List.of(FindSpot.holding('a', new Find(FindKind.SHOTGUN, 1)));
-      case TWO, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> List.of();
+      case TWO ->
+          List.of(
+              FindSpot.holding('a', new Find(FindKind.PISTOL_ROUNDS, 30)),
+              FindSpot.holding('b', new Find(FindKind.PISTOL_ROUNDS, 30)),
+              FindSpot.holding('c', new Find(FindKind.MEDIKIT, 1)),
+              FindSpot.empty('d'));
+      case THREE ->
+          List.of(
+              FindSpot.holding('a', new Find(FindKind.SHOTGUN, 1)),
+              FindSpot.holding('b', new Find(FindKind.SHOTGUN_SHELLS, 6)),
+              FindSpot.empty('c'),
+              FindSpot.holding('d', new Find(FindKind.MEDIKIT, 1)),
+              FindSpot.holding('e', new Find(FindKind.PISTOL_ROUNDS, 30)));
+      case SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> List.of();
     };
   }
 

@@ -84,4 +84,34 @@ class FindSpotsTest {
     assertThat(spots.tilesOf(desk)).isEqualTo(Set.of(new Tile(4, 7), new Tile(4, 6)));
     assertThat(spots.findOf(desk)).contains(SHOTGUN);
   }
+
+  @Test
+  void level_two_holds_rounds_in_a_rolling_cabinet_and_a_filing_cabinet_and_a_medikit_on_a_table() {
+    FindSpots spots = RoundRules.story(StoryLevel.TWO).finds();
+
+    assertThat(findAt(spots, new Tile(0, 0))).contains(new Find(FindKind.PISTOL_ROUNDS, 30));
+    assertThat(findAt(spots, new Tile(10, 6))).contains(new Find(FindKind.PISTOL_ROUNDS, 30));
+    assertThat(findAt(spots, new Tile(1, 4))).contains(new Find(FindKind.MEDIKIT, 1));
+    FindSpotLetter dustyCabinets = spots.letterAt(new Tile(9, 6)).orElseThrow();
+    assertThat(spots.tilesOf(dustyCabinets))
+        .isEqualTo(Set.of(new Tile(9, 6), new Tile(9, 5), new Tile(10, 5)));
+    assertThat(spots.findOf(dustyCabinets)).isEmpty();
+  }
+
+  @Test
+  void level_three_holds_shells_a_medikit_and_rounds_and_a_barricade_without_a_find() {
+    FindSpots spots = RoundRules.story(StoryLevel.THREE).finds();
+
+    assertThat(findAt(spots, new Tile(25, 8))).contains(new Find(FindKind.SHOTGUN_SHELLS, 6));
+    assertThat(findAt(spots, new Tile(6, 7))).contains(new Find(FindKind.MEDIKIT, 1));
+    assertThat(findAt(spots, new Tile(0, 8))).contains(new Find(FindKind.PISTOL_ROUNDS, 30));
+    FindSpotLetter barricade = spots.letterAt(new Tile(11, 11)).orElseThrow();
+    assertThat(spots.tilesOf(barricade))
+        .isEqualTo(Set.of(new Tile(11, 11), new Tile(12, 11), new Tile(13, 11), new Tile(14, 11)));
+    assertThat(spots.findOf(barricade)).isEmpty();
+  }
+
+  private static Optional<Find> findAt(FindSpots spots, Tile tile) {
+    return spots.findOf(spots.letterAt(tile).orElseThrow());
+  }
 }
