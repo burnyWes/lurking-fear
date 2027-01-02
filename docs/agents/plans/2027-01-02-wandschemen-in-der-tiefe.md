@@ -5,7 +5,7 @@ branch: main
 story: LF-056
 topic: "Wandschemen verlaufen mit dem Abstand in den Hintergrund"
 tags: [plan, display, effects, walls, page, domain]
-status: ready
+status: done
 ---
 
 # PLAN: LF-056 — Wandschemen in der Tiefe
@@ -139,9 +139,9 @@ Abhängigkeiten: keine
 - [x] `gradlew check -x test` ist grün, einschließlich Architekturtest.
 
 **Manuelle Verifikation**:
-- [ ] In Level 1 taucht eine Wand beim Zugehen schon bei etwa 0,8 m als blasser Hauch auf und wird gleichmäßig kräftiger.
-- [ ] Bei 1 m verschwindet der Schemen ohne sichtbaren Sprung.
-- [ ] Das Wandsummen klingt wie vorher.
+- [x] In Level 1 taucht eine Wand beim Zugehen schon bei etwa 0,8 m als blasser Hauch auf und wird gleichmäßig kräftiger.
+- [x] Bei 1 m verschwindet der Schemen ohne sichtbaren Sprung.
+- [x] Das Wandsummen klingt wie vorher.
 
 ### Phase 2: Die Kanten werden mit dem Abstand weicher
 
@@ -165,11 +165,11 @@ Der satte Kern des Streifens wächst mit der Nähe. Fern bleibt nur ein weicher 
 - [x] `gradlew check -x test` und `gradlew build` sind grün.
 
 **Manuelle Verifikation**:
-- [ ] Aus der Ferne ist ein Schemen ein weicher Hauch ohne Kante, direkt an der Wand ein satter Streifen mit kurzem Verlauf.
-- [ ] In einem Gang sind die Wände links und rechts als weiche, blasse Schemen zu sehen. Text bleibt lesbar.
-- [ ] Im invertierten Modus verhalten sich die sandfarbenen Schemen genauso.
-- [ ] Hindernisse mit zwei Dritteln und einem Drittel Höhe werden ebenso weich.
-- [ ] Das Spiel läuft auf dem Handy flüssig wie vorher.
+- [x] Aus der Ferne ist ein Schemen ein weicher Hauch ohne Kante, direkt an der Wand ein satter Streifen mit kurzem Verlauf.
+- [x] In einem Gang sind die Wände links und rechts als weiche, blasse Schemen zu sehen. Text bleibt lesbar.
+- [x] Im invertierten Modus verhalten sich die sandfarbenen Schemen genauso.
+- [x] Hindernisse mit zwei Dritteln und einem Drittel Höhe werden ebenso weich.
+- [x] Das Spiel läuft auf dem Handy flüssig wie vorher.
 
 ## Notizen zur Umsetzung
 

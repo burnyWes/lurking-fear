@@ -290,3 +290,4 @@ m Hindernisse (s, m) auch im Zufallsmodus, als eigener Plan nach den Hindernisse
 - Tutorial ausarbeiten.
 - Level 5 (Straße): „Regen auf Beton“ von BigSoundBank (#1289, CC0,
   https://bigsoundbank.com/rain-on-concrete-s1289.html) als allgemeiner Dauerklang im Freien.
+- Grafik nochmal anders durchdenken: den Raum wirklich zeichnen und dann einen Kurzsichtigkeitsfilter drüberlegen.
