@@ -179,6 +179,32 @@ class FieldRoundTest {
   }
 
   @Test
+  void stepping_back_onto_the_hint_field_while_it_still_speaks_does_not_restart_it() {
+    walk(round, EAST, START, TWO_TILES_EAST);
+    round.fieldToSpeak();
+    walk(round, EAST, TWO_TILES_EAST, new Moment(2600));
+
+    walk(round, WEST, new Moment(2600), new Moment(3100));
+
+    assertThat(round.fieldToSpeak()).isEmpty();
+  }
+
+  @Test
+  void the_hint_field_still_repeats_after_stepping_back_onto_it_while_it_spoke() {
+    walk(round, EAST, START, TWO_TILES_EAST);
+    round.fieldToSpeak();
+    walk(round, EAST, TWO_TILES_EAST, new Moment(2600));
+    walk(round, WEST, new Moment(2600), new Moment(3100));
+
+    round.fieldSpoken(new Moment(4000));
+
+    advanceInSteps(round, new Moment(4000), new Moment(13_900), WEST);
+    assertThat(round.fieldToSpeak()).isEmpty();
+    round.advance(new Moment(14_000), WEST);
+    assertThat(round.fieldToSpeak()).contains(HINT_FIELD);
+  }
+
+  @Test
   void the_hint_field_leaves_the_chain_and_the_ping_alone() {
     Round hintFirst = hintBeforeTheChainField();
 

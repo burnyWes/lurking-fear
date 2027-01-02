@@ -58,6 +58,7 @@ public final class Round {
   private boolean fieldSpeaking;
   private boolean goalPingAfterSpeech;
   private Optional<HintField> standingOnHint = Optional.empty();
+  private Optional<HintField> speakingHint = Optional.empty();
   private Optional<Moment> nextHintRepeat = Optional.empty();
   private boolean triggerFired;
   private Optional<Moment> bossDueAt = Optional.empty();
@@ -297,6 +298,7 @@ public final class Round {
       return;
     }
     fieldSpeaking = false;
+    speakingHint = Optional.empty();
     if (goalPingAfterSpeech) {
       goalPingAfterSpeech = false;
       nextGoalPing = goals.pinging().map(goal -> now);
@@ -458,9 +460,11 @@ public final class Round {
       nextHintRepeat = Optional.empty();
       return;
     }
-    if (entered || nextHintRepeat.filter(now::hasReached).isPresent()) {
+    boolean stillSpeaking = hint.equals(speakingHint);
+    if ((entered && !stillSpeaking) || nextHintRepeat.filter(now::hasReached).isPresent()) {
       nextHintRepeat = Optional.empty();
       speak(hint.get().number());
+      speakingHint = hint;
     }
   }
 
@@ -503,6 +507,7 @@ public final class Round {
   private void speak(FieldNumber field) {
     fieldDueToSpeak = Optional.of(field);
     fieldSpeaking = true;
+    speakingHint = Optional.empty();
   }
 
   private void reachExit(Moment now) {

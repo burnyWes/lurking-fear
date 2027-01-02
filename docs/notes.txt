@@ -223,6 +223,7 @@ x Level 1, Gang im Süden: U auf der Karte sagt "Fehler. tile is outside the are
 x Storykachel (Hinweisfeld) in Level 1 einbauen und dort testen.
 n Beim Laufen gegen Hindernisse sagen, was es ist: "Ein Tisch", "Ein Schrank" etc.
 x Die grafischen Fenster nach oben hin größer machen.
+x Storykachel startet neu, wenn man sie erneut betritt, obwohl ihr Text noch läuft.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -285,3 +286,4 @@ m Hindernisse (s, m) auch im Zufallsmodus, als eigener Plan nach den Hindernisse
 - Level 2 braucht noch Hindernisse und Fundstücke (Fundorte-Karte wie in Level 1, siehe LF-052).
 - Besseren Aufsammelklang für Pistolenkugeln suchen (items/pistol-rounds.wav ist vorerst eine Kopie von reload-02.wav).
 - Besseren Aufsammelklang für Schrotpatronen suchen (items/shotgun-shells.wav ist vorerst eine Kopie von reload-02.wav).
+- Tutorial ausarbeiten.
