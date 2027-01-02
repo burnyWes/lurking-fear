@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.ArrayDeque;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -882,6 +883,26 @@ class ArenaTest {
         .singleElement()
         .satisfies(sound -> assertThat(sound.muffled()).isTrue());
     assertThat(arena.windowsInSightOf(listener)).isEmpty();
+  }
+
+  @Test
+  void a_broken_window_lets_the_open_rain_in_and_is_heard_up_to_twelve_meters() {
+    Fixture window = Fixture.window(new Tile(0, 0), WallFace.Side.SOUTH);
+    Fixture tube = Fixture.neonTube(new Tile(0, 9));
+    Arena arena = Arena.drawn(Collections.nCopies(11, "0")).withFixtures(List.of(window, tube));
+    Position tenMetersAway = new Position(0.5, 10);
+
+    assertThat(arena.ambienceAround(tenMetersAway))
+        .extracting(AmbientSound::fixture)
+        .containsExactly(tube);
+    assertThat(arena.ambienceAround(tenMetersAway, Set.of(window)))
+        .containsExactly(
+            new AmbientSound(
+                window,
+                Sound.RAIN_OPEN,
+                window.loudnessFor(tenMetersAway, new Distance(12)),
+                false),
+            new AmbientSound(tube, Sound.NEON_HUM, tube.loudnessFor(tenMetersAway), false));
   }
 
   @Test

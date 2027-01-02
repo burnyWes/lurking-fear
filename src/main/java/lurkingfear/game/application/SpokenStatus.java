@@ -25,7 +25,7 @@ final class SpokenStatus {
               phrases.add(reserve + " im Vorrat.");
             },
             () -> phrases.add(magazine(weapon) + "."));
-    phrases.add(health(status.health()));
+    phrases.add(status.invulnerable() ? "Unverwundbar." : health(status.health()));
     status
         .medikits()
         .filter(count -> count > 0)

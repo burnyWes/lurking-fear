@@ -1,6 +1,7 @@
 package lurkingfear.game.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Optional;
 import lurkingfear.game.domain.Barrier;
@@ -20,7 +21,7 @@ class SpokenInspectionTest {
         .isEqualTo("Ein Möbelstück.");
     assertThat(spoken(StoryLevel.ONE, new Inspection.Plain(Barrier.MEDIUM), Mood.SCARY))
         .isEqualTo("Ein Schrank.");
-    assertThat(spoken(StoryLevel.ONE, new Inspection.Window(), Mood.SCARY))
+    assertThat(spoken(StoryLevel.ONE, new Inspection.Window(false), Mood.SCARY))
         .isEqualTo("Ein Fenster. Der Regen prasselt gegen die Scheibe.");
   }
 
@@ -30,7 +31,7 @@ class SpokenInspectionTest {
         .isEqualTo("Eine Kiste.");
     assertThat(spoken(StoryLevel.TWO, new Inspection.Plain(Barrier.MEDIUM), Mood.SCARY))
         .isEqualTo("Ein Regal voller Kartons.");
-    assertThat(spoken(StoryLevel.TWO, new Inspection.Window(), Mood.SCARY))
+    assertThat(spoken(StoryLevel.TWO, new Inspection.Window(false), Mood.SCARY))
         .isEqualTo("Ein Fenster. Es regnet stark.");
   }
 
@@ -40,8 +41,36 @@ class SpokenInspectionTest {
         .isEqualTo("Ein Stehtisch voller leerer Gläser.");
     assertThat(spoken(StoryLevel.THREE, new Inspection.Plain(Barrier.MEDIUM), Mood.SCARY))
         .isEqualTo("Eine Theke.");
-    assertThat(spoken(StoryLevel.THREE, new Inspection.Window(), Mood.SCARY))
+    assertThat(spoken(StoryLevel.THREE, new Inspection.Window(false), Mood.SCARY))
         .isEqualTo("Ein großes Fenster. Draußen tobt der Regen.");
+  }
+
+  @Test
+  void the_broken_window_in_level_three_tells_where_the_dog_came_through() {
+    assertThat(spoken(StoryLevel.THREE, new Inspection.Window(true), Mood.SCARY))
+        .isEqualTo(
+            "Ein zerborstenes Fenster. Regen und Wind peitschen herein, am Boden knirschen"
+                + " Scherben. Hier ist der Hund durchgekommen.");
+    assertThat(spoken(StoryLevel.THREE, new Inspection.Window(true), Mood.CUTE))
+        .isEqualTo(
+            "Ein offenes Fenster. Der Regen hüpft herein und lässt die Glitzerscherben"
+                + " funkeln. Hier ist das Hündchen hereingehüpft.");
+  }
+
+  @Test
+  void the_broken_window_in_the_dog_test_lets_the_rain_in() {
+    assertThat(spoken(StoryLevel.DOG_TEST, new Inspection.Window(true), Mood.SCARY))
+        .isEqualTo("Ein zerbrochenes Fenster. Der Regen prasselt herein.");
+    assertThat(spoken(StoryLevel.DOG_TEST, new Inspection.Window(true), Mood.CUTE))
+        .isEqualTo("Ein offenes Fenster. Der Regen tanzt herein.");
+    assertThat(spoken(StoryLevel.DOG_TEST, new Inspection.Window(false), Mood.SCARY))
+        .isEqualTo("Ein Fenster. Es regnet stark.");
+  }
+
+  @Test
+  void a_level_without_a_trigger_has_no_broken_window() {
+    assertThatThrownBy(() -> spoken(StoryLevel.ONE, new Inspection.Window(true), Mood.SCARY))
+        .isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test

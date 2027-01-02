@@ -192,34 +192,34 @@ Nach dem Klirren blendet der Regen gegen die Scheibe aus und der offene Regen ei
 und bis 12 m hörbar.
 
 **Aufgaben**:
-- [ ] Test zuerst, `FixtureTest`: `loudnessFor` mit 12 m ist bei 6 m halb so laut und ab
+- [x] Test zuerst, `FixtureTest`: `loudnessFor` mit 12 m ist bei 6 m halb so laut und ab
   12 m still. Die Fassung ohne Reichweite verhält sich wie bisher.
-- [ ] `Fixture.loudnessFor(Position, Distance)` einführen.
-- [ ] Test zuerst, `ArenaTest`: `ambienceAround(listener, Set.of(window))` liefert für das
+- [x] `Fixture.loudnessFor(Position, Distance)` einführen.
+- [x] Test zuerst, `ArenaTest`: `ambienceAround(listener, Set.of(window))` liefert für das
   Fenster `RAIN_OPEN` mit der Lautstärke für 12 m. Ein Fenster 10 m entfernt ist dann
   hörbar, heil wäre es still. Andere Fixtures behalten ihren Loop.
-- [ ] `Sound.RAIN_OPEN`, `AmbientSound.loop`, `Arena.ambienceAround(Position, Set<Fixture>)`.
+- [x] `Sound.RAIN_OPEN`, `AmbientSound.loop`, `Arena.ambienceAround(Position, Set<Fixture>)`.
   Die Kurzform ohne Menge delegiert mit `Set.of()`.
-- [ ] Test zuerst, `TriggerRoundTest`: Vor dem Auslösen liefert `Round.ambience()` am
+- [x] Test zuerst, `TriggerRoundTest`: Vor dem Auslösen liefert `Round.ambience()` am
   Trigger-Fenster `RAIN_ON_WINDOW`, danach `RAIN_OPEN`.
-- [ ] `Round.brokenWindow` in `noticeTrigger` setzen, in `ambience()` übergeben.
-- [ ] Test zuerst, `MoodTest`: `RAIN_OPEN` bleibt im niedlichen Modus unverändert.
-- [ ] `SoundFiles` und `SoundMix` um `RAIN_OPEN` ergänzen. `SoundTest` oder der vorhandene
+- [x] `Round.brokenWindow` in `noticeTrigger` setzen, in `ambience()` übergeben.
+- [x] Test zuerst, `MoodTest`: `RAIN_OPEN` bleibt im niedlichen Modus unverändert.
+- [x] `SoundFiles` und `SoundMix` um `RAIN_OPEN` ergänzen. `SoundTest` oder der vorhandene
   Vollständigkeitstest der Dateizuordnung deckt den neuen Wert ab.
-- [ ] `WebAudioSoundStage.ambience` auf den Schlüssel `(Fixture, Sound)` umstellen und den
+- [x] `WebAudioSoundStage.ambience` auf den Schlüssel `(Fixture, Sound)` umstellen und den
   Klang aus `AmbientSound.loop()` lesen.
-- [ ] `1019.ogg` von https://bigsoundbank.com/UPLOAD/ogg/1019.ogg nach
+- [x] `1019.ogg` von https://bigsoundbank.com/UPLOAD/ogg/1019.ogg nach
   `audio-sources/ambience/bigsoundbank/` laden, Schnitt in `build_window_sounds.sh`
   ergänzen, Skript ausführen, `rain-open.wav` prüfen (mono, 44,1 kHz, 16 Bit, 30 s).
-- [ ] `SOURCES.txt`, `docs/design.md` (Raumklänge: Schleife „zerbrochenes Fenster“,
+- [x] `SOURCES.txt`, `docs/design.md` (Raumklänge: Schleife „zerbrochenes Fenster“,
   Reichweite 12 m, Herkunft #1019; Trigger-Felder: offener Regen nach dem Klirren),
   `docs/levels/level-3.md` und `docs/levels/dog-test.md` nachziehen.
 
 **Automatisierte Verifikation**:
-- [ ] `FixtureTest`, `ArenaTest`, `TriggerRoundTest`, `MoodTest` grün
-- [ ] `gradlew test`
-- [ ] `gradlew check -x test`
-- [ ] `gradlew build`
+- [x] `FixtureTest`, `ArenaTest`, `TriggerRoundTest`, `MoodTest` grün
+- [x] `gradlew test`
+- [x] `gradlew check -x test`
+- [x] `gradlew build`
 
 **Manuelle Verifikation**:
 - [ ] Testlevel „Der Hund“ (Passwort rechts, rechts, links, links): Nach dem Tresor und
@@ -237,20 +237,20 @@ Der Wisch nach oben am zerbrochenen Fenster beschreibt es, in Level 3 mit dem Hi
 den Hund.
 
 **Aufgaben**:
-- [ ] Test zuerst, `InspectionRoundTest` oder `TriggerRoundTest`: Vor dem Trigger liefert
+- [x] Test zuerst, `InspectionRoundTest` oder `TriggerRoundTest`: Vor dem Trigger liefert
   die Inspektion am Fenster `Inspection.Window(false)`, danach `Inspection.Window(true)`.
-- [ ] `Inspection.Window(boolean broken)`, `Round.inspectionOf` anpassen.
-- [ ] Test zuerst, `SpokenInspectionTest`: die vier neuen Texte für `THREE` und `DOG_TEST`
+- [x] `Inspection.Window(boolean broken)`, `Round.inspectionOf` anpassen.
+- [x] Test zuerst, `SpokenInspectionTest`: die vier neuen Texte für `THREE` und `DOG_TEST`
   in beiden Stimmungen. Die bisherigen Texte gelten bei `broken = false`.
   `broken = true` in `ONE` wirft.
-- [ ] `SpokenInspection.windowIn(level, mood, broken)` mit den Texten aus den
+- [x] `SpokenInspection.windowIn(level, mood, broken)` mit den Texten aus den
   Akzeptanzkriterien.
-- [ ] `docs/levels/level-3.md` und `docs/levels/dog-test.md` um die Texte ergänzen.
+- [x] `docs/levels/level-3.md` und `docs/levels/dog-test.md` um die Texte ergänzen.
 
 **Automatisierte Verifikation**:
-- [ ] `SpokenInspectionTest` und der Rundentest grün
-- [ ] `gradlew test`
-- [ ] `gradlew check -x test`
+- [x] `SpokenInspectionTest` und der Rundentest grün
+- [x] `gradlew test`
+- [x] `gradlew check -x test`
 
 **Manuelle Verifikation**:
 - [ ] Testlevel „Der Hund“: Vor dem Tresor sagt das Fenster „Ein Fenster. Es regnet
@@ -265,26 +265,26 @@ Abhängigkeiten: keine
 In allen Testleveln kostet ein Biss keine Gesundheit, im HUD steht „∞“.
 
 **Aufgaben**:
-- [ ] Test zuerst, `StoryLevelTest`: `isTest()` ist genau für `SAFE_TEST`, `FIELD_TEST`,
+- [x] Test zuerst, `StoryLevelTest`: `isTest()` ist genau für `SAFE_TEST`, `FIELD_TEST`,
   `OBSTACLE_TEST` und `DOG_TEST` wahr.
-- [ ] `StoryLevel.isTest()`.
-- [ ] Test zuerst, `RoundRulesTest`: `RoundRules.story(DOG_TEST).invulnerable()` ist wahr,
+- [x] `StoryLevel.isTest()`.
+- [x] Test zuerst, `RoundRulesTest`: `RoundRules.story(DOG_TEST).invulnerable()` ist wahr,
   `story(THREE)`, `tutorial()`, `arcade()` und `random(…)` sind es nicht.
-- [ ] `RoundRules.invulnerable`, `withInvulnerability()`, Setzen in `story(StoryLevel)`.
-- [ ] Test zuerst, `TriggerRoundTest` oder ein Bisstest im Testlevel: Nach mehreren Bissen
+- [x] `RoundRules.invulnerable`, `withInvulnerability()`, Setzen in `story(StoryLevel)`.
+- [x] Test zuerst, `TriggerRoundTest` oder ein Bisstest im Testlevel: Nach mehreren Bissen
   ist die Gesundheit voll, die Runde endet nicht, Bissklang und `PLAYER_HURT` erklingen,
   der Gegner wird weggeschubst. Dasselbe in Level 3 senkt die Gesundheit.
-- [ ] `Round.suffer` beachtet `rules.invulnerable()`.
-- [ ] Test zuerst, `PlayerStatus` über `Round.status()`: `invulnerable` folgt der Regel.
+- [x] `Round.suffer` beachtet `rules.invulnerable()`.
+- [x] Test zuerst, `PlayerStatus` über `Round.status()`: `invulnerable` folgt der Regel.
   `SpokenStatusTest`: „Unverwundbar.“ statt der Lebenszahl.
-- [ ] `PlayerStatus.invulnerable`, `SpokenStatus.health`, `PageScreen` zeigt „∞“.
-- [ ] `docs/design.md`: Abschnitt zu den Testleveln um die Unverwundbarkeit ergänzen.
+- [x] `PlayerStatus.invulnerable`, `SpokenStatus.health`, `PageScreen` zeigt „∞“.
+- [x] `docs/design.md`: Abschnitt zu den Testleveln um die Unverwundbarkeit ergänzen.
 
 **Automatisierte Verifikation**:
-- [ ] `StoryLevelTest`, `RoundRulesTest`, `SpokenStatusTest` und der Bisstest grün
-- [ ] `gradlew test`
-- [ ] `gradlew check -x test`
-- [ ] `gradlew build`
+- [x] `StoryLevelTest`, `RoundRulesTest`, `SpokenStatusTest` und der Bisstest grün
+- [x] `gradlew test`
+- [x] `gradlew check -x test`
+- [x] `gradlew build`
 
 **Manuelle Verifikation**:
 - [ ] Testlevel „Der Hund“: Der Hund beißt mehrmals, man hört Biss und Schmerzlaut, aber

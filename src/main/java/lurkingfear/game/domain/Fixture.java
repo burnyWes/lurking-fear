@@ -4,8 +4,10 @@ import java.util.List;
 
 public record Fixture(FixtureKind kind, Position spot) {
 
+  public static final Distance HEARD_UP_TO = new Distance(8);
+  public static final Distance BROKEN_WINDOW_HEARD_UP_TO = new Distance(12);
+
   private static final double TO_TILE_CENTER = 0.5;
-  private static final double SILENT_FROM_METERS = 8;
   private static final double HALF_WINDOW_WIDTH_METERS = 0.4;
   private static final double MEASURING_TOLERANCE_METERS = 1e-9;
 
@@ -27,8 +29,12 @@ public record Fixture(FixtureKind kind, Position spot) {
   }
 
   public Loudness loudnessFor(Position listener) {
+    return loudnessFor(listener, HEARD_UP_TO);
+  }
+
+  public Loudness loudnessFor(Position listener, Distance heardUpTo) {
     double apart = listener.distanceTo(spot).meters();
-    return new Loudness(Math.max(0, 1 - apart / SILENT_FROM_METERS));
+    return new Loudness(Math.max(0, 1 - apart / heardUpTo.meters()));
   }
 
   public List<Position> windowEdges() {

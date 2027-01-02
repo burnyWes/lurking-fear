@@ -41,6 +41,7 @@ public final class PageScreen {
   static final String RESERVE_SEPARATOR = " / ";
   static final String LIVES_ID = "lives";
   static final String LIVES_LEFT_ID = "lives-left";
+  static final String INVULNERABLE_LIVES = "∞";
   static final String MEDIKITS_ID = "medikits";
   static final String MEDIKITS_LEFT_ID = "medikits-left";
   static final String HUD_SEPARATOR_CLASS = "hud-separator";
@@ -225,7 +226,8 @@ public final class PageScreen {
         classesOf(
             shownWeapon.isEmpty() ? EMPTY_CLASS : "",
             shownWeapon.reloading() ? RELOADING_CLASS : ""));
-    livesLeft.setTextContent(String.valueOf(status.health().bitesLeft()));
+    livesLeft.setTextContent(
+        status.invulnerable() ? INVULNERABLE_LIVES : String.valueOf(status.health().bitesLeft()));
     livesLeft.setClassName(status.health().isDead() ? EMPTY_CLASS : "");
     showMedikits(status.medikits());
   }

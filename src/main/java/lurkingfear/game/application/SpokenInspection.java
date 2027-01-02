@@ -14,7 +14,7 @@ final class SpokenInspection {
       StoryLevel level, Inspection inspection, Mood mood, ControlScheme controls) {
     return new Announcement(
         switch (inspection) {
-          case Inspection.Window window -> windowIn(level, mood);
+          case Inspection.Window window -> windowIn(level, mood, window.broken());
           case Inspection.Plain plain -> obstacleIn(level, plain.barrier(), mood);
           case Inspection.Spot spot -> spotIn(level, spot, mood, controls);
         });
@@ -229,6 +229,31 @@ final class SpokenInspection {
 
   private static IllegalArgumentException noSpot(StoryLevel level, Inspection.Spot spot) {
     return new IllegalArgumentException(level + " has no find spot " + spot.letter().symbol());
+  }
+
+  private static String windowIn(StoryLevel level, Mood mood, boolean broken) {
+    return broken ? brokenWindowIn(level, mood) : windowIn(level, mood);
+  }
+
+  private static String brokenWindowIn(StoryLevel level, Mood mood) {
+    return switch (level) {
+      case THREE ->
+          switch (mood) {
+            case SCARY ->
+                "Ein zerborstenes Fenster. Regen und Wind peitschen herein, am Boden knirschen"
+                    + " Scherben. Hier ist der Hund durchgekommen.";
+            case CUTE ->
+                "Ein offenes Fenster. Der Regen hüpft herein und lässt die Glitzerscherben"
+                    + " funkeln. Hier ist das Hündchen hereingehüpft.";
+          };
+      case DOG_TEST ->
+          switch (mood) {
+            case SCARY -> "Ein zerbrochenes Fenster. Der Regen prasselt herein.";
+            case CUTE -> "Ein offenes Fenster. Der Regen tanzt herein.";
+          };
+      case ONE, TWO, SAFE_TEST, FIELD_TEST, OBSTACLE_TEST ->
+          throw new IllegalArgumentException(level + " has no broken window");
+    };
   }
 
   private static String windowIn(StoryLevel level, Mood mood) {

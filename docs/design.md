@@ -237,6 +237,18 @@ Layout, Positionierung und gegebenenfalls Erläuterungen. Die Lesart steht einma
 - Musik, Ausgang, Laufen, Wandsummen und Raumklänge wie in Level 1.
 - Startbildschirm „Level 2 — Der 11. Stock“ (siehe „Startbildschirme“).
 
+### Testlevel unverwundbar
+
+Plan LF-055 (`docs/agents/plans/2027-01-02-zerbrochenes-fenster-und-unverwundbar.md`).
+
+- In den vier Testleveln (Tresor, Felder, Hindernisse, Hund, `StoryLevel.isTest`) ist man
+  unverwundbar (`RoundRules.invulnerable`, gesetzt in `RoundRules.story`).
+- Ein Biss senkt die Gesundheit nicht. Bissklang, Schmerzlaut, Vibration und Wegschubsen
+  bleiben, Herzpochen, schweres Atmen und Tod entfallen.
+- Im HUD steht „∞“ statt der verbleibenden Bisse, die Statusansage sagt „Unverwundbar.“
+  statt „3 von 3 Leben.“ (`PlayerStatus.invulnerable`).
+- Level 1 bis 3, Tutorial, Arcade und Zufallsmodus verletzen wie bisher.
+
 ### Tresor
 
 Plan LF-045 (`docs/agents/plans/2026-12-30-tresor-im-testlevel.md`), gezeichnet in
@@ -327,6 +339,10 @@ Felder“ (`docs/levels/field-test.md`, Passwort links, links, rechts, rechts).
   `TRACKING`), mit Aufprall (`DOG_FALL`) und Bellen. Es kommt kein Text, Feldansagen und
   der letzte Hinweis bleiben unberührt. Der Ausgang zählt unabhängig davon, ob der Hund
   lebt.
+- Seit LF-055 (`docs/agents/plans/2027-01-02-zerbrochenes-fenster-und-unverwundbar.md`)
+  bleibt das Fenster zerbrochen (`Round.brokenWindow`). Nach dem Klirren blendet an ihm
+  der Regen gegen die Scheibe aus und der offene Regen ein (siehe „Raumklänge“). Gezeichnet
+  wird es weiterhin wie ein heiles Fenster, und es leuchtet auch so.
 - Klänge: `sounds/ambience/window-shatter.wav`, 2,2 s, geschichtet mit
   `audio-sources/ambience/build_window_shatter.py`: ein synthetischer dumpfer Aufprall
   (70 Hz fallend auf 40 Hz, dazu tief gefiltertes Rauschen), sofort darauf der scharfe
@@ -456,7 +472,8 @@ Plan LF-029 (`docs/agents/plans/2026-12-27-raumklaenge-level-1.md`).
   - Neonröhren (N) hängen über der Kachelmitte, 1,2 m über Ohrhöhe.
   - Tropfstellen (W) liegen in der Kachelmitte, auf Ohrhöhe.
 - Reichweite: voll an der Quelle, linear leiser mit dem Abstand am Boden, still ab 8 m
-  (`Fixture.loudnessFor`), bei 4 m also halb so laut. Die Deckenhöhe zählt nicht mit.
+  (`Fixture.loudnessFor`), bei 4 m also halb so laut. Nur das zerbrochene Fenster reicht
+  12 m weit. Die Deckenhöhe zählt nicht mit.
   Weiter entfernte Quellen erreichen die Bühne nicht. Die Bühne dämpft diese Klänge nicht
   zusätzlich (`rolloffFactor` 0).
 - Liegt eine Wand zwischen Spieler und Quelle, klingt sie dumpf (Tiefpass 600 Hz). Laufende
@@ -467,6 +484,15 @@ Plan LF-029 (`docs/agents/plans/2026-12-27-raumklaenge-level-1.md`).
   - Fenster: Regen, `sounds/ambience/rain-window.wav`, Grundlautstärke 0,45. 30 s aus
     BigSoundBank #1295 „Rain on car windshield“ (ab 10 s), das Ende über 1 s auf den
     Anfang überblendet, https://bigsoundbank.com/rain-on-car-windshield-s1295.html, CC0.
+  - Zerbrochenes Fenster (nach dem Trigger, LF-055): offener Regen,
+    `sounds/ambience/rain-open.wav`, Grundlautstärke 0,9, hörbar bis 12 m
+    (`Fixture.BROKEN_WINDOW_HEARD_UP_TO`, `Arena.ambienceAround(hörer, zerbrochen)`).
+    30 s aus BigSoundBank #1019 „Summer rain on a terrace“ (ab 10 s), auf mono gemischt,
+    44,1 kHz, das Ende über 1 s auf den Anfang überblendet,
+    https://bigsoundbank.com/summer-rain-on-terrace-s1019.html, CC0. Erzeugt in
+    `audio-sources/ambience/build_window_sounds.sh`. Die Stimme hängt an Quelle und Klang
+    (`AmbientSound.loop`): Wechselt der Klang, blendet die alte Stimme aus und die neue
+    weich ein.
   - Neonröhre: Brummen, `sounds/ambience/neon-hum.wav`, Grundlautstärke 0,0075 (die Aufnahme ist mit −9 dB im Mittel
     sehr laut). BigSoundBank
     #2118 „Neon or transformer 1“, Naht über 0,1 s überblendet,
@@ -1017,6 +1043,7 @@ Plan LF-008 (`docs/agents/plans/2026-12-23-musik-und-optionen.md`).
   - Optionen: „Optionen.“, der ausgewählte Punkt mit Zustand und seine Bedienung
   - Arcade und Storymodus: „Pistole, 12 von 15 Schuss. 2 von 3 Leben.“, beim Nachladen „Pistole, lädt
     nach. 2 von 3 Leben.“
+  - Testlevel (seit LF-055): „Unverwundbar.“ statt der Leben
   - Tutorial: zuerst die Erklärung der Gesten, dann der Status
   - zwischen Tod und Statistik: nichts; im Ergebnismenü: die Statistik ohne Schluss, dann
     der gewählte Eintrag und der Bedienhinweis („… davon 1 Kopfschuss. Hauptmenü. Dreh

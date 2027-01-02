@@ -41,4 +41,9 @@ zu keinem anderen Level. Es gibt keine Zombies.
   3er-Reihe, klirrt das Fenster an der Südwand von `H`, gedämpft hinter den Wänden.
   0,8 s später landet der Hund bellend in der Mitte von `H`, zwischen Spieler und
   Ausgang, und jagt sofort los.
+- Nach dem Klirren blendet am Fenster der Regen gegen die Scheibe in offenen Regen über,
+  lauter und bis 12 m hörbar.
+- Das Fenster sagt vorher „Ein Fenster. Es regnet stark.“ (niedlich „Ein Fenster. Es regnet
+  stark, aber irgendwo leuchtet ein Regenbogen.“), danach „Ein zerbrochenes Fenster. Der
+  Regen prasselt herein.“ (niedlich „Ein offenes Fenster. Der Regen tanzt herein.“).
 - Der Ausgang beendet das Level auch, wenn der Hund noch lebt.

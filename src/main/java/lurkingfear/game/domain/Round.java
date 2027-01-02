@@ -62,6 +62,7 @@ public final class Round {
   private Optional<Moment> nextHintRepeat = Optional.empty();
   private boolean triggerFired;
   private Optional<Moment> bossDueAt = Optional.empty();
+  private Optional<Fixture> brokenWindow = Optional.empty();
   private final Map<Fixture, Moment> nextFixtureSounds = new LinkedHashMap<>();
   private final ExploredMap explored;
   private final Set<FindSpotLetter> emptiedSpots = new HashSet<>();
@@ -73,7 +74,7 @@ public final class Round {
     this.arsenal = new Arsenal(loadout);
     this.health = loadout.health();
     this.medikits = loadout.medikits();
-    if (health.isOnTheBrink()) {
+    if (health.isOnTheBrink() && !rules.invulnerable()) {
       nextHeartbeat = Optional.of(started);
     }
     this.player = rules.player();
@@ -161,7 +162,11 @@ public final class Round {
     if (!allowsWalking()) {
       return List.of();
     }
-    return rules.arena().ambienceAround(player);
+    return rules.arena().ambienceAround(player, brokenWindows());
+  }
+
+  private Set<Fixture> brokenWindows() {
+    return brokenWindow.map(Set::of).orElse(Set.of());
   }
 
   public Optional<Inspection> inspect(Angle facing) {
@@ -179,7 +184,8 @@ public final class Round {
               .letterAt(obstacle.tile())
               .map(this::searchSpot)
               .orElseGet(() -> new Inspection.Plain(obstacle.barrier()));
-      case Inspected.Window window -> new Inspection.Window();
+      case Inspected.Window window ->
+          new Inspection.Window(brokenWindow.filter(window.window()::equals).isPresent());
     };
   }
 
@@ -382,7 +388,7 @@ public final class Round {
   public PlayerStatus status(Moment now) {
     WeaponStatus weapon = arsenal.status(now);
     Optional<Integer> countedMedikits = weapon.reserve().map(limitedReserve -> medikits);
-    return new PlayerStatus(weapon, health, countedMedikits);
+    return new PlayerStatus(weapon, health, countedMedikits, rules.invulnerable());
   }
 
   public Loadout loadout(Moment now) {
@@ -487,6 +493,7 @@ public final class Round {
     triggerFired = true;
     bossDueAt = Optional.of(now.plus(BOSS_BREAKING_IN));
     Fixture window = armed.get().window();
+    brokenWindow = Optional.of(window);
     SoundCue shatter = SoundCue.at(Sound.WINDOW_SHATTER, window.spot());
     boolean windowInSight = rules.arena().windowsInSightOf(player).contains(window);
     return List.of(windowInSight ? shatter : shatter.behindWall());
@@ -576,6 +583,18 @@ public final class Round {
 
   private List<SoundCue> suffer(Bite bite, Enemy biter, Moment now) {
     protectedFromBitesUntil = Optional.of(now.plus(BITE_PROTECTION));
+    if (!rules.invulnerable()) {
+      loseHealth(now);
+    }
+    if (isOver()) {
+      return List.of(SoundCue.atListener(Sound.PLAYER_DEATH));
+    }
+    shoveAwayAround(bite, biter, now);
+    return List.of(
+        SoundCue.at(Sound.ZOMBIE_BITE, bite.spot()), SoundCue.atListener(Sound.PLAYER_HURT));
+  }
+
+  private void loseHealth(Moment now) {
     health = health.afterBite();
     if (health.isOnTheBrink()) {
       nextHeartbeat = Optional.of(now.plus(HEARTBEAT_INTERVAL));
@@ -584,11 +603,7 @@ public final class Round {
       finish(now, RoundEnding.PLAYER_KILLED);
       bulletsInFlight.clear();
       scheduled.clear();
-      return List.of(SoundCue.atListener(Sound.PLAYER_DEATH));
     }
-    shoveAwayAround(bite, biter, now);
-    return List.of(
-        SoundCue.at(Sound.ZOMBIE_BITE, bite.spot()), SoundCue.atListener(Sound.PLAYER_HURT));
   }
 
   private List<SoundCue> followAim(Angle aim) {

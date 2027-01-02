@@ -77,7 +77,7 @@ public final class WebAudioSoundStage implements SoundStage {
   private AudioBufferSourceNode runningPreview;
   private final List<HumVoice> humVoices = new ArrayList<>();
   private AudioBuffer noise;
-  private final Map<Fixture, AmbientVoice> ambientVoices = new HashMap<>();
+  private final Map<AmbientKey, AmbientVoice> ambientVoices = new HashMap<>();
 
   public WebAudioSoundStage(SharedAudioContext audio) {
     this.audio = audio;
@@ -343,19 +343,20 @@ public final class WebAudioSoundStage implements SoundStage {
       return;
     }
     double now = context().getCurrentTime();
-    Set<Fixture> heard = new HashSet<>();
+    Set<AmbientKey> heard = new HashSet<>();
     for (AmbientSound sound : sounds) {
       Fixture fixture = sound.fixture();
-      Sound loop = fixture.kind().loop().orElseThrow();
-      AmbientVoice voice = ambientVoices.get(fixture);
+      Sound loop = sound.loop();
+      AmbientKey key = new AmbientKey(fixture, loop);
+      AmbientVoice voice = ambientVoices.get(key);
       if (voice == null && buffers.containsKey(loop)) {
         voice = newAmbientVoice(buffers.get(loop), sound.muffled());
-        ambientVoices.put(fixture, voice);
+        ambientVoices.put(key, voice);
       }
       if (voice == null) {
         continue;
       }
-      heard.add(fixture);
+      heard.add(key);
       place(voice.panner(), fixture.spot(), Float.POSITIVE_INFINITY, heightOf(fixture));
       float loudness = (float) sound.loudness().fraction() * SoundMix.volumeOf(loop);
       voice.volume().getGain().setTargetAtTime(loudness, now, HUM_GLIDE_SECONDS);
@@ -404,6 +405,8 @@ public final class WebAudioSoundStage implements SoundStage {
   private static float heightOf(Fixture fixture) {
     return fixture.kind().hangsFromCeiling() ? CEILING_ABOVE_EARS_METERS : EAR_HEIGHT_METERS;
   }
+
+  private record AmbientKey(Fixture fixture, Sound loop) {}
 
   private record AmbientVoice(
       AudioBufferSourceNode source, GainNode volume, BiquadFilterNode lowPass, PannerNode panner) {

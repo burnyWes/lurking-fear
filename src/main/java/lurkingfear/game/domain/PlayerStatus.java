@@ -3,7 +3,8 @@ package lurkingfear.game.domain;
 import java.util.Objects;
 import java.util.Optional;
 
-public record PlayerStatus(WeaponStatus weapon, PlayerHealth health, Optional<Integer> medikits) {
+public record PlayerStatus(
+    WeaponStatus weapon, PlayerHealth health, Optional<Integer> medikits, boolean invulnerable) {
 
   public PlayerStatus {
     Objects.requireNonNull(weapon);
@@ -11,6 +12,10 @@ public record PlayerStatus(WeaponStatus weapon, PlayerHealth health, Optional<In
     if (medikits.filter(count -> count < 0).isPresent()) {
       throw new IllegalArgumentException("nobody carries less than no medikit");
     }
+  }
+
+  public PlayerStatus(WeaponStatus weapon, PlayerHealth health, Optional<Integer> medikits) {
+    this(weapon, health, medikits, false);
   }
 
   public PlayerStatus(WeaponStatus weapon, PlayerHealth health) {

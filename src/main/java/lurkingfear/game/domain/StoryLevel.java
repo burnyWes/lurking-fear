@@ -66,6 +66,13 @@ public enum StoryLevel {
     return title;
   }
 
+  public boolean isTest() {
+    return switch (this) {
+      case ONE, TWO, THREE -> false;
+      case SAFE_TEST, FIELD_TEST, OBSTACLE_TEST, DOG_TEST -> true;
+    };
+  }
+
   public Arena arena() {
     return switch (this) {
       case ONE -> Arena.storyLevelOne();

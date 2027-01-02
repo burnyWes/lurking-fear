@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
 
 class TriggerRoundTest {
@@ -49,6 +50,33 @@ class TriggerRoundTest {
     assertThat(tileOf(round)).isEqualTo(new Tile(0, 1));
     assertThat(shattering.heard())
         .containsExactly(SoundCue.at(Sound.WINDOW_SHATTER, ENTRANCE_WINDOW.spot()).behindWall());
+  }
+
+  @Test
+  void the_rain_beats_against_the_window_until_it_shatters_and_then_pours_in_openly() {
+    openTheSafe();
+    assertThat(loopAtTheEntranceWindow(round)).contains(Sound.RAIN_ON_WINDOW);
+
+    walkSouthUntilTheGlassShatters();
+
+    assertThat(loopAtTheEntranceWindow(round)).contains(Sound.RAIN_OPEN);
+  }
+
+  @Test
+  void the_window_the_dog_broke_through_is_inspected_as_broken() {
+    Round armed =
+        Round.under(
+            RoundRules.story(
+                Arena.drawn(List.of("00E", "P3H")).withFixtures(List.of(ENTRANCE_WINDOW)),
+                List.of(EventField.of(3, FieldKind.TRIGGER)),
+                List.of(ChainLink.EXIT)),
+            START,
+            new FixedRandomness(0));
+
+    walk(armed, EAST, START, new Moment(2000));
+
+    assertThat(armed.isOver()).isFalse();
+    assertThat(armed.inspect(SOUTH)).contains(new Inspection.Window(true));
   }
 
   @Test
@@ -161,6 +189,32 @@ class TriggerRoundTest {
   }
 
   @Test
+  void an_invulnerable_player_hears_every_bite_but_keeps_full_health_and_lives_on() {
+    Round invulnerable = armedFromTheStart(rules -> rules.withInvulnerability());
+
+    List<SoundCue> heard = walk(invulnerable, EAST, START, new Moment(700));
+    heard.addAll(advanceInSteps(invulnerable, new Moment(800), new Moment(20_000), EAST));
+
+    assertThat(sounds(heard, Sound.ZOMBIE_BITE)).isGreaterThan(3);
+    assertThat(sounds(heard, Sound.PLAYER_HURT)).isEqualTo(sounds(heard, Sound.ZOMBIE_BITE));
+    assertThat(sounds(heard, Sound.HEARTBEAT)).isZero();
+    assertThat(invulnerable.isOver()).isFalse();
+    assertThat(invulnerable.status(new Moment(20_000)).health()).isEqualTo(PlayerHealth.full());
+    assertThat(invulnerable.status(new Moment(20_000)).invulnerable()).isTrue();
+  }
+
+  @Test
+  void the_same_bites_kill_a_vulnerable_player() {
+    Round vulnerable = armedFromTheStart();
+
+    walk(vulnerable, EAST, START, new Moment(700));
+    advanceInSteps(vulnerable, new Moment(800), new Moment(20_000), EAST);
+
+    assertThat(vulnerable.ending()).contains(RoundEnding.PLAYER_KILLED);
+    assertThat(vulnerable.status(new Moment(20_000)).invulnerable()).isFalse();
+  }
+
+  @Test
   void levels_without_a_trigger_never_shatter_a_window() {
     Round levelOne = Round.story(StoryLevel.ONE, START, new FixedRandomness(0));
 
@@ -168,11 +222,16 @@ class TriggerRoundTest {
   }
 
   private Round armedFromTheStart() {
+    return armedFromTheStart(UnaryOperator.identity());
+  }
+
+  private Round armedFromTheStart(UnaryOperator<RoundRules> adjusted) {
     return Round.under(
-        RoundRules.story(
-            Arena.drawn(List.of("P3H0E")).withFixtures(List.of(ENTRANCE_WINDOW)),
-            List.of(EventField.of(3, FieldKind.TRIGGER)),
-            List.of(ChainLink.EXIT)),
+        adjusted.apply(
+            RoundRules.story(
+                Arena.drawn(List.of("P3H0E")).withFixtures(List.of(ENTRANCE_WINDOW)),
+                List.of(EventField.of(3, FieldKind.TRIGGER)),
+                List.of(ChainLink.EXIT))),
         START,
         new FixedRandomness(0));
   }
@@ -202,6 +261,13 @@ class TriggerRoundTest {
     Safe safe = walkOntoTheSafe();
     SafeTest.enter(safe, Combination.rolled(new FixedRandomness(0)), AT_THE_SAFE);
     round.openSafe(AT_THE_SAFE);
+  }
+
+  private static Optional<Sound> loopAtTheEntranceWindow(Round round) {
+    return round.ambience().stream()
+        .filter(sound -> sound.fixture().equals(ENTRANCE_WINDOW))
+        .map(AmbientSound::loop)
+        .findFirst();
   }
 
   private static Tile tileOf(Round round) {

@@ -17,6 +17,7 @@ final class SoundMix {
   private static final float DOG_BARK = 3;
   private static final float WALL_HUM = 0.035f;
   private static final float RAIN_ON_WINDOW = 0.45f;
+  private static final float RAIN_OPEN = 0.9f;
   private static final float WINDOW_SHATTER = 3;
   private static final float WIND_CHIME = 1.5f;
   private static final float NEON_HUM = 0.0075f;
@@ -51,6 +52,7 @@ final class SoundMix {
       case WALL_IMPACT, BELL_PLING -> WALL_IMPACT;
       case ZOMBIE_SHOVE, ZOMBIE_FALL, ZOMBIE_RISE, DOG_FALL, PLUSH_THUMP -> ZOMBIE_LANDING;
       case RAIN_ON_WINDOW -> RAIN_ON_WINDOW;
+      case RAIN_OPEN -> RAIN_OPEN;
       case WINDOW_SHATTER -> WINDOW_SHATTER;
       case WIND_CHIME -> WIND_CHIME;
       case NEON_HUM -> NEON_HUM;

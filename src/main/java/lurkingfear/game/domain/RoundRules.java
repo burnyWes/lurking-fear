@@ -25,7 +25,8 @@ public record RoundRules(
     List<HintField> hints,
     Optional<TriggerField> trigger,
     DogKind boss,
-    FindSpots finds) {
+    FindSpots finds,
+    boolean invulnerable) {
 
   private static final int TUTORIAL_MOST_ZOMBIES = 1;
   private static final Milliseconds TUTORIAL_SPAWN_PAUSE = new Milliseconds(5000);
@@ -53,6 +54,45 @@ public record RoundRules(
     if (safe.filter(tile -> !arena.contains(tile)).isPresent()) {
       throw new IllegalArgumentException("the safe must lie inside the arena");
     }
+  }
+
+  public RoundRules(
+      Arena arena,
+      Position player,
+      SpawnPoint enemySpawn,
+      ZombieKind zombies,
+      DogKind dogs,
+      SpawnSchedule schedule,
+      Optional<Integer> killsToClear,
+      Optional<Integer> mostEnemiesInAll,
+      Optional<Speed> walkingPace,
+      Optional<Tile> exit,
+      Optional<Tile> safe,
+      List<EnemyPlacement> placements,
+      List<Goal> goals,
+      List<HintField> hints,
+      Optional<TriggerField> trigger,
+      DogKind boss,
+      FindSpots finds) {
+    this(
+        arena,
+        player,
+        enemySpawn,
+        zombies,
+        dogs,
+        schedule,
+        killsToClear,
+        mostEnemiesInAll,
+        walkingPace,
+        exit,
+        safe,
+        placements,
+        goals,
+        hints,
+        trigger,
+        boss,
+        finds,
+        false);
   }
 
   public RoundRules(
@@ -248,8 +288,10 @@ public record RoundRules(
 
   public static RoundRules story(StoryLevel level) {
     Arena arena = level.arena();
-    return story(arena, level.fields(), level.goalChain())
-        .withFinds(FindSpots.drawn(level.findDrawing(), arena, level.findSpots()));
+    RoundRules rules =
+        story(arena, level.fields(), level.goalChain())
+            .withFinds(FindSpots.drawn(level.findDrawing(), arena, level.findSpots()));
+    return level.isTest() ? rules.withInvulnerability() : rules;
   }
 
   public RoundRules withFinds(FindSpots placed) {
@@ -270,7 +312,30 @@ public record RoundRules(
         hints,
         trigger,
         boss,
-        placed);
+        placed,
+        invulnerable);
+  }
+
+  public RoundRules withInvulnerability() {
+    return new RoundRules(
+        arena,
+        player,
+        enemySpawn,
+        zombies,
+        dogs,
+        schedule,
+        killsToClear,
+        mostEnemiesInAll,
+        walkingPace,
+        exit,
+        safe,
+        placements,
+        goals,
+        hints,
+        trigger,
+        boss,
+        finds,
+        true);
   }
 
   static RoundRules story(Arena arena, List<EventField> fields, List<ChainLink> chain) {

@@ -53,6 +53,18 @@ class FixtureTest {
   }
 
   @Test
+  void a_fixture_heard_up_to_twelve_meters_sounds_half_at_six_and_silent_from_twelve() {
+    Fixture window = Fixture.window(new Tile(0, 0), WallFace.Side.SOUTH);
+    Distance twelveMeters = new Distance(12);
+
+    assertThat(window.loudnessFor(new Position(0.5, 6), twelveMeters).fraction())
+        .isCloseTo(0.5, within(1e-9));
+    assertThat(window.loudnessFor(new Position(0.5, 12), twelveMeters)).isEqualTo(Loudness.SILENT);
+    assertThat(window.loudnessFor(new Position(0.5, 6), new Distance(8)))
+        .isEqualTo(window.loudnessFor(new Position(0.5, 6)));
+  }
+
+  @Test
   void the_ceiling_height_does_not_count_towards_the_distance() {
     Fixture tube = Fixture.neonTube(new Tile(0, 5));
 

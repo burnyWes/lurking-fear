@@ -106,6 +106,10 @@ Untersuchen (Standardtexte):
 - `m`: gruselig „Eine Theke.“, niedlich „Eine Theke mit Zuckerstreuseln.“
 - Fenster: gruselig „Ein großes Fenster. Draußen tobt der Regen.“, niedlich „Ein großes
   Fenster. Draußen tanzt der Regen.“
+- Südfenster an `H`, nachdem es zerbrochen ist: gruselig „Ein zerborstenes Fenster. Regen
+  und Wind peitschen herein, am Boden knirschen Scherben. Hier ist der Hund
+  durchgekommen.“, niedlich „Ein offenes Fenster. Der Regen hüpft herein und lässt die
+  Glitzerscherben funkeln. Hier ist das Hündchen hereingehüpft.“
 
 - 1 = stilles Kettenfeld, Sackgasse direkt südlich des Starts.
   - gruselig: „Geschafft, ich bin im Erdgeschoss. Jetzt schleunigst zum Haupteingang und
@@ -133,6 +137,8 @@ Untersuchen (Standardtexte):
 - 3 = Trigger-Feld quer durch die Halle (`EventField.trigger(3, ChainLink.SAFE)`). Es wird
   erst scharf, wenn der Tresor offen ist. Dann klirrt das Südfenster an `H`, und 0,8 s
   später bricht der Boss-Hund herein.
+  - Danach prasselt am Südfenster offener Regen herein statt des Regens gegen die Scheibe,
+    lauter und bis 12 m hörbar.
 - `E` ist hier die Tür zum Keller. Level 3 ist vorerst das letzte Level, der
   Ergebnisbildschirm führt zurück ins Hauptmenü.
 

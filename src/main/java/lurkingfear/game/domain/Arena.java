@@ -646,11 +646,19 @@ public final class Arena {
   }
 
   public List<AmbientSound> ambienceAround(Position listener) {
+    return ambienceAround(listener, Set.of());
+  }
+
+  public List<AmbientSound> ambienceAround(Position listener, Set<Fixture> broken) {
     List<AmbientSound> ambience = new ArrayList<>();
     for (Fixture fixture : fixtures) {
-      Loudness loudness = fixture.loudnessFor(listener);
-      if (fixture.kind().loop().isPresent() && !loudness.isSilent()) {
-        ambience.add(new AmbientSound(fixture, loudness, !canSee(listener, fixture.spot())));
+      boolean isBroken = broken.contains(fixture);
+      Optional<Sound> loop = isBroken ? Optional.of(Sound.RAIN_OPEN) : fixture.kind().loop();
+      Distance heardUpTo = isBroken ? Fixture.BROKEN_WINDOW_HEARD_UP_TO : Fixture.HEARD_UP_TO;
+      Loudness loudness = fixture.loudnessFor(listener, heardUpTo);
+      if (loop.isPresent() && !loudness.isSilent()) {
+        ambience.add(
+            new AmbientSound(fixture, loop.get(), loudness, !canSee(listener, fixture.spot())));
       }
     }
     return ambience;

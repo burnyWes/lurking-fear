@@ -16,6 +16,25 @@ class RoundRulesTest {
       ZombieKind.arcade().withRevival(ZombieRevival.inTheMaze());
 
   @Test
+  void only_the_test_levels_leave_the_player_invulnerable() {
+    assertThat(RoundRules.story(StoryLevel.DOG_TEST).invulnerable()).isTrue();
+    assertThat(RoundRules.story(StoryLevel.SAFE_TEST).invulnerable()).isTrue();
+    assertThat(RoundRules.story(StoryLevel.THREE).invulnerable()).isFalse();
+    assertThat(RoundRules.tutorial().invulnerable()).isFalse();
+    assertThat(RoundRules.arcade().invulnerable()).isFalse();
+    assertThat(
+            RoundRules.random(
+                    new GeneratedLevel(
+                        Arena.drawn(List.of("00")),
+                        new Tile(0, 0),
+                        new Tile(1, 0),
+                        List.of(),
+                        List.of()))
+                .invulnerable())
+        .isFalse();
+  }
+
+  @Test
   void the_tutorial_is_cleared_with_the_fifth_kill() {
     assertThat(RoundRules.tutorial().isClearedAfter(4)).isFalse();
     assertThat(RoundRules.tutorial().isClearedAfter(5)).isTrue();

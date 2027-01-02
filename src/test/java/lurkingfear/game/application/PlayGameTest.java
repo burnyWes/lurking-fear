@@ -4686,7 +4686,7 @@ class PlayGameTest {
     assertThat(display.lastScreen()).isInstanceOf(RoundScreen.class);
     assertThat(stage.listener()).isEqualTo(new Position(0.5, 0.5));
     touch(game, swipeUp());
-    assertThat(speaker.lastSpoken()).isEqualTo("Pistole, 15 von 15 Schuss. 3 von 3 Leben.");
+    assertThat(speaker.lastSpoken()).isEqualTo("Pistole, 15 von 15 Schuss. Unverwundbar.");
   }
 
   @Test

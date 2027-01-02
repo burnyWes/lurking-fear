@@ -19,7 +19,7 @@ class InspectionRoundTest {
 
   @Test
   void the_window_ahead_is_inspected() {
-    assertThat(nookRound().inspect(EAST)).contains(new Inspection.Window());
+    assertThat(nookRound().inspect(EAST)).contains(new Inspection.Window(false));
   }
 
   @Test

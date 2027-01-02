@@ -87,6 +87,11 @@ class MoodTest {
   }
 
   @Test
+  void the_cute_mood_lets_the_open_rain_pour_in_as_it_is() {
+    assertThat(Mood.CUTE.voiceOf(Sound.RAIN_OPEN)).contains(Sound.RAIN_OPEN);
+  }
+
+  @Test
   void the_cute_mood_leaves_the_hurt_player_silent_so_only_the_kiss_is_heard() {
     assertThat(Mood.CUTE.voiceOf(Sound.PLAYER_HURT)).isEmpty();
   }

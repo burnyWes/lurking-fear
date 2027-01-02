@@ -126,6 +126,16 @@ class StoryLevelTest {
   }
 
   @Test
+  void only_the_four_test_levels_are_tests() {
+    assertThat(Arrays.stream(StoryLevel.values()).filter(StoryLevel::isTest))
+        .containsExactly(
+            StoryLevel.SAFE_TEST,
+            StoryLevel.FIELD_TEST,
+            StoryLevel.OBSTACLE_TEST,
+            StoryLevel.DOG_TEST);
+  }
+
+  @Test
   void every_level_can_be_set_up() {
     assertThat(StoryLevel.values()).allSatisfy(level -> RoundRules.story(level));
   }

@@ -101,6 +101,7 @@ final class SoundFiles {
       case POUCH_RUSTLE_SHORT -> "cute/weapons/pouch-short.wav";
       case POUCH_RUSTLE_LONG -> "cute/weapons/pouch-long.wav";
       case RAIN_ON_WINDOW -> "ambience/rain-window.wav";
+      case RAIN_OPEN -> "ambience/rain-open.wav";
       case WINDOW_SHATTER -> "ambience/window-shatter.wav";
       case WIND_CHIME -> "cute/ambience/wind-chime.wav";
       case NEON_HUM -> "ambience/neon-hum.wav";

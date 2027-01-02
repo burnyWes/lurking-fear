@@ -10,7 +10,7 @@ public sealed interface Inspection {
     return List.of();
   }
 
-  record Window() implements Inspection {}
+  record Window(boolean broken) implements Inspection {}
 
   record Plain(Barrier barrier) implements Inspection {
 

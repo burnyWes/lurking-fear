@@ -35,6 +35,20 @@ class SpokenStatusTest {
   }
 
   @Test
+  void an_invulnerable_player_hears_invulnerable_instead_of_the_lives() {
+    assertThat(
+            SpokenStatus.of(
+                    new PlayerStatus(
+                        new WeaponStatus(WeaponKind.PISTOL, 12, false),
+                        PlayerHealth.full(),
+                        Optional.empty(),
+                        true),
+                    Mood.SCARY)
+                .text())
+        .isEqualTo("Pistole, 12 von 15 Schuss. Unverwundbar.");
+  }
+
+  @Test
   void says_reloading_instead_of_the_rounds() {
     assertThat(
             SpokenStatus.of(
