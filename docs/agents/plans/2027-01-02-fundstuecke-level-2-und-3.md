@@ -5,7 +5,7 @@ branch: main
 story: LF-054
 topic: "Hindernisse und Fundstücke für Level 2 und 3"
 tags: [plan, story, obstacles, finds, inspection, docs]
-status: in-progress
+status: done
 ---
 
 # PLAN: LF-054 — Hindernisse und Fundstücke für Level 2 und 3
@@ -83,7 +83,7 @@ und sprechen ihre Texte in beiden Stimmungen.
   `levelThreeSpot` um b bis e erweitern.
 - [x] `notes.txt`: „Level 2 braucht noch Hindernisse und Fundstücke“ auf `x` setzen und
   nach DONE verschieben.
-- [ ] Plan auf `status: done` setzen.
+- [x] Plan auf `status: done` setzen.
 
 #### Automatische Prüfung
 
@@ -92,13 +92,13 @@ und sprechen ihre Texte in beiden Stimmungen.
 
 #### Manuelle Prüfung
 
-- [ ] Level 2 per Passwort laden. Alle Fundorte untersuchen, in beiden Stimmungen.
-- [ ] Level 2: Durch den Schacht mit den neuen Aktenschränken kommt man gut durch.
-- [ ] Level 3 per Passwort laden. Fundorte untersuchen. Schrotpatronen vor der Schrotflinte
+- [x] Level 2 per Passwort laden. Alle Fundorte untersuchen, in beiden Stimmungen.
+- [x] Level 2: Durch den Schacht mit den neuen Aktenschränken kommt man gut durch.
+- [x] Level 3 per Passwort laden. Fundorte untersuchen. Schrotpatronen vor der Schrotflinte
   einsammeln, danach die Schrotflinte aufnehmen: Der Vorrat stimmt.
-- [ ] In beiden Levels pausieren: Die Karte zeigt rote Bereiche, die Umgebungsansage nennt
+- [x] In beiden Levels pausieren: Die Karte zeigt rote Bereiche, die Umgebungsansage nennt
   sie.
-- [ ] Am PC dasselbe mit Tastatur.
+- [x] Am PC dasselbe mit Tastatur.
 
 ## Nicht Teil dieses Plans
 
