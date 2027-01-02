@@ -31,6 +31,7 @@ public final class PageEffects {
   private static final int SHOTGUN_FLASH_MILLIS = 300;
 
   private static final double PERCENT = 100;
+  private static final double MIDDLE = 0.5;
   private static final double WINDOW_OPACITY = 0.3;
   private static final double FLOOR_WIDTH_PER_WINDOW_WIDTH = 2;
 
@@ -97,7 +98,9 @@ public final class PageEffects {
             (shade.centerShare() - shade.widthShare() / 2) * PERCENT,
             shade.widthShare() * PERCENT,
             (1 - shade.heightShare()) * PERCENT,
-            shade.opacity());
+            shade.opacity(),
+            (MIDDLE - shade.coreShare() / 2) * PERCENT,
+            (MIDDLE + shade.coreShare() / 2) * PERCENT);
       } else {
         hide(shadePool.get(index));
       }
@@ -173,20 +176,32 @@ public final class PageEffects {
       HTMLElement shade, double leftPercent, double widthPercent, double opacity);
 
   @JSBody(
-      params = {"shade", "leftPercent", "widthPercent", "topPercent", "opacity"},
+      params = {
+        "shade",
+        "leftPercent",
+        "widthPercent",
+        "topPercent",
+        "opacity",
+        "coreStartPercent",
+        "coreEndPercent"
+      },
       script =
           """
           shade.style.left = leftPercent + '%';
           shade.style.width = widthPercent + '%';
           shade.style.top = topPercent + '%';
           shade.style.opacity = String(opacity);
+          shade.style.setProperty('--core-start', coreStartPercent + '%');
+          shade.style.setProperty('--core-end', coreEndPercent + '%');
           """)
   private static native void placeShade(
       HTMLElement shade,
       double leftPercent,
       double widthPercent,
       double topPercent,
-      double opacity);
+      double opacity,
+      double coreStartPercent,
+      double coreEndPercent);
 
   @JSBody(
       params = {"layer", "tubeClass", "leftPercent", "widthPercent", "opacity", "peakMillis"},

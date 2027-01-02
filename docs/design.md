@@ -443,7 +443,8 @@ Hindernisse“ (`docs/levels/obstacle-test.md`, Passwort hoch, hoch, runter, run
 
 #### Wandschemen
 
-Plan LF-039 (`docs/agents/plans/2026-12-28-wandschemen.md`).
+Plan LF-039 (`docs/agents/plans/2026-12-28-wandschemen.md`), in die Tiefe gestaffelt mit
+Plan LF-056 (`docs/agents/plans/2027-01-02-wandschemen-in-der-tiefe.md`).
 
 - Zu jedem Wandsummen erscheint ein weicher, senkrechter Streifen über die ganze
   Bildschirmhöhe in `--wall-shade` (`#050d30`, invertiert das Komplement `#faf2cf`). Er
@@ -452,8 +453,15 @@ Plan LF-039 (`docs/agents/plans/2026-12-28-wandschemen.md`).
   und +90° am rechten Rand, ±45° auf halbem Weg. Zwischen 90° und 110° bleibt der Streifen
   am Rand und blendet linear aus, so flackert er beim Gehen entlang einer Wand nicht. Ab
   110° ist er nicht zu sehen.
-- Die Deckkraft ist die Lautstärke des Summens. Die Breite wächst mit ihr linear von 20 %
-  auf 100 % der Bildschirmbreite (`WallShade.of`).
+- `WallHum` trägt die Nähe (`Nearness`): 1 bei 0,1 m, 0 bei 1 m, dazwischen linear. Das
+  Summen klingt mit dem Quadrat der Nähe (`WallHum.loudness()`), das Bild folgt ihr linear.
+- Die Deckkraft ist die Nähe mal die Sichtbarkeit am Bildrand. Die Breite wächst linear mit
+  der Nähe von 20 % auf 100 % der Bildschirmbreite (`WallShade.of`).
+- Der satte Kern des Streifens wächst linear mit der Nähe (`WallShade.coreShare`): nah reicht
+  er von 20 % bis 80 % der Streifenbreite, mit dem Abstand schrumpft er auf einen Punkt in
+  der Mitte. `PageEffects` setzt ihn über die CSS-Variablen `--core-start` und `--core-end`,
+  außerhalb läuft der Streifen zu den Kanten hin durchsichtig aus. Es gibt bewusst keinen
+  Weichzeichner (`filter: blur()`), weil er auf dem Handy spürbar Leistung kostet.
 - Unterste Effektebene `#shades` unter Mündungsblitz, Herzschlag, Treffer-Vignette und
   Text. `SeenSoundStage.hum` gibt die Schemen an `Display.shade`, `PageEffects` hält dafür
   einen Pool von `div`s.

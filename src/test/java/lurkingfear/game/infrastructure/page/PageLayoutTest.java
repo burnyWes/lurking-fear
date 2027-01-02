@@ -235,6 +235,15 @@ class PageLayoutTest {
   }
 
   @Test
+  void the_wall_shade_core_follows_the_nearness() throws IOException {
+    assertThat(Files.readString(PAGE))
+        .containsPattern(
+            "\\."
+                + PageEffects.SHADE_CLASS
+                + "\\s*\\{[^}]*var\\(--core-start[^}]*var\\(--core-end");
+  }
+
+  @Test
   void the_wall_shade_is_painted_in_its_own_color() throws IOException {
     assertThat(Files.readString(PAGE))
         .containsPattern("\\." + PageEffects.SHADE_CLASS + "\\s*\\{[^}]*var\\(--wall-shade\\)");

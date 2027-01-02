@@ -637,9 +637,9 @@ public final class Arena {
     List<WallHum> hums = new ArrayList<>();
     for (WallFace face : wallFaces) {
       Position nearest = face.nearestPointTo(listener);
-      Loudness loudness = humLoudnessAt(listener.distanceTo(nearest));
-      if (!loudness.isSilent() && canSee(listener, face.justBefore(nearest))) {
-        hums.add(new WallHum(nearest, loudness, face.barrier()));
+      Nearness nearness = humNearnessAt(listener.distanceTo(nearest));
+      if (!nearness.isNone() && canSee(listener, face.justBefore(nearest))) {
+        hums.add(new WallHum(nearest, nearness, face.barrier()));
       }
     }
     return hums;
@@ -730,15 +730,14 @@ public final class Arena {
     return Math.abs(meters - Math.rint(meters)) < MEASURING_TOLERANCE_METERS;
   }
 
-  private static Loudness humLoudnessAt(Distance apart) {
-    double closeness =
+  private static Nearness humNearnessAt(Distance apart) {
+    return new Nearness(
         Math.max(
             0,
             Math.min(
                 1,
                 (HUM_SILENT_FROM_METERS - apart.meters())
-                    / (HUM_SILENT_FROM_METERS - HUM_FULL_WITHIN_METERS)));
-    return new Loudness(closeness * closeness);
+                    / (HUM_SILENT_FROM_METERS - HUM_FULL_WITHIN_METERS))));
   }
 
   private Stride moveKeepingClear(

@@ -431,6 +431,8 @@ class ArenaTest {
         .containsExactlyInAnyOrder(new Position(8, 2.5), new Position(9, 2.5));
     assertThat(hums)
         .allSatisfy(hum -> assertThat(hum.loudness().fraction()).isCloseTo(0.309, within(1e-3)));
+    assertThat(hums)
+        .allSatisfy(hum -> assertThat(hum.nearness().fraction()).isCloseTo(0.556, within(1e-3)));
   }
 
   @Test
@@ -443,6 +445,7 @@ class ArenaTest {
     assertThat(hums).extracting(WallHum::source).containsExactly(new Position(10, 0));
     assertThat(hums.getFirst().loudness().fraction())
         .isCloseTo((0.3 / 0.9) * (0.3 / 0.9), within(1e-9));
+    assertThat(hums.getFirst().nearness().fraction()).isCloseTo(0.3 / 0.9, within(1e-9));
   }
 
   @Test

@@ -124,7 +124,7 @@
     #surface > #shades { opacity: 1; }
     #surface > #windows { opacity: 1; }
     #surface > #tubes { opacity: 1; }
-    .shade { position: absolute; top: 0; bottom: 0; background: linear-gradient(to right, transparent, var(--wall-shade) 35%, var(--wall-shade) 65%, transparent); }
+    .shade { position: absolute; top: 0; bottom: 0; background: linear-gradient(to right, transparent, var(--wall-shade) var(--core-start, 35%), var(--wall-shade) var(--core-end, 65%), transparent); }
     .window { position: absolute; top: 50%; transform: translateY(-62.5%); aspect-ratio: 1 / 2; background: radial-gradient(ellipse at center, var(--window-glow) 40%, transparent 75%); }
     .window-floor { position: absolute; top: 60%; bottom: 0; background: radial-gradient(ellipse at top, var(--window-glow), transparent 70%); }
     .tube { position: absolute; top: 0; height: 50%; background: radial-gradient(ellipse at center, var(--ink), transparent 70%); opacity: 0; }

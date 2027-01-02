@@ -116,27 +116,27 @@ Abhängigkeiten: keine
 `WallHum` trägt die Nähe. Der Ton bleibt gleich, die Schemen werden linear mit der Nähe blasser und schmaler.
 
 **Aufgaben**:
-- [ ] `domain/NearnessTest` (zuerst rot):
+- [x] `domain/NearnessTest` (zuerst rot):
   - Werte unter 0 oder über 1 werden abgelehnt.
   - `new Nearness(0.5).loudness()` ist `new Loudness(0.25)`.
   - `Nearness.NONE.isNone()` ist wahr, `Nearness.FULL.isNone()` ist falsch.
-- [ ] `domain/Nearness.java` anlegen, bis `NearnessTest` grün ist.
-- [ ] `ArenaTest` (zuerst rot durch die fehlende Methode):
+- [x] `domain/Nearness.java` anlegen, bis `NearnessTest` grün ist.
+- [x] `ArenaTest` (zuerst rot durch die fehlende Methode):
   - `the_walls_beside_the_corridor_hum_at_about_thirty_percent` bleibt inhaltlich gleich (0,309) und prüft zusätzlich `hum.nearness().fraction()` ≈ 0,556.
   - `walls_one_meter_away_or_farther_stay_silent` bleibt bei `(0.3 / 0.9)²` für die Lautstärke und prüft zusätzlich die Nähe `0.3 / 0.9`.
-- [ ] `domain/WallHum.java` auf `Nearness` umstellen, mit `loudness()`. `Arena.humLoudnessAt` wird zu `humNearnessAt`, `wallHumsAround` übergibt die Nähe. `ArenaTest` ist grün.
-- [ ] `WallShadeTest` auf `Nearness` umstellen (zuerst rot):
+- [x] `domain/WallHum.java` auf `Nearness` umstellen, mit `loudness()`. `Arena.humLoudnessAt` wird zu `humNearnessAt`, `wallHumsAround` übergibt die Nähe. `ArenaTest` ist grün.
+- [x] `WallShadeTest` auf `Nearness` umstellen (zuerst rot):
   - Der Helfer `shadeOf` nimmt `Nearness` statt `Loudness`.
   - `a_quieter_wall_is_narrower_and_fainter` wird zu `a_farther_wall_is_narrower_and_fainter`: Nähe 0,3 ergibt Breite 0,44 und Deckkraft 0,3.
   - Neu `the_shade_fades_linearly_with_nearness_while_the_hum_fades_by_its_square`: Aus `new WallHum(wallAt(0), new Nearness(0.5), Barrier.WALL)` entsteht ein Schemen mit Deckkraft 0,5. Die Lautstärke des Summens ist 0,25.
   - `a_silent_wall_casts_no_shade` nutzt `Nearness.NONE`.
   - `an_obstacle_keeps_the_place_width_and_opacity_of_a_wall` nutzt `new Nearness(0.3)`.
-- [ ] `domain/WallShade.java`: Deckkraft und Breite aus `hum.nearness().fraction()` berechnen. `WallShadeTest` ist grün.
-- [ ] `docs/design.md`, „Wandschemen“: Die Deckkraft ist die Nähe (linear zwischen 0,1 m und 1 m) mal die Sichtbarkeit, die Breite wächst linear mit der Nähe. Das Summen folgt weiter dem Quadrat der Nähe. Verweis auf Plan LF-056.
+- [x] `domain/WallShade.java`: Deckkraft und Breite aus `hum.nearness().fraction()` berechnen. `WallShadeTest` ist grün.
+- [x] `docs/design.md`, „Wandschemen“: Die Deckkraft ist die Nähe (linear zwischen 0,1 m und 1 m) mal die Sichtbarkeit, die Breite wächst linear mit der Nähe. Das Summen folgt weiter dem Quadrat der Nähe. Verweis auf Plan LF-056.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` ist grün, insbesondere `NearnessTest`, `ArenaTest`, `WallShadeTest` und die Schemen-Fälle in `PlayGameTest`.
-- [ ] `gradlew check -x test` ist grün, einschließlich Architekturtest.
+- [x] `gradlew test` ist grün, insbesondere `NearnessTest`, `ArenaTest`, `WallShadeTest` und die Schemen-Fälle in `PlayGameTest`.
+- [x] `gradlew check -x test` ist grün, einschließlich Architekturtest.
 
 **Manuelle Verifikation**:
 - [ ] In Level 1 taucht eine Wand beim Zugehen schon bei etwa 0,8 m als blasser Hauch auf und wird gleichmäßig kräftiger.
@@ -150,19 +150,19 @@ Abhängigkeiten: Phase 1
 Der satte Kern des Streifens wächst mit der Nähe. Fern bleibt nur ein weicher Hauch.
 
 **Aufgaben**:
-- [ ] `WallShadeTest` (zuerst rot):
+- [x] `WallShadeTest` (zuerst rot):
   - Neu `a_wall_right_before_you_has_a_wide_solid_core`: Bei `Nearness.FULL` ist `coreShare` 0,6.
   - Neu `a_distant_wall_loses_its_solid_core`: Bei Nähe 0,1 ist `coreShare` 0,06. Bei Nähe 0,5 ist er 0,3.
   - Neu `an_obstacle_keeps_the_core_of_a_wall`: Ein `Barrier.SMALL` hat denselben `coreShare` wie eine Wand.
-- [ ] `domain/WallShade.java`: Feld `coreShare` mit `WIDEST_CORE = 0.6` ergänzen. `WallShadeTest` ist grün.
-- [ ] `PageEffects.shade` und `placeShade`: `--core-start` und `--core-end` in Prozent über `style.setProperty` setzen.
-- [ ] `index.html`: Der Verlauf von `.shade` nutzt `var(--core-start, 35%)` und `var(--core-end, 65%)`.
-- [ ] `PageLayoutTest`: Neu `the_wall_shade_core_follows_the_nearness`. Die Regel `.shade` enthält `var(--core-start` und `var(--core-end`. `the_wall_shade_is_painted_in_its_own_color` bleibt grün.
-- [ ] `docs/design.md`, „Wandschemen“: Der satte Kern reicht nah von 20 % bis 80 % und schrumpft mit dem Abstand linear auf einen Punkt in der Mitte. Er wird über die CSS-Variablen `--core-start` und `--core-end` gesetzt. Es gibt bewusst keinen Weichzeichner.
+- [x] `domain/WallShade.java`: Feld `coreShare` mit `WIDEST_CORE = 0.6` ergänzen. `WallShadeTest` ist grün.
+- [x] `PageEffects.shade` und `placeShade`: `--core-start` und `--core-end` in Prozent über `style.setProperty` setzen.
+- [x] `index.html`: Der Verlauf von `.shade` nutzt `var(--core-start, 35%)` und `var(--core-end, 65%)`.
+- [x] `PageLayoutTest`: Neu `the_wall_shade_core_follows_the_nearness`. Die Regel `.shade` enthält `var(--core-start` und `var(--core-end`. `the_wall_shade_is_painted_in_its_own_color` bleibt grün.
+- [x] `docs/design.md`, „Wandschemen“: Der satte Kern reicht nah von 20 % bis 80 % und schrumpft mit dem Abstand linear auf einen Punkt in der Mitte. Er wird über die CSS-Variablen `--core-start` und `--core-end` gesetzt. Es gibt bewusst keinen Weichzeichner.
 
 **Automatisierte Verifikation**:
-- [ ] `gradlew test` ist grün, insbesondere `WallShadeTest`, `PageLayoutTest` und `PagePaletteTest`.
-- [ ] `gradlew check -x test` und `gradlew build` sind grün.
+- [x] `gradlew test` ist grün, insbesondere `WallShadeTest`, `PageLayoutTest` und `PagePaletteTest`.
+- [x] `gradlew check -x test` und `gradlew build` sind grün.
 
 **Manuelle Verifikation**:
 - [ ] Aus der Ferne ist ein Schemen ein weicher Hauch ohne Kante, direkt an der Wand ein satter Streifen mit kurzem Verlauf.
