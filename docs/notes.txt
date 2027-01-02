@@ -220,6 +220,9 @@ x Die Karte sagt noch nicht, dass im Raum noch etwas liegt.
 x Die Karte soll irgendwie sagen, dass es generell noch rote Areale gibt, und am besten auch irgendwie, wo.
 x Level 1, Gang im Süden: U auf der Karte sagt "Fehler. tile is outside the arena". Ursache (LF-053): Die Umgebungsansage
   misst bis zur nächsten Kachel eines roten Bereichs, das kann ein Hindernis sein, und Arena.centerOf kennt nur Boden.
+x Storykachel (Hinweisfeld) in Level 1 einbauen und dort testen.
+n Beim Laufen gegen Hindernisse sagen, was es ist: "Ein Tisch", "Ein Schrank" etc.
+x Die grafischen Fenster nach oben hin größer machen.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -273,15 +276,12 @@ m Musik für Startscreens ändern.
   versteckt.
 - Gewitter: alle 40 bis 120 s leuchten sichtbare Fenster grell auf, der Raum hellt schwach auf, 1 bis 3 s später Donner aus Richtung des nächsten Fensters (Donner-Klang unter freier Lizenz nötig).
 - Schattenrisse: läuft ein Gegner zwischen Spieler und Fenster durch, verdunkelt sich das Fenster kurz.
-- Storykachel (Hinweisfeld) in Level 1 einbauen und dort testen.
 m Hindernisschemen im Spiel zusätzlich zur Höhe farblich unterscheiden (z. B. Türkis für m, Grün für s).
 m Hindernisse (s, m) auch im Zufallsmodus, als eigener Plan nach den Hindernissen im Storymodus.
 - Farben in anderen Levels ändern?, z. B. graue Wände im Keller, grauer Himmel auf der Straße.
 - Straßenlevel mit Horde am Ende, sodass man ins nächste Gebäude rennen muss.
 - Actionsequenzen mit anderer Musik untermalen.
-- Beim Laufen gegen Hindernisse sagen, was es ist: "Ein Tisch", "Ein Schrank" etc.
 - Kellerlevel mit Küche und langem Tresen mit Zombies dahinter.
-- Die grafischen Fenster nach oben hin größer machen.
 - Level 2 braucht noch Hindernisse und Fundstücke (Fundorte-Karte wie in Level 1, siehe LF-052).
 - Besseren Aufsammelklang für Pistolenkugeln suchen (items/pistol-rounds.wav ist vorerst eine Kopie von reload-02.wav).
 - Besseren Aufsammelklang für Schrotpatronen suchen (items/shotgun-shells.wav ist vorerst eine Kopie von reload-02.wav).
