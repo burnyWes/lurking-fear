@@ -225,6 +225,7 @@ n Beim Laufen gegen Hindernisse sagen, was es ist: "Ein Tisch", "Ein Schrank" et
 x Die grafischen Fenster nach oben hin größer machen.
 x Storykachel startet neu, wenn man sie erneut betritt, obwohl ihr Text noch läuft.
 x Level 2 braucht noch Hindernisse und Fundstücke (Fundorte-Karte wie in Level 1, siehe LF-052).
+x Zerbrochenes Fenster in Level 3 textlich und akustisch anpassen.
 ----------------------------------------------------------------------------------------------------------------------------------
 TODO 
 ----------------------------------------------------------------------------------------------------------------------------------
@@ -287,6 +288,5 @@ m Hindernisse (s, m) auch im Zufallsmodus, als eigener Plan nach den Hindernisse
 - Besseren Aufsammelklang für Pistolenkugeln suchen (items/pistol-rounds.wav ist vorerst eine Kopie von reload-02.wav).
 - Besseren Aufsammelklang für Schrotpatronen suchen (items/shotgun-shells.wav ist vorerst eine Kopie von reload-02.wav).
 - Tutorial ausarbeiten.
-- Zerbrochenes Fenster in Level 3 textlich und akustisch anpassen.
 - Level 5 (Straße): „Regen auf Beton“ von BigSoundBank (#1289, CC0,
   https://bigsoundbank.com/rain-on-concrete-s1289.html) als allgemeiner Dauerklang im Freien.

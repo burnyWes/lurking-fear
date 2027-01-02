@@ -5,7 +5,7 @@ branch: main
 story: LF-055
 topic: "Zerbrochenes Fenster mit offenem Regen und eigener Ansage, Unverwundbarkeit in Testleveln"
 tags: [plan, story, trigger, window, ambience, audio, inspection, health, hud, test-levels, docs]
-status: ready
+status: done
 ---
 
 # PLAN: LF-055 — Zerbrochenes Fenster und unverwundbar in Testleveln
@@ -222,10 +222,10 @@ und bis 12 m hörbar.
 - [x] `gradlew build`
 
 **Manuelle Verifikation**:
-- [ ] Testlevel „Der Hund“ (Passwort rechts, rechts, links, links): Nach dem Tresor und
+- [x] Testlevel „Der Hund“ (Passwort rechts, rechts, links, links): Nach dem Tresor und
   dem Klirren blendet der Regen gegen die Scheibe weich in den offenen Regen über. Er kommt
   aus Richtung des Fensters und ist deutlich lauter.
-- [ ] Der offene Regen ist auch aus größerem Abstand hörbar, klingt hinter Wänden dumpf und
+- [x] Der offene Regen ist auch aus größerem Abstand hörbar, klingt hinter Wänden dumpf und
   überdeckt die übrigen Orientierungsklänge nicht. Sonst die Grundlautstärke in
   `SoundMix` anpassen.
 
@@ -253,9 +253,9 @@ den Hund.
 - [x] `gradlew check -x test`
 
 **Manuelle Verifikation**:
-- [ ] Testlevel „Der Hund“: Vor dem Tresor sagt das Fenster „Ein Fenster. Es regnet
+- [x] Testlevel „Der Hund“: Vor dem Tresor sagt das Fenster „Ein Fenster. Es regnet
   stark.“, nach dem Klirren „Ein zerbrochenes Fenster. Der Regen prasselt herein.“
-- [ ] Level 3: Nach dem Klirren sagt das Südfenster an `H` den langen Text mit „Hier ist
+- [x] Level 3: Nach dem Klirren sagt das Südfenster an `H` den langen Text mit „Hier ist
   der Hund durchgekommen.“
 
 ### Phase 3: Unverwundbar in Testleveln
@@ -287,9 +287,9 @@ In allen Testleveln kostet ein Biss keine Gesundheit, im HUD steht „∞“.
 - [x] `gradlew build`
 
 **Manuelle Verifikation**:
-- [ ] Testlevel „Der Hund“: Der Hund beißt mehrmals, man hört Biss und Schmerzlaut, aber
+- [x] Testlevel „Der Hund“: Der Hund beißt mehrmals, man hört Biss und Schmerzlaut, aber
   kein Herzpochen, und man stirbt nicht. Im HUD steht „∞“.
-- [ ] Level 3: Bisse verletzen wie bisher, im HUD steht die Zahl.
+- [x] Level 3: Bisse verletzen wie bisher, im HUD steht die Zahl.
 
 ## Notizen zur Umsetzung
 
